@@ -1,8 +1,9 @@
 import {advance,awardExperience,recover,note,type Adventure} from './state';
-import {addressKey,dayAt,hourAt,townAt,weatherIndexAt,type Address} from './world';
+import {addressKey,dayAt,hourAt,townAt,weatherIndexAt,residentsAt,residentPresent,type Resident,type Address} from './world';
 import {SEASONS,seasonAt} from './journeyContent';
 import {freightHere} from './trailFreight';
 import {fieldSkill} from './frontierState';
+import {activeShopBuyer} from './homeShop';
 import type {Text,Good} from './content';
 
 export const REGION_IDS=['desert','cave','wetland','volcano','skyreach','glacier','sporegrove','reef','aqueduct','canopy'] as const;
@@ -15,9 +16,9 @@ export type RegionDiscoveries={skyreach?:number[];aqueduct?:number[]};
 export type RegionWorkKind='glacier'|'sporegrove';
 export type RegionWorkChoice='route'|'station';
 export type RegionWorkMethod='expert'|'kit'|'materials';
-export type RegionWork={place:Address;cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;installedAt:number;usedAt?:number;certifiedAt?:number};
+export type RegionWork={place:Address;cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;installedAt:number;usedAt?:number;certifiedAt?:number;report?:{at:number;residentId:string}};
 export type RegionWorks=Partial<Record<RegionWorkKind,RegionWork>>;
-export type RegionWorkAction={type:'region-improve';cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;revision:number}|{type:'region-use-work';cell:number;revision:number};
+export type RegionWorkAction={type:'region-improve';cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;revision:number}|{type:'region-use-work';cell:number;revision:number}|{type:'region-report';kind:RegionWorkKind;residentId:string;revision:number};
 export type RegionAction={type:'region-enter';kind:RegionId}|{type:'region-step';from:number;cell:number}|{type:'region-gather'}|{type:'region-rest'}|{type:'region-refill'}|{type:'region-return'}|{type:'region-wait'}|{type:'region-secure';cell:number;method?:'study'|'materials'}|{type:'region-observe'}|{type:'region-camp'}|RegionWorkAction;
 export const REGION_SIDE=7, REGION_ENTRY=45;
 const copy=(ja:string,en:string,kana:string):Text=>[ja,en,kana];
@@ -264,6 +265,35 @@ export function regionWorkMarketPlans(s:Adventure){
   const r=localRegionWork(s,kind);return r?.certifiedAt!==undefined?[{kind,good:regionWorkMarketGood(r.choice),choice:r.choice}]:[];
  });
 }
+// The resident report is a single local conversation and permanent record,
+ // not a second market policy, trust point, or item reward.
+export function regionWorkReportTargets(kind:RegionWorkKind,work:RegionWork):Resident[]{
+ const fieldRole=work.choice==='route'?'keeper':'smith';
+ return residentsAt(work.place).filter(r=>r.role===fieldRole||r.role==='reader');
+}
+export function regionWorkReportCanSend(s:Adventure,kind:RegionWorkKind,residentId:string){
+ const work=localRegionWork(s,kind);
+ if(!work||work.report||!regionWorkMarketPlans(s).some(p=>p.kind===kind)||s.companionTrip||activeShopBuyer(s,s.time)?.buyer.id===residentId)return false;
+ const resident=regionWorkReportTargets(kind,work).find(r=>r.id===residentId);
+ return !!resident&&residentPresent(resident,s.time);
+}
+export function regionWorkReportLines(kind:RegionWorkKind,work:RegionWork,resident:Resident):readonly Text[]{
+ const first=kind==='glacier'?copy('氷河で実際に試し、安全に帰ったんだね。','You tested it at the glacier and returned safely.','ひょうがで ためし、ぶじに かえったんだね。'):copy('灯胞の地下林で実際に試し、安全に帰ったんだね。','You tested it in the sporegrove and returned safely.','とうほうの ちかりんで ためし、ぶじに かえったんだね。');
+ const detail=REGION_WORK_COPY[kind][work.choice].benefit;
+ const next=resident.role==='reader'?copy('記録に残しておこう。次の探検では、まだ調べていない地形や資源にも目を向けてみて。','I will record it. On the next expedition, look for terrain and resources you have not surveyed yet.','きろくに のこそう。つぎは まだ しらべていない ちけいや しげんにも めを むけてね。'):
+ work.choice==='route'?copy('通る人に目印を伝えるね。次も道標を目安に、危険な区間の帰り道を考えて。','I will tell other travelers about the marker. Next time, plan your return through the hazardous stretch using it.','とおる ひとに めじるしを つたえるね。つぎも みちしるべを めやすに かえりみちを かんがえて。'):
+ copy('補給所の使い方を町で伝えるね。次は補給が必要になる場所を見極めてから出発しよう。','I will explain how to use the station in town. Next time, plan where you will need to resupply before leaving.','ほきゅうじょの つかいかたを まちで つたえるよ。つぎは どこで ほきゅうが いるか かんがえて しゅっぱつしよう。');
+ return [first,detail,next];
+}
+function applyRegionReport(s:Adventure,a:Extract<RegionWorkAction,{type:'region-report'}>){
+ if(a.revision!==s.revision||!supportsRegionWork(a.kind)||!regionWorkReportCanSend(s,a.kind,a.residentId))return false;
+ const work=localRegionWork(s,a.kind)!;
+ const resident=regionWorkReportTargets(a.kind,work).find(r=>r.id===a.residentId)!;
+ work.report={at:s.time,residentId:resident.id};
+ advance(s,1);
+ note(s,copy(resident.name[0]+'に探検地の成果を報告した。','Reported the expedition work to '+resident.name[1]+'.', (resident.name[2]??resident.name[0])+'に たんけんちの せいかを ほうこくした。'),'story');
+ return true;
+}
 export function regionWorkMarketSaving(s:Adventure,good:Good,buy:number,sell:number){
  return regionWorkMarketPlans(s).some(plan=>plan.good===good)?Math.max(0,Math.min(1,buy-sell-1,buy-2)):0;
 }
@@ -297,7 +327,7 @@ export function regionWorkCanUse(s:Adventure){
   (r.usedAt===undefined||dayAt(s.time)>dayAt(r.usedAt))&&
   (trip.kind==='glacier'?trip.warmth!<MAX_GLACIER_WARMTH:trip.kind==='sporegrove'&&trip.filter===0);
 }
-function applyRegionWork(s:Adventure,a:RegionWorkAction){
+function applyRegionWork(s:Adventure,a:Exclude<RegionWorkAction,{type:'region-report'}>){
  const trip=s.regionExpedition;
  if(!trip||!supportsRegionWork(trip.kind)||!Object.hasOwn(s.knownTowns,addressKey(s.location))||a.revision!==s.revision||a.cell!==trip.cell)return false;
  if(a.type==='region-improve'){
@@ -319,14 +349,20 @@ export function validRegionWorks(s:Adventure){
  return Object.entries(value).every(([k,r])=>{
   if(k!=='glacier'&&k!=='sporegrove'||!r||!r.place||typeof r.place.world!=='string'||!Number.isSafeInteger(r.place.x)||!Number.isSafeInteger(r.place.y)||
    !Object.hasOwn(s.knownTowns,addressKey(r.place))||!regionAllowedAt({...s,location:r.place},k)||
-   !Object.keys(r).every(key=>['place','cell','choice','method','installedAt','usedAt','certifiedAt'].includes(key))||
+   !Object.keys(r).every(key=>['place','cell','choice','method','installedAt','usedAt','certifiedAt','report'].includes(key))||
    (r.choice!=='route'&&r.choice!=='station')||regionWorkChoiceAt(k,r.cell)!==r.choice||!regionWorkCost(k,r.choice,r.method)||
    !Number.isSafeInteger(r.installedAt)||r.installedAt<0||r.installedAt>=s.time)return false;
   if(r.certifiedAt!==undefined&&(!Number.isSafeInteger(r.certifiedAt)||r.certifiedAt>=s.time||dayAt(r.certifiedAt)<=dayAt(r.installedAt)||r.choice==='station'&&r.usedAt===undefined))return false;
+  if(r.report!==undefined){
+   if(!r.report||typeof r.report!=='object'||Array.isArray(r.report)||!Object.keys(r.report).every(key=>key==='at'||key==='residentId')||r.certifiedAt===undefined||!Number.isSafeInteger(r.report.at)||r.report.at<=r.certifiedAt||r.report.at>=s.time)return false;
+   const recipient=regionWorkReportTargets(k,r).find(resident=>resident.id===r.report!.residentId);
+   if(!recipient||!residentPresent(recipient,r.report.at))return false;
+  }
   return r.usedAt===undefined||r.choice==='station'&&Number.isSafeInteger(r.usedAt)&&r.usedAt<s.time&&dayAt(r.usedAt)>dayAt(r.installedAt);
  });
 }
 export function applyRegion(s:Adventure,action:RegionAction){
+ if(action.type==='region-report')return applyRegionReport(s,action);
  if(action.type==='region-improve'||action.type==='region-use-work')return applyRegionWork(s,action);
  if(action.type==='region-enter'){
   if(!REGION_IDS.includes(action.kind)||!canDepartRegion(s,action.kind))return false;

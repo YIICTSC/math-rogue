@@ -34,7 +34,8 @@ import {CivicRoadPanel} from './CivicRoadPanel';
 import CivicServicePanel from './CivicServicePanel';
 import {currentCivicRelief} from './publicWorks';
 import {marketPublicSaving,marketReliefSaving,marketRegionSaving} from './life';
-import {regionWorkMarketPlans} from './expeditionRegions';
+import {regionWorkMarketPlans,regionWorkReportTargets,regionWorkReportCanSend,regionWorkReportLines,localRegionWork,REGION_WORK_COPY,REGION_DEFS} from './expeditionRegions';
+import {frontierResidentVoice} from './residentVoice';
 import CommunityCoopPanel from './CommunityCoopPanel';
 import {RegionDeparture,RegionDepartureButton} from './RegionExpedition';
 import {trailScenery} from './trailScenery';
@@ -2458,6 +2459,20 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                 <small>{t(COMPANION_ROLES[subject.role].copy)}</small>
               </button>
             </div>
+            {(['glacier','sporegrove'] as const).map(kind=>{
+              const work=localRegionWork(s,kind);
+              if(!work||work.certifiedAt===undefined||!regionWorkReportTargets(kind,work).some(r=>r.id===subject.id))return null;
+              const recipient=regionWorkReportTargets(kind,work).find(r=>r.id===work.report?.residentId);
+              return <section key={kind} className="sa-memory" data-region-report-panel={kind}>
+                <h3>{t(['探検報告','Expedition report','たんけん ほうこく'])} · {t(REGION_DEFS[kind].name)}</h3>
+                <p>{t(REGION_WORK_COPY[kind][work.choice].title)}</p>
+                {recipient?<p data-region-report-done>{t(['報告先','Reported to','ほうこくさき'])} {t(recipient.name)} · {t(['日','Day','にち'])} {dayAt(work.report!.at)}</p>:
+                  <><p>{t(subject.role==='reader'?['記録係に調査の成果を伝える。','Share your findings with the local recorder.','きろくがかりに しらべた せいかを つたえる。']:['現場担当に整備の使い方を伝える。','Share how the work helps with the local specialist.','げんばの たんとうに せいびの つかいかたを つたえる。'])}</p>
+                  <button type="button" data-region-report={kind} disabled={!regionWorkReportCanSend(s,kind,subject.id)} onClick={()=>npcConversation.startCustom(subject,'expedition-report',frontierResidentVoice(subject),regionWorkReportLines(kind,work,subject),()=>send({type:'region-report',kind,residentId:subject.id,revision:s.revision}))}>
+                    {t(['成果を報告する','Report findings','せいかを ほうこくする'])} · 1h
+                  </button><small>{t(['報告は整備ごとに一度。金品や親しさの追加報酬はありません。','One report per work. No extra money, supplies or trust.','ほうこくは せいびごとに 1かい。おかねや しなもの、したしさの ついかは ないよ。'])}</small></>}
+              </section>;
+            })}
             {npcConversation.panel}
             <section className="sa-memory" data-resident-wish>
               <h3>{t(['ささやかな願い','A little wish','ささやかな ねがい'])} · {t(wish.title)}</h3>

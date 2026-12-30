@@ -6,6 +6,7 @@ import {TutorialClearing} from './TutorialClearing';
 import {tutorialActive} from './clearingTutorialModel';
 import { JournalLog, useJournalNotifications } from './JournalLog';
 import {RegionExpeditionView} from './RegionExpedition';
+import {REGION_DEFS,REGION_WORK_COPY,regionWorkReportTargets} from './expeditionRegions';
 import type {LifeDestination} from './townDaybook';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -383,7 +384,7 @@ export function GearPanel({ s, send, t }: { s: Adventure; send: Send; t: Local }
   );
 }
 
-function TravelJournal({ s, send, t, notifications }: { s: Adventure; send: Send; t: Local; notifications: ReturnType<typeof useJournalNotifications> }) {
+function TravelJournal({ s, send, t, notifications, showReportResident, showReportMap }: { s: Adventure; send: Send; t: Local; notifications: ReturnType<typeof useJournalNotifications>;showReportResident:(id:string)=>void;showReportMap:(address:Address)=>void }) {
   const [draft, setDraft] = useState('');
   const metrics: Array<[Text, number]> = [
     [['世界', 'Realms'], Object.keys(s.gates).length],
@@ -480,10 +481,28 @@ function TravelJournal({ s, send, t, notifications }: { s: Adventure; send: Send
           </dl>
         </section>
       </div>
+      <div className="sa-stack">
+      {s.regionWorks&&Object.keys(s.regionWorks).length>0&&<section className="sa-panel" data-region-report-journal>
+        <h2>{t(['探検整備の記録','Expedition work records','たんけん せいびの きろく'])}</h2>
+        {(['glacier','sporegrove'] as const).map(kind=>{
+          const work=s.regionWorks?.[kind];if(!work)return null;
+          const targets=regionWorkReportTargets(kind,work),recipient=targets.find(r=>r.id===work.report?.residentId);
+          return <article key={kind} className="sa-memory" data-region-report-record={kind} data-region-report-status={recipient?'reported':work.certifiedAt!==undefined?'ready':'pending'}>
+            <h3>{t(REGION_DEFS[kind].name)} · {t(REGION_WORK_COPY[kind][work.choice].title)}</h3>
+            <p>{t(materialTownAt(work.place).name)} · {t(['設置日','Installed day','せっちび'])} {Math.floor(work.installedAt/24)+1}</p>
+            {recipient?<><p>{t(['報告先','Reported to','ほうこくさき'])} {t(recipient.name)} · {t(['日','Day','にち'])} {Math.floor(work.report!.at/24)+1}</p>
+              <small>{t(recipient.role==='reader'?['次の探検では未調査の地形や資源へ。','Next: unsurveyed terrain and resources.','つぎは まだ しらべていない ちけいや しげんへ。']:['次の探検では整備を帰還や補給の計画に活用しよう。','Next: use your work to plan a safe return or resupply.','つぎは せいびを かえりみちや ほきゅうの けいかくに いかそう。'])}</small></>:
+            work.certifiedAt!==undefined?<><p>{t(['確認済み。元の町の住民へ報告しよう。','Verified. Report in the original town.','かくにんずみ。もとの まちの じゅうみんに ほうこくしよう。'])}</p>
+              {addressKey(work.place)===addressKey(s.location)?<div className="sa-action-list">{targets.map(r=><button key={r.id} type="button" data-region-report-guide={r.id} onClick={()=>showReportResident(r.id)}>{t(r.name)} · {t(r.role==='reader'?['記録係','Recorder','きろくがかり']:['現場担当','Field specialist','げんば たんとう'])}</button>)}</div>:<button type="button" data-region-report-origin onClick={()=>showReportMap(work.place)}>{t(['元の町を地図で見る','Find the original town on map','もとの まちを ちずで みる'])}</button>}</>:
+            <p>{t(['翌日以降に整備を実際に使い、元の町へ帰還しよう。','Use the work on a later expedition and return to the original town.','あすから せいびを つかい、もとの まちへ かえろう。'])}</p>}
+          </article>;
+        })}
+      </section>}
       <section className="sa-panel">
         <h2>{t(['最近のできごと', 'Recent events'])}</h2>
         <JournalLog {...notifications} t={t} />
       </section>
+      </div>
     </div>
   );
 }
@@ -649,6 +668,7 @@ export default function AdventurePlay(props: PlayProps) {
     if(arrived&&!battleCue?.ending&&s.fallenAt===null&&!surfaceTripHere(s)&&!landmarkTrailHere(s)&&!ecologyTrailHere(s)&&!travelerTrailHere(s)&&!shelterTrailHere(s)&&!riverTrailHere(s))arriveAtTown(pendingTownArrival??0);
   },[s.regionExpedition,s.delve,s.fallenAt,battleCue?.ending,pendingTownArrival]);
   const [peopleDistricts,setPeopleDistricts]=useState(false);
+  const [reportGuide,setReportGuide]=useState<string>();
   const [lifeDestination,setLifeDestination]=useState<LifeDestination>();
   const [mapDestination,setMapDestination]=useState<Address>();
   const [journalView, setJournalView] = useState<JournalView>('journal');
@@ -689,6 +709,7 @@ export default function AdventurePlay(props: PlayProps) {
   const openDeclaration = () => setDeclare(true);
   const showMap = () => {setMapDestination(undefined);setTab('map');};
   const showGuideMap=(address:Address)=>{rememberTrail(null);setMapDestination(address);setTab('map');};
+  const showReportResident=(id:string)=>{rememberTrail(null);setReportGuide(id);setPeopleDistricts(false);setTab('people');};
   const showLife=(destination?:LifeDestination)=>{rememberTrail(null);setLifeDestination(destination);setTab('life');};
   const showRoutes = () => {
     setJournalView('routes');
@@ -707,7 +728,7 @@ export default function AdventurePlay(props: PlayProps) {
           {(Object.keys(NAV) as Tab[]).map((id) => {
             const { name, icon: Icon } = NAV[id];
             return (
-              <button type="button" aria-pressed={tab === id} key={id} disabled={s.outpostVisit?.room!==undefined&&id!=='map'} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else if(id==='town'&&pendingTownArrival!==null)arriveAtTown(pendingTownArrival);else {if(id==='people'){rememberTrail(null);setPeopleDistricts(false);}if(id==='town')rememberTrail(null);setTab(id);}}}>
+              <button type="button" aria-pressed={tab === id} key={id} disabled={s.outpostVisit?.room!==undefined&&id!=='map'} onClick={() => {if(id==='life')showLife();else if(id==='map')showMap();else if(id==='town'&&pendingTownArrival!==null)arriveAtTown(pendingTownArrival);else {if(id==='people'){rememberTrail(null);setReportGuide(undefined);setPeopleDistricts(false);}if(id==='town')rememberTrail(null);setTab(id);}}}>
                 <Icon size={19} />
                 <span>{t(name)}</span>
               </button>
@@ -762,7 +783,7 @@ export default function AdventurePlay(props: PlayProps) {
             showMap={showMap}
             showRoutes={showRoutes}
             showField={showField}
-            showResidents={()=>{setPeopleDistricts(true);setTab('people');}}
+            showResidents={()=>{setReportGuide(undefined);setPeopleDistricts(true);setTab('people');}}
             lesson={startCityLesson}
             furnitureLesson={{mode,modes:modePool,assignment:assignment??undefined}}
           />
@@ -771,7 +792,7 @@ export default function AdventurePlay(props: PlayProps) {
         ) : tab === 'life' ? (
           <LifePanel state={s} t={t} send={send} lesson={() => setLesson(true)} destination={lifeDestination} />
         ) : tab === 'people' ? (
-          <PeoplePanel state={s} t={t} send={send} key={addressKey(s.location)} startGuide startDistricts={peopleDistricts} showLife={showLife} showMap={showGuideMap}/>
+          <PeoplePanel state={s} t={t} send={send} key={addressKey(s.location)+'/'+(reportGuide??'default')} startGuide={!reportGuide} initialResidentId={reportGuide} startDistricts={peopleDistricts} showLife={showLife} showMap={showGuideMap}/>
         ) : tab === 'gear' ? (
           <GearPanel s={s} t={t} send={send} />
         ) : (
@@ -807,7 +828,7 @@ export default function AdventurePlay(props: PlayProps) {
               ) : journalView === 'frontier' ? (
                 <FrontierPanel s={s} t={t} send={send} view={fieldView} changeView={setFieldView} />
               ) : (
-                <TravelJournal s={s} t={t} send={send} notifications={notifications} />
+                <TravelJournal s={s} t={t} send={send} notifications={notifications} showReportResident={showReportResident} showReportMap={showGuideMap} />
               )}
             </div>
           </div>

@@ -19,8 +19,8 @@ import {GOOD_IDS} from './src/mini-games/school-trpg/adventure/content';
 import {adventureTransition as play} from './src/mini-games/school-trpg/adventure/engine';
 import {startAdventure,defaultCharacter} from './src/mini-games/school-trpg/adventure/state';
 import {saveAdventure,loadAdventures} from './src/mini-games/school-trpg/adventure/save';
-import {ACADEMY_WORLD,addressKey,townAt,dayAt,residentsAt} from './src/mini-games/school-trpg/adventure/world';
-import {regionEntry,regionSide,regionCell,regionAdjacency,activeRegionWork,regionWorkCanBuild,regionWorkCanUse,regionWorkCost,validRegionState} from './src/mini-games/school-trpg/adventure/expeditionRegions';
+import {ACADEMY_WORLD,addressKey,townAt,dayAt,residentsAt,residentPresent} from './src/mini-games/school-trpg/adventure/world';
+import {regionEntry,regionSide,regionCell,regionAdjacency,activeRegionWork,regionWorkCanBuild,regionWorkCanUse,regionWorkCost,validRegionState,regionWorkReportTargets,regionWorkReportCanSend,regionWorkReportLines} from './src/mini-games/school-trpg/adventure/expeditionRegions';
 const check=(value,why)=>{if(!value)throw Error(why)};
 const apply=(s,a)=>{const next=play(s,a);check(next!==s,'rejected '+JSON.stringify(a));return next};
 function location(biome,exclude){
@@ -54,7 +54,7 @@ function tomorrow(s,day){
  check(dayAt(s.time)>day,'later day');const food=play(s,{type:'inn-meal'});return food===s?s:food;
 }
 window.model=()=>{
- let accepted=0,rejected=0,rounds=0;
+ let accepted=0,rejected=0,rounds=0,reports=0;
  const refuse=(s,a)=>{check(play(s,a)===s,'must reject '+JSON.stringify(a));rejected++};
  for(const [kind,biomes] of [['glacier',['alpine','sky']],['sporegrove',['grove','academy']]])for(const biome of biomes)for(const choice of ['route','station'])for(const [calling,ally,method] of [
   [choice==='route'?'scout':'artisan',undefined,'expert'],
@@ -73,7 +73,9 @@ window.model=()=>{
   const before=s,next=apply(s,a);accepted++;check(next.time===before.time+2&&next.gold===before.gold,'time and money');
   for(const key of Object.keys(before.goods))check(next.goods[key]===before.goods[key]-(cost[key]??0),'specific material debit '+key);
   s=next;refuse(s,{...a,revision:s.revision});check(!activeRegionWork(s),'not on first trip');
-  const r=s.regionWorks[kind];check(r.cell===cell&&r.installedAt===before.time&&validRegionState(s),'valid work record');
+  const r=s.regionWorks[kind];
+  for(const resident of regionWorkReportTargets(kind,r))refuse(s,{type:'region-report',kind,residentId:resident.id,revision:s.revision});
+  check(r.cell===cell&&r.installedAt===before.time&&validRegionState(s),'valid work record');
   for(const mutation of [r=>r.cell=0,r=>r.choice='unknown',r=>r.usedAt=r.installedAt,r=>r.installedAt=s.time,r=>r.method='wrong',r=>r.place={...r.place,x:999}]){
    const bad=structuredClone(s);mutation(bad.regionWorks[kind]);check(!validRegionState(bad),'reject invalid work');rejected++;
   }
@@ -113,6 +115,35 @@ window.model=()=>{
    check(marketPrice(returned,g,false)===marketPrice(base,g,false)-Number(g===good),'only named item');
    check(marketPrice(returned,g,false)>marketPrice(returned,g,true),'no arbitrage');
   }
+  // Both real recipients are independently selectable; check all precondition
+  // guards, and that no extra trust, experience, goods or pricing is granted.
+  const targets=regionWorkReportTargets(kind,record);check(targets.length===2,'two real report recipients');
+  for(const resident of targets){
+   let pending=returned;
+   const act=(q,id=resident.id)=>({type:'region-report',kind,residentId:id,revision:q.revision});
+   if(!residentPresent(resident,pending.time)){
+    refuse(pending,act(pending));pending=apply(pending,{type:'rest',rest:'bench',hours:8});
+   }
+   if(!residentPresent(resident,pending.time))pending=tomorrow(pending,dayAt(pending.time));
+   if(!residentPresent(resident,pending.time))pending=apply(pending,{type:'rest',rest:'bench',hours:8});
+   check(regionWorkReportCanSend(pending,kind,resident.id),'available actual recipient');
+   const unconfirmed=structuredClone(pending);delete unconfirmed.regionWorks[kind].certifiedAt;refuse(unconfirmed,act(unconfirmed));
+   const wrongTown=structuredClone(pending);wrongTown.location=origin;wrongTown.knownTowns[addressKey(origin)]={...origin};refuse(wrongTown,act(wrongTown));
+   refuse(pending,act(pending,residentsAt(pending.location).find(r=>r.role==='host').id));
+   refuse(pending,{...act(pending),revision:pending.revision-1});
+   const absent=structuredClone(pending);absent.time=Math.floor(absent.time/24)*24+4;if(absent.time<=pending.regionWorks[kind].certifiedAt)absent.time+=24;refuse(absent,act(absent));
+   const trip=apply(pending,{type:'region-enter',kind});refuse(trip,act(trip));
+   const reported=apply(pending,act(pending));reports++;
+   check(reported.regionWorks[kind].report.at===pending.time&&reported.regionWorks[kind].report.residentId===resident.id&&reported.time===pending.time+1&&validRegionState(reported),'valid one-hour report');
+   for(const k of ['gold','goods','xp','inspiration','friends','counters','defeats','followers'])check(JSON.stringify(reported[k])===JSON.stringify(pending[k]),'no extra reward '+k);
+   check(marketRegionSaving(reported,good)===marketRegionSaving(pending,good),'market unchanged');
+   for(const g of GOOD_IDS)for(const sell of [false,true])check(marketPrice(reported,g,sell)===marketPrice(pending,g,sell),'all market quotes unchanged '+g);
+   check(JSON.stringify(regionWorkReportLines(kind,record,resident))!==JSON.stringify(regionWorkReportLines(kind,record,targets.find(r=>r.id!==resident.id))),'recipient-specific next advice');
+   for(const other of targets)refuse(reported,act(reported,other.id));
+   for(const change of [r=>r.at=record.certifiedAt,r=>r.at=reported.time,r=>r.residentId='bogus',r=>r.extra=1]){
+    const malformed=structuredClone(reported);change(malformed.regionWorks[kind].report);check(!validRegionState(malformed),'invalid report receipt');rejected++;
+   }
+  }
   const bought=apply(returned,{type:'trade',good,sell:false});
   check(bought.goods[good]===returned.goods[good]+1&&bought.gold===returned.gold-marketPrice(returned,good,false),'actual purchase');
   const foreign=structuredClone(returned);foreign.location=origin;check(marketRegionSaving(foreign,good)===0,'foreign town excluded');
@@ -120,10 +151,11 @@ window.model=()=>{
   const again=apply(returned,{type:'region-enter',kind});const back=returnTown(again);check(back.regionWorks[kind].certifiedAt===record.certifiedAt,'no recertification');
   rounds++;
  }
- return {rounds,accepted,rejected};
+ return {rounds,accepted,rejected,reports};
 };
 window.seed=(kind,calling,ally)=>{const s=make(kind==='glacier'?'alpine':'grove',calling,ally);check(saveAdventure(s,null)==='saved','prepared save');return s};
 window.read=()=>loadAdventures()[0];
+window.targets=kind=>{const s=loadAdventures()[0];return regionWorkReportTargets(kind,s.regionWorks[kind]).map(r=>({id:r.id,role:r.role,name:r.name,present:residentPresent(r,s.time),lines:regionWorkReportLines(kind,s.regionWorks[kind],r)}))};
 window.market=(good)=>{const s=loadAdventures()[0];return {buy:marketPrice(s,good,false),sell:marketPrice(s,good,true),saving:marketRegionSaving(s,good)}};
 window.path=to=>{const s=loadAdventures()[0];return trail(s.regionExpedition.kind,s.regionExpedition.cell,to)};
 const locale=new URLSearchParams(window.location.search).get('lang');
@@ -160,7 +192,7 @@ try{
   const errors=[];let p;
   const open=async()=>{p=await context.newPage();p.setDefaultTimeout(40000);p.on('pageerror',e=>errors.push(e.message));await p.goto(url+'?lang='+locale,{waitUntil:'domcontentloaded'});};
   await open();await p.locator('.sa-frontier-title').waitFor();
-  if(width===1200||process.env.WIDTH){const result=await p.evaluate(()=>window.model());assert.equal(result.rounds,24);console.log('PASS region work model',JSON.stringify(result));}
+  if(width===1200||process.env.WIDTH){const result=await p.evaluate(()=>window.model());assert.equal(result.rounds,24);assert.equal(result.reports,48);console.log('PASS region work model',JSON.stringify(result));}
   const seed=await p.evaluate(([k,c,a])=>window.seed(k,c,a),[kind,calling,ally]);const read=()=>p.evaluate(()=>window.read());
   const tap=async target=>{const b=typeof target==='string'?p.locator(target):target;await b.scrollIntoViewIfNeeded();assert(await b.isEnabled(),'enabled '+String(target));if(width<1200)await b.tap();else await b.click()};
   const title=()=>p.locator('.sa-status > button').first();
@@ -183,7 +215,8 @@ try{
   const cost=choice==='route'?{thread:1,...(method==='kit'?{fieldKit:1}:{})}:{timber:2,[kind==='glacier'?'thread':'herb']:method==='expert'?1:2};
   for(const good of Object.keys(before.goods))assert.equal(built.goods[good],before.goods[good]-(cost[good]??0));
   await close();assert.equal(await p.locator('[data-region-work-marker]').getAttribute('data-region-work-active'),'false');await restore(built);
-  await returnTown();const installedDay=Math.floor(built.regionWorks[kind].installedAt/24)+1;
+  await returnTown();await tap(p.locator('.sa-nav button').nth(5));await p.locator('[data-region-report-record="'+kind+'"][data-region-report-status="pending"]').waitFor();
+  const installedDay=Math.floor(built.regionWorks[kind].installedAt/24)+1;
   // Genuine town bed/food/wait operations; the test never rewrites the clock,
   // the built project, the resources or the active expedition.
   await tap(p.locator('.sa-nav button').nth(2));const labels={JAPANESE:['食事','住まい'],ENGLISH:['Meals','Home'],HIRAGANA:['しょくじ','すまい']}[locale];
@@ -221,9 +254,25 @@ try{
   await marketRow.scrollIntoViewIfNeeded();await shot('market');
   const preBuy=await read();await tap(marketRow.locator('button').first());const bought=await read();
   assert.equal(bought.gold,preBuy.gold-quote.buy);assert.equal(bought.goods[good],preBuy.goods[good]+1);
-  await restore(bought);
-  assert.deepEqual(errors,[]);
-  console.log('PASS real Frontier region work and local market',width,height,locale,kind,choice,method,'cell',cell,'time',seed.time,final.time,'revision',seed.revision,final.revision);
+  await restore(bought);await tap(p.locator('.sa-nav button').nth(5));
+  let journal=p.locator('[data-region-report-record="'+kind+'"]');
+  assert.equal(await journal.getAttribute('data-region-report-status'),'ready');await journal.scrollIntoViewIfNeeded();await shot('report-ready');
+  const targets=await p.evaluate(k=>window.targets(k),kind),target=targets.find(r=>r.role===(width===390||width===568?'reader':choice==='route'?'keeper':'smith'));
+  assert(target?.present,'prepared report resident awake '+JSON.stringify(target));
+  await tap(journal.locator('[data-region-report-guide='+await p.evaluate(id=>CSS.escape(id),target.id)+']'));
+  const picker=p.locator('.sa-resident-picker select');await picker.waitFor();assert.equal(await picker.inputValue(),target.id);
+  const report=p.locator('[data-region-report="'+kind+'"]');await report.waitFor();assert(await report.isEnabled());
+  const prior=await read();await tap(report);const post=await read();
+  assert.equal(post.time,prior.time+1);assert.deepEqual(post.regionWorks[kind].report,{at:prior.time,residentId:target.id});
+  for(const k of ['gold','goods','xp','inspiration','friends','counters','defeats','followers'])assert.deepEqual(post[k],prior[k],'no extra reward '+k);
+  const scene=p.locator('[data-frontier-npc-event="expedition-report"]');await scene.waitFor();assert.equal(await scene.getAttribute('data-frontier-npc-conversation'),target.id);
+  const langIndex={JAPANESE:0,ENGLISH:1,HIRAGANA:2}[locale];
+  for(let i=0;i<3;i++){assert.equal(await scene.locator('p').innerText(),target.lines[i][langIndex]);if(i===2){await scene.scrollIntoViewIfNeeded();await shot('report-conversation');}await tap(scene.locator('[data-frontier-npc-next]'));}
+  assert.equal(await report.count(),0);await picker.selectOption(targets.find(r=>r.id!==target.id).id);assert.equal(await report.count(),0);
+  await restore(post);await tap(p.locator('.sa-nav button').nth(5));journal=p.locator('[data-region-report-record="'+kind+'"]');
+  assert.equal(await journal.getAttribute('data-region-report-status'),'reported');assert((await journal.innerText()).includes(target.name[langIndex]??target.name[0]));await journal.scrollIntoViewIfNeeded();await shot('report-journal');
+  assert.deepEqual(await read(),post);assert.deepEqual(errors,[]);
+  console.log('PASS real Frontier region work, local market and resident report',width,height,locale,kind,choice,method,'cell',cell,'time',seed.time,post.time,'revision',seed.revision,post.revision,'recipient',target.role,'at',post.regionWorks[kind].report.at);
   await context.close();
  }
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
