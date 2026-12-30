@@ -1,3 +1,4 @@
+import {FRONTIER_FURNITURE_GAMES} from './frontierFurnitureGames';
 import {CITY_HOME_ID,cityDwelling,cityHomeBuilt,cityLandPrice} from './cityProperty';
 import React,{useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
@@ -27,9 +28,9 @@ const CityStaticGround=React.memo(CityGround,(a,b)=>a.prefix===b.prefix&&a.map==
 const CityStaticProp=React.memo(CityProp);
 
 
-export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,arrival,road,back,backLabel,initialDestination}:{
+export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,arrival,road,back,backLabel,initialDestination,hobby}:{
  s:Adventure;t:Local;groups:ReturnType<typeof townDistricts>;visit:(id:string)=>void;
- shop:(id:CityVenue)=>void;home:()=>void;exit:()=>void;pos:Point;setPos:(p:Point)=>void;face:QuarterHeroFacing;turn:(p:QuarterHeroFacing)=>void;arrival?:boolean;road?:()=>void;back?:()=>void;backLabel?:string;initialDestination?:string;
+ shop:(id:CityVenue)=>void;home:()=>void;exit:()=>void;pos:Point;setPos:(p:Point)=>void;face:QuarterHeroFacing;turn:(p:QuarterHeroFacing)=>void;arrival?:boolean;road?:()=>void;back?:()=>void;backLabel?:string;initialDestination?:string;hobby?:()=>void;
 }){
  const [overview,zoom]=useState(false),[destination,pick]=useState(initialDestination??'');
  const mapRef=useRef<SVGSVGElement>(null),guideRef=useRef<HTMLDivElement>(null),controlsRef=useRef<HTMLDivElement>(null);
@@ -78,7 +79,7 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
  const destinations=[...sites,...gates];
  // A map annotation is a short proper place name. Wayfinding is a different
  // surface: it also names the actual local service without crowding the map.
- const guideService=(a:typeof destinations[number])=>'service' in a?a.service:undefined;
+ const guideService=(a:typeof destinations[number])=>a.id==='square'&&hobby?t(FRONTIER_FURNITURE_GAMES[map.biome].name):'service' in a?a.service:undefined;
  const guideTitle=(a:typeof destinations[number])=>a.title+(guideService(a)?' · '+guideService(a):'');
  const goal=destinations.find(a=>a.id===destination);
  const route=goal?cityRoute(map,pos,goal.door):[];
@@ -94,6 +95,8 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
   tiles.push({p,u,v,kind:outer?x===0||y===0?'road' as const:'garden' as const:tile(p),outer});
  }
  tiles.sort((a,b)=>a.v-b.v);
+ const recreation=FRONTIER_FURNITURE_GAMES[map.biome],nearHobby=cityDistance(pos,{x:0,y:0})<=1;
+ const hobbyClick=()=>{if(nearHobby)hobby?.();else pick('square')};
  const campaign=t(['市街を歩く','Walk the city','まちを あるく']);
  const view=overview?'-900 -554 1800 1080':[gx(pos)-342,gy(pos)-225+safeShift,684,420].join(' ');
  function can(d:number){return passable(atOffset(pos,d))}
@@ -136,6 +139,11 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
       {decoration&&<CityStaticProp id={decoration.id} size={decoration.size} offsetX={decoration.x} offsetY={decoration.y}/>}
       {actor?.group?.people.filter(person=>person.available&&roster.some(p=>p.resident.id===person.resident.id&&p.place===actor.id&&!isCityVenue(actor.id))).map((npc,i)=><g key={npc.resident.id} transform={`translate(${i%2?20:-20} ${Math.floor(i/2)*12-4})`} data-city-resident={npc.resident.id}><QuarterResidentSvg role={npc.resident.role} residentId={npc.resident.id} direction={1} carrier={49}/></g>)}
       {gates.filter(g=>pointKey(g.point)===pointKey(p)).map(g=><g key={g.id} data-city-gate={g.direction} pointerEvents="none"><path d="M-28 4V-64H28V4" fill="none" stroke="#4b3a2e" strokeWidth={12}/><path d="M-28 4V-64H28V4" fill="none" stroke="#c2a374" strokeWidth={7}/><path d="M-35 -64H35" stroke="#765546" strokeWidth={8}/></g>)}
+      {hobby&&p.x===0&&p.y===0&&<g data-city-furniture-marker="" transform="translate(-34 -34)" role="button" tabIndex={0} aria-label={t(recreation.name)} onClick={hobbyClick} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hobbyClick()}}} style={{cursor:'pointer'}}>
+       <path d="M0 28V-8" stroke="#715039" strokeWidth={6}/><rect x={-30} y={-38} width={60} height={34} rx={5} fill="#314c4f" stroke="#f6d8a5" strokeWidth={2}/>
+       {recreation.games.map((game,i)=><image key={game} href={assetUrl('sprites/rpg/furniture/'+game+'.webp')} x={-28+i*28} y={-36} width={28} height={28}/>)}
+       <circle r={4} cy={-8} fill="#e8db9c"/>
+      </g>}
       {player&&<g><ellipse rx={18} ry={8} fill="#fff1a9" stroke="#29443a" strokeWidth={2}/><svg x={-35} y={-65} width={70} height={70} viewBox={quarterHeroFrame(face)} data-city-hero-face={face} overflow="hidden"><image width={2} height={2} href={assetUrl(base+s.character.portrait+'.webp')}/></svg></g>}
      </g>
     })}
@@ -149,6 +157,7 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
     {goal&&<small data-city-route={route.length-1}>{route.length===1&&(near&&goal.id===nearest.id||gate?.id===goal.id)?t(['到着','Arrived','とうちゃく']):<>{goal.title} · {Math.max(0,route.length-1)} {t(['歩','steps','ほ'])}</>}</small>}
     <div className="sa-city-near"><strong>{gate?gate.title:nearest.title}</strong>
     {gate?<small data-city-arrival-hint="" title={t(['町の入口です。十字キーで街を歩きましょう。','Town entrance. Walk into town using the direction pad.','まちの いりぐち。じゅうじキーで あるこう。'])}>{t(['十字キーで入町','Use arrows to enter','じゅうじキーで あるく'])}</small>:near?<div className="sa-inline" style={{flexWrap:'wrap'}}>
+     {hobby&&nearHobby&&<button type="button" data-city-furniture-enter="" className="sa-primary" onClick={hobbyClick}>🎲 {t(recreation.name)}</button>}
      {nearest.id===CITY_HOME_ID?<button type="button" data-city-land-enter="" className="sa-primary" onClick={home}>{t(owned?['自宅を建築・編集','Build / edit home','いえを つくる']:['土地の利権を見る','View land rights','とちの りけんを みる'])}{!owned&&' · '+cityLandPrice(s)+' G'}</button>:schedule&&isCityVenue(nearest.id)?<>
        {nearest.service&&<small data-city-service-name>{nearest.service}</small>}<small data-city-hours={schedule.open?'open':'closed'}>{cityVenueHours(s,nearest.id,t)} · {schedule.staff.length+schedule.patrons.length} {t(['人','people','にん'])}</small>
        <button type="button" data-city-enter="" data-city-venue={nearest.id} disabled={!schedule.open} className="sa-primary" onClick={()=>{if(isCityVenue(nearest.id)&&cityVenueState(s,nearest.id).open)shop(nearest.id)}}>{t(['入る','Enter','はいる'])}</button>

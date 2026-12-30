@@ -1,0 +1,6 @@
+.sa-furniture-game-room{position:fixed;inset:0;z-index:3090;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#152e35;color:#fff1ce;outline:0;font-family:system-ui,sans-serif}
+.sa-furniture-game-room>header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1050px;margin:0 auto 16px}
+.sa-furniture-game-room>header h2{font-size:clamp(1.08rem,4vw,1.6rem);margin:0}
+.sa-furniture-game-room>header p{font-size:.85rem;margin:5px 0}
+.sa-furniture-game-room>header>button{background:#2c5156;border:1px solid #c1ceaf;color:#fff1ce;padding:10px 14px;border-radius:9px;min-height:44px;flex:0 0 auto;cursor:pointer}
+.sa-furniture-game-room .gc-hobby{margin:0 auto;max-width:1050px}

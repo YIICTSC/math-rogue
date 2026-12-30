@@ -764,6 +764,7 @@ export default function AdventurePlay(props: PlayProps) {
             showField={showField}
             showResidents={()=>{setPeopleDistricts(true);setTab('people');}}
             lesson={startCityLesson}
+            furnitureLesson={{mode,modes:modePool,assignment:assignment??undefined}}
           />
         ) : tab === 'map' ? (
           <WorldMap state={s} t={t} send={send} destination={mapDestination} onTownArrival={arriveAtTown} pendingTownArrival={pendingTownArrival} markPendingTownArrival={setPendingTownArrival} resumeTrail={trailSession.current} rememberTrail={rememberTrail} lesson={startCityLesson}/>

@@ -1,0 +1,50 @@
+name: Frontier local furniture games
+on:
+  pull_request:
+    paths:
+      - 'src/mini-games/school-trpg/adventure/FrontierFurnitureGames.tsx'
+      - 'src/mini-games/school-trpg/adventure/frontierFurnitureGames.*'
+      - 'src/mini-games/school-trpg/adventure/CityField.tsx'
+      - 'src/mini-games/school-trpg/adventure/Town.tsx'
+      - 'src/mini-games/school-trpg/adventure/Play.tsx'
+      - 'src/mini-games/gakuro-craft/**'
+      - 'scripts/test-frontier-furniture-games.mjs'
+      - '.github/workflows/frontier-furniture-games.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/mini-games/school-trpg/adventure/FrontierFurnitureGames.tsx'
+      - 'src/mini-games/school-trpg/adventure/frontierFurnitureGames.*'
+      - 'scripts/test-frontier-furniture-games.mjs'
+      - '.github/workflows/frontier-furniture-games.yml'
+permissions:
+  contents: read
+concurrency:
+  group: frontier-furniture-games-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  town-games:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Play the twelve original furniture games from Frontier regions
+        run: node scripts/test-frontier-furniture-games.mjs
+        env:
+          QA_OUTPUT: frontier-furniture-proof
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: frontier-furniture-gameplay
+          path: frontier-furniture-proof
+          if-no-files-found: ignore
