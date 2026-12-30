@@ -46,6 +46,7 @@ import {HomeLodgingPanel} from './HomeLodgingPanel';
 import {residentWish,wishReady,wishHasGoods} from './residentWishes';
 import {ResidentProjectPanel} from './ResidentProjectPanel';
 import { ALL_MOMENTS, MOMENTS, MOMENT_NAMES, momentBit, residentDialogue, residentMoment } from './residentJournal';
+import {useResidentConversation} from './ResidentConversation';
 import {TrailLandscape} from './TrailLandscape';
 import {subregionSite} from './subregions';
 import {TrailNavigator,TrailRouteLine} from './TrailNavigator';
@@ -2311,6 +2312,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
   },[panel,picked,route]);
   const [showStats, setShowStats] = useState(false);
   const subject = people.find((person) => person.id === (interiorResident??picked)) ?? people[0];
+  const npcConversation=useResidentConversation(panel==='residents'?subject.id:undefined,t);
   const friend = s.friends[subject.id];
   const role = RESIDENT_ROLES[subject.role];
   const trust = friend?.trust ?? 0;
@@ -2406,14 +2408,14 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                 data-resident-talk
                 type="button"
                 disabled={!present || friend?.visitedDay === day}
-                onClick={() => send({ type: 'social', id: subject.id, verb: 'talk' })}
+                onClick={() => npcConversation.start(s,subject,'talk',()=>send({ type: 'social', id: subject.id, verb: 'talk' }))}
               >
                 {t(['話す', 'Talk', 'はなす'])}
               </button>
               <button
                 type="button"
                 disabled={!present || friend?.offeredDay === day || !s.goods[role.gift]}
-                onClick={() => send({ type: 'social', id: subject.id, verb: 'gift' })}
+                onClick={() => npcConversation.start(s,subject,'gift',()=>send({ type: 'social', id: subject.id, verb: 'gift' }))}
               >
                 {t(['贈り物', 'Give a gift'])}
                 <small>{t(GOODS[role.gift].name)} ×1</small>
@@ -2421,7 +2423,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
               <button
                 type="button"
                 disabled={!present || friend?.offeredDay === day}
-                onClick={() => send({ type: 'social', id: subject.id, verb: 'assist' })}
+                onClick={() => npcConversation.start(s,subject,'assist',()=>send({ type: 'social', id: subject.id, verb: 'assist' }))}
               >
                 {t(['仕事を手伝う', 'Help with work'])}
               </button>
@@ -2431,7 +2433,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                 disabled={
                   !present || trust < 4 || isFollower || s.followers.length >= MAX_PARTY_SIZE - 1
                 }
-                onClick={() => send({ type: 'social', id: subject.id, verb: 'recruit' })}
+                onClick={() => npcConversation.start(s,subject,'recruit',()=>send({ type: 'social', id: subject.id, verb: 'recruit' }))}
               >
                 {isFollower
                   ? t(['旅の仲間', 'In your party'])
@@ -2439,6 +2441,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                 <small>{t(COMPANION_ROLES[subject.role].copy)}</small>
               </button>
             </div>
+            {npcConversation.panel}
             <section className="sa-memory" data-resident-wish>
               <h3>{t(['ささやかな願い','A little wish','ささやかな ねがい'])} · {t(wish.title)}</h3>
               {promise?.completedAt!==undefined ? (

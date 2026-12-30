@@ -7,6 +7,7 @@ import {dayAt} from './world';
 import {MarketGuestPanel} from './MarketGuestPanel';
 import {marketGuest} from './marketGuests';
 import {residentDialogue} from './residentJournal';
+import {useResidentConversation} from './ResidentConversation';
 import {QuarterMaterialDefs,QuarterConstructedPiece,QuarterGroundTile} from './QuarterMaterials';
 import {QuarterResidentSvg} from './quarterActors';
 import {CityProp} from './CityArchitecture';
@@ -28,6 +29,7 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutsi
  const atDesk=schedule.open&&nearby.some(a=>a.staff);
  const selectedActor=actor??nearby.find(a=>a.staff)??nearby[0];
  const canService=schedule.open&&!!selectedActor?.staff;
+ const npcConversation=useResidentConversation(schedule.open?selectedActor?.resident.id:undefined,t);
  const mapRef=useRef<SVGSVGElement>(null),padRef=useRef<HTMLDivElement>(null),hudRef=useRef<HTMLElement>(null);
  const [camera,setCamera]=useState(INTERIOR_VIEW_BOX),[railCollapsed,collapseRail]=useState(false);
  const selectedCell=selectedActor?.cell;
@@ -157,9 +159,10 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutsi
      {guestSelected?<MarketGuestPanel s={s} t={t} send={send} id={guest!.id}/>:selectedActor&&<article data-interior-dialogue="">
       <strong>{t(selectedActor.resident.name)} · {t(RESIDENT_ROLES[selectedActor.resident.role].job)} · {t(['親しさ','Trust','したしさ'])} {s.friends[selectedActor.resident.id]?.trust??0}/8</strong>
       {talk&&<blockquote>{t(talk)}</blockquote>}
-      <button type="button" data-interior-talk="" disabled={s.friends[selectedActor.resident.id]?.visitedDay===day} onClick={()=>send({type:'social',id:selectedActor.resident.id,verb:'talk'})}><MessageCircle size={16}/>{t(['話す','Talk','はなす'])}</button>
-      <button type="button" data-interior-gift="" disabled={s.friends[selectedActor.resident.id]?.offeredDay===day||!s.goods[RESIDENT_ROLES[selectedActor.resident.role].gift]} onClick={()=>send({type:'social',id:selectedActor.resident.id,verb:'gift'})}>{t(['贈り物','Give a gift','おくりもの'])} · {t(GOODS[RESIDENT_ROLES[selectedActor.resident.role].gift].name)} ×1</button>
-      {selectedActor.staff&&<button type="button" data-interior-assist="" disabled={s.friends[selectedActor.resident.id]?.offeredDay===day} onClick={()=>send({type:'social',id:selectedActor.resident.id,verb:'assist'})}>{t(['手伝う','Help with work','てつだう'])} · 3h</button>}
+      <button type="button" data-interior-talk="" disabled={s.friends[selectedActor.resident.id]?.visitedDay===day} onClick={()=>npcConversation.start(s,selectedActor.resident,'talk',()=>send({type:'social',id:selectedActor.resident.id,verb:'talk'}))}><MessageCircle size={16}/>{t(['話す','Talk','はなす'])}</button>
+      <button type="button" data-interior-gift="" disabled={s.friends[selectedActor.resident.id]?.offeredDay===day||!s.goods[RESIDENT_ROLES[selectedActor.resident.role].gift]} onClick={()=>npcConversation.start(s,selectedActor.resident,'gift',()=>send({type:'social',id:selectedActor.resident.id,verb:'gift'}))}>{t(['贈り物','Give a gift','おくりもの'])} · {t(GOODS[RESIDENT_ROLES[selectedActor.resident.role].gift].name)} ×1</button>
+      {selectedActor.staff&&<button type="button" data-interior-assist="" disabled={s.friends[selectedActor.resident.id]?.offeredDay===day} onClick={()=>npcConversation.start(s,selectedActor.resident,'assist',()=>send({type:'social',id:selectedActor.resident.id,verb:'assist'}))}>{t(['手伝う','Help with work','てつだう'])} · 3h</button>}
+      {npcConversation.panel}
       {selectedActor.staff&&selectedActor.resident.role==='reader'&&<RegionalStoryDesk key={selectedActor.resident.id} s={s} t={t} send={send} id={id} cell={position} resident={selectedActor.resident.id}/>}
       {profile&&<button type="button" data-interior-profile="" aria-expanded={showProfile} onClick={()=>viewProfile(v=>!v)}>{t(['詳しい交流','More interactions','もっと はなす'])}</button>}
       {showProfile&&profile&&<div data-interior-profile-panel>{profile(selectedActor.resident.id,meet)}</div>}

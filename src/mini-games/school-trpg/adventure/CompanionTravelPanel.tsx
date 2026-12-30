@@ -2,9 +2,10 @@ import {useState} from 'react';
 import {LANDMARKS} from './landmarks';
 import {companionDestinations,companionStartReady,companionTravelAction,companionTravelAtSite,companionTravelGoal,companionTravelStage,companionTarget,TRAVEL_MEMORY_HP,TRAVEL_TALK} from './companionTravel';
 import {QuarterResidentSvg} from './quarterActors';
+import {useResidentConversation} from './ResidentConversation';
 import type {Adventure} from './state';
 import type {Local,Send} from './ui';
-import {sameAddress,townAt,DIRECTIONS,type Address} from './world';
+import {sameAddress,townAt,DIRECTIONS,addressKey,type Address} from './world';
 
 export function CompanionTravelPanel({s,t,send,showMap}:{s:Adventure;t:Local;send:Send;showMap?:(a:Address)=>void}){
  const [chosen,setChosen]=useState<string>(''),[dir,setDir]=useState<number>(-1),r=s.companionTrip,stage=companionTravelStage(s);
@@ -13,8 +14,9 @@ export function CompanionTravelPanel({s,t,send,showMap}:{s:Adventure;t:Local;sen
  const ways=companionDestinations(s.location),way=ways.find(w=>w.direction===dir)??ways[0];
  const memories=Object.values(s.friends).filter(f=>!!f.travelMemory);
  const goal=companionTravelGoal(s),local=r&&s.friends[r.id],target=r&&companionTarget(r);
+ const npcConversation=useResidentConversation(addressKey(s.location),t);
  const begin=()=>{const a=companionTravelAction(s,'begin',picked,way?.direction);if(a)send(a);};
- const doAction=(kind:'finish'|'cancel')=>{const a=companionTravelAction(s,kind);if(a)send(a);};
+ const doAction=(kind:'finish'|'cancel')=>{const a=companionTravelAction(s,kind);if(a){if(kind==='finish'&&local)npcConversation.start(s,local.resident,'travel',()=>send(a));else send(a);}};
  return <section className="sa-memory" data-companion-trip={stage??'new'} style={{padding:8,display:'grid',gap:6}}>
   <h3 style={{margin:0}}>{t(['仲間との旅の記念','Shared travel memory','なかまとの たびの きねん'])} · {memories.length}</h3>
   <p style={{margin:0}}>{t(['親しさ4以上、思い出1以上の人間の仲間と一緒に隣町の名所へ。実際に街道を歩き、故郷へ戻ると仲間の最大HPが2増えます。','Invite a human companion with Trust 4+ and one existing memory to a nearby landmark. Travel the roads and return home to increase their max HP by 2.','したしさ4いじょう、おもいで1いじょうの ひとの なかまと となりまちへ。みちを あるき、ふるさとへ かえると なかまの さいだいHPが2ふえるよ。'])}</p>
@@ -34,6 +36,7 @@ export function CompanionTravelPanel({s,t,send,showMap}:{s:Adventure;t:Local;sen
    <button type="button" data-companion-trip-begin disabled={!picked||!way||!companionStartReady(s,picked)} onClick={begin}>{t(['旅の約束をする','Make a travel promise','たびの やくそくを する'])} · {t(['弁当','Packed meal','べんとう'])} ×1 · 1h</button>
    {!companionStartReady(s,picked)&&<small>{t(['仲間の故郷で思い出・親しさ・弁当を揃えて始めよう。','Meet the requirements in the companion’s hometown, including a packed meal.','なかまの ふるさとで おもいで・したしさ・べんとうを そろえよう。'])}</small>}
   </div>:<small>{t(['思い出を育てた人間の仲間を誘ってみよう。','Recruit a human companion and share a bond story.','ひとの なかまを さそって、おもいでを そだてよう。'])}</small>}
+  {npcConversation.panel}
   {!!memories.length&&<details data-companion-memories><summary>{t(['二人旅の記録','Travel journal','ふたりの たびの きろく'])} · {memories.length}</summary>
    {memories.map(f=>{const m=f.travelMemory!;return <div key={m.id} data-companion-memory={m.id} style={{borderBottom:'1px solid #47615a',padding:'6px 0'}}><strong>{t(f.resident.name)} · +{TRAVEL_MEMORY_HP} HP</strong><small style={{display:'block'}}>{t(townAt(m.origin).name)} → {t(townAt(companionTarget(m)).name)}</small><p style={{margin:0}}>{t(TRAVEL_TALK[f.resident.role].ending)}</p></div>})}
   </details>}
