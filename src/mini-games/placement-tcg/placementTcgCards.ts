@@ -544,6 +544,61 @@ const rulesTextFor = (effect: PlacementEffectKey, amount: number): PlacementCard
   return copy[effect];
 };
 
+// The former literary sources are stable save/deck/effect identities.
+// Only SUPPORT presentation uses a non-literary existing main-game card.
+export const PLACEMENT_TCG_SUPPORT_ART_REPLACEMENTS: Readonly<Record<string, string>> = {
+  GON_GITSUNE: 'GIRLS_PURE_HEART',
+  GON_KURU: 'EXP_ELEM_HOME_01',
+  HYOJU_RIFLE: 'BOYS_DEFENCE_SYS',
+  HASHIRE_MELOS: 'GIRLS_JEWELRY_BOX',
+  JACHI_BOGYAKU: 'WARCRY',
+  MELOS_TRUST: 'EXP_HS_LIFE_01',
+  KUMO_NO_ITO: 'GIRLS_ANGEL_HEAL',
+  GOKURAKU_HASU: 'OUT_DOG_BARK',
+  SANGETSUKI: 'EXP_HS_COUNCIL_02',
+  TORA_HO: 'GIRLS_MAGIC_CIRCLE',
+  BOKKO_CHAN: 'OUT_SECRET_BASE',
+  OI_DETEKOI: 'EXP_HS_SPORT_04',
+  KOROSHIYA: 'BOYS_TITAN_SHIELD',
+  HOSHI_PRESENT: 'OUT_DAGASHI_ALL',
+  KAGAMI_HOSHI: 'EXP_HS_SPORT_03',
+  YOSEI_HOSHI: 'GIRLS_ETERNAL_LOVE',
+  LIFE_MAINTENANCE: 'OUT_BATH_TIME',
+  SPACE_GREETING: 'BOYS_KNIGHT_GUARD',
+  KAIKETSU_ZORORI: 'GIRLS_STAR_DUST',
+  ZENITEN_DO: 'EXP_ELEM_SCHOOL_04',
+  HOSHI_NO_OJI: 'EXP_HS_SPORT_02',
+  MOMO_TIME: 'GIRLS_MACARON_HEAL',
+  TIME_THIEF: 'OUT_SAND_CASTLE',
+  NEVERENDING_STORY: 'EXP_HS_TECH_06',
+  TOTTO_CHAN: 'BOYS_SAMURAI_AURA',
+  GALAXY_EXPRESS: 'OUT_KOTATSU',
+  YODAKA_NO_HOSHI: 'EXP_HS_LIFE_07',
+  MANY_ORDERS: 'GIRLS_TIARA_SHIELD',
+  BUY_GLOVES: 'OUT_TOY_STORE',
+  GAUCHE_CELLO: 'EXP_HS_SCI_04',
+  MINE_BLAST_G: 'GIRLS_FLOWER_GARDEN',
+  RASHOMON: 'EXP_ELEM_HOME_06',
+  KUMO_NO_ITO_D: 'BOYS_CYBER_SHIELD',
+  OSAMU_NIGHT: 'BOYS_SPACE_WARP',
+  GOSHI_REVENGE: 'EXP_ELEM_PE_05',
+  KOKORO_SOSEKI: 'EXP_HS_COUNCIL_06',
+  BOTCHAN: 'GIRLS_TEA_PARTY',
+  WAGAHAI_NEKO: 'OUT_FIRE_TRUCK',
+  DOKKO_CHAN: 'EXP_HS_TECH_02',
+  KITSUNE_NO_MADO: 'GIRLS_STAR_SYMPHONY',
+  KACHIKACHI_YAMA: 'EXP_ELEM_PE_06',
+  URASHIMA_TARO: 'EXP_HS_LIFE_06',
+  MOMOTARO: 'BOYS_VOID_ARMOR',
+  KAGUYA_HIME: 'OUT_FRIEND_FOREVER',
+  HANASAKA_JIISAN: 'EXP_HS_SPORT_05',
+  KASA_JIZO: 'GIRLS_SPARKLE_DUST',
+  ISSUN_BOSHI: 'OUT_CANDY_SUGAR',
+  TSURU_ONGAESHI: 'BOYS_IRON_WALL',
+  OMUSUBI_KORORIN: 'GIRLS_BUTTERFLY',
+  NEZUMI_NO_YOMEIRI: 'EXP_ELEM_PE_04',
+};
+
 const createDefinition = (
   sourceCardId: string,
   index: number,
@@ -580,13 +635,16 @@ const createDefinition = (
       amount,
       legacyEffect: effect,
     });
+  const displaySourceId = kind === 'SUPPORT' ? PLACEMENT_TCG_SUPPORT_ART_REPLACEMENTS[sourceCardId] || sourceCardId : sourceCardId;
+  const displaySource = CARDS_LIBRARY[displaySourceId];
+  if (!displaySource) throw new Error(`Missing placement TCG display card: ${displaySourceId}`);
   const effectId = `EFFECT_${String(index + 1).padStart(3, '0')}_${kind}`;
   return {
     id: cardId,
-    sourceCardId,
+    sourceCardId: displaySourceId,
     artSourceType: blueprint ? 'CHARACTER_ART' : 'CARD_ART',
-    name: blueprint?.name || source.name,
-    textureRef: source.textureRef || 'NOTEBOOK|青|SKILL',
+    name: blueprint?.name || displaySource.name,
+    textureRef: displaySource.textureRef || 'NOTEBOOK|青|SKILL',
     kind,
     tier: cardTierFor(index),
     spCost,
