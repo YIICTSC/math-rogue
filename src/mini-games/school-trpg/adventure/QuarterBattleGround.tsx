@@ -1,10 +1,10 @@
-import React, {useState} from 'react';
+import React from 'react';
 import { assetUrl } from '../../../utils/assetPaths';
 import type { Biome } from './content';
 import {useFrontierGraphics} from './graphicsQuality';
 import type { Terrain } from './frontierContent';
 import { project, wallEdges } from './quarter';
-import {QuarterDungeonWall, QuarterMasonryDefs} from './QuarterDungeonWall';
+import {QuarterDungeonWall, QuarterMasonryDefs, dungeonWallJunctions} from './QuarterDungeonWall';
 import type { QuarterCombatFrame } from './quarterCombat';
 import { neighbor, type Floor } from './world';
 const regions={academy:0,grove:1,coast:2,alpine:3,ember:4,sky:5} satisfies Record<Biome,number>;
@@ -16,14 +16,16 @@ const regionAtlas=assetUrl('sprites/frontier-quarter/regions.webp');
 // Foreground walls remain lowered/faded during battle to preserve target access.
 export function QuarterBattleGround({frame,cells,floor,biome,terrain,actors,surface=false,blocked={}}:{frame:QuarterCombatFrame; cells:readonly number[];floor:Floor;biome:Biome;terrain:(i:number)=>Terrain;actors:ReadonlySet<number>;surface?:boolean;blocked?:Record<number,'water'|'tree'|'edge'>}) {
  const {quality}=useFrontierGraphics();
- const [masonryReady,setMasonryReady]=useState(false);
  const low=quality==='low';
  const colors={academy:"#71865e",grove:"#597843",coast:"#b4a16e",alpine:"#b7cbd1",ember:"#806557",sky:"#899b96"};
  const region=regions[biome];
- const walls=surface?[]:wallEdges(new Set(cells),floor.open).filter(({x,y})=>x+30>=frame.left&&x-30<=frame.left+frame.width&&y+18>=frame.top&&y-52<=frame.top+frame.height);
+ const boundaryWalls=surface?[]:wallEdges(new Set(cells),floor.open);
+ const walls=boundaryWalls.filter(({x,y})=>x+30>=frame.left&&x-30<=frame.left+frame.width&&y+18>=frame.top&&y-52<=frame.top+frame.height);
  const outdoor=biome==='alpine'?6:biome==='coast'?1:biome==='ember'?3:biome==='grove'?7:0;
  const outdoorAtlas=assetUrl('sprites/frontier-quarter/codex/webp/'+(outdoor>=4?'joins.webp':'codex/cx-000001.webp'));
  const points=[...actors].map(i=>project(i));
+ const wallCovers=({x,y}:typeof boundaryWalls[number])=>points.some(p=>Math.abs(p.x-x)<28&&p.y<y&&y-p.y<49);
+ const wallJoins=dungeonWallJunctions(boundaryWalls,wallCovers);
  const blockedCells=surface?Object.keys(blocked).map(Number).filter(i=>{
    const {x,y}=project(i);
    return blocked[i]!=='edge'&&x>=frame.left-95&&x<=frame.left+frame.width+95&&y>=frame.top-48&&y<=frame.top+frame.height+110;
@@ -36,7 +38,7 @@ export function QuarterBattleGround({frame,cells,floor,biome,terrain,actors,surf
     <defs>
       <image id="sa-qb-regions" href={regionAtlas} width={768} height={256}/>
       <image id="sa-qb-ground" href={groundAtlas} width={768} height={768}/>
-      {!surface&&<QuarterMasonryDefs prefix="sa-qb" ready={setMasonryReady}/>}
+      {!surface&&<QuarterMasonryDefs prefix="sa-qb" biome={biome}/>}
       {surface&&!low&&<pattern id="sa-qb-outdoor" patternUnits="userSpaceOnUse" width={384} height={192}>
         {[0,1,2,3].map(i=><g key={i} transform={`translate(${i%2?384:0} ${i>1?192:0}) scale(${i%2?-1:1} ${i>1?-1:1})`}>
           <svg width="192" height="96" preserveAspectRatio="none" overflow="hidden" viewBox={`${outdoor%2*627+5} ${Math.floor(outdoor%4/2)*627+5} 617 617`}>
@@ -91,9 +93,9 @@ export function QuarterBattleGround({frame,cells,floor,biome,terrain,actors,surf
       </g>;
     })}
     {walls.sort((a,b)=>a.y-b.y).map(edge=>{
-      const {key,x,y}=edge;
-      const covers=points.some(p=>Math.abs(p.x-x)<28&&p.y<y&&y-p.y<49);
-      return <QuarterDungeonWall key={key} edge={edge} biome={biome} prefix="sa-qb" ready={masonryReady} covers={covers} combat/>;
+      const {key}=edge;
+      const covers=wallCovers(edge);
+      return <QuarterDungeonWall key={key} edge={edge} biome={biome} prefix="sa-qb" covers={covers} joins={wallJoins.get(key)} combat/>;
     })}
  </svg>;
 }

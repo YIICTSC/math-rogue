@@ -5,7 +5,7 @@ import { Cog, ScrollText, Signpost, LocateFixed, ZoomIn, ZoomOut } from 'lucide-
 import { assetUrl } from '../../../utils/assetPaths';
 import { DIRECTIONS, FEATURES, neighbor, type Feature, type Floor } from './world';
 import {project, survey, surfaceLinks, wallEdges} from './quarter';
-import {QuarterDungeonWall, QuarterMasonryDefs, RegionMasonry} from './QuarterDungeonWall';
+import {QuarterDungeonWall, QuarterMasonryDefs, dungeonWallJunctions, RegionMasonry} from './QuarterDungeonWall';
 import type { Local } from './ui';
 
 import type { CircuitMode } from './fieldworkState';
@@ -107,6 +107,9 @@ export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,flo
       : t(['仕掛け','Mechanism','しかけ'])
     : kind==='inscription' ? t(['刻印','Inscription','こくいん']) : kind==='beacon' ? t(['探索灯標','Route lantern','たんさく とうひょう']) : t(['近道','Shortcut','ちかみち']);
   const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)||marker(i)).map(i=>project(i));
+  const boundaryWalls=wallEdges(explored,floor.open);
+  const wallCovers=({x,y}:typeof boundaryWalls[number])=>landmarks.some(p=>Math.abs(p.x-x)<28&&p.y<y&&y-p.y<49);
+  const wallJoins=dungeonWallJunctions(boundaryWalls,wallCovers);
   const ground=(i:number)=>explored.has(i)||i===scouted ? terrain(i) : 'floor';
   const joins=(['puddle','ice','snow','moss'] as const).map((kind,index)=>{
     const ids=floors.filter(i=>(explored.has(i)||i===scouted)&&
@@ -176,7 +179,7 @@ export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,flo
             <path d={d} fill="none" stroke="white" strokeLinecap="round" strokeWidth={kind==='snow'?34:51} filter="url(#fr-soft)"/>
           </mask>
         </React.Fragment>)}
-        <QuarterMasonryDefs prefix="frontier-survey" ready={setMasonryReady}/>
+        <QuarterMasonryDefs prefix="frontier-survey" biome={biome} ready={setMasonryReady}/>
         <image id="frontier-regions" href={assetUrl("sprites/frontier-quarter/regions.webp")} width={768} height={256}/><image id="frontier-survey-sheet" href={atlas} width={1254} height={1254}/><image id="frontier-ground" href={assetUrl('sprites/frontier-quarter/ground.webp')} width={768} height={768}/></defs>
       <g ref={world}>
       {floors.map(i=>{
@@ -206,12 +209,12 @@ export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,flo
       </g>
       {[
         ...floors.map(i=>({y:project(i).y,cell:i})),
-        ...wallEdges(explored,floor.open).map(edge=>({y:edge.y,edge})),
+        ...boundaryWalls.map(edge=>({y:edge.y,edge})),
       ].sort((a,b)=>a.y-b.y).map(entry=>{
         if('edge' in entry){
-          const {key,x,y}=entry.edge;
-          const covers=landmarks.some(p=>Math.abs(p.x-x)<28 && p.y<y && y-p.y<49);
-          return <QuarterDungeonWall key={key} edge={entry.edge} biome={biome} prefix="frontier-survey" ready={masonryReady} covers={covers}/>;
+          const {key}=entry.edge;
+          const covers=wallCovers(entry.edge);
+          return <QuarterDungeonWall key={key} edge={entry.edge} biome={biome} prefix="frontier-survey" covers={covers} joins={wallJoins.get(key)}/>;
         }
         const i=entry.cell;
         const p=project(i);
