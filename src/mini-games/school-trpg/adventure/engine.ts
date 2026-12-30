@@ -1,4 +1,5 @@
 import {applyRegionalStory} from './regionalStories';
+import {heroVoiceFor,sameFrontierHeroVoice,validFrontierHeroVoice} from './heroVoiceSettings';
 import {applyOutpost} from './roadsideOutposts';
 import {enrollApprenticeship,observeApprenticeship} from './callingApprenticeship';
 import {applyCompanionTravel,observeCompanionTravel} from './companionTravel';
@@ -40,6 +41,13 @@ import { finishDefeat, note, type Action, type Adventure } from './state';
 import {advanceYardHistory,restoreYardEdit} from './yardHistory';
 
 export function adventureTransition(state: Adventure, action: Action, events?: BattleEvent[]) {
+  // Presentation-only voice preference is not a game turn. It must not tick
+  // time, consume resources, change RNG, journal, tutorial or battle state.
+  if(action.type==='hero-voice'){
+    if(state.fallenAt!==null||action.revision!==state.revision||!validFrontierHeroVoice(action.voice))return state;
+    if(state.character.voice&&sameFrontierHeroVoice(heroVoiceFor(state.character),action.voice))return state;
+    return {...state,revision:state.revision+1,character:{...state.character,voice:heroVoiceFor({portrait:state.character.portrait,voice:action.voice})}};
+  }
   if(state.outpostVisit?.room!==undefined&&action.type!=='road-outpost'&&!(action.type==='regional-story'&&action.operation==='choose'))return state;
   if (state.fallenAt !== null || state.regionExpedition && !action.type.startsWith('region-')) return state;
   if(tutorialActive(state)){

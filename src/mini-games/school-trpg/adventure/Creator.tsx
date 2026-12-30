@@ -22,6 +22,8 @@ import {
 } from './state';
 import { Portrait, type Local } from './ui';
 import PanelNavigation from './PanelNavigation';
+import {HeroVoiceEditor} from './HeroVoiceEditor';
+import {heroVoiceFor} from './heroVoiceSettings';
 import {
   ADDRESS_NAMES,
   DISCIPLINES,
@@ -35,6 +37,7 @@ import { ACADEMY_WORLD, realmName } from './world';
 
 const CREATOR_PANELS = {
   appearance: ['外見', 'Appearance', 'がいけん'],
+  voice: ['声', 'Voice', 'こえ'],
   background: ['来歴', 'Background', 'らいれき'],
   stats: ['能力値', 'Attributes', 'のうりょくち'],
   journey: ['旅の設定', 'Journey rules', 'たびの せってい'],
@@ -235,6 +238,7 @@ export default function Creator({
               </section>
             </div>
           )}
+          {panel === 'voice' && <HeroVoiceEditor value={heroVoiceFor(draft)} portrait={draft.portrait} t={t} onChange={value=>choose('voice',value)}/>}
           {panel === 'background' && (
             <section className="sa-panel sa-create-fields">
               <h2>{t(['主人公の来歴', 'Your character', 'しゅじんこうの らいれき'])}</h2>

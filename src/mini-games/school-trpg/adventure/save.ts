@@ -1,4 +1,5 @@
 import {validBeacons} from './dungeonBeacon';
+import {heroVoiceFor,validFrontierHeroVoice} from './heroVoiceSettings';
 import {validQualityMaterials} from './regionalMaterials';
 import {validRegionalStories} from './regionalStories';
 import {validCompanionRecord,validCompanionTravel,companionTrailResume} from './companionTravel';
@@ -104,6 +105,7 @@ function validSlot(slot: Adventure) {
     !c ||
     typeof c.name !== 'string' ||
     (c.addressedAs !== undefined && !Object.hasOwn(ADDRESS_NAMES, c.addressedAs)) ||
+    (c.voice!==undefined&&!validFrontierHeroVoice(c.voice)) ||
     !PORTRAIT_IDS.includes(c.portrait) ||
     !DEATH_RULES.includes(c.deathRule) ||
     (slot.fallenAt === null ? slot.hp <= 0 : c.deathRule !== 'permadeath' || !integer(slot.fallenAt, 0, slot.time) || slot.hp !== 0 || slot.delve !== null) ||
@@ -332,7 +334,15 @@ function validSlot(slot: Adventure) {
 
 function migrateSlot(entry: unknown): Adventure | null {
   if (!entry || typeof entry !== 'object' || !('version' in entry)) return null;
-  const original = entry as Adventure;
+  let original = entry as Adventure;
+  // A malformed or newer optional voice payload cannot make an otherwise
+  // valid adventure unreadable. Old slots remain byte-for-byte unchanged.
+  if(original.character?.voice!==undefined){
+    const character={...original.character};
+    if(validFrontierHeroVoice(character.voice))character.voice=heroVoiceFor(character);
+    else delete character.voice;
+    original={...original,character};
+  }
   const slot = original.goods && (['honey','egg','vegetable','berry'].some(good=>!Object.hasOwn(original.goods,good))) ? {...original,goods:{honey:0,egg:0,vegetable:0,berry:0,...original.goods}} : original;
   if (entry.version === 4) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time) };
   if (entry.version === 3) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time), fieldwork: newFieldwork() };

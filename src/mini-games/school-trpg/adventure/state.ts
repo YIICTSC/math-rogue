@@ -19,6 +19,7 @@ import {
   type Weapon,
 } from './content';
 import type { BadgeId } from './guild';
+import {validFrontierHeroVoice,type FrontierHeroVoice} from './heroVoiceSettings';
 import type { ExpeditionAction } from './expeditions';
 import { newFieldwork, type Fieldwork } from './fieldworkState';
 import { ADDRESS_NAMES, DISCIPLINES, ENCOUNTER_RULES, type AddressName, type Discipline, type MealTrigger, type RunKind } from './frontierContent';
@@ -67,6 +68,8 @@ export type Character = {
   runKind?: RunKind;
   fieldRules?: FrontierRules;
   addressedAs?: AddressName;
+  /** Optional for all previous save versions. */
+  voice?: FrontierHeroVoice;
 };
 export type Gear = {
   id: string;
@@ -295,6 +298,7 @@ export type DungeonVerb =
   | 'descend'
   | 'ascend';
 export type Action =
+  | {type:'hero-voice';voice:FrontierHeroVoice;revision:number}
   | import('./roadsideOutposts').OutpostAction
   | {type:'calling-apprentice';revision:number}
   | import('./clearingTutorialModel').TutorialAction
@@ -449,6 +453,7 @@ export function validCharacter(c: Character) {
     (c.runKind === undefined || Object.hasOwn(ENCOUNTER_RULES, c.runKind)) &&
     (c.fieldRules === undefined || validFieldRules(c.fieldRules)) &&
     (c.addressedAs === undefined || Object.hasOwn(ADDRESS_NAMES, c.addressedAs)) &&
+    (c.voice===undefined||validFrontierHeroVoice(c.voice)) &&
     c.stats &&
     STAT_IDS.every((id) => Number.isInteger(c.stats[id]) && c.stats[id] >= 1 && c.stats[id] <= 4) &&
     STAT_IDS.reduce((sum, id) => sum + c.stats[id] - 1, 0) === CREATION_POINTS

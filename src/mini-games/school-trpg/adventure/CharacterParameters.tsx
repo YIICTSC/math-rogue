@@ -1,4 +1,5 @@
 import {formulaLearned} from './spellFormula';
+import {SavedHeroVoiceEditor} from './HeroVoiceEditor';
 import React, { useState } from 'react';
 import { Lock, Swords } from 'lucide-react';
 import { ADVANCED_IDS } from './advancedTechniques';
@@ -52,6 +53,7 @@ export const PARAMETERS_TITLE: Text = [
 ];
 const TABS = {
   hero: ['主人公', 'Hero', 'しゅじんこう'],
+  voice: ['声設定','Voice','こえせってい'],
   party: ['仲間', 'Companions', 'なかま'],
   techniques: ['技の習得', 'Learn techniques', 'わざを おぼえる'],
   life: ['暮らしの実践', 'Life practice', 'くらしの じっせん'],
@@ -313,13 +315,13 @@ export function CharacterParameters({
   send?: Send;
 }) {
   const [tab, setTab] = useState<keyof typeof TABS>(
-    initial === 'hero' || initial === 'techniques' ? initial : 'party',
+    initial === 'hero' || initial === 'techniques' || initial === 'voice' ? initial : 'party',
   );
   const [picked, setPicked] = useState(initial);
   const resident = s.friends[picked]?.resident ?? s.friends[s.followers[0]]?.resident;
   return (
     <ScreenDialog title={t(PARAMETERS_TITLE)} t={t} close={close}>
-      <div className="sa-parameter-tabs">
+      <div className="sa-parameter-tabs" data-hero-voice-tabs>
         {(Object.keys(TABS) as Array<keyof typeof TABS>).map((id) => (
           <button key={id} type="button" aria-pressed={id === tab} onClick={() => setTab(id)}>
             {t(TABS[id])}
@@ -328,6 +330,8 @@ export function CharacterParameters({
       </div>
       {tab === 'hero' ? (
         <><HeroParameters s={s} t={t} /><button type="button" data-apprenticeship-shortcut onClick={()=>setTab('life')}>{t(['職業の巡回修行','Travelling apprenticeship','しょくぎょうの じゅんかい しゅぎょう'])} · {t(apprenticeshipPlan(s).title)} · {s.callingApprenticeship?.records.length??0}/3</button></>
+      ) : tab === 'voice' ? (
+        <SavedHeroVoiceEditor s={s} t={t} send={send}/>
       ) : tab === 'techniques' ? (
         <TechniqueJournal s={s} t={t} />
       ) : tab === 'life' ? (
