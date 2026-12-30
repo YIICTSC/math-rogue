@@ -1110,3 +1110,27 @@
   }
 }
 /* End expanded short tactical board. */
+
+/* Keep all four rows of the command dock reachable even when a translated
+   quick-menu label wraps on the 568px landscape layout. The touch area and
+   board allocation are unchanged; recover space from ornamental icons/gaps. */
+@media (orientation:landscape) and (max-height:400px) and (max-width:759px) {
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] {
+    gap:2px;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] :is(.sa-tactical-moves,.sa-delve-quick) {
+    gap:2px;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-delve-quick > button {
+    gap:0;padding:1px 3px;line-height:1.05;white-space:normal;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-delve-quick > button > svg {
+    display:none;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-command-options > span {
+    gap:0;line-height:1.05;
+  }
+  .sa-app .sa-delve[data-mode='tactical'] [data-battle-command-dock] .sa-command-options small {
+    line-height:1.05;
+  }
+}
