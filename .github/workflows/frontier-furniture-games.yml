@@ -3,7 +3,8 @@ on:
   pull_request:
     paths:
       - 'src/mini-games/school-trpg/adventure/FrontierFurnitureGames.tsx'
-      - 'src/mini-games/school-trpg/adventure/frontierFurnitureGames.*'
+      - 'src/mini-games/school-trpg/adventure/frontierFurnitureGames.css'
+      - 'src/mini-games/school-trpg/adventure/frontierRecreationCatalog.ts'
       - 'src/mini-games/school-trpg/adventure/CityField.tsx'
       - 'src/mini-games/school-trpg/adventure/Town.tsx'
       - 'src/mini-games/school-trpg/adventure/Play.tsx'
@@ -14,7 +15,8 @@ on:
     branches: [main]
     paths:
       - 'src/mini-games/school-trpg/adventure/FrontierFurnitureGames.tsx'
-      - 'src/mini-games/school-trpg/adventure/frontierFurnitureGames.*'
+      - 'src/mini-games/school-trpg/adventure/frontierFurnitureGames.css'
+      - 'src/mini-games/school-trpg/adventure/frontierRecreationCatalog.ts'
       - 'scripts/test-frontier-furniture-games.mjs'
       - '.github/workflows/frontier-furniture-games.yml'
 permissions:

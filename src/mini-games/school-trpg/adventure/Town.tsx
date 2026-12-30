@@ -1,4 +1,4 @@
-import {FRONTIER_FURNITURE_GAMES} from './frontierFurnitureGames';
+import {FRONTIER_FURNITURE_GAMES} from './frontierRecreationCatalog';
 import type {LessonSelection} from '../../gakuro-kart/questions';
 import {MATERIAL_NAMES,MATERIAL_GRADE,materialGatherReady,heldMaterial} from './regionalMaterials';
 import {regionalStory,storyLocal} from './regionalStories';
@@ -266,7 +266,10 @@ export function Commission({ state: s, send, t }: PanelProps) {
   );
 }
 
-const FrontierFurnitureGames=React.lazy(()=>import('./FrontierFurnitureGames'));
+// The furniture arcade is a separate, optional Vite chunk. Keep its WebGL
+// art/audio out of the town-only browser bundles until the court is opened.
+type FurnitureGameCourt=typeof import('./FrontierFurnitureGames').default;
+const FrontierFurnitureGames=React.lazy(()=>import.meta.glob<{default:FurnitureGameCourt}>('./FrontierFurnitureGames.tsx')['./FrontierFurnitureGames.tsx']());
 
 export function TownOverview({
   state: s,

@@ -1,4 +1,4 @@
-import {FRONTIER_FURNITURE_GAMES} from './frontierFurnitureGames';
+import {FRONTIER_FURNITURE_GAMES} from './frontierRecreationCatalog';
 import {CITY_HOME_ID,cityDwelling,cityHomeBuilt,cityLandPrice} from './cityProperty';
 import React,{useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';

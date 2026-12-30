@@ -7,7 +7,7 @@ import type {LessonSelection} from '../../gakuro-kart/questions';
 import {audioService} from '../../../services/audioService';
 import {trans} from '../../../utils/textUtils';
 import type {LanguageMode} from '../../../types';
-import {FRONTIER_FURNITURE_GAMES} from './frontierFurnitureGames';
+import {FRONTIER_FURNITURE_GAMES} from './frontierRecreationCatalog';
 import type {Biome} from './content';
 import type {Local} from './ui';
 import './frontierFurnitureGames.css';

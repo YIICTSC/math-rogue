@@ -21,7 +21,7 @@ try {
  import {ACADEMY_WORLD,addressKey,townAt} from '${dir}/world';
  import {GAME_LABELS} from './src/mini-games/gakuro-craft/partyGames';
  import {gameKind} from './src/mini-games/gakuro-craft/homeGames';
- import {FRONTIER_FURNITURE_GAMES} from '${dir}/frontierFurnitureGames';
+ import {FRONTIER_FURNITURE_GAMES} from '${dir}/frontierRecreationCatalog';
  import {audioService} from './src/services/audioService';
  import './src/mini-games/gakuro-craft/craft.css';
  const q=new URLSearchParams(location.search),x=Number(q.get('x')),y=Number(q.get('y'));
