@@ -2,6 +2,7 @@ import {advance,awardExperience,recover,note,type Adventure} from './state';
 import {addressKey,dayAt,hourAt,townAt,weatherIndexAt,type Address} from './world';
 import {SEASONS,seasonAt} from './journeyContent';
 import {freightHere} from './trailFreight';
+import {fieldSkill} from './frontierState';
 import type {Text,Good} from './content';
 
 export const REGION_IDS=['desert','cave','wetland','volcano','skyreach','glacier','sporegrove','reef','aqueduct','canopy'] as const;
@@ -9,7 +10,15 @@ export type RegionId=typeof REGION_IDS[number];
 export type RegionTrip={kind:RegionId;origin:Address;cell:number;visited:number[];startedAt:number;steps:number;light:number;rested:boolean;secured?:number[];warmth?:number;filter?:number;air?:number};
 export type RegionHistory=Partial<Record<RegionId,number>>;
 export type RegionDiscoveries={skyreach?:number[];aqueduct?:number[]};
-export type RegionAction={type:'region-enter';kind:RegionId}|{type:'region-step';from:number;cell:number}|{type:'region-gather'}|{type:'region-rest'}|{type:'region-refill'}|{type:'region-return'}|{type:'region-wait'}|{type:'region-secure';cell:number;method?:'study'|'materials'}|{type:'region-observe'}|{type:'region-camp'};
+// One permanent work per expedition type, tied to the exact departure town.
+// A marker and a station are alternatives, not successive upgrades.
+export type RegionWorkKind='glacier'|'sporegrove';
+export type RegionWorkChoice='route'|'station';
+export type RegionWorkMethod='expert'|'kit'|'materials';
+export type RegionWork={place:Address;cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;installedAt:number;usedAt?:number};
+export type RegionWorks=Partial<Record<RegionWorkKind,RegionWork>>;
+export type RegionWorkAction={type:'region-improve';cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;revision:number}|{type:'region-use-work';cell:number;revision:number};
+export type RegionAction={type:'region-enter';kind:RegionId}|{type:'region-step';from:number;cell:number}|{type:'region-gather'}|{type:'region-rest'}|{type:'region-refill'}|{type:'region-return'}|{type:'region-wait'}|{type:'region-secure';cell:number;method?:'study'|'materials'}|{type:'region-observe'}|{type:'region-camp'}|RegionWorkAction;
 export const REGION_SIDE=7, REGION_ENTRY=45;
 const copy=(ja:string,en:string,kana:string):Text=>[ja,en,kana];
 export const REGION_DEFS={
@@ -224,7 +233,87 @@ export const regionHarvestReady=(s:Adventure)=>{
  if(trip.kind==='canopy'){const plan=canopyHarvestPlan(s,trip.cell,s.time);return !!plan&&plan.quantity>0&&!plan.reason;}
  return regionCell(trip.kind,trip.cell)==='g'&&(trip.kind!=='cave'||trip.light>0)&&(trip.kind!=='reef'||trip.air!>=1+reefReturnAir(trip.cell));
 };
+export const supportsRegionWork=(kind:RegionId):kind is RegionWorkKind=>kind==='glacier'||kind==='sporegrove';
+export const REGION_WORK_TITLE:Text=['探検地を整備','Expedition works','たんけんちを せいび'];
+export const REGION_WORK_COPY:Record<RegionWorkKind,Record<RegionWorkChoice,{title:Text;benefit:Text}>>={
+ glacier:{
+  route:{title:copy('氷の安全標','Marked ice crossing','こおりの あんぜんじるし'),benefit:copy('この氷だけ体温消費3→1。','Only this ice tile costs 1 warmth instead of 3.','この こおりだけ たいおんを3でなく1つかう。')},
+  station:{title:copy('蓄熱の風除け','Insulated windbreak','あつさを たもつ かぜよけ'),benefit:copy('この風除けで1日1回、薪なしで体温を満タンに。','At this windbreak, refill warmth once per day without timber.','この かぜよけで1にち1かい、まきなしで たいおんを まんたんに。')},
+ },
+ sporegrove:{
+  route:{title:copy('胞子よけの足場','Spore-safe walkway','ほうしよけの あしば'),benefit:copy('この胞子地だけ集中・疲労・フィルター消費なし。','Only this spore tile costs no focus, fatigue or filter use.','この ほうしの ばしょだけ しゅうちゅうも つかれも ぼうごも へらない。')},
+  station:{title:copy('泉の防護工房','Spring filter station','いずみの ぼうごごや'),benefit:copy('この泉で1日1回、薬草なしで防護3回分を作れる。','At this spring, make three protections once daily without herbs.','この いずみで1にち1かい、やくそうなしで ぼうごを3かいぶん つくれる。')},
+ }
+};
+export function localRegionWork(s:Adventure,kind:RegionId){
+ if(!supportsRegionWork(kind))return undefined;
+ const r=s.regionWorks?.[kind];return r&&addressKey(r.place)===addressKey(s.location)?r:undefined;
+}
+export function activeRegionWork(s:Adventure){
+ const trip=s.regionExpedition;if(!trip)return undefined;
+ const r=localRegionWork(s,trip.kind);
+ return r&&trip.startedAt>r.installedAt&&dayAt(trip.startedAt)>dayAt(r.installedAt)?r:undefined;
+}
+export function regionWorkChoiceAt(kind:RegionWorkKind,cell:number):RegionWorkChoice|null{
+ const tile=regionCell(kind,cell);
+ return tile==='r'?'station':tile===(kind==='glacier'?'i':'f')?'route':null;
+}
+export function regionWorkExpert(s:Adventure,kind:RegionWorkKind,choice:RegionWorkChoice){
+ const has=(role:string)=>s.followers.some(id=>s.friends[id]?.resident.role===role);
+ return choice==='route'?(s.character.calling==='scout'||fieldSkill(s,'wayfinding')||has('keeper')||
+  kind==='sporegrove'&&(s.character.calling==='naturalist'||fieldSkill(s,'herbalism')||has('grower'))):
+  s.character.calling==='artisan'||fieldSkill(s,'salvage')||has('smith');
+}
+export function regionWorkCost(kind:RegionWorkKind,choice:RegionWorkChoice,method:RegionWorkMethod):Partial<Record<Good,number>>|null{
+ if(choice==='route'&&(method==='expert'||method==='kit'))return {thread:1,...(method==='kit'?{fieldKit:1}:{})};
+ if(choice==='station'&&(method==='expert'||method==='materials')){
+  const amount=method==='expert'?1:2;
+  return kind==='glacier'?{timber:2,thread:amount}:{timber:2,herb:amount};
+ }
+ return null;
+}
+export function regionWorkCanBuild(s:Adventure,choice:RegionWorkChoice,method:RegionWorkMethod){
+ const trip=s.regionExpedition;
+ if(!trip||!supportsRegionWork(trip.kind)||s.hp<=0||s.fallenAt!==null||s.regionWorks?.[trip.kind]||regionWorkChoiceAt(trip.kind,trip.cell)!==choice)return false;
+ const cost=regionWorkCost(trip.kind,choice,method);
+ return !!cost&&(method!=='expert'||regionWorkExpert(s,trip.kind,choice))&&Object.entries(cost).every(([good,n])=>s.goods[good as Good]>=n);
+}
+export function regionWorkCanUse(s:Adventure){
+ const trip=s.regionExpedition,r=activeRegionWork(s);
+ return !!trip&&!!r&&r.choice==='station'&&r.cell===trip.cell&&s.hp>0&&s.fallenAt===null&&
+  (r.usedAt===undefined||dayAt(s.time)>dayAt(r.usedAt))&&
+  (trip.kind==='glacier'?trip.warmth!<MAX_GLACIER_WARMTH:trip.kind==='sporegrove'&&trip.filter===0);
+}
+function applyRegionWork(s:Adventure,a:RegionWorkAction){
+ const trip=s.regionExpedition;
+ if(!trip||!supportsRegionWork(trip.kind)||!Object.hasOwn(s.knownTowns,addressKey(s.location))||a.revision!==s.revision||a.cell!==trip.cell)return false;
+ if(a.type==='region-improve'){
+  if(!regionWorkCanBuild(s,a.choice,a.method))return false;
+  const cost=regionWorkCost(trip.kind,a.choice,a.method)!;
+  for(const [good,n] of Object.entries(cost))s.goods[good as Good]-=n;
+  (s.regionWorks??={})[trip.kind]={place:{...trip.origin},cell:trip.cell,choice:a.choice,method:a.method,installedAt:s.time};
+  advance(s,2);note(s,copy('整備を終えた。翌日以降に同じ町から再探検すると使える。','Work completed. Available on a new expedition from the same town on a later day.','せいびを おえた。あすから おなじ まちで しゅっぱつすると つかえる。'),'good');return true;
+ }
+ if(!regionWorkCanUse(s))return false;
+ const r=activeRegionWork(s)!;r.usedAt=s.time;
+ if(trip.kind==='glacier')trip.warmth=MAX_GLACIER_WARMTH;else trip.filter=MAX_SPORE_FILTER;
+ advance(s,1);note(s,copy('以前の整備が役立った。今日の補給を使った。','Your earlier work helped. Used today’s supply.','まえの せいびが やくだった。きょうの ほきゅうを つかった。'),'good');return true;
+}
+export function validRegionWorks(s:Adventure){
+ const value=s.regionWorks;
+ if(value===undefined)return true;
+ if(!value||typeof value!=='object'||Array.isArray(value))return false;
+ return Object.entries(value).every(([k,r])=>{
+  if(k!=='glacier'&&k!=='sporegrove'||!r||!r.place||typeof r.place.world!=='string'||!Number.isSafeInteger(r.place.x)||!Number.isSafeInteger(r.place.y)||
+   !Object.hasOwn(s.knownTowns,addressKey(r.place))||!regionAllowedAt({...s,location:r.place},k)||
+   !Object.keys(r).every(key=>['place','cell','choice','method','installedAt','usedAt'].includes(key))||
+   (r.choice!=='route'&&r.choice!=='station')||regionWorkChoiceAt(k,r.cell)!==r.choice||!regionWorkCost(k,r.choice,r.method)||
+   !Number.isSafeInteger(r.installedAt)||r.installedAt<0||r.installedAt>=s.time)return false;
+  return r.usedAt===undefined||r.choice==='station'&&Number.isSafeInteger(r.usedAt)&&r.usedAt<s.time&&dayAt(r.usedAt)>dayAt(r.installedAt);
+ });
+}
 export function applyRegion(s:Adventure,action:RegionAction){
+ if(action.type==='region-improve'||action.type==='region-use-work')return applyRegionWork(s,action);
  if(action.type==='region-enter'){
   if(!REGION_IDS.includes(action.kind)||!canDepartRegion(s,action.kind))return false;
   if(action.kind==='cave')s.goods.lantern--;
@@ -238,7 +327,8 @@ export function applyRegion(s:Adventure,action:RegionAction){
   if(action.from!==trip.cell||!regionCanStep(s,action.cell))return false;
   trip.cell=action.cell;trip.steps++;if(!trip.visited.includes(trip.cell))trip.visited.push(trip.cell);
   if(trip.kind==='cave')trip.light=Math.max(0,trip.light-1);
-  const next=regionCell(trip.kind,trip.cell);
+  const next=regionCell(trip.kind,trip.cell),work=activeRegionWork(s);
+  const protectedTile=work?.choice==='route'&&work.cell===trip.cell;
   if(trip.kind==='reef')trip.air=regionReefAirAfter(s,trip.cell);
   if(next==='h'){s.fatigue=Math.min(9,s.fatigue+1);s.frontier.hydration=Math.max(0,s.frontier.hydration-1);}
   if(next==='p')s.focus=Math.max(0,s.focus-1);
@@ -248,10 +338,10 @@ export function applyRegion(s:Adventure,action:RegionAction){
    note(s,copy('熱い噴気で体力を3失った。','The hot vent cost 3 HP.','あつい ふんきで HPが 3へった。'),'risk');
   }
   if(trip.kind==='glacier'&&next!=='r'&&next!=='e'){
-   trip.warmth=Math.max(0,trip.warmth!-(next==='i'?3:1));
+   trip.warmth=Math.max(0,trip.warmth!-(next==='i'&&!protectedTile?3:1));
    if(trip.warmth===0){s.focus=Math.max(0,s.focus-1);s.fatigue=Math.min(9,s.fatigue+1);note(s,copy('冷え切って集中を1失った。','Freezing cold cost 1 focus.','からだが ひえ、しゅうちゅうを1 うしなった。'),'risk');}
   }
-  if(trip.kind==='sporegrove'&&next==='f'){
+  if(trip.kind==='sporegrove'&&next==='f'&&!protectedTile){
    if(trip.filter!>0){trip.filter!--;note(s,copy('防護フィルターが胞子を遮った。','The filter blocked the spores.','フィルターが ほうしを ふせいだ。'),'good');}
    else{s.focus=Math.max(0,s.focus-2);s.fatigue=Math.min(9,s.fatigue+1);note(s,copy('胞子で集中を2失い、疲労した。','Spores cost 2 focus and caused fatigue.','ほうしで しゅうちゅうを2 うしない、つかれた。'),'risk');}
   }
@@ -329,6 +419,7 @@ export function applyRegion(s:Adventure,action:RegionAction){
  }
 }
 export function validRegionState(s:Adventure){
+ if(!validRegionWorks(s))return false;
  const history=s.regionHistory;
  if(history!==undefined&&(!history||typeof history!=='object'||Array.isArray(history)||Object.entries(history).some(([k,v])=>!REGION_IDS.includes(k as RegionId)||!Number.isSafeInteger(v)||v<1||v>dayAt(s.time))))return false;
  const discoveries=s.regionDiscoveries;

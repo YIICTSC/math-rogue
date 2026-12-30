@@ -4,10 +4,11 @@ import ScreenDialog from './ScreenDialog';
 import {Compass} from 'lucide-react';
 import {assetUrl} from '../../../utils/assetPaths';
 import {type Local,type Send} from './ui';
-import {dayAt,hourAt,weatherAt} from './world';
+import {dayAt,hourAt,weatherAt,townAt} from './world';
 import {SEASONS,seasonAt} from './journeyContent';
 import {GOODS,type Text} from './content';
 import type {Adventure} from './state';
+import {supportsRegionWork,REGION_WORK_COPY,REGION_WORK_TITLE,localRegionWork,activeRegionWork,regionWorkChoiceAt,regionWorkCost,regionWorkCanBuild,regionWorkCanUse,type RegionWorkChoice,type RegionWorkMethod} from './expeditionRegions';
 import {REGION_DEFS,REGION_IDS,SKY_SITES,AQUEDUCT_SITES,AQUEDUCT_TARGETS,CANOPY_HABITATS,CANOPY_TARGETS,canopyBridgeOpen,canopyHarvestPlan,canopyNextHarvest,canopyRoute,canopyStepHours,regionCanopyCanWait,regionCanopyCanDrink,aqueductRoute,aqueductStepHours,regionAqueductCanOpen,regionAqueductCanDrink,MAX_GLACIER_WARMTH,MAX_SPORE_FILTER,MAX_REEF_AIR,reefReturnAir,reefAirCost,regionReefCanWait,regionSporeFilterReady,regionGlacierWarmReady,canDepartRegion,regionAllowedAt,regionAdjacency,regionCanStep,regionCell,regionEntry,regionHarvestReady,regionCampReady,regionObserveReady,regionSecureReady,regionSide,regionLowTide,regionVentHot,regionVisible,type RegionId} from './expeditionRegions';
 
 export function RegionDeparture({s,t,send}:{s:Adventure;t:Local;send:Send}){
@@ -74,11 +75,41 @@ function FloorTexture({x,y,kind,heat,wall,high=false}:{x:number;y:number;kind:Re
  return <AtlasCrop id={`floor-${x}-${y}`} src={atlas} x={x-34} y={y-17} w={68} h={34} sx={desert?634:volcano?10:wet||sky&&!high?256:0} sy={desert||volcano?65:wet||sky&&!high?0:128} sw={sw} sh={sh} aw={desert||volcano?1254:768} ah={desert||volcano?1254:256} opacity={desert?(wall?.22:heat?.44:.63):volcano?.84:wet||sky&&!high?.65:wall?.66:.91}/>;
 }
 const project=(i:number,size:number)=>[size*34+22+(i%size-Math.floor(i/size))*34,42+(i%size+Math.floor(i/size))*17];
+function RegionWorkDialog({s,t,send,close}:{s:Adventure;t:Local;send:Send;close:()=>void}){
+ const trip=s.regionExpedition!;
+ if(!supportsRegionWork(trip.kind))return null;
+ const kind=trip.kind,spec=REGION_WORK_COPY[kind],record=s.regionWorks?.[kind],local=localRegionWork(s,kind),active=activeRegionWork(s);
+ const current=regionWorkChoiceAt(kind,trip.cell);
+ const methodCopy:Record<RegionWorkMethod,Text>={expert:['専門技能・仲間','Expertise / ally','せんもんわざ・なかま'],kit:['道具袋で整備','Use a field kit','どうぐぶくろで せいび'],materials:['資材で補修','Repair with materials','しざいで なおす']};
+ return <ScreenDialog title={t(REGION_WORK_TITLE)} t={t} close={close}>
+  <div data-region-work-panel={record?(local?(active?'active':'pending'):'other-town'):'new'} style={{display:'grid',gap:8,minWidth:0,overflowWrap:'anywhere'}}>
+  {record?<><strong>{t(spec[record.choice].title)} · {t(townAt(record.place).name)}</strong><p>{t(spec[record.choice].benefit)}</p>
+   <p>{t(!local?['別の町からの探検地で整備済み。元の町へ戻ると使えます。','Built from another town. Return there to use it.','べつの まちで せいびした。もとの まちへ もどると つかえる。']:active?['整備が有効です。地図の緑の印を目印に。','Work is active. Look for the green marker on the map.','せいびは ゆうこう。ちずの みどりの しるしへ。']:['翌日以降、町に戻ってから再出発すると利用可能。','Return to town and depart again on a later day.','あすから まちに もどり、もういちど しゅっぱつすると つかえる。'])}</p>
+   {record.choice==='station'&&local&&<><button type="button" data-region-work-use disabled={!regionWorkCanUse(s)} onClick={()=>send({type:'region-use-work',cell:trip.cell,revision:s.revision})}>{t(['整備した補給所を使う','Use prepared station','せいびした ほきゅうじょを つかう'])} · 1h</button><small>{t(['補給は同じ日に一度だけ。補給が必要な時に使えます。','One supply per day, only when you need it.','ほきゅうは 1にち1かい。ほきゅうが いるときに つかえる。'])}</small></>}
+  </>:<>
+   <p>{t(['どちらか一つを永久に選択。整備した場所と出発した町を記録し、翌日以降の再訪に役立てます。','Choose one permanent work. Its tile and departure town are saved; it helps on later expeditions.','どちらか ひとつを えらぼう。ばしょと まちを きろくし、あすからの たんけんに やくだつ。'])}</p>
+   {(['route','station'] as const).map(choice=><section key={choice} data-region-work-option={choice} style={{border:'1px solid #78978c',borderRadius:8,padding:8,display:'grid',gap:5}}>
+    <strong>{t(spec[choice].title)}</strong><p>{t(spec[choice].benefit)}</p>
+    <small>{t(choice==='route'?['青い氷・光る胞子の上で整備。斥候や案内役が道具袋を節約します。','Build on blue ice or glowing spores. Scouts or guides save a field kit.','あおい こおり・ひかる ほうしで せいび。せっこう・あんないやくは どうぐを せつやく。']:['風除け・泉で整備。工匠や鍛冶の仲間が資材を節約します。','Build at a windbreak or spring. Gearwrights or smith allies save material.','かぜよけ・いずみで せいび。こうしょう・かじの なかまは しざいを せつやく。'])}</small>
+    {current!==choice&&<small data-region-work-location={choice}>{t(['対応する場所まで歩いてください。','Walk to a matching tile.','あう ばしょまで あるこう。'])}</small>}
+    {(['expert',choice==='route'?'kit':'materials'] as RegionWorkMethod[]).map(method=>{
+     const cost=regionWorkCost(kind,choice,method)!;
+     return <button key={method} type="button" data-region-work-build={choice+'-'+method} disabled={!regionWorkCanBuild(s,choice,method)} onClick={()=>send({type:'region-improve',cell:trip.cell,choice,method,revision:s.revision})}>
+      {t(methodCopy[method])} · {Object.entries(cost).map(([good,n])=>t(GOODS[good as keyof typeof GOODS].name)+' ×'+n).join(' / ')} · 2h
+     </button>;
+    })}
+   </section>)}
+  </>}
+  </div>
+ </ScreenDialog>;
+}
 export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send}){
  const trip=s.regionExpedition!;
  const [overview,setOverview]=useState(false);
  const [routeTarget,setRouteTarget]=useState<number>(trip.kind==='canopy'?170:241);
  const [wide,setWide]=useState(false);
+ const [workOpen,setWorkOpen]=useState(false);
+ const work=localRegionWork(s,trip.kind),workActive=activeRegionWork(s);
  const desert=trip.kind==='desert',cave=trip.kind==='cave',wet=trip.kind==='wetland',volcano=trip.kind==='volcano',sky=trip.kind==='skyreach',ice=trip.kind==='glacier',fungal=trip.kind==='sporegrove',reef=trip.kind==='reef',aqueduct=trip.kind==='aqueduct',canopy=trip.kind==='canopy',guided=aqueduct||canopy,large=sky||ice||fungal||reef||guided,size=regionSide(trip.kind),def=REGION_DEFS[trip.kind],here=regionCell(trip.kind,trip.cell);
  const step=(cell:number)=>send({type:'region-step',from:trip.cell,cell});
  const allowed=(cell:number)=>regionCanStep(s,cell);
@@ -157,7 +188,7 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
   </g>;
   const top=canopy?(tile==='~'?'url(#canopy-ravine)':tile==='#'?'#59705b':tile==='z'?(bridgeOpen?'#b4a16e':'#687b7a'):'url(#canopy-grass)'):aqueduct?(tile==='~'?'url(#aqueduct-channel)':tile==='#'?'#6e6d62':tile==='k'&&!trip.secured?.includes(i)?'#597c82':'url(#aqueduct-stone)'):reef?(tile==='j'?'url(#reef-shallow)':tile==='r'||tile==='e'?'#b1bf8e':tile==='#'?'#355c65':'url(#reef-deep)'):fungal?(tile==='f'?'#497954':tile==='#'?'#324755':'url(#spore-moss)'):ice?(tile==='i'?'url(#glacier-ice)':tile==='#'?'#40677c':'url(#glacier-snow)'):sky?(high?'url(#sky-high)':'url(#sky-ground)'):wet?(tile==='#'||tile==='w'&&!low?'url(#region-marshwater)':tile==='m'?'url(#region-mud)':'#698357'):volcano?'url(#region-volcano)':tile==='#'?(desert?'#b98b53':'#3b3b53'):tile==='h'?'#d99744':tile==='o'||tile==='p'?'#37899b':desert?'url(#region-sand)':'url(#region-rock)';
   const ridge=tile==='#'&&!wet?(canopy?7:aqueduct?7:reef?0:fungal?9:ice?7:desert?13:volcano?18:23):0,yy=y-ridge;
-  return <g key={i} data-region-cell={i} data-tile={tile} data-visible={visible} data-movable={movable} data-region-bridge={sky&&tile==='b'?'secured':undefined} role={movable?'button':undefined} tabIndex={movable?0:undefined} data-region-air-cost={reef&&tile!=='#'?reefAirCost(tile,low):undefined} aria-label={movable?t(reef&&tile==='j'?low?['干潮の浅瀬 · 息回復','Low shallows · refill air','かんちょう・いき かいふく']:['満潮の浅瀬 · 息−1','High shallows · air −1','まんちょう・いき−1']:reef&&tile==='r'?['呼吸の足場','Breathing platform','いきつぎの あしば']:fungal&&tile==='f'&&(trip.filter??0)>0?['胞子を防護','Spores · protected','ほうし・ぼうごあり']:tile==='v'?(hot?['噴気孔：HP−3','Hot vent: −3 HP','ふんきこう：HP−3']:['噴気孔：安全','Dormant vent: safe','ふんきこう：あんぜん']):TILE_LABEL[tile]):undefined} onClick={()=>movable&&step(i)} onKeyDown={e=>{if(movable&&(e.key==='Enter'||e.key===' ')){e.preventDefault();step(i);}}} className={movable?'sa-region-step':''}>
+  return <g key={i} data-region-cell={i} data-tile={tile} data-visible={visible} data-movable={movable} data-region-bridge={sky&&tile==='b'?'secured':undefined} role={movable?'button':undefined} tabIndex={movable?0:undefined} data-region-air-cost={reef&&tile!=='#'?reefAirCost(tile,low):undefined} aria-label={movable?t(reef&&tile==='j'?low?['干潮の浅瀬 · 息回復','Low shallows · refill air','かんちょう・いき かいふく']:['満潮の浅瀬 · 息−1','High shallows · air −1','まんちょう・いき−1']:reef&&tile==='r'?['呼吸の足場','Breathing platform','いきつぎの あしば']:workActive?.choice==='route'&&workActive.cell===i&&supportsRegionWork(trip.kind)?REGION_WORK_COPY[trip.kind].route.title:fungal&&tile==='f'&&(trip.filter??0)>0?['胞子を防護','Spores · protected','ほうし・ぼうごあり']:tile==='v'?(hot?['噴気孔：HP−3','Hot vent: −3 HP','ふんきこう：HP−3']:['噴気孔：安全','Dormant vent: safe','ふんきこう：あんぜん']):TILE_LABEL[tile]):undefined} onClick={()=>movable&&step(i)} onKeyDown={e=>{if(movable&&(e.key==='Enter'||e.key===' ')){e.preventDefault();step(i);}}} className={movable?'sa-region-step':''}>
    <path d={`M${x-34} ${yy}l34 17 34-17v${sky?15:9+ridge}l-34 17-34-17Z`} fill={canopy?'url(#canopy-cliff)':aqueduct?'url(#aqueduct-wall)':reef?'url(#reef-cliff)':fungal?'url(#spore-cliff)':ice?'url(#glacier-cliff)':sky?'url(#sky-cliff)':wet?'#314c3f':volcano?'#392b36':desert?'url(#region-sandwall)':'url(#region-stonewall)'}/>
    {visible&&<path d={`M${x-34} ${yy}l34 17 34-17v${sky?15:9+ridge}l-34 17-34-17Z`} fill="url(#region-strata)"/>}
    <path d={`M${x} ${yy-17}l34 17-34 17-34-17Z`} fill={visible?top:'#1a2031'} stroke={movable?'#fff3b5':canopy?'#668071':aqueduct?'#716d60':reef?'#589b9a':fungal?'#427879':ice?'#739db1':sky?'#78978e':wet?'#344b3f':volcano?'#6c4e49':desert?'#95723e':'#3a425b'} strokeWidth={movable?2:1}/>
@@ -239,6 +270,10 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
    {volcano&&tile==='g'&&<path d={`M${x-12} ${yy-9}l7-14 8 10-4 12Z`} fill="#ffd47a" stroke="#a94f33" strokeWidth="1.4"/>}
    {tile==='e'&&<AtlasCrop id="entrance" src={reliefAtlas} x={x-27} y={yy-39} w={54} h={54} sx={629} sy={588} sw={306} sh={298} aw={1254} ah={1254}/>}
    </>}
+   {work?.cell===i&&<g data-region-work-marker={work.choice} data-region-work-active={!!workActive} pointerEvents="none">
+     <path d={`M${x} ${yy-15}l29 15-29 15-29-15Z`} fill="none" stroke={workActive?"#8af1ad":"#ffdeb0"} strokeWidth="2.5" strokeDasharray={workActive?undefined:"4 2"}/>
+     <path d={`M${x+19} ${yy+2}v-23l11 3-11 8`} fill={work.choice==='route'?"#8af1ad":"#ffd38a"} stroke="#263d38" strokeWidth="1.4"/>
+    </g>}
    {guided&&routeSet.has(i)&&<circle data-region-route-dot={i} cx={x} cy={yy+3} r={route?.[0]===i?5:2.4} fill="#8ff3c9" stroke="#245c57" strokeWidth=".8" pointerEvents="none"/>}
    {reefBlocked&&<g data-region-air-blocked pointerEvents="none"><path d={`M${x} ${yy-17}l34 17-34 17-34-17Z`} fill="#6e5552" opacity=".30" stroke="#f6b98e" strokeWidth="1.8" strokeDasharray="3 2"/><path d={`M${x-5} ${yy-5}l10 10m0-10-10 10`} stroke="#ffd5b1" strokeWidth="2.5" strokeLinecap="round"/></g>}
    {movable&&<path data-region-hit="" d={`M${x} ${yy-17}l34 17-34 17-34-17Z`} fill="transparent" pointerEvents="all"/>}
@@ -250,8 +285,11 @@ export function RegionExpeditionView({s,t,send}:{s:Adventure;t:Local;send:Send})
  {reef&&reefAirCost(here,low)>0&&<><ellipse cx={hx} cy={hy+1} rx="23" ry="9" fill="#2b8da3" opacity=".28"/><path d={`M${hx-20} ${hy-5}q10-3 20 0t20 0`} stroke="#a7e8e4" strokeWidth="1.3" fill="none" opacity=".85"/><circle cx={hx+13} cy={hy-19} r="3" fill="none" stroke="#d3f9ed"/><circle cx={hx+18} cy={hy-27} r="2" fill="none" stroke="#d3f9ed"/></>}
  {cave&&trip.light>0&&<circle cx={hx+12} cy={hy-3} r={4} fill="#ffd674"/>}</g>
  </svg></div>
- <div className="sa-region-instructions"><span>{t(canopy&&here==='r'?['森林の泉','Forest spring','もりの いずみ']:aqueduct&&here==='r'?['水路の泉','Aqueduct spring','すいろの いずみ']:reef&&here==='r'?['呼吸の足場','Breathing platform','いきつぎの あしば']:reef&&here==='g'?['魚の群れ · 採集は息1','Fish shoal · gather costs 1 air','さかなの むれ・さいしゅうは いき1']:ice&&here==='r'?['風除け','Windbreak','かぜよけ']:fungal&&here==='r'?['澄み水の泉','Clearwater spring','すみみずの いずみ']:TILE_LABEL[here])}</span><span>{t(canopy?['橋は天候で変化 · 採集は1日1地点','Crossings change · one habitat per day','はしは てんきで かわる・さいしゅうは 1にち1かしょ']:aqueduct?['碑3 · 水門は刻字か補修 · 外縁2h · 泉と弁当','3 steles · read or repair sluices · rim 2h · springs and meals','せきひ3・すいもんは もじか しゅうり・そと2じかん・いずみと おべんとう']:def.guide)}</span></div>
+ <div className="sa-region-instructions"><span>{t(canopy&&here==='r'?['森林の泉','Forest spring','もりの いずみ']:aqueduct&&here==='r'?['水路の泉','Aqueduct spring','すいろの いずみ']:reef&&here==='r'?['呼吸の足場','Breathing platform','いきつぎの あしば']:reef&&here==='g'?['魚の群れ · 採集は息1','Fish shoal · gather costs 1 air','さかなの むれ・さいしゅうは いき1']:ice&&here==='r'?['風除け','Windbreak','かぜよけ']:fungal&&here==='r'?['澄み水の泉','Clearwater spring','すみみずの いずみ']:workActive?.choice==='route'&&workActive.cell===trip.cell&&supportsRegionWork(trip.kind)?REGION_WORK_COPY[trip.kind].route.title:TILE_LABEL[here])}</span><span>{t(canopy?['橋は天候で変化 · 採集は1日1地点','Crossings change · one habitat per day','はしは てんきで かわる・さいしゅうは 1にち1かしょ']:aqueduct?['碑3 · 水門は刻字か補修 · 外縁2h · 泉と弁当','3 steles · read or repair sluices · rim 2h · springs and meals','せきひ3・すいもんは もじか しゅうり・そと2じかん・いずみと おべんとう']:def.guide)}</span></div>
  <div className="sa-region-toolbar">
+ {supportsRegionWork(trip.kind)&&<button type="button" data-region-work-open onClick={()=>setWorkOpen(true)}>{t(REGION_WORK_TITLE)}{work?' ✓':''}</button>}
+ {workOpen&&supportsRegionWork(trip.kind)&&<RegionWorkDialog s={s} t={t} send={send} close={()=>setWorkOpen(false)}/>}
+
  {large&&<div className="sa-region-skybar"><button type="button" data-region-overview aria-pressed={overview} onClick={()=>setOverview(v=>!v)}>{t(overview?['足元へ拡大','Follow player','あしもとを かくだい']:['全体地図','Overview','ぜんたい ちず'])}</button><span>{t(guided?['弁当','Meals','べんとう']:reef?['帰路用の息','Return air','かえりの いき']:fungal?['薬草','Herbs','やくそう']:ice?['薪','Firewood','まき']:['橋材','Timber','はしざい'])} {guided?s.goods.ration:reef?reefReturnAir(trip.cell):fungal?s.goods.herb:s.goods.timber}{sky&&' · '+t(['弁当','Meals','べんとう'])+' '+s.goods.ration}</span>{guided&&!overview&&<button type="button" data-region-zoom aria-pressed={wide} onClick={()=>setWide(v=>!v)}>{t(wide?['近く','Zoom in','ちかく']:['広く','Zoom out','ひろく'])}</button>}</div>}
  {guided&&<div className="sa-aqueduct-route"><label htmlFor="aqueduct-target">{t(['目的地','Waypoint','もくてきち'])}</label><select id="aqueduct-target" data-region-target value={routeTarget} onChange={e=>setRouteTarget(Number(e.target.value))}>{(canopy?CANOPY_TARGETS:AQUEDUCT_TARGETS).map(target=><option key={target.cell} value={target.cell}>{t(target.name)}</option>)}</select><span data-region-distance aria-live="polite">{route===null?t(['道なし','No route','みちなし']):route.length?t(['残り','Remaining','のこり'])+' '+route.length+t(['歩',' steps','ほ'])+' / '+routeHours+'h':t(['到着','Arrived','とうちゃく'])}</span><button data-region-next type="button" disabled={!route?.length||!allowed(route[0])} onClick={()=>route?.length&&step(route[0])}>{t(['次の1歩','Next step','つぎの1ほ'])}</button></div>}
  {canopy&&forecastPlan&&forecast!==null&&<small data-canopy-plan>{t(['見込み','Forecast','みこみ'])} {t(GOODS[forecastPlan.good].name)} ×{forecastPlan.quantity} · {forecast===s.time?t(['今','Now','いま']):t(['日','Day','ひ'])+dayAt(forecast)+' '+String(hourAt(forecast)).padStart(2,'0')+':00'}</small>}

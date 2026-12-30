@@ -126,3 +126,11 @@
   width:calc(100% - min(36%,200px));justify-self:start;
  }
 }
+
+/* Full-entry compact landscape has less height than the standalone region.
+   Leave the field behind the two corner overlays, with the camera in the
+   clear center-left column. Do not add a new row or scroll the controls. */
+@media(orientation:landscape) and (max-height:440px) and (max-width:650px){
+ .sa-app .sa-region-view:is([data-region=glacier],[data-region=sporegrove]) .sa-region-board{grid-row:stage-start/actions-end}
+ .sa-app .sa-region-view:is([data-region=glacier],[data-region=sporegrove]) .sa-region-board>svg{width:calc(100% - min(24%,145px));justify-self:start}
+}

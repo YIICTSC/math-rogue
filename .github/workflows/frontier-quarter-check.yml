@@ -914,6 +914,9 @@ jobs:
           echo "::group::node scripts/test-frontier-independent-regions.mjs"
           check_regression node scripts/test-frontier-independent-regions.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-region-works.mjs"
+          check_regression node scripts/test-frontier-region-works.mjs
+          echo "::endgroup::"
           echo "::group::node scripts/test-frontier-plaza-residents.mjs"
           check_regression node scripts/test-frontier-plaza-residents.mjs
           echo "::endgroup::"

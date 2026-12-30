@@ -252,6 +252,7 @@ export type Adventure = {
   regionExpedition?: import('./expeditionRegions').RegionTrip;
   regionHistory?: import('./expeditionRegions').RegionHistory;
   regionDiscoveries?: import('./expeditionRegions').RegionDiscoveries;
+  regionWorks?: import('./expeditionRegions').RegionWorks;
   surfaceTrip?: import('./outdoor').SurfaceTrip;
   surfaceClears?: Record<string, number>;
   landmarkTrail?: import('./landmarks').LandmarkTrail;
