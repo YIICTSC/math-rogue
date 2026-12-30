@@ -1,4 +1,5 @@
-import {FRONTIER_FURNITURE_GAMES} from './frontierRecreationCatalog';
+import {FRONTIER_FURNITURE_GAMES,frontierRecreationGameNames} from './frontierRecreationCatalog';
+import type {LanguageMode} from '../../../types';
 import {CITY_HOME_ID,cityDwelling,cityHomeBuilt,cityLandPrice} from './cityProperty';
 import React,{useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
@@ -79,7 +80,10 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
  const destinations=[...sites,...gates];
  // A map annotation is a short proper place name. Wayfinding is a different
  // surface: it also names the actual local service without crowding the map.
- const guideService=(a:typeof destinations[number])=>a.id==='square'&&hobby?t(FRONTIER_FURNITURE_GAMES[map.biome].name):'service' in a?a.service:undefined;
+ const recreation=FRONTIER_FURNITURE_GAMES[map.biome];
+ const recreationNames=hobby?frontierRecreationGameNames(map.biome,t(['JAPANESE','ENGLISH','HIRAGANA']) as LanguageMode):[];
+ const recreationGuideNames=recreationNames.map((name,i)=>recreation.games[i]==='snowboard'?'FROSTLINE ('+name+')':name);
+ const guideService=(a:typeof destinations[number])=>a.id==='square'&&hobby?[t(recreation.name),...recreationNames].join(' · '):'service' in a?a.service:undefined;
  const guideTitle=(a:typeof destinations[number])=>a.title+(guideService(a)?' · '+guideService(a):'');
  const goal=destinations.find(a=>a.id===destination);
  const route=goal?cityRoute(map,pos,goal.door):[];
@@ -95,7 +99,7 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
   tiles.push({p,u,v,kind:outer?x===0||y===0?'road' as const:'garden' as const:tile(p),outer});
  }
  tiles.sort((a,b)=>a.v-b.v);
- const recreation=FRONTIER_FURNITURE_GAMES[map.biome],nearHobby=cityDistance(pos,{x:0,y:0})<=1;
+ const nearHobby=cityDistance(pos,{x:0,y:0})<=1;
  const hobbyClick=()=>{if(nearHobby)hobby?.();else pick('square')};
  const campaign=t(['市街を歩く','Walk the city','まちを あるく']);
  const view=overview?'-900 -554 1800 1080':[gx(pos)-342,gy(pos)-225+safeShift,684,420].join(' ');
@@ -155,6 +159,7 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
    <div ref={guideRef} className="sa-city-guide" aria-live="polite">
     <label>{t(['案内する地区','Guide to district','あんない する ちく'])}<select data-city-guide aria-label={t(['案内する地区','Guide to district','あんない する ちく'])} value={destination} title={goal?guideTitle(goal):undefined} onChange={e=>pick(e.target.value)}><option value="">{t(['指定なし','No destination','していなし'])}</option>{destinations.map(a=><option key={a.id} value={a.id} data-city-guide-place={a.title} data-city-guide-service={guideService(a)}>{guideTitle(a)}</option>)}</select></label>
     {goal&&<small data-city-route={route.length-1}>{route.length===1&&(near&&goal.id===nearest.id||gate?.id===goal.id)?t(['到着','Arrived','とうちゃく']):<>{goal.title} · {Math.max(0,route.length-1)} {t(['歩','steps','ほ'])}</>}</small>}
+    {goal?.id==='square'&&hobby&&<small data-city-guide-games style={{overflowWrap:'anywhere'}}>{recreationGuideNames.join(' / ')}</small>}
     <div className="sa-city-near"><strong>{gate?gate.title:nearest.title}</strong>
     {gate?<small data-city-arrival-hint="" title={t(['町の入口です。十字キーで街を歩きましょう。','Town entrance. Walk into town using the direction pad.','まちの いりぐち。じゅうじキーで あるこう。'])}>{t(['十字キーで入町','Use arrows to enter','じゅうじキーで あるく'])}</small>:near?<div className="sa-inline" style={{flexWrap:'wrap'}}>
      {hobby&&nearHobby&&<button type="button" data-city-furniture-enter="" className="sa-primary" onClick={hobbyClick}>🎲 {t(recreation.name)}</button>}
