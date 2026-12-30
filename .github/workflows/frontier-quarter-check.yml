@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys]
+        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, voice]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -938,6 +938,49 @@ jobs:
           echo "::endgroup::"
           if (( failures > 0 )); then
             echo "::error::$failures regression command(s) failed in this shard"
+            exit 1
+          fi
+
+
+      - name: Run Frontier character voice regression suite
+        if: matrix.suite == 'voice'
+        shell: bash
+        run: |
+          set -euo pipefail
+          failures=0
+          check_regression() {
+            if "$@"; then return 0; else
+              local code=$?
+              failures=$((failures + 1))
+              echo "::error::Regression failed ($code): $*"
+            fi
+          }
+          echo "::group::node scripts/test-frontier-hero-voice-editor.mjs"
+          check_regression node scripts/test-frontier-hero-voice-editor.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-hero-battle-voice-model.mjs"
+          check_regression node scripts/test-frontier-hero-battle-voice-model.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-hero-battle-voice-entry.mjs"
+          check_regression node scripts/test-frontier-hero-battle-voice-entry.mjs
+          echo "::endgroup::"
+          echo "::group::env FRONTIER_REAL_CHIBI=public/kotoba-chibi node scripts/test-frontier-hero-battle-voice-entry.mjs"
+          check_regression env FRONTIER_REAL_CHIBI=public/kotoba-chibi node scripts/test-frontier-hero-battle-voice-entry.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-npc-individual-voices.mjs"
+          check_regression node scripts/test-frontier-npc-individual-voices.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-npc-voice.mjs"
+          check_regression node scripts/test-frontier-npc-voice.mjs
+          echo "::endgroup::"
+          echo "::group::env FRONTIER_REAL_CHIBI=public node scripts/test-frontier-npc-voice.mjs"
+          check_regression env FRONTIER_REAL_CHIBI=public node scripts/test-frontier-npc-voice.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-oneblock-voice-editor.mjs"
+          check_regression node scripts/test-frontier-oneblock-voice-editor.mjs
+          echo "::endgroup::"
+          if (( failures > 0 )); then
+            echo "::error::$failures voice regression command(s) failed"
             exit 1
           fi
 

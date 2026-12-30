@@ -1,6 +1,7 @@
 import {audioService} from '../../../services/audioService';
 import {ResidentChibiSpeaker,residentChibiSupported,residentChibiReading,unlockResidentChibi} from '../../../rpg/residentChibi';
 import {playConversationSamples} from '../../../rpg/conversationSpeech';
+import {BATTLE_VOICE_CONTEXT,trimFrontierBattleVoice} from './battleHeroVoicePcm';
 import {validFrontierHeroVoice,type FrontierHeroVoice} from './heroVoiceSettings';
 export {defaultFrontierHeroVoice,heroVoiceFor,validFrontierHeroVoice,sameFrontierHeroVoice,HERO_VOICE_RANGES,type FrontierHeroVoice} from './heroVoiceSettings';
 export const unlockFrontierHeroVoice=unlockResidentChibi;
@@ -41,7 +42,8 @@ export class FrontierHeroVoiceSpeaker {
     if(cached)return cached;
     const clip=await this.engine.render({voice:config.voice,tempo:config.tempo,rate:config.pitch},text,signal,context??text);
     if(!clip||signal.aborted||this.disposed)return null;
-    const colored={...clip,audio:colorFrontierVoice(clip.audio,clip.sampleRate,config.tone,config.volume)};
+    const source=context===BATTLE_VOICE_CONTEXT?trimFrontierBattleVoice(clip.audio,clip.sampleRate):clip.audio;
+    const colored={...clip,audio:colorFrontierVoice(source,clip.sampleRate,config.tone,config.volume)};
     this.remember(key,colored);return colored;
   }
   private async managed<T>(signal:AbortSignal,work:(inner:AbortSignal)=>Promise<T>,cancelled:T){

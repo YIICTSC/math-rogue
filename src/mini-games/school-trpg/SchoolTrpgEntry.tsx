@@ -6,6 +6,8 @@ import { loadSchoolTrpgCampaign } from './schoolTrpgSave';
 import FrontierTitleScreen from './FrontierTitleScreen';
 import { useFrontierSoundtrack, type FrontierBgmScene } from './frontierSoundtrack';
 import { useBattleSound } from './adventure/BattleEffects';
+import { useFrontierHeroBattleVoice } from './adventure/battleHeroVoice';
+import { heroVoiceFor, unlockFrontierHeroVoice } from './adventure/frontierHeroVoice';
 import { battleTiming, finalBattleFrame, type BattleCue, type BattleEvent } from './adventure/battleFeedback';
 import Creator from './adventure/Creator';
 import AdventurePlay from './adventure/Play';
@@ -63,6 +65,7 @@ function FrontierEntryContent(props: MiniGameComponentProps) {
 
   useFrontierSoundtrack(mode === 'play' || mode === 'oneBlock' ? adventureMusic : mode === 'story' ? storyMusic : 'title');
   useBattleSound(battleCue);
+  const unlockBattleVoice=useFrontierHeroBattleVoice(mode==='play'?campaign:null,battleCue);
   useEffect(() => {
     if (!battleCue) return;
     const timer = window.setTimeout(() => setBattleCue(null), battleCue.duration);
@@ -121,6 +124,7 @@ function FrontierEntryContent(props: MiniGameComponentProps) {
     setMode('title');
   }
   function open(slot: Adventure, saved: boolean) {
+    if (heroVoiceFor(slot.character).enabled && audioService.canPlayConversationVoice()) unlockFrontierHeroVoice();
     current.current = slot;
     setCampaign(slot);
     setAdventureMusic(slot.fallenAt !== null
@@ -171,6 +175,8 @@ function FrontierEntryContent(props: MiniGameComponentProps) {
       data-adventure-screen
       data-mini-game-scope="school-adventure"
       data-gamepad-navigation-root
+      onPointerDownCapture={mode==='play'?unlockBattleVoice:undefined}
+      onKeyDownCapture={mode==='play'?unlockBattleVoice:undefined}
     >
       {mode === 'create' ? (
         <Creator t={t} onBack={goToTitle} onBegin={begin} />
