@@ -35,6 +35,8 @@ try {
       const hit=el=>touch?el.tap():el.click();
       await page.goto(base+'?lang='+lang,{waitUntil:'commit'});
       const modes=page.locator('.mj-mode-cards article');
+      // Cold Vite dependency compilation may outlast the normal interaction timeout.
+      await modes.first().waitFor({timeout:90000});
       await hit(modes.first().locator('button').first());
       const hand=page.locator('.mj-hand');
       await hand.waitFor();
