@@ -11,7 +11,8 @@ import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {INDIVIDUAL_RESIDENT_ART,individualResidentArt} from './residentIndividualArt';
 import {fullBodyFrame} from './residentFullBody';
-import {QuarterResidentSvg} from './quarterActors';
+import {QuarterResidentSvg,QuarterCompanion} from './quarterActors';
+import {ResidentPortrait,CompanionPortrait} from './ui';
 import {WorldMap} from './Town';
 import {cityLayout,cityRoute} from './cityLayout';
 import {cityVenueState,cityInteriorLayout,interiorFurnitureCells,cityPeople,interiorNeighbor,interiorRoute,INTERIOR_ENTRY,INTERIOR_WIDTH,INTERIOR_HEIGHT} from './cityVenueModel';
@@ -72,6 +73,7 @@ window.individualCheck=()=>{const seen=new Set(),required=new Set(['[\"bellreach
  if(requiredGuest&&!m)throw Error('required guest identity');
  if(m){const [world,x,y]=JSON.parse(m[1]);const g=marketGuestAt({world,x,y},Number(m[2]));
  if(g.id!==art.id||g.resident.role!==art.role||g.origin!==art.origin||g.profession[1]!==jobs[art.profile[0]]||g.profile.generation[1]!==ages[art.profile[1]]||g.profile.people[1]!==folk[art.profile[2]]||g.origin!==art.profile[3])throw Error('manifest mismatches actual marketGuestAt '+JSON.stringify({g,art}));}
+ if(!m){const slash=art.id.lastIndexOf('/'),[world,x,y]=JSON.parse(art.id.slice(0,slash)),address={world,x,y};const person=residentsAt(address).find(r=>r.id===art.id);if(!person)throw Error('missing existing recruitable resident '+art.id);const profile=residentIdentity(person,address);if(person.role!==art.role||art.profile[0]!==art.role||townAt(address).biome!==art.origin||profile.generation[1]!==ages[art.profile[1]]||profile.people[1]!==folk[art.profile[2]]||art.origin!==art.profile[3])throw Error('resident manifest mismatches actual resident '+art.id);}
  if(individualResidentArt(art.id,art.role)!==art||individualResidentArt(art.id,'other'))throw Error('individual art routing');
  for(let dir=0;dir<4;dir++){const frame=fullBodyFrame(art.role,dir,art.id);if(frame.individualId!==art.id||frame.direction!==dir||frame.url!=='/sprites/frontier-quarter/resident-individual/'+art.file+'.webp'||JSON.stringify(frame.foot)!==JSON.stringify(art.feet[dir]))throw Error('actual direction routing');dirs++;}
  const role=fullBodyFrame(art.role,1);if(role.individualId||!role.url.includes('/codex/webp/codex/'))throw Error('role fallback');
@@ -82,6 +84,7 @@ window.individualCheck=()=>{const seen=new Set(),required=new Set(['[\"bellreach
  return {registered:seen.size,dirs};
 };
 window.poseProof=()=>flushSync(()=>root.render(<svg data-all-personal-poses="" viewBox={'-38 -75 480 '+Math.max(600,INDIVIDUAL_RESIDENT_ART.length*85+20)} width="100%" height="600">{INDIVIDUAL_RESIDENT_ART.map((a,i)=>Array.from({length:4},(_,dir)=><g key={a.id+dir} transform={'translate('+(dir*98)+' '+(i*85)+')'} data-proof={a.id+':'+dir}><QuarterResidentSvg role={a.role} residentId={a.id} direction={dir} carrier={76}/></g>))}</svg>));
+window.localProof=()=>flushSync(()=>root.render(<div>{INDIVIDUAL_RESIDENT_ART.filter(a=>!a.id.includes('/market-guest/')).map(a=>{const slash=a.id.lastIndexOf('/'),[world,x,y]=JSON.parse(a.id.slice(0,slash)),resident=residentsAt({world,x,y}).find(r=>r.id===a.id);const state=fresh(x,y);state.friends[a.id]={resident};return <div key={a.id} data-local-proof={a.id}><ResidentPortrait role={a.role} residentId={a.id}/><CompanionPortrait s={state} id={a.id}/><QuarterCompanion s={state} id={a.id}/></div>})}</div>));
 window.reset();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 
@@ -102,12 +105,14 @@ try{
     const checked=await p.evaluate(()=>window.individualCheck());assert(checked.registered>=6&&checked.dirs===checked.registered*4);console.log('individual registry models',checked);
     const registry=await p.evaluate(()=>window.individualRegistry());
     for(const a of registry){const file='public/sprites/frontier-quarter/resident-individual/'+a.file+'.webp',raw=readFileSync(file);assert.equal(createHash('sha256').update(raw).digest('hex'),a.sha256);const {data,info}=await sharp(raw).ensureAlpha().raw().toBuffer({resolveWithObject:true});assert.equal(info.width,512);assert.equal(info.height,512);assert.equal(info.channels,4);
-      for(let k=0;k<4;k++){const ox=k%2*256,oy=Math.floor(k/2)*256;let top=256,bottom=-1,alpha=(x,y)=>data[((oy+y)*512+ox+x)*4+3];for(let yy=0;yy<256;yy++)for(let xx=0;xx<256;xx++){const v=alpha(xx,yy);if(xx===0||xx===255||yy===0||yy===255)assert(v<=1,'no clipped edge alpha');if(v>16){top=Math.min(top,yy);bottom=Math.max(bottom,yy)}}assert(top<bottom&&bottom<255);if(['Frontier_Bellreach_guests_3.zip','Frontier_Grove_guests_3.zip'].includes(a.archive))assert.equal(bottom,228);const pts=[];for(let yy=bottom-3;yy<=bottom;yy++)for(let xx=0;xx<256;xx++)if(alpha(xx,yy)>96)pts.push(xx);assert(Math.abs(a.feet[k][0]-(Math.min(...pts)+Math.max(...pts))/2*100/256)<.0001);assert(Math.abs(a.feet[k][1]-bottom*100/256)<.0001)}
+      for(let k=0;k<4;k++){const ox=k%2*256,oy=Math.floor(k/2)*256;let top=256,bottom=-1,alpha=(x,y)=>data[((oy+y)*512+ox+x)*4+3];for(let yy=0;yy<256;yy++)for(let xx=0;xx<256;xx++){const v=alpha(xx,yy);if(xx===0||xx===255||yy===0||yy===255)assert(v<=1,'no clipped edge alpha');if(v>16){top=Math.min(top,yy);bottom=Math.max(bottom,yy)}}assert(top<bottom&&bottom<255);if(['Frontier_Bellreach_guests_3.zip','Frontier_Grove_guests_3.zip','Frontier_Bellreach_residents_6.zip'].includes(a.archive))assert.equal(bottom,228);const pts=[];for(let yy=bottom-3;yy<=bottom;yy++)for(let xx=0;xx<256;xx++)if(alpha(xx,yy)>96)pts.push(xx);assert(Math.abs(a.feet[k][0]-(Math.min(...pts)+Math.max(...pts))/2*100/256)<.0001);assert(Math.abs(a.feet[k][1]-bottom*100/256)<.0001)}
     }
     await p.evaluate(()=>window.poseProof());const poses=p.locator('[data-proof] [data-resident-individual]');assert.equal(await poses.count(),checked.dirs);
     const native=await poses.evaluateAll(nodes=>Promise.all(nodes.map(async n=>{const img=n.querySelector('image');const probe=new Image();probe.src=img.href.baseVal;await probe.decode();return [n.getAttribute('data-resident-individual'),Number(n.getAttribute('data-resident-direction')),n.getAttribute('viewBox'),n.getAttribute('data-quarter-ground-anchor'),probe.naturalWidth,probe.naturalHeight,Number(n.getAttribute('x')),Number(n.getAttribute('y')),Number(n.getAttribute('width'))]})));
     for(const [id,d,v,feet,w,h,x,y,size] of native){const a=registry.find(a=>a.id===id);assert.equal(v,(d%2)+' '+Math.floor(d/2)+' 1 1');assert.equal(feet,a.feet[d].join(','));assert.equal(w,512);assert.equal(h,512);assert(Math.abs(x+size*a.feet[d][0]/100)<1e-5);assert(Math.abs(y+size*a.feet[d][1]/100)<1e-5)}
-    if(shots)await p.screenshot({path:shots+'/all-personal-poses.jpg',type:'jpeg',quality:91});console.log('PASS full native RGBA, exact content, 4-direction SVG render and contact anchors',checked);
+    if(shots)await p.screenshot({path:shots+'/all-personal-poses.jpg',type:'jpeg',quality:91});
+    await p.evaluate(()=>window.localProof());for(const a of registry.filter(a=>!a.id.includes('/market-guest/'))){const proof=await p.locator('[data-local-proof]').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('data-local-proof'),Array.from(n.querySelectorAll('[data-resident-portrait]')).map(e=>e.getAttribute('data-resident-portrait')),n.querySelector('[data-resident-individual]')?.getAttribute('data-resident-individual'),Array.from(n.querySelectorAll('[data-resident-portrait], [data-resident-individual] span')).map(e=>e.style.backgroundImage)]));const row=proof.find(r=>r[0]===a.id);assert.deepEqual(row[1],[a.id,a.id]);assert.equal(row[2],a.id);assert.equal(row[3].length,3);assert(row[3].every(url=>url.includes(a.file+'.webp')));}
+    if(shots)await p.screenshot({path:shots+'/local-companion-portraits.jpg',type:'jpeg',quality:91});console.log('PASS full native RGBA, exact content, 4-direction SVG render and contact anchors',checked);
   }
 
   const position=()=>p.locator('[data-city-position]').getAttribute('data-city-position');
