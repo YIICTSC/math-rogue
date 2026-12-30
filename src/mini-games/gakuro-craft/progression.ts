@@ -6,6 +6,7 @@ import type { Building, Material, Player, Reply, World } from './engine';
 export type WorkStat = 'gather'|'plant'|'water'|'harvest'|'fish'|'craft'|'donate';
 export const WORK_STATS:WorkStat[]=['gather','plant','water','harvest','fish','craft','donate'];
 export const HOME_ITEMS = {
+ snowboard:['スノーボード','🏂',10,'game'],
  skyadventure:['空島アドベンチャー筐体','🎒',14,'game'],
  bowling:['ボウリングレーン','🎳',12,'game'],
  rhythm:['音ゲー筐体','🎵',14,'game'],
