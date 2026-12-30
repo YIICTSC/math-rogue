@@ -15,7 +15,7 @@ export type RegionDiscoveries={skyreach?:number[];aqueduct?:number[]};
 export type RegionWorkKind='glacier'|'sporegrove';
 export type RegionWorkChoice='route'|'station';
 export type RegionWorkMethod='expert'|'kit'|'materials';
-export type RegionWork={place:Address;cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;installedAt:number;usedAt?:number};
+export type RegionWork={place:Address;cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;installedAt:number;usedAt?:number;certifiedAt?:number};
 export type RegionWorks=Partial<Record<RegionWorkKind,RegionWork>>;
 export type RegionWorkAction={type:'region-improve';cell:number;choice:RegionWorkChoice;method:RegionWorkMethod;revision:number}|{type:'region-use-work';cell:number;revision:number};
 export type RegionAction={type:'region-enter';kind:RegionId}|{type:'region-step';from:number;cell:number}|{type:'region-gather'}|{type:'region-rest'}|{type:'region-refill'}|{type:'region-return'}|{type:'region-wait'}|{type:'region-secure';cell:number;method?:'study'|'materials'}|{type:'region-observe'}|{type:'region-camp'}|RegionWorkAction;
@@ -254,6 +254,19 @@ export function activeRegionWork(s:Adventure){
  const r=localRegionWork(s,trip.kind);
  return r&&trip.startedAt>r.installedAt&&dayAt(trip.startedAt)>dayAt(r.installedAt)?r:undefined;
 }
+// The town adopts a tested installation only after a safe return from a
+// subsequent expedition. The resulting supply policy is local, persistent
+// and never changes the selling price.
+export const regionWorkMarketGood=(choice:RegionWorkChoice):Good=>choice==='route'?'fieldKit':'ration';
+export function regionWorkMarketPlans(s:Adventure){
+ if(s.regionExpedition||s.delve||s.surfaceTrip||s.journey.expedition||s.landmarkTrail||s.ecologyTrail||s.travelerTrail||s.riverTrail||s.shelterTrail||s.outpostVisit||s.fallenAt!==null||s.hp<=0)return [];
+ return (['glacier','sporegrove'] as const).flatMap(kind=>{
+  const r=localRegionWork(s,kind);return r?.certifiedAt!==undefined?[{kind,good:regionWorkMarketGood(r.choice),choice:r.choice}]:[];
+ });
+}
+export function regionWorkMarketSaving(s:Adventure,good:Good,buy:number,sell:number){
+ return regionWorkMarketPlans(s).some(plan=>plan.good===good)?Math.max(0,Math.min(1,buy-sell-1,buy-2)):0;
+}
 export function regionWorkChoiceAt(kind:RegionWorkKind,cell:number):RegionWorkChoice|null{
  const tile=regionCell(kind,cell);
  return tile==='r'?'station':tile===(kind==='glacier'?'i':'f')?'route':null;
@@ -306,9 +319,10 @@ export function validRegionWorks(s:Adventure){
  return Object.entries(value).every(([k,r])=>{
   if(k!=='glacier'&&k!=='sporegrove'||!r||!r.place||typeof r.place.world!=='string'||!Number.isSafeInteger(r.place.x)||!Number.isSafeInteger(r.place.y)||
    !Object.hasOwn(s.knownTowns,addressKey(r.place))||!regionAllowedAt({...s,location:r.place},k)||
-   !Object.keys(r).every(key=>['place','cell','choice','method','installedAt','usedAt'].includes(key))||
+   !Object.keys(r).every(key=>['place','cell','choice','method','installedAt','usedAt','certifiedAt'].includes(key))||
    (r.choice!=='route'&&r.choice!=='station')||regionWorkChoiceAt(k,r.cell)!==r.choice||!regionWorkCost(k,r.choice,r.method)||
    !Number.isSafeInteger(r.installedAt)||r.installedAt<0||r.installedAt>=s.time)return false;
+  if(r.certifiedAt!==undefined&&(!Number.isSafeInteger(r.certifiedAt)||r.certifiedAt>=s.time||dayAt(r.certifiedAt)<=dayAt(r.installedAt)||r.choice==='station'&&r.usedAt===undefined))return false;
   return r.usedAt===undefined||r.choice==='station'&&Number.isSafeInteger(r.usedAt)&&r.usedAt<s.time&&dayAt(r.usedAt)>dayAt(r.installedAt);
  });
 }
@@ -413,9 +427,19 @@ export function applyRegion(s:Adventure,action:RegionAction){
   }
   if(trip.kind!=='cave'||trip.light>8||s.goods.lantern<1)return false;
   s.goods.lantern--;trip.light=18;advance(s,1);return true;
- case 'region-return':
+ case 'region-return': {
   if(trip.cell!==regionEntry(trip.kind))return false;
+  const work=activeRegionWork(s);
+  if(work&&work.certifiedAt===undefined&&s.hp>0&&s.fallenAt===null&&
+    (work.choice==='route'?trip.visited.includes(work.cell):work.usedAt!==undefined&&work.usedAt>trip.startedAt)){
+   work.certifiedAt=s.time;
+   note(s,work.choice==='route'?
+    copy('町の商人が安全な道の確認を喜び、野営道具の仕入れを改善した。','Town merchants welcomed the verified route and improved camp-kit supply.','まちの しょうにんが あんぜんを よろこび、やえいどうぐの しいれを かえた。'):
+    copy('町の商人が補給拠点の確認を喜び、旅人の弁当を用意しやすくした。','Town merchants welcomed the verified station and improved meal supply.','まちの しょうにんが ほきゅうを よろこび、べんとうを よういしやすくした。'),'good');
+  }
+
   delete s.regionExpedition;advance(s,1);note(s,copy('探検地から町に戻った。','Returned to town from the expedition.','たんけんちから まちに もどった。'));return true;
+ }
  }
 }
 export function validRegionState(s:Adventure){

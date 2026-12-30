@@ -33,7 +33,8 @@ import {ResidentIdentityView} from './ResidentIdentityView';
 import {CivicRoadPanel} from './CivicRoadPanel';
 import CivicServicePanel from './CivicServicePanel';
 import {currentCivicRelief} from './publicWorks';
-import {marketPublicSaving,marketReliefSaving} from './life';
+import {marketPublicSaving,marketReliefSaving,marketRegionSaving} from './life';
+import {regionWorkMarketPlans} from './expeditionRegions';
 import CommunityCoopPanel from './CommunityCoopPanel';
 import {RegionDeparture,RegionDepartureButton} from './RegionExpedition';
 import {trailScenery} from './trailScenery';
@@ -479,14 +480,15 @@ export function TownOverview({
 
 const townFrame = {academy:0, grove:1, coast:2, alpine:3, ember:4, sky:5};
 function TradeList({state:s,t,send}:PanelProps){
- return (<><FestivalPanel s={s} t={t} send={send}/><TourismMarket s={s} t={t} send={send} quote={marketPrice}/><WarehouseMarket s={s} t={t} send={send} quote={marketPrice}/><div className="sa-market">
+ const expeditionPlans=regionWorkMarketPlans(s);
+ return (<><FestivalPanel s={s} t={t} send={send}/><TourismMarket s={s} t={t} send={send} quote={marketPrice}/><WarehouseMarket s={s} t={t} send={send} quote={marketPrice}/>{expeditionPlans.map(plan=><p key={plan.kind} data-region-market-plan={plan.kind} style={{fontSize:12,margin:"4px 0"}}>{t(plan.choice==='route'?['安全路の物流改善：野営道具が最大1G安くなる。','Safe route: camp kits cost up to 1G less.','あんぜんろで やえいどうぐが さいだい1Gやすい。']:['補給拠点の物流改善：弁当が最大1G安くなる。','Supply station: hot meals cost up to 1G less.','ほきゅうきょてんで べんとうが さいだい1Gやすい。'])}</p>)}<div className="sa-market">
               {GOOD_IDS.map((good) => {
                 const buy = marketPrice(s, good, false),
-                  sell = marketPrice(s, good, true),saving=marketPublicSaving(s,good),relief=marketReliefSaving(s,good);
+                  sell = marketPrice(s, good, true),saving=marketPublicSaving(s,good),relief=marketReliefSaving(s,good),expedition=marketRegionSaving(s,good);
                 return (
                   <div key={good} data-good={good}>
                     <span>
-                      {t(GOODS[good].name)} <b>×{s.goods[good]}</b>{saving>0&&<small className="sa-public-discount" data-public-saving={saving}> · {t(['公共事業','Public works','こうきょうじぎょう'])} −{saving} G</small>}{relief>0&&<small className="sa-public-discount" data-relief-saving={relief}> · {t(['地域互助便','Civic relief','ちいき ごじょびん'])} −{relief} G</small>}
+                      {t(GOODS[good].name)} <b>×{s.goods[good]}</b>{saving>0&&<small className="sa-public-discount" data-public-saving={saving}> · {t(['公共事業','Public works','こうきょうじぎょう'])} −{saving} G</small>}{relief>0&&<small className="sa-public-discount" data-relief-saving={relief}> · {t(['地域互助便','Civic relief','ちいき ごじょびん'])} −{relief} G</small>}{expedition>0&&<small className="sa-public-discount" data-region-saving={expedition}> · {t(['探検地整備','Expedition works','たんけんち せいび'])} −{expedition} G</small>}
                     </span>
                     <button
                       type="button"

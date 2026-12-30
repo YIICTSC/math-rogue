@@ -1,3 +1,4 @@
+import {regionWorkMarketSaving} from './expeditionRegions';
 import {materialGatherReady,separateMaterial,materialMatches,consumeMaterial,returnMaterial} from './regionalMaterials';
 import {recordApprenticeship} from './callingApprenticeship';
 import {applyHomeShop,activeShopBuyer} from './homeShop';
@@ -162,11 +163,13 @@ function marketQuote(s: Adventure, good: Good) {
   const sell = Math.max(1, Math.min(buy - 1, Math.floor(base * 0.57)));
   const saving = publicSupplySaving(s,good,buy,sell);
   const reliefSaving=publicReliefSaving(s,good,buy-saving,sell);
-  return {buy:buy-saving-reliefSaving,sell,saving,reliefSaving};
+  const regionSaving=regionWorkMarketSaving(s,good,buy-saving-reliefSaving,sell);
+  return {buy:buy-saving-reliefSaving-regionSaving,sell,saving,reliefSaving,regionSaving};
 }
 
 export const marketPrice = (s:Adventure,good:Good,sell:boolean)=>sell?marketQuote(s,good).sell:marketQuote(s,good).buy;
 export const marketPublicSaving = (s:Adventure,good:Good)=>marketQuote(s,good).saving;
+export const marketRegionSaving=(s:Adventure,good:Good)=>marketQuote(s,good).regionSaving;
 export const marketReliefSaving = (s:Adventure,good:Good)=>marketQuote(s,good).reliefSaving;
 
 const supplyOrders:Record<keyof typeof BIOMES,[Good,Text]>={

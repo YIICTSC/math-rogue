@@ -14,6 +14,8 @@ import {createRoot} from 'react-dom/client';
 import SchoolTrpgEntry from './src/mini-games/school-trpg/SchoolTrpgEntry';
 import {GameMode} from './src/types';
 import {audioService} from './src/services/audioService';
+import {marketPrice,marketRegionSaving} from './src/mini-games/school-trpg/adventure/life';
+import {GOOD_IDS} from './src/mini-games/school-trpg/adventure/content';
 import {adventureTransition as play} from './src/mini-games/school-trpg/adventure/engine';
 import {startAdventure,defaultCharacter} from './src/mini-games/school-trpg/adventure/state';
 import {saveAdventure,loadAdventures} from './src/mini-games/school-trpg/adventure/save';
@@ -75,11 +77,11 @@ window.model=()=>{
   for(const mutation of [r=>r.cell=0,r=>r.choice='unknown',r=>r.usedAt=r.installedAt,r=>r.installedAt=s.time,r=>r.method='wrong',r=>r.place={...r.place,x:999}]){
    const bad=structuredClone(s);mutation(bad.regionWorks[kind]);check(!validRegionState(bad),'reject invalid work');rejected++;
   }
-  s=returnTown(s);
+  s=returnTown(s);check(s.regionWorks[kind].certifiedAt===undefined,"installation alone is not a verified return");
   const other=structuredClone(s),origin=location(biome,addressKey(s.location));
   other.location=origin;other.knownTowns[addressKey(origin)]={...origin};let away=apply(other,{type:'region-enter',kind});
   away=walk(away,cell);check(!activeRegionWork(away),'other town carries no effect');refuse(away,buildAction(away,choice,method));refuse(away,{type:'region-use-work',cell,revision:away.revision});
-  s=tomorrow(s,dayAt(r.installedAt));s=apply(s,{type:'region-enter',kind});check(activeRegionWork(s)?.cell===cell,'subsequent day, same origin');
+  s=tomorrow(s,dayAt(r.installedAt));const empty=returnTown(apply(s,{type:"region-enter",kind}));check(empty.regionWorks[kind].certifiedAt===undefined,"empty revisit is not a verified route or station");s=apply(s,{type:'region-enter',kind});check(activeRegionWork(s)?.cell===cell,'subsequent day, same origin');
   if(choice==='route'){
    const steps=trail(kind,s.regionExpedition.cell,cell);for(const step of steps.slice(0,-1))s=walk(s,step);
    const before=s,unmarked=structuredClone(before);delete unmarked.regionWorks;
@@ -100,12 +102,29 @@ window.model=()=>{
    const again=structuredClone(s);if(kind==='glacier')again.regionExpedition.warmth=1;else again.regionExpedition.filter=0;
    refuse(again,{type:'region-use-work',cell,revision:again.revision});
   }
-  check(validRegionState(s),'valid active revisit');rounds++;
+  check(validRegionState(s),'valid active revisit');
+  check(s.regionWorks[kind].certifiedAt===undefined,'not certified before town return');
+  const returned=returnTown(s),record=returned.regionWorks[kind],good=choice==='route'?'fieldKit':'ration';
+  check(record.certifiedAt===returned.time-1,'certified only on physical return');
+  const base=structuredClone(returned);delete base.regionWorks[kind].certifiedAt;
+  check(marketRegionSaving(base,good)===0&&marketRegionSaving(returned,good)===1,'actual local supply');
+  for(const g of GOOD_IDS){
+   check(marketPrice(returned,g,true)===marketPrice(base,g,true),'sell unchanged');
+   check(marketPrice(returned,g,false)===marketPrice(base,g,false)-Number(g===good),'only named item');
+   check(marketPrice(returned,g,false)>marketPrice(returned,g,true),'no arbitrage');
+  }
+  const bought=apply(returned,{type:'trade',good,sell:false});
+  check(bought.goods[good]===returned.goods[good]+1&&bought.gold===returned.gold-marketPrice(returned,good,false),'actual purchase');
+  const foreign=structuredClone(returned);foreign.location=origin;check(marketRegionSaving(foreign,good)===0,'foreign town excluded');
+  const malformed=structuredClone(returned);malformed.regionWorks[kind].certifiedAt=record.installedAt;check(!validRegionState(malformed),'invalid old certificate');
+  const again=apply(returned,{type:'region-enter',kind});const back=returnTown(again);check(back.regionWorks[kind].certifiedAt===record.certifiedAt,'no recertification');
+  rounds++;
  }
  return {rounds,accepted,rejected};
 };
 window.seed=(kind,calling,ally)=>{const s=make(kind==='glacier'?'alpine':'grove',calling,ally);check(saveAdventure(s,null)==='saved','prepared save');return s};
 window.read=()=>loadAdventures()[0];
+window.market=(good)=>{const s=loadAdventures()[0];return {buy:marketPrice(s,good,false),sell:marketPrice(s,good,true),saving:marketRegionSaving(s,good)}};
 window.path=to=>{const s=loadAdventures()[0];return trail(s.regionExpedition.kind,s.regionExpedition.cell,to)};
 const locale=new URLSearchParams(window.location.search).get('lang');
 window.mount=()=>{audioService.setVoiceVolume(0);createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode={locale||"ENGLISH"} onBack={()=>{}} problemMode={GameMode.ADDITION}/>);};
@@ -192,7 +211,19 @@ try{
    assert(await modal().locator('[data-region-work-use]').isDisabled());await shot('station');await close();await restore(next);await workOpen();assert(await modal().locator('[data-region-work-use]').isDisabled());await close();
   }
   await returnTown();const final=await read();assert.equal(final.regionExpedition,undefined);assert.equal(final.regionWorks[kind].installedAt,built.regionWorks[kind].installedAt);assert.equal(final.defeats,seed.defeats);assert.deepEqual(errors,[]);
-  await restore(final);console.log('PASS real Frontier region work',width,height,locale,kind,choice,method,'cell',cell,'time',seed.time,final.time,'revision',seed.revision,final.revision);
+  assert.equal(final.regionWorks[kind].certifiedAt,final.time-1);
+  await restore(final);await tap(p.locator('.sa-nav button').nth(2));
+  await menu({JAPANESE:'市場',ENGLISH:'Market',HIRAGANA:'いちば'}[locale]);
+  const good=choice==='route'?'fieldKit':'ration',quote=await p.evaluate(g=>window.market(g),good);
+  assert.equal(quote.saving,1);assert(quote.buy>quote.sell);
+  const marketRow=p.locator('[data-good="'+good+'"]').first();await marketRow.waitFor();
+  assert.equal(await marketRow.locator('[data-region-saving]').getAttribute('data-region-saving'),'1');
+  await marketRow.scrollIntoViewIfNeeded();await shot('market');
+  const preBuy=await read();await tap(marketRow.locator('button').first());const bought=await read();
+  assert.equal(bought.gold,preBuy.gold-quote.buy);assert.equal(bought.goods[good],preBuy.goods[good]+1);
+  await restore(bought);
+  assert.deepEqual(errors,[]);
+  console.log('PASS real Frontier region work and local market',width,height,locale,kind,choice,method,'cell',cell,'time',seed.time,final.time,'revision',seed.revision,final.revision);
   await context.close();
  }
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
