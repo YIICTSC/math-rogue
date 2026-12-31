@@ -1,4 +1,4 @@
-import {applyWeaponInsight, masteryCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
+import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
 import {beaconDiscount,placeBeacon} from './dungeonBeacon';
 import {departRevisit,followRevisit,planRevisit} from './dungeonRevisit';
 import {spendFormula} from './spellFormula';
@@ -822,7 +822,7 @@ function attack(
     stat,
     8 + Math.min(8, squareRootTier(s.delve!.floor)),
     false,
-    darkness + aimed + masteryCheckBonus(s,move) + (tool === WEAPONS.bow && fieldSkill(s, 'marksman') ? 2 : 0)+Number(guardianTrophyActive(s,'sky')&&enemy.known&&template.weak===damageType),
+    darkness + aimed + masteryCheckBonus(s,move) + resolveCheckBonus(s) + (tool === WEAPONS.bow && fieldSkill(s, 'marksman') ? 2 : 0)+Number(guardianTrophyActive(s,'sky')&&enemy.known&&template.weak===damageType),
   );
   if (battle.tactics && (check.natural === 1 || (check.outcome === 'fail' && check.total <= check.target - 4))) {
     note(s, ['狙いが外れた。', 'Your attack misses.'], 'risk', check);
@@ -925,7 +925,7 @@ function combat(s: Adventure, action: Extract<Action, { type: 'combat' }>, event
   if (move === 'guard') {
     battle.guard = true;
     battle.combo = Math.min(4, battle.combo + 1);
-    recover(s, 0, 2);
+    recover(s, 0, 2 + guardFocusBonus(s));
     const point = heroPoint(s);
     events?.push({ art: 'guard', from: point, to: point, outcome: 'power' });
     note(s, ['構えを固め、敵を待った。', 'You brace for the incoming attack.']);
