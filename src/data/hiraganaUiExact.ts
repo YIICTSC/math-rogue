@@ -1,6 +1,7 @@
 // Generated from trans() UI literals. Mini-game content and debug-only screens are excluded.
 import {RELEASE_110_HIRAGANA} from './release110';
 import {RELEASE_111_HIRAGANA} from './release111';
+import {RELEASE_112_HIRAGANA} from './release112';
 export const HIRAGANA_UI_EXACT: Record<string, string> = {
   "Web版の冒険時間が変わりました": "Webばんの ぼうけんじかんが かわりました",
   "Web版の冒険は1日1時間までです。単元で100問正解すると、レアカードがもらえます。": "Webばんの ぼうけんは 1にち1じかんまでです。たんげんで100もん せいかいすると、レアカードが もらえます。",
@@ -8,6 +9,7 @@ export const HIRAGANA_UI_EXACT: Record<string, string> = {
 
   ...RELEASE_110_HIRAGANA,
   ...RELEASE_111_HIRAGANA,
+  ...RELEASE_112_HIRAGANA,
   "星潮の航路": "ほししおのこうろ",
   "ことば日和": "ことばびより",
   "ひろがれ学ロアイランド": "ひろがれ がくロアイランド",

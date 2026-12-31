@@ -1,6 +1,7 @@
 import { RPG_ENGLISH } from './rpgEnglish';
 import {RELEASE_110_ENGLISH} from './release110';
 import {RELEASE_111_ENGLISH} from './release111';
+import {RELEASE_112_ENGLISH} from './release112';
 export const ENGLISH_RUNTIME_EXACT: Record<string, string> = {
   "Web版の冒険時間が変わりました": "Web adventure time has changed",
   "Web版の冒険は1日1時間までです。単元で100問正解すると、レアカードがもらえます。": "Web adventures are limited to one hour per day. Get 100 answers right in a unit to earn a rare card.",
@@ -35,6 +36,7 @@ export const ENGLISH_RUNTIME_EXACT: Record<string, string> = {
 
   ...RELEASE_110_ENGLISH,
   ...RELEASE_111_ENGLISH,
+  ...RELEASE_112_ENGLISH,
   '星潮の航路': 'Star Tide',
   'ことば日和': 'Kotoba Biyori',
   'ひろがれ学ロアイランド': 'Gakuro Island',

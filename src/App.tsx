@@ -8,6 +8,7 @@ import PointExchangeEntry from './point-exchange/PointExchange';
 import QuestionExperience from './point-exchange/QuestionExperience';
 import {RELEASE_110} from './data/release110';
 import {RELEASE_111} from './data/release111';
+import {APP_DISPLAY_VERSION, RELEASE_112} from './data/release112';
 import TitleStoreBanner from './components/TitleStoreBanner';
 import{basketballInviteCode}from'./mini-games/basketball/invite';
 import{dodgeballInviteCode}from'./mini-games/dodgeball/invite';
@@ -20337,7 +20338,7 @@ const App: React.FC = () => {
                                 </div>
 
                                     <button onClick={() => setShowDebugLog(true)} className="start-menu-version text-white text-[10px] hover:text-white flex items-center justify-center gap-1 transition-opacity">
-                                        <Terminal size={10} /> v1.1.1 YUSUKE ISHIGE
+                                        <Terminal size={10} /> v{APP_DISPLAY_VERSION} YUSUKE ISHIGE
                                     </button>
                                 </>}
                                 </div>
@@ -20924,14 +20925,20 @@ const App: React.FC = () => {
                                     className="mb-4 w-full select-none border-b border-green-800 bg-transparent pb-2 text-left font-mono text-xl font-bold text-green-400 active:text-green-200"
                                     onClick={handleLogClick}
                                 >
-                                    System Release Notes v1.1.1
+                                    System Release Notes v{APP_DISPLAY_VERSION}
                                 </button>
                             ) : (
                                 <h2 className="mb-4 select-none border-b border-green-800 pb-2 font-mono text-xl font-bold text-green-400">
-                                    System Release Notes v1.1.1
+                                    System Release Notes v{APP_DISPLAY_VERSION}
                                 </h2>
                             )}
                             <div className="space-y-4 text-sm font-mono text-gray-300 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                                <section>
+                                    <h3 className="text-white font-bold mb-1">■ {trans(RELEASE_112.title, languageMode)}</h3>
+                                    <ul className="list-disc pl-5 space-y-1">
+                                        {RELEASE_112.items.map(item => <li key={item}>{trans(item, languageMode)}</li>)}
+                                    </ul>
+                                </section>
                                 <section>
                                     <h3 className="text-white font-bold mb-1">■ {trans(RELEASE_111.title, languageMode)}</h3>
                                     <ul className="list-disc pl-5 space-y-1">
