@@ -1,3 +1,4 @@
+import {validHomestead} from './homestead';
 import {validBusinessAccounts} from './businessAccounts';
 import {validMarketJournal} from './marketJournal';
 import {validBeacons} from './dungeonBeacon';
@@ -101,6 +102,7 @@ function validSlot(slot: Adventure) {
     !slot ||
     slot.version !== ADVENTURE_VERSION ||
     !validTutorial(slot) ||
+    !validHomestead(slot) ||
     !validMarketJournal(slot) ||
     typeof slot.id !== 'string' ||
     !integer(slot.revision) ||

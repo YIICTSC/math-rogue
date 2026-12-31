@@ -1,0 +1,209 @@
+import {advance,maxFocus,maxHp,note,recover,type Adventure,type Garden} from './state';
+import {addressKey,dayAt} from './world';
+import {dailySurface} from './outdoor';
+import {enterSurface} from './delve.ts';
+import {cellAt,cellXY,footprint,canStand,canWalk,wallAt,editPlot,editEdgeWall,buildWallPerimeter,yardRooms,expandYard,yardSide,yardNeighbor,validPlot,validWalls,validTerrain,validWater,validRoomSettings,type YardSide,type EdgeDirection} from './plot';
+
+/** The starting meadow is a real walkable field independent from town plots. */
+export const HOMESTEAD_SIDE=15;
+export const HOMESTEAD_STAGES=['walk','gather','camp','cook','bedroll','rest','combat','floor','walls','door','furnish','deed','tax','exit','complete'] as const;
+export type HomesteadStage=typeof HOMESTEAD_STAGES[number];
+export type Homestead={stage:HomesteadStage;active:boolean;cell:number;direction:number;yard:Garden;regrowth:Record<string,number>;mushrooms:number;woodGathered:number;fruitGathered:number;mushroomGathered:number;campfire:boolean;bedroll:boolean;deedDay?:number;taxNextDay?:number;taxPaid:number};
+export const fieldCell=(x:number,y:number)=>y*HOMESTEAD_SIDE+x;
+export const fieldXY=(cell:number)=>({x:cell%HOMESTEAD_SIDE,y:Math.floor(cell/HOMESTEAD_SIDE)});
+export const HOMESTEAD_SITES={camp:fieldCell(3,3),bedroll:fieldCell(3,4),foe:fieldCell(6,6),build:fieldCell(2,3),post:fieldCell(4,1),road:fieldCell(11,3),spring:fieldCell(4,4)};
+export const HOMESTEAD_RESOURCES=[
+ {id:'oak-west',cell:fieldCell(5,1),kind:'wood'},{id:'oak-middle',cell:fieldCell(6,3),kind:'wood'},
+ {id:'pine-east',cell:fieldCell(7,2),kind:'wood'},{id:'pine-south',cell:fieldCell(5,6),kind:'wood'},
+ {id:'oak-ridge',cell:fieldCell(10,1),kind:'wood'},{id:'pine-ridge',cell:fieldCell(12,7),kind:'wood'},
+ {id:'oak-grove',cell:fieldCell(9,10),kind:'wood'},{id:'pine-grove',cell:fieldCell(3,11),kind:'wood'},
+ {id:'berry-bank',cell:fieldCell(5,2),kind:'fruit'},{id:'berry-path',cell:fieldCell(8,4),kind:'fruit'},
+ {id:'berry-meadow',cell:fieldCell(12,11),kind:'fruit'},
+ {id:'mushroom-edge',cell:fieldCell(4,5),kind:'mushroom'},{id:'mushroom-grove',cell:fieldCell(8,8),kind:'mushroom'},
+ {id:'mushroom-ridge',cell:fieldCell(13,10),kind:'mushroom'},
+] as const;
+export type HomesteadResource=typeof HOMESTEAD_RESOURCES[number];
+export type HomesteadOp='enter'|'step'|'harvest'|'camp'|'cook'|'bedroll'|'rest'|'combat'|'floor'|'walls'|'door'|'furnish'|'deed'|'tax'|'exit'|'water'|'sell-timber'|'expand'|'lay-floor'|'lay-bed'|'wall-place'|'wall-door'|'wall-toggle'|'wall-remove'|'remove-piece';
+export type HomesteadAction={type:'homestead';revision:number;operation:HomesteadOp;direction?:number;resource?:string;cell?:number;edge?:EdgeDirection;target?:YardSide;quote?:number};
+const point=(n:unknown):n is number=>Number.isSafeInteger(n)&&Number(n)>=0&&Number(n)<HOMESTEAD_SIDE**2;
+const whole=(n:unknown,max=Number.MAX_SAFE_INTEGER):n is number=>Number.isSafeInteger(n)&&Number(n)>=0&&Number(n)<=max;
+const distance=(a:number,b:number)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
+const close=(a:number,b:number)=>distance(a,b)<=1;
+const edges:EdgeDirection[]=[-5,1,5,-1];
+const BED=10000184;
+const homeCell=(h:Homestead,c:number)=>{const p=fieldXY(c);return cellAt(p.x,p.y,yardSide(h.yard.plot))};
+const reservedCells=new Set<number>([HOMESTEAD_SITES.camp,HOMESTEAD_SITES.bedroll,HOMESTEAD_SITES.post,HOMESTEAD_SITES.road,HOMESTEAD_SITES.spring,...HOMESTEAD_RESOURCES.map(r=>r.cell)]);
+export function homesteadBuildAllowed(h:Homestead,cell:number,operation:HomesteadOp,edge?:EdgeDirection){
+ if(!point(cell)||reservedCells.has(cell))return false;
+ const side=yardSide(h.yard.plot),c=homeCell(h,cell);if(c<0)return false;
+ const reserved=(local:number)=>{const p=cellXY(local);return reservedCells.has(fieldCell(p.x,p.y));};
+ if(operation==='lay-bed'&&footprint(c,BED,side).some(reserved))return false;
+ if(operation==='wall-place'&&edge!==undefined){const n=yardNeighbor(c,edge,side);if(n>=0&&reserved(n))return false;}
+ return true;
+}
+const starterCells=(h:Homestead)=>[[1,1],[2,1],[1,2],[2,2]].map(([x,y])=>cellAt(x,y,yardSide(h.yard.plot)));
+const starterDoor=(h:Homestead)=>cellAt(2,2,yardSide(h.yard.plot));
+const starterBed=(h:Homestead)=>cellAt(1,1,yardSide(h.yard.plot));
+export const homesteadActive=(s:Pick<Adventure,'homestead'>)=>s.homestead?.active===true;
+export const homesteadTraining=(s:Pick<Adventure,'homestead'>)=>!!s.homestead&&s.homestead.stage!=='complete';
+export function newHomestead():Homestead{return {stage:'walk',active:true,cell:fieldCell(3,3),direction:2,yard:{level:1,planted:[],plot:Array.from({length:25},()=>[])},regrowth:{},mushrooms:0,woodGathered:0,fruitGathered:0,mushroomGathered:0,campfire:false,bedroll:false,taxPaid:0};}
+export function homesteadHere(s:Adventure){return !!s.homestead?.deedDay&&addressKey(s.location)===addressKey(s.homeGate)&&!s.delve&&!s.regionExpedition&&!s.outpostVisit&&s.fallenAt===null;}
+export function homesteadReady(s:Adventure,r:HomesteadResource){const h=s.homestead;return !!h&&dayAt(s.time)>=(h.regrowth[r.id]??0);}
+export function homesteadStep(h:Homestead,d:number){
+ if(!whole(d,3))return -1;
+ const p=fieldXY(h.cell),x=p.x+[0,1,0,-1][d],y=p.y+[-1,0,1,0][d];
+ if(x<0||y<0||x>=HOMESTEAD_SIDE||y>=HOMESTEAD_SIDE)return -1;
+ const target=fieldCell(x,y);
+ if(HOMESTEAD_RESOURCES.some(r=>r.kind==='wood'&&r.cell===target))return -1;
+ const a=homeCell(h,h.cell),b=homeCell(h,target);
+ // The tree or stump is a solid meadow landmark; food is low-growing.
+ // Every resource is accessible from an adjacent walkable tile.
+ if(a>=0&&b>=0&&!canWalk(h.yard.plot,a,b,h.yard.terrain,h.yard.water,h.yard.walls))return -1;
+ if(a<0&&b>=0){if(!canStand(h.yard.plot,b,h.yard.water))return -1;const wall=wallAt(h.yard.walls,b,edges[(d+2)%4],yardSide(h.yard.plot));if(wall&&(wall.kind!=='door'||!wall.open))return -1;}
+ if(a>=0&&b<0){const wall=wallAt(h.yard.walls,a,edges[d],yardSide(h.yard.plot));if(wall&&(wall.kind!=='door'||!wall.open))return -1;}
+ return target;
+}
+export function homesteadBedNearby(h:Homestead){
+ if(h.bedroll&&close(h.cell,HOMESTEAD_SITES.bedroll))return true;
+ const current=homeCell(h,h.cell),side=yardSide(h.yard.plot);
+ if(current<0)return false;
+ return !!h.yard.plot?.some((stack,anchor)=>stack.includes(BED)&&footprint(anchor,BED,side).some(c=>{
+  const from=fieldXY(h.cell),to=cellXY(c),dx=to.x-from.x,dy=to.y-from.y;if(Math.abs(dx)+Math.abs(dy)!==1)return false;
+  const d=(dx===1?1:dx===-1?-1:dy===1?5:-5) as EdgeDirection;
+  const wall=wallAt(h.yard.walls,current,d,side);return !wall||wall.kind==='door'&&wall.open;
+ }));
+}
+export function homesteadNearby(s:Adventure){return HOMESTEAD_RESOURCES.filter(r=>s.homestead&&close(s.homestead.cell,r.cell)&&homesteadReady(s,r))}
+export const homesteadTaxDue=(s:Adventure)=>{
+ const h=s.homestead;if(!h?.taxNextDay)return 0;
+ const periods=dayAt(s.time)<h.taxNextDay?0:Math.floor((dayAt(s.time)-h.taxNextDay)/7)+1;
+ return periods*homesteadTaxRate(h);
+};
+export const homesteadTaxRate=(h:Homestead)=>2+(yardSide(h.yard.plot)-5)/2;
+export function homesteadExpansion(h:Homestead){const side=yardSide(h.yard.plot);return side<15?{side:(side+2) as YardSide,gold:(side-3)*4,timber:side-1}:null;}
+export function validHomestead(s:Adventure){
+ const h=s.homestead;if(h===undefined)return true;
+ if(!h||typeof h!=='object'||s.tutorial!==undefined||!HOMESTEAD_STAGES.includes(h.stage)||typeof h.active!=='boolean'||!point(h.cell)||!whole(h.direction,3)||!h.yard||
+    h.yard.level!==1||!Array.isArray(h.yard.planted)||h.yard.planted.length!==0||!h.yard.plot||!validPlot(h.yard.plot)||!validWalls(h.yard.walls,h.yard)||!validTerrain(h.yard.terrain,h.yard.plot)||!validWater(h.yard.water,h.yard.plot)||!validRoomSettings(h.yard.roomSettings,h.yard)||
+    Object.keys(h.yard).some(k=>!['level','planted','plot','walls','terrain','water','roomSettings'].includes(k))||h.yard.plot.some(stack=>stack.some(p=>p!==0&&p!==BED))||
+    !whole(h.mushrooms,40)||!whole(h.woodGathered)||!whole(h.fruitGathered)||!whole(h.mushroomGathered)||typeof h.campfire!=='boolean'||typeof h.bedroll!=='boolean'||!whole(h.taxPaid)||
+    !h.regrowth||typeof h.regrowth!=='object'||Array.isArray(h.regrowth)||Object.entries(h.regrowth).some(([id,day])=>!HOMESTEAD_RESOURCES.some(r=>r.id===id)||!whole(day,dayAt(s.time)+1)||day<1))return false;
+ const i=HOMESTEAD_STAGES.indexOf(h.stage),deed=HOMESTEAD_STAGES.indexOf('tax');
+ if(i>=deed){if(!whole(h.deedDay,dayAt(s.time))||!h.deedDay||!whole(h.taxNextDay,dayAt(s.time)+7)||h.taxNextDay!<h.deedDay)return false;}
+ else if(h.deedDay!==undefined||h.taxNextDay!==undefined||h.taxPaid!==0)return false;
+ if(i<deed&&!h.active||h.stage!=='complete'&&!h.active||h.active&&(addressKey(s.location)!==addressKey(s.homeGate)||!!s.regionExpedition||!!s.outpostVisit||!!s.delve&&(h.stage!=='combat'||s.delve.surface!==true)))return false;
+ if((i>HOMESTEAD_STAGES.indexOf('camp'))!==h.campfire||(i>HOMESTEAD_STAGES.indexOf('bedroll'))!==h.bedroll)return false;
+ if(i>HOMESTEAD_STAGES.indexOf('gather')&&(h.woodGathered<20||h.fruitGathered<2||h.mushroomGathered<2))return false;
+ if((h.stage==='exit'||h.stage==='complete')&&h.taxPaid<2)return false;
+ if(h.stage!=='complete'&&yardSide(h.yard.plot)!==5)return false;
+ const c=homeCell(h,h.cell);if(c>=0&&!canStand(h.yard.plot,c,h.yard.water))return false;
+ return true;
+}
+const prompt=(s:Adventure,ja:string,en:string,kana:string)=>note(s,[ja,en,kana],'good');
+function drink(s:Adventure){s.frontier.hydration=s.time;prompt(s,'泉の水を飲んだ。','You drink fresh spring water.','いずみの みずを のんだ。');return true;}
+function cook(s:Adventure,h:Homestead){
+ if(!h.campfire||!close(h.cell,HOMESTEAD_SITES.camp)||!s.goods.berry||!h.mushrooms||!s.goods.timber)return false;
+ s.goods.berry--;h.mushrooms--;s.goods.timber--;
+ advance(s,1);s.lastMealAt=s.time;s.fatigue=Math.max(0,s.fatigue-3);recover(s,8,5);
+ prompt(s,'木苺とキノコを焚き火で調理して食べた。','You cook and eat berries and mushrooms over the campfire.','きいちごと きのこを たきびで りょうりした。');return true;
+}
+const next=(h:Homestead,stage:HomesteadStage)=>{h.stage=stage;return true;};
+const readySite=(h:Homestead,site:keyof typeof HOMESTEAD_SITES)=>close(h.cell,HOMESTEAD_SITES[site]);
+function starter(s:Adventure,h:Homestead,operation:HomesteadOp){
+ if(!readySite(h,'build'))return false;
+ const tiles=starterCells(h),yard=h.yard;
+ if(operation==='floor'){
+  if(tiles.some(c=>yard.plot?.[c]?.length)||s.goods.timber<4)return false;
+  for(const c of tiles)if(!editPlot(yard,s.goods,c,0))return false;
+  prompt(s,'木材4個で家の床4マスを張った。','You lay four wooden floor tiles using four timber.','もくざい4こで ゆかを はった。');return next(h,'walls');
+ }
+ if(operation==='walls'){
+  if(!buildWallPerimeter(yard,s.goods,tiles[0],tiles[3],0))return false;
+  prompt(s,'木の壁で部屋を囲んだ。屋根ができた。','You enclose a room with wooden walls and a roof.','きの かべで へやを かこんだ。');return next(h,'door');
+ }
+ if(operation==='door'){
+  if(!editEdgeWall(yard,s.goods,starterDoor(h),5,'door')||!editEdgeWall(yard,s.goods,starterDoor(h),5,'toggle'))return false;
+  prompt(s,'南側に開く玄関を取り付けた。','You install an open south-facing entrance.','みなみがわに とびらを つけた。');return next(h,'furnish');
+ }
+ if(operation==='furnish'){
+  if(!editPlot(yard,s.goods,starterBed(h),BED)||!yardRooms(yard).some(r=>r.roofHeight!==null&&r.boundary.some(id=>yard.walls?.[id]?.kind==='door')))return false;
+  prompt(s,'寝台を置いて、簡素な自宅が完成した。','You place a bed and finish your first home.','ベッドを おいて、じぶんの いえが できた。');return next(h,'deed');
+ }
+ return false;
+}
+export function applyHomestead(s:Adventure,a:HomesteadAction){
+ const h=s.homestead;if(!h||a.revision!==s.revision||s.delve||s.regionExpedition||s.outpostVisit||s.fallenAt!==null)return false;
+ if(a.operation==='enter'){
+  if(h.active||h.stage!=='complete'||!homesteadHere(s))return false;
+  h.active=true;h.cell=HOMESTEAD_SITES.road;
+  prompt(s,'街道を通って自分の拠点へ戻った。','You follow the road back to your homestead.','かいどうを とおって きょてんへ もどった。');return true;
+ }
+ if(!h.active||addressKey(s.location)!==addressKey(s.homeGate))return false;
+ const phase=h.stage,free=phase==='complete';
+ if(a.operation==='step'){
+  const target=homesteadStep(h,a.direction!);if(target<0)return false;
+  h.cell=target;h.direction=a.direction!;
+  return phase==='walk'?next(h,'gather'):true;
+ }
+ if(a.operation==='water')return readySite(h,'spring')?drink(s):false;
+ if(a.operation==='harvest'){
+  if(phase==='walk'||phase==='combat')return false;
+  const r=HOMESTEAD_RESOURCES.find(r=>r.id===a.resource);if(!r||!close(h.cell,r.cell)||!homesteadReady(s,r))return false;
+  if(r.kind==='mushroom'&&h.mushrooms>38)return false;
+  h.regrowth[r.id]=dayAt(s.time)+1;
+  if(r.kind==='wood'){s.goods.timber+=5;h.woodGathered+=5;prompt(s,'木材を5個集めた。','Gathered 5 timber.','もくざいを5こ あつめた。')}
+  else if(r.kind==='fruit'){s.goods.berry+=2;h.fruitGathered+=2;prompt(s,'木苺を2個採った。','Picked 2 wild berries.','きいちごを2こ とった。')}
+  else{h.mushrooms+=2;h.mushroomGathered+=2;prompt(s,'食べられるキノコを2個採った。','Picked 2 edible mushrooms.','たべられる きのこを2こ とった。')}
+  advance(s,1);s.fatigue=Math.min(9,s.fatigue+1);
+  if(phase==='gather'&&h.woodGathered>=20&&h.fruitGathered>=2&&h.mushroomGathered>=2)h.stage='camp';
+  return true;
+ }
+ if(a.operation==='camp'&&phase==='camp'&&readySite(h,'camp')&&!h.campfire&&s.goods.timber>=1){s.goods.timber--;h.campfire=true;prompt(s,'薪で焚き火を作った。','You make a campfire with timber.','まきで たきびを つくった。');return next(h,'cook');}
+ if(a.operation==='cook'&&(phase==='cook'||free)){if(!cook(s,h))return false;return free||next(h,'bedroll');}
+ if(a.operation==='bedroll'&&phase==='bedroll'&&readySite(h,'bedroll')&&!h.bedroll&&s.goods.timber>=1){s.goods.timber--;h.bedroll=true;prompt(s,'枝で簡易の寝床を作った。','You make a simple bedroll from branches.','えだで ねどこを つくった。');return next(h,'rest');}
+ if(a.operation==='rest'&&(phase==='rest'||free)){
+  if(!homesteadBedNearby(h))return false;
+  advance(s,6);recover(s,14,12);s.fatigue=Math.max(0,s.fatigue-5);prompt(s,'寝床で休んだ。','Rested for six hours.','ねどこで 6じかん やすんだ。');return free||next(h,'combat');
+ }
+ if(a.operation==='combat'&&phase==='combat'&&readySite(h,'foe')){
+  const trip=dailySurface(s);if(!trip||!enterSurface(s,trip.cell,false))return false;
+  for(const enemy of (s as Adventure).delve?.encounter?.enemies??[]){enemy.max=Math.min(enemy.max,10);enemy.hp=enemy.max;enemy.power=Math.min(enemy.power,2);}
+  return true;
+ }
+ if(a.operation===phase&&['floor','walls','door','furnish'].includes(phase))return starter(s,h,a.operation);
+ if(a.operation==='deed'&&phase==='deed'&&readySite(h,'post')){
+  h.deedDay=dayAt(s.time);h.taxNextDay=dayAt(s.time);
+  prompt(s,'開拓の利権証を受け取った。最初の土地税は2 G、以後7日ごとに納めよう。','You receive a settlement deed. First land tax: 2 G; then every seven days.','とちの けんりを えて、7にちごとに ぜいを おさめる。');return next(h,'tax');
+ }
+ if(a.operation==='sell-timber'&&(phase==='tax'||free)&&readySite(h,'post')&&s.goods.timber>=3){s.goods.timber-=3;s.gold+=3;prompt(s,'測量杭の窓口で余った木材3個を3 Gで売った。','Sold three spare timber for 3 G at the survey post.','もくざい3こを 3 Gで うった。');return true;}
+ if(a.operation==='tax'&&(phase==='tax'||free)&&readySite(h,'post')){
+  const due=homesteadTaxDue(s);if(due<=0||a.quote!==due||s.gold<due||h.taxNextDay===undefined)return false;
+  s.gold-=due;h.taxPaid+=due;h.taxNextDay+=7*(due/homesteadTaxRate(h));
+  prompt(s,'土地税 '+due+' G を納めた。','Paid '+due+' G in land tax.','とちぜいを '+due+' G おさめた。');return free||next(h,'exit');
+ }
+ if(a.operation==='exit'&&(phase==='exit'||free)&&h.cell===HOMESTEAD_SITES.road){h.active=false;h.stage='complete';prompt(s,'自宅を残し、街道を通って町へ向かった。','Your home remains as you follow the road to town.','いえを のこし、まちへ むかった。');return true;}
+ if(!free)return false;
+ if(a.operation==='expand'&&readySite(h,'post')){
+  const q=homesteadExpansion(h);
+  if(!q||homesteadTaxDue(s)>0||a.target!==q.side||a.quote!==q.gold||s.gold<q.gold||s.goods.timber<q.timber||!expandYard(h.yard,q.side as Exclude<YardSide,5>))return false;
+  s.gold-=q.gold;s.goods.timber-=q.timber;prompt(s,'建築用地を '+q.side+'×'+q.side+' に拡張した。','The deed now covers '+q.side+'×'+q.side+' tiles.','とちを '+q.side+'×'+q.side+' に ひろげた。');return true;
+ }
+ if(!point(a.cell)||!close(h.cell,a.cell))return false;
+ const c=homeCell(h,a.cell);if(c<0)return false;
+ const yard=h.yard,stack=yard.plot?.[c]??[],own=a.cell===h.cell;
+ if(['lay-floor','lay-bed','wall-place'].includes(a.operation)&&!homesteadBuildAllowed(h,a.cell,a.operation,a.edge))return false;
+ if(a.operation==='lay-floor'&&!stack.length)return editPlot(yard,s.goods,c,0);
+ if(a.operation==='lay-bed'&&!own&&stack.length===1&&stack[0]===0)return editPlot(yard,s.goods,c,BED);
+ if(a.operation==='remove-piece')return editPlot(yard,s.goods,c,null);
+ if(a.edge===undefined||!edges.includes(a.edge))return false;
+ if(a.operation==='wall-place')return editEdgeWall(yard,s.goods,c,a.edge,'place',0);
+ if(a.operation==='wall-door')return editEdgeWall(yard,s.goods,c,a.edge,'door');
+ if(a.operation==='wall-toggle')return editEdgeWall(yard,s.goods,c,a.edge,'toggle');
+ if(a.operation==='wall-remove')return editEdgeWall(yard,s.goods,c,a.edge,'remove');
+ return false;
+}
+export function observeHomestead(prior:Adventure,s:Adventure){
+ if(prior.homestead?.stage!=='combat'||!prior.delve?.encounter||s.delve||s.homestead?.stage!=='combat')return;
+ if(s.counters.combats>prior.counters.combats||s.counters.pacified>prior.counters.pacified){s.homestead.stage='floor';delete s.surfaceTrip;prompt(s,'戦闘の練習が終わった。自宅を建てよう。','Combat practice is complete. Build your home.','せんとうの れんしゅうが おわった。いえを つくろう。');}
+ if(s.surfaceClears)delete s.surfaceClears[addressKey(s.location)];
+}

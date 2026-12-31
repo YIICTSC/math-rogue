@@ -47,12 +47,15 @@ export default function Creator({
   t,
   onBack,
   onBegin,
+  allowHomestead=true,
 }: {
   t: Local;
   onBack: () => void;
-  onBegin: (character: Character) => void;
+  onBegin: (character: Character, homestead?:boolean) => void;
+  allowHomestead?:boolean;
 }) {
   const [draft, setDraft] = useState(defaultCharacter);
+  const [homestead,setHomestead]=useState(true);
   const [category, setCategory] = useState<'f' | 'm'>('f');
   const [worldOpen, setWorldOpen] = useState(false);
   const [panel, setPanel] = useState<keyof typeof CREATOR_PANELS>('appearance');
@@ -120,7 +123,7 @@ export default function Creator({
         className="sa-create"
         onSubmit={(event) => {
           event.preventDefault();
-          if (validCharacter(draft)) onBegin(draft);
+          if (validCharacter(draft)) onBegin(draft,homestead);
         }}
       >
         <div className="sa-create-name">
@@ -373,6 +376,8 @@ export default function Creator({
                   </select>
                 </label>
               </div>
+              {allowHomestead&&<label className="sa-checkbox"><input data-homestead-tutorial-toggle type="checkbox" checked={homestead} onChange={e=>setHomestead(e.target.checked)}/>{t(['拠点を作るチュートリアル（おすすめ）','Build a starting homestead (recommended)','きょてんを つくる れんしゅう（おすすめ）'])}</label>}
+              {allowHomestead&&<small>{t(['オフにすると短い基礎練習から町に出発します。','Turn off for the shorter introductory drill.','オフに すると みじかい れんしゅうから まちへ すすむ。'])}</small>}
               {FRONTIER_RULES.map((id) => (
                 <label key={id} className="sa-checkbox">
                   <input

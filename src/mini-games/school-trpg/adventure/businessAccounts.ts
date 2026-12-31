@@ -84,7 +84,8 @@ export function recordBusiness(before:Adventure,after:Adventure,action:Action){
    }break;
    case 'home-lodging':if(action.operation==='collect'&&before.workshop[town]){const stay=pendingLodging(before.workshop[town]);if(stay)push('home-lodging',lodgingFee(stay),0);}break;
    case 'city-land-buy':push('estate',0,action.quote);break;
-   case 'yard-expand':case 'yard-expand-large':net('estate');break;
+   case 'yard-expand':case 'yard-expand-large':case 'yard-expand-estate':net('estate');break;
+   case 'homestead':if(action.operation==='tax'||action.operation==='expand'||action.operation==='sell-timber')net('estate');break;
    case 'build':if(action.mode==='buy'||action.mode==='upgrade')net('estate');break;
    case 'inn-meal':push('services',0,innMealPrice(before));break;
    case 'rest':if(action.rest==='inn')push('services',0,innRestPrice(before));break;

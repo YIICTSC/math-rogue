@@ -138,7 +138,7 @@ function FrontierEntryContent(props: MiniGameComponentProps) {
     audioService.playSound('select');
     setMode('play');
   }
-  function begin(character: Character) {
+  function begin(character: Character,homestead=true) {
     const id =
       globalThis.crypto?.randomUUID?.() ??
       Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
@@ -153,7 +153,7 @@ function FrontierEntryContent(props: MiniGameComponentProps) {
       }
       return;
     }
-    const slot = startAdventure(character, id, true);
+    const slot = startAdventure(character, id, homestead?'homestead':true);
     if (slot) open(slot, false);
   }
 
@@ -181,7 +181,7 @@ function FrontierEntryContent(props: MiniGameComponentProps) {
       onKeyDownCapture={mode==='play'?unlockBattleVoice:undefined}
     >
       {mode === 'create' ? (
-        <Creator t={t} onBack={goToTitle} onBegin={begin} />
+        <Creator t={t} onBack={goToTitle} onBegin={begin} allowHomestead={createKind==='adventure'}/>
       ) : mode === 'oneBlock' && island ? (
         <OneBlock initial={island} initialResult={islandSave} t={t} back={goToTitle}
           language={languageMode} mode={problemMode} modePool={problemModePool} answerMode={answerMode}

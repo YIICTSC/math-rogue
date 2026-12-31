@@ -1,0 +1,31 @@
+.sa-app .sa-homestead{grid-template-rows:minmax(0,1fr) auto}
+.sa-homestead-board{background:#618252}
+.sa-homestead-top{position:absolute;inset:5px 5px auto;display:flex;align-items:center;justify-content:space-between;gap:5px;pointer-events:none}
+.sa-homestead-label{background:#193b32ea;border-radius:7px;padding:4px 7px;display:grid;min-width:0;font-size:13px;color:#fff4d0}
+.sa-homestead-label b,.sa-homestead-label small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-homestead-top button{background:#203d39ed;border:1px solid #b5c8ab;min-height:34px;padding:3px 8px;pointer-events:auto;white-space:nowrap}
+.sa-homestead-panel{display:flex;flex-direction:column;gap:4px;max-height:34vh;overflow:auto;overscroll-behavior:contain}
+.sa-homestead-stock{display:flex;gap:3px 9px;flex-wrap:wrap;color:#f4d9a0;font-size:11px}
+.sa-homestead-panel p{overflow:visible;flex:none;min-height:auto;margin:0}
+.sa-homestead-panel p b{display:block;color:#e9d79c;font-size:11px}
+.sa-homestead-actions{display:flex;flex-wrap:wrap;gap:4px}
+.sa-homestead-actions>button{flex:1 1 100%;white-space:normal;min-width:0;min-height:32px;line-height:1.15}
+.sa-homestead-actions details,.sa-homestead-actions section{flex:1 1 100%;border:1px solid #78968a;border-radius:5px;padding:4px;background:#172e2b;min-width:0;display:block}
+.sa-homestead-actions details summary{min-height:30px;padding:4px;cursor:pointer}
+.sa-homestead-actions details button,.sa-homestead-actions section button{display:block;width:100%;margin:3px 0}
+.sa-homestead-actions select{max-width:100%}
+.sa-homestead-actions section label{display:flex;align-items:center;justify-content:space-between;gap:4px}
+@media(orientation:landscape) and (max-height:420px){
+ .sa-homestead-panel{max-height:100px;font-size:10px}
+ .sa-homestead-actions>button{flex:1 1 45%;min-height:30px;font-size:10px;padding:3px}
+ .sa-homestead-label{font-size:11px}
+ .sa-homestead-stock{font-size:10px;gap:3px 8px}
+}
+/* The field remains full-width/height; controls float in the safe area. */
+.sa-app .sa-homestead{position:relative;grid-template-rows:minmax(0,1fr)}
+.sa-homestead-hud{position:absolute;left:max(5px,env(safe-area-inset-left));right:max(5px,env(safe-area-inset-right));bottom:max(5px,env(safe-area-inset-bottom));pointer-events:none}
+.sa-homestead-hud>*{pointer-events:auto}
+.sa-homestead-panel{background:#193336ed;max-height:36dvh}
+@media(orientation:landscape) and (max-height:420px){.sa-homestead-panel{max-height:106px}}
+.sa-homestead .sa-homestead-panel{display:flex;flex-direction:column;align-self:flex-end;min-height:0;gap:4px;overflow:auto;overscroll-behavior:contain}
+.sa-homestead .sa-homestead-panel>p{overflow:visible}

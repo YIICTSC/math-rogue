@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, voice]
+        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, town-estate, homestead, voice]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -1016,6 +1016,23 @@ jobs:
             exit 1
           fi
 
+
+      - name: Run town estate expansion regression
+        if: matrix.suite == 'town-estate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
+          node scripts/test-frontier-yard-estate.mjs
+          ESTATE_SAFE_AREA=1 node scripts/test-frontier-yard-estate-browser.mjs
+
+      - name: Run expandable homestead regression suite
+        if: matrix.suite == 'homestead'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/test-frontier-homestead.mjs
+          node scripts/test-frontier-homestead-browser.mjs
 
       - name: Run Frontier character voice regression suite
         if: matrix.suite == 'voice'

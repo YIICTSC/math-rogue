@@ -74,6 +74,7 @@ try{
   const mode=p.getByRole('checkbox',{name:localized('Manual tactical combat','手動の戦術戦闘'),exact:true});
   assert.equal(await mode.isChecked(),true,'new character default is manual combat');
   if(!manual)await mode.uncheck();
+  await p.locator('[data-homestead-tutorial-toggle]').uncheck(); // Explicit abbreviated drill; expanded default has separate true-new coverage.
   await p.locator('form.sa-create button[type=submit]').click();
   await stage(p,'walk');
   const map=await p.locator('.sa-tutorial-board').boundingBox(),pad=await p.locator('[data-field-pad=tutorial-move]').boundingBox();

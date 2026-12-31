@@ -1,3 +1,5 @@
+import {HomesteadField} from './HomesteadField';
+import {homesteadActive} from './homestead';
 import {BusinessAccountsPanel} from './BusinessAccountsPanel';
 import {cityFacilityKind} from './cityVenueModel';
 import {RegionalMaterialStock} from './RegionalMaterialStock';
@@ -692,7 +694,8 @@ export default function AdventurePlay(props: PlayProps) {
   const [logOpen, setLogOpen] = useState(false);
   const [stats, setStats] = useState<string | null>(null);
   const ending = battleCue?.ending;
-  const training=tutorialActive(s);
+  const homestead=homesteadActive(s);
+  const training=tutorialActive(s)||homestead;
   const fallen = s.fallenAt !== null && !ending;
   const delving = Boolean(s.delve || ending);
   const frontierGuide = tab === 'journal' && journalView === 'frontier';
@@ -704,7 +707,7 @@ export default function AdventurePlay(props: PlayProps) {
     : fallen ? delving ? 'resultDelve' : 'resultTown'
     : delving ? fieldCamp ? 'fieldCamp' : 'delve'
     : showingEnding ? 'resultTown'
-    : tab === 'life' || frontierGuide && fieldView === 'camp' ? 'townCamp' : 'town';
+    : homestead || tab === 'life' || frontierGuide && fieldView === 'camp' ? 'townCamp' : 'town';
   useEffect(() => onMusicScene(bgm), [bgm, onMusicScene]);
   const notifications = useJournalNotifications(s);
   const latest = s.journal[0];
@@ -781,7 +784,7 @@ export default function AdventurePlay(props: PlayProps) {
             modalOpen={declare || logOpen || stats !== null}
           />
         ) : training ? (
-          <TutorialClearing s={s} t={t} send={send}/>
+          homestead?<HomesteadField s={s} t={t} send={send}/>:<TutorialClearing s={s} t={t} send={send}/>
         ) : s.regionExpedition ? (
           <RegionExpeditionView s={s} t={t} send={send}/>
         ) : tab === 'town' ? (

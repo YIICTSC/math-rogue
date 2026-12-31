@@ -1,3 +1,4 @@
+import {homesteadHere} from './homestead';
 import {marketCashflow} from './marketJournal';
 import {FRONTIER_FURNITURE_GAMES} from './frontierRecreationCatalog';
 import type {LessonSelection} from '../../gakuro-kart/questions';
@@ -753,7 +754,7 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
  <span>{s.gold} G · {dayAt(s.time)}d {hourAt(s.time)}:00</span>
  <button type="button" data-plaza-back="" onClick={()=>shop?open(null):leave()}>{shop?town:townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])}</button>
  </div>}
- {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} face={cityFace} turn={turnCity} arrival={arrival} road={road} hobby={hobby} utility={id=>{if(cityUtilityNear(pos,id)){setUtility(id);setProvisionsGuide(false)}}} performance={()=>{if(Math.abs(pos.x)+Math.abs(pos.y)<=1)setUtility('performance')}} back={leave} initialDestination={cityGuide} backLabel={townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])} visit={selectResident}
+ {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} face={cityFace} turn={turnCity} arrival={arrival} road={road} homestead={homesteadHere(s)?()=>send({type:'homestead',operation:'enter',revision:s.revision}):undefined} hobby={hobby} utility={id=>{if(cityUtilityNear(pos,id)){setUtility(id);setProvisionsGuide(false)}}} performance={()=>{if(Math.abs(pos.x)+Math.abs(pos.y)<=1)setUtility('performance')}} back={leave} initialDestination={cityGuide} backLabel={townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])} visit={selectResident}
    shop={id=>{if(cityVenueState(s,id).open){rested(false);setProvisionsGuide(false);setCityGuide('');setVenue(id);}}} home={()=>openEstate(true)} exit={()=>{setWalking(false);setPos({x:0,y:0})}}/>}
  {utilityDialog}
  {!shop&&!walking&&<div className="sa-plaza-content">

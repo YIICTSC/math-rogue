@@ -9,18 +9,23 @@ export const EXPANDED_YARD_SIDE=7;
 export const YARD_EXPANSION_PRICE=60;
 export const LARGE_YARD_SIDE=9;
 export const LARGE_YARD_COST={gold:180,timber:12,ore:8} as const;
-export type YardSide=5|7|9;
-// A contiguous east/south extension: all original cell IDs (and their
-// room keys, furniture anchors and wall IDs) remain unchanged.
-export const yardSide=(plot:Garden['plot']):YardSide=>plot?.length===81?9:plot?.length===49?7:5;
-// Preserve the two earlier square rings in their exact original order.
-const tier=({x,y}:{x:number;y:number})=>x>=7||y>=7?2:x>=5||y>=5?1:0;
-const yardCoordinates=Array.from({length:81},(_,i)=>({x:i%9,y:Math.floor(i/9)}))
+export const YARD_SIDES=[5,7,9,11,13,15] as const;
+export type YardSide=typeof YARD_SIDES[number];
+export type EstateSide=11|13|15;
+export const ESTATE_EXPANSION_COST={11:{gold:240,timber:16,ore:10},13:{gold:320,timber:20,ore:12},15:{gold:420,timber:26,ore:16}} as const;
+export const nextEstateSide=(side:YardSide):EstateSide|undefined=>side===9?11:side===11?13:side===13?15:undefined;
+// All earlier coordinate, boundary and furniture IDs are immutable; append
+// east/south rings, never re-index an existing yard when adding space.
+export const yardSide=(plot:Garden['plot']):YardSide=>YARD_SIDES.find(side=>plot?.length===side**2)??5;
+const MAX_YARD_SIDE=YARD_SIDES.at(-1)!;
+const tier=({x,y}:{x:number;y:number})=>YARD_SIDES.findIndex(side=>x<side&&y<side);
+const yardCoordinates=Array.from({length:MAX_YARD_SIDE**2},(_,i)=>({x:i%MAX_YARD_SIDE,y:Math.floor(i/MAX_YARD_SIDE)}))
  .sort((a,b)=>tier(a)-tier(b)||a.y-b.y||a.x-b.x);
+const coordinateIds=new Map(yardCoordinates.map(({x,y},i)=>[y*MAX_YARD_SIDE+x,i]));
 export function cellXY(cell:number){return yardCoordinates[cell]??{x:-1,y:-1};}
 export function cellAt(x:number,y:number,side:YardSide=5){
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=side||y>=side)return -1;
- return yardCoordinates.findIndex(c=>c.x===x&&c.y===y);
+ return coordinateIds.get(y*MAX_YARD_SIDE+x)??-1;
 }
 const validCell=(cell:number,side:YardSide)=>Number.isInteger(cell)&&cell>=0&&cell<side**2;
 export function yardNeighbor(cell:number,direction:number,side:YardSide=5){
@@ -294,7 +299,7 @@ function occupiedCorrectly(plot:number[][]){
  });
 }
 export function validPlot(plot:unknown){
-  return plot===undefined || (Array.isArray(plot)&&[25,49,81].includes(plot.length)&&Array.from(plot).every(stack=>
+  return plot===undefined || (Array.isArray(plot)&&YARD_SIDES.some(side=>plot.length===side**2)&&Array.from(plot).every(stack=>
     Array.isArray(stack)&&stack.length<=LIMIT&&stack.every((piece,i)=>supports(stack.slice(0,i),piece))))&&occupiedCorrectly(plot);
 }
 // Ground remains an independent, optional layer. Legacy yards without it are flat.
@@ -381,19 +386,21 @@ export function waterBank(terrain:Garden['terrain'],water:Garden['water'],cell:n
 // boundary walls now shared with annex cells. Novel edges append to the table.
 type EdgePosition={x:number;y:number;horizontal:boolean};
 const edgePositions:EdgePosition[]=[];
-for(const side of [5,7,9]){
+for(const side of YARD_SIDES){
  for(let axis=0;axis<2;axis++)for(let i=0;i<side*(side+1);i++){
   const horizontal=axis===0;
   const x=horizontal?i%side:Math.floor(i/side),y=horizontal?Math.floor(i/side):i%side;
   if(!edgePositions.some(p=>p.x===x&&p.y===y&&p.horizontal===horizontal))edgePositions.push({x,y,horizontal});
  }
 }
-const vertex=(x:number,y:number)=>x<6&&y<6?y*6+x:x<8&&y<8?36+(y*8+x):100+(y*10+x);
+const edgeKey=(x:number,y:number,horizontal:boolean)=>(y*(MAX_YARD_SIDE+1)+x)*2+Number(horizontal);
+const edgeIds=new Map(edgePositions.map(({x,y,horizontal},id)=>[edgeKey(x,y,horizontal),id]));
+const vertex=(x:number,y:number)=>x<6&&y<6?y*6+x:x<8&&y<8?36+(y*8+x):x<10&&y<10?100+(y*10+x):200+y*(MAX_YARD_SIDE+1)+x;
 export function edgeId(cell:number,direction:EdgeDirection,side:YardSide=5){
  if(!validCell(cell,side)||!EDGE_DIRECTIONS.includes(direction))return -1;
  const c=cellXY(cell),horizontal=Math.abs(direction)===5;
  const x=c.x+(direction===1?1:0),y=c.y+(direction===5?1:0);
- return edgePositions.findIndex(p=>p.x===x&&p.y===y&&p.horizontal===horizontal);
+ return edgeIds.get(edgeKey(x,y,horizontal))??-1;
 }
 export function edgeGeometry(id:number,side:YardSide=5){
  if(!Number.isInteger(id)||id<0||id>=yardEdgeCount(side))return null;
@@ -828,8 +835,8 @@ export function canWalk(plot:Garden['plot'],from:number,to:number,terrain?:Garde
 
 // Land acquisition is permanent: the engine treats it as a non-edit action,
 // so no earlier build history can undo its purchase/refund materials.
-export function expandYard(home:Garden,target:7|9=7){
- if((target!==7&&target!==9)||yardSide(home.plot)!==target-2||!validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||
+export function expandYard(home:Garden,target:Exclude<YardSide,5>=7){
+ if(!YARD_SIDES.includes(target)||yardSide(home.plot)!==target-2||!validPlot(home.plot)||!validTerrain(home.terrain,home.plot)||
   !validWater(home.water,home.plot)||!validWalls(home.walls,home)||!validRoomSettings(home.roomSettings,home)||
   !validFurnitureDyes(home.furnitureDyes,home.plot)||!validFurnitureOffsets(home.furnitureOffsets,home.plot)||!validWallDecor(home.wallDecor,home))return false;
  const plot=Array.from({length:target*target},(_,i)=>home.plot?.[i]?.slice()??[]);

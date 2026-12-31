@@ -9,13 +9,13 @@ import assert from 'node:assert/strict';
  * New-start tutorial behavior is covered separately by its actual UI test.
  */
 export async function resumeLegacyFrontierFixture(page){
- await page.locator('[data-tutorial-stage=walk]').waitFor();
+ await page.locator('[data-tutorial-stage=walk],[data-homestead-stage=walk]').waitFor();
  const character=await page.evaluate(()=>{
   const key='learning_rogue_school_trpg_adventure_v1';
   const book=JSON.parse(localStorage.getItem(key));
   const slot=book.slots[0];
-  if(slot.revision!==0||slot.tutorial?.stage!=='walk')throw Error('Legacy fixture requires untouched new character');
-  delete slot.tutorial;
+  if(slot.revision!==0||slot.tutorial?.stage!=='walk'&&slot.homestead?.stage!=='walk')throw Error('Legacy fixture requires untouched new character');
+  delete slot.tutorial;delete slot.homestead;
   if(slot.character.fieldRules===undefined)slot.frontier.rules.tactical=false;
   let checksum=2166136261;
   const raw=JSON.stringify(book.slots);
@@ -31,7 +31,7 @@ export async function resumeLegacyFrontierFixture(page){
  await page.locator('[data-frontier-screen=play]').waitFor();
  assert.equal(await page.locator('[data-tutorial-stage]').count(),0,'existing adventure must not be returned to tutorial');
  const resumed=await page.evaluate(()=>JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0]);
- assert.equal(resumed.character.name,character);assert.equal(resumed.revision,0);assert.equal(resumed.tutorial,undefined);
+ assert.equal(resumed.character.name,character);assert.equal(resumed.revision,0);assert.equal(resumed.tutorial,undefined);assert.equal(resumed.homestead,undefined);
 }
 
 // Old end-to-end fixtures whose original assertions rely on automatic battles
@@ -39,4 +39,5 @@ export async function resumeLegacyFrontierFixture(page){
 export async function chooseLegacyAutoCombat(page){
  await page.getByRole('button',{name:'Journey rules',exact:true}).click();
  await page.getByRole('checkbox',{name:'Manual tactical combat',exact:true}).uncheck();
+ await page.locator('[data-homestead-tutorial-toggle]').uncheck();
 }

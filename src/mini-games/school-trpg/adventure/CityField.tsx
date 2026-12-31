@@ -29,9 +29,9 @@ const CityStaticGround=React.memo(CityGround,(a,b)=>a.prefix===b.prefix&&a.map==
 const CityStaticProp=React.memo(CityProp);
 
 
-export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,arrival,road,back,backLabel,initialDestination,hobby,utility,performance}:{
+export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,arrival,road,back,backLabel,initialDestination,hobby,utility,performance,homestead}:{
  s:Adventure;t:Local;groups:ReturnType<typeof townDistricts>;visit:(id:string)=>void;
- shop:(id:CityVenue)=>void;home:()=>void;exit:()=>void;pos:Point;setPos:(p:Point)=>void;face:QuarterHeroFacing;turn:(p:QuarterHeroFacing)=>void;arrival?:boolean;road?:()=>void;back?:()=>void;backLabel?:string;initialDestination?:string;hobby?:()=>void;utility?:(id:CityUtility)=>void;performance?:()=>void;
+ shop:(id:CityVenue)=>void;home:()=>void;exit:()=>void;pos:Point;setPos:(p:Point)=>void;face:QuarterHeroFacing;turn:(p:QuarterHeroFacing)=>void;arrival?:boolean;road?:()=>void;back?:()=>void;backLabel?:string;initialDestination?:string;hobby?:()=>void;utility?:(id:CityUtility)=>void;performance?:()=>void;homestead?:()=>void;
 }){
  const [overview,zoom]=useState(false),[destination,pick]=useState(initialDestination??'');
  const mapRef=useRef<SVGSVGElement>(null),guideRef=useRef<HTMLDivElement>(null),controlsRef=useRef<HTMLDivElement>(null);
@@ -165,6 +165,7 @@ export function CityField({s,t,groups,visit,shop,home,exit,pos,setPos,face,turn,
     {goal&&<small data-city-route={route.length-1}>{route.length===1&&(near&&goal.id===nearest.id||gate?.id===goal.id||nearbyUtility?.id===goal.id)?t(['到着','Arrived','とうちゃく']):<>{goal.title} · {Math.max(0,route.length-1)} {t(['歩','steps','ほ'])}</>}</small>}
     {goal?.id==='square'&&hobby&&<small data-city-guide-games style={{overflowWrap:'anywhere'}}>{recreationGuideNames.join(' / ')}</small>}
     <div className="sa-city-near"><strong>{gate?gate.title:nearbyUtility?.title??nearest.title}</strong>
+    {gate&&homestead&&<button type="button" data-city-homestead className="sa-primary" onClick={homestead}>{t(['自分の拠点へ','Return to homestead','じぶんの きょてんへ'])}</button>}
     {gate?<small data-city-arrival-hint="" title={t(['町の入口です。十字キーで街を歩きましょう。','Town entrance. Walk into town using the direction pad.','まちの いりぐち。じゅうじキーで あるこう。'])}>{t(['十字キーで入町','Use arrows to enter','じゅうじキーで あるく'])}</small>:nearbyUtility?<button type="button" data-city-utility-open={nearbyUtility.id} className="sa-primary" onClick={()=>utility?.(nearbyUtility.id)}>{nearbyUtility.title}</button>:near?<div className="sa-inline" style={{flexWrap:'wrap'}}>
      {performance&&nearHobby&&<button type="button" data-city-performance onClick={performance}>{t(['広場の演奏','Square performance','ひろばの えんそう'])}</button>}
      {hobby&&nearHobby&&<button type="button" data-city-furniture-enter="" className="sa-primary" onClick={hobbyClick}>🎲 {t(recreation.name)}</button>}

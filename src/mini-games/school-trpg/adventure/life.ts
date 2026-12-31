@@ -29,7 +29,7 @@ import {CROP_TYPES,CROP_SPEC,SEED_TRAITS,SEED_TRAIT,SEED_SELECTION_COST,canSelec
 import {artisanOffer,artisanRoom,artisanStation,WORKSTATIONS} from './artisanOrders';
 import {henFacilities,henComfort,henPlan,HEN_PRICE} from './livestock';
 import {apiaryFacilities,apiaryPlan} from './apiary';
-import {editWallDecor,stampRoomBlueprint,buildWallPerimeter,layFloorArea,editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE,LARGE_YARD_COST} from './plot';
+import {editWallDecor,stampRoomBlueprint,buildWallPerimeter,layFloorArea,editPlot,editTerrain,editWater,editEdgeWall,editRoomSetting,propFor,moveFurniture,finishYard,expandYard,YARD_EXPANSION_PRICE,LARGE_YARD_COST,nextEstateSide,yardSide,ESTATE_EXPANSION_COST} from './plot';
 import { TALES, type Boon } from './tales';
 import { recordFacility } from './facilityEconomy';
 import { HOUSE_MATERIALS, MAX_HOME_LEVEL, BLUEPRINTS, blueprint, buildImprovement, fabricate, hasImprovement } from './building';
@@ -1397,6 +1397,16 @@ export function applyTownAction(s: Adventure, action: Action): boolean {
         !Number.isSafeInteger(s.goods.ore)||s.goods.ore<cost.ore||!expandYard(home,9))return false;
       s.gold-=cost.gold;s.goods.timber-=cost.timber;s.goods.ore-=cost.ore;
       note(s,['東と南の用地を整備し、庭を9×9へ拡張した。','Prepared adjoining land, expanding the yard to 9×9.','ひがしと みなみの とちを ととのえ、にわを9×9に ひろげた。'],'good');
+      return true;
+    }
+    case 'yard-expand-estate': {
+      const home=ownDwelling(s),target=home?nextEstateSide(yardSide(home.plot)):undefined;
+      if(!home||target===undefined||action.target!==target||action.revision!==s.revision||s.surfaceTrip||s.landmarkTrail||s.ecologyTrail||s.travelerTrail||s.shelterTrail||s.journey.expedition)return false;
+      const cost=ESTATE_EXPANSION_COST[target];
+      if(!Number.isSafeInteger(s.gold)||s.gold<cost.gold||!Number.isSafeInteger(s.goods.timber)||s.goods.timber<cost.timber||
+        !Number.isSafeInteger(s.goods.ore)||s.goods.ore<cost.ore||!expandYard(home,target))return false;
+      s.gold-=cost.gold;s.goods.timber-=cost.timber;s.goods.ore-=cost.ore;
+      note(s,[`東と南の用地を整備し、庭を${target}×${target}へ拡張した。`,`Prepared adjoining land, expanding the yard to ${target}×${target}.`,`ひがしと みなみの とちを ととのえ、にわを${target}×${target}に ひろげた。`],'good');
       return true;
     }
     case 'yard-finish': {

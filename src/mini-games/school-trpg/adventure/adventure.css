@@ -1881,6 +1881,14 @@
     top: 4px;
   }
 }
+/* A board taller than the short landscape scrollport must not be sticky:
+   its land-purchase actions and coordinates need to scroll into the safe area. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .sa-build-yard .sa-yard-board-pane {
+    position: relative;
+    top: auto;
+  }
+}
 .sa-build-yard .sa-yard-primary {
   align-items: stretch;
 }

@@ -1,3 +1,4 @@
+import {newHomestead,homesteadTraining} from './homestead';
 import {
   AFFIXES,
   CALLINGS,
@@ -201,6 +202,7 @@ export type Adventure = {
   id: string;
   revision: number;
   tutorial?: import('./clearingTutorialModel').TutorialClearing;
+  homestead?: import('./homestead').Homestead;
   character: Character;
   journey: Journey;
   fieldwork: Fieldwork;
@@ -309,6 +311,7 @@ export type Action =
   | import('./roadsideOutposts').OutpostAction
   | {type:'calling-apprentice';revision:number}
   | import('./clearingTutorialModel').TutorialAction
+  | import('./homestead').HomesteadAction
   | import('./cityProperty').CityLandAction
   | import('./specimenMuseum').MuseumAction
   | import('./bardStage').StageAction
@@ -355,6 +358,7 @@ export type Action =
   | { type: 'edge-wall'; cell:number; direction:import('./plot').EdgeDirection; operation:import('./plot').EdgeOperation; material?:number }
   | { type: 'yard-expand' }
   | { type: 'yard-expand-large'; revision:number }
+  | { type: 'yard-expand-estate'; target:import('./plot').EstateSide; revision:number }
   | { type: 'yard-finish'; target:import('./plot').FinishTarget; material:number; revision:number }
   | { type: 'yard-dye'; anchor:number; piece:number; dye:import('./furnitureDye').FurnitureDye|null; revision:number }
   | { type: 'yard-offset'; anchor:number; piece:number; x:number; y:number; revision:number }
@@ -470,7 +474,7 @@ export function validCharacter(c: Character) {
   );
 }
 
-export function startAdventure(character: Character, id: string, tutorial=false): Adventure | null {
+export function startAdventure(character: Character, id: string, tutorial: boolean|'homestead'=false): Adventure | null {
   if (!validCharacter(character)) return null;
   const origin = ORIGINS[character.origin];
   const calling = CALLINGS[character.calling];
@@ -504,7 +508,7 @@ export function startAdventure(character: Character, id: string, tutorial=false)
     version: ADVENTURE_VERSION,
     id,
     revision: 0,
-    ...(tutorial ? {tutorial:{stage:'walk' as const,cell:12,direction:2}} : {}),
+    ...(tutorial==='homestead'?{homestead:newHomestead()}:tutorial ? {tutorial:{stage:'walk' as const,cell:12,direction:2}} : {}),
     character: { ...character, stats: { ...character.stats }, name: character.name.trim(), world, deathRule: character.runKind === 'wander' ? 'return-town' : character.deathRule },
     journey: newJourney(),
     fieldwork: newFieldwork(),
@@ -647,13 +651,16 @@ export function consumeFieldRecipe(s: Adventure, trigger: MealTrigger) {
 }
 export function finishDefeat(s: Adventure) {
   if (s.hp > 0 || s.fallenAt !== null) return false;
-  if(s.tutorial?.stage==='combat'){
+  if(s.tutorial?.stage==='combat'||homesteadTraining(s)){
     // Training defeat is recoverable even for a future permadeath adventure.
     s.delve=null;delete s.surfaceTrip;s.hp=maxHp(s);s.focus=maxFocus(s);
     s.fatigue=0;s.frontier.injuries={};s.frontier.conditions={};
+    if(homesteadTraining(s)){s.lastMealAt=s.time;s.frontier.hydration=s.time;}
     note(s,['練習中なので広場で立ち上がった。もう一度挑戦しよう。','You recover at the clearing during practice. Try again.','れんしゅう だから たちあがった。もういちど。'],'risk');
     return true;
   }
+  // A completed homestead persists, but an ordinary rescue/permadeath leaves its active field.
+  if(s.homestead?.active)s.homestead.active=false;
   s.defeats++;
   s.delve = null;
   if (s.character.deathRule === 'permadeath') {

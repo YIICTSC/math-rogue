@@ -1,3 +1,4 @@
+import {applyHomestead,observeHomestead,homesteadActive} from './homestead';
 import {startBusiness,recordBusiness,pruneBusiness} from './businessAccounts';
 import {applyRegionalStory} from './regionalStories';
 import {heroVoiceFor,sameFrontierHeroVoice,validFrontierHeroVoice} from './heroVoiceSettings';
@@ -51,12 +52,17 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     return {...state,revision:state.revision+1,character:{...state.character,voice:heroVoiceFor({portrait:state.character.portrait,voice:action.voice})}};
   }
   if(action.type==='business-start'){
+    if(homesteadActive(state))return state;
     const next=structuredClone(state);
     if(!startBusiness(next,action))return state;
     next.revision++;return next;
   }
   if(state.outpostVisit?.room!==undefined&&action.type!=='road-outpost'&&!(action.type==='regional-story'&&action.operation==='choose'))return state;
   if (state.fallenAt !== null || state.regionExpedition && !action.type.startsWith('region-')) return state;
+  if(homesteadActive(state)){
+    if(!state.delve&&action.type!=='homestead')return state;
+    if(state.delve&&!['combat','auto-combat','tactical-step','tactical-aim','field','declare','use','leave-delve'].includes(action.type))return state;
+  }
   if(tutorialActive(state)){
     if(!state.delve&&action.type!=='tutorial-step'&&action.type!=='tutorial-act')return state;
     if(state.delve&&!['combat','auto-combat','tactical-step','tactical-aim','field','declare','use','leave-delve'].includes(action.type))return state;
@@ -69,6 +75,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     case 'regional-story': changed=applyRegionalStory(next,action);break;
     case 'regional-exchange': changed=applyRegionalExchange(next,action);break;
     case 'calling-apprentice': changed=enrollApprenticeship(next,action.revision);break;
+    case 'homestead': changed=applyHomestead(next,action);break;
     case 'tutorial-step':
     case 'tutorial-act': changed=applyTutorial(next,action);break;
     case 'bard-rehearse':
@@ -236,6 +243,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   if(finishDefeat(next)){delete next.regionExpedition;delete next.outpostVisit;}
   if(next.outpostVisit&&(addressKey(next.location)!==addressKey(next.outpostVisit.place)||next.delve||next.regionExpedition||next.surfaceTrip||next.landmarkTrail||next.ecologyTrail||next.travelerTrail||next.shelterTrail||next.riverTrail))delete next.outpostVisit;
   observeTutorial(state,next);
+  observeHomestead(state,next);
   expireFreights(next,next.defeats>state.defeats||next.fallenAt!==null);
   if(state.delve?.surface && state.surfaceTrip && !next.delve)
     delete next.frontier.alterations[surfaceKey(state.surfaceTrip)];
