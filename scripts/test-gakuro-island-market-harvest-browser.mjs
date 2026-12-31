@@ -38,9 +38,11 @@ try{
     const {CROP_CATALOG}=await import('/src/mini-games/gakuro-island/farmCatalog.ts');
     const s=e.createIsland({seed:'ribbon-river',name:'潮風島',playerName:'旅人',mode:'real',avatar:hero},now);
     const w=e.getIslandForState(s),m=w.entities.find(x=>x.id==='shop');
-    const approach=w.tiles.find(t=>Math.abs(t.x-m.x)+Math.abs(t.z-m.z)===1&&e.canWalk(w,t)&&e.interact({...s,position:t}).code==='shop');
-    if(!approach)throw Error('The base shop has no reachable entrance');
-    s.position={x:approach.x,z:approach.z};s.inventory[crop]=2;s.coins=52;s.energy=17;
+    // A generic adjacent entity tile can be behind the shop. Current field
+    // entry uses the south-facing stand tile, exposed by the actual door HUD.
+    const approach={x:m.x,z:m.z+1};
+    if(!e.canWalk(w,approach))throw Error('The base shop front doorway is not walkable');
+    s.position=approach;s.inventory[crop]=2;s.coins=52;s.energy=17;
     s.wardrobe={version:1,revision:1,owned:['petal'],wear:'petal'};
     localStorage.setItem(key,e.writeIslandSave(s));
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2',flat?'low':'normal');
@@ -54,7 +56,10 @@ try{
     const p=page.locator('[data-island-problem-entry]');
     await click(p.getByRole('button',{name:q.m,exact:true}));await click(p.getByRole('button',{name:q.unit}).first());
     await click(p.getByRole('button',{name:q.start}));await click(page.getByRole('button',{name:q.resume}));
-    if(touch)await click(page.locator('.island-use'));else await page.keyboard.press('e');
+    const field=page.locator('[data-island-phase=field]');
+    await field.waitFor();
+    assert.equal(await field.getAttribute('data-island-position'),fixture.pos.x+','+fixture.pos.z,'Resume at the physical market entrance');
+    await click(field.locator('[data-island-door-entry=shop]'));
     await menu.waitFor();
    };
    const select=id=>click(menu.locator('[data-island-service='+id+']').filter({visible:true}));
