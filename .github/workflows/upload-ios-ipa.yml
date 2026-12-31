@@ -110,6 +110,11 @@ jobs:
                          if re.fullmatch(r"Payload/[^/]+\.app/Info\.plist", name)]
               if len(entries) != 1:
                   raise SystemExit("Expected exactly one app in the IPA.")
+              prefix = entries[0].rsplit('/', 1)[0] + '/'
+              app_size = sum(entry.file_size for entry in archive.infolist() if entry.filename.startswith(prefix))
+              print(f'App bundle uncompressed size: {app_size:,} bytes.')
+              if app_size > 3_900_000_000:
+                  raise SystemExit('App bundle exceeds safe iOS size cap; rebuild before uploading.')
               info = plistlib.loads(archive.read(entries[0]))
 
           version = info["CFBundleShortVersionString"]

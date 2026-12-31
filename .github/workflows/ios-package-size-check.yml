@@ -1,0 +1,55 @@
+name: iOS offline bundle size check
+on:
+  push:
+    branches: ['codex/ios-package-size-112']
+    paths:
+      - 'scripts/cleanup-ios-web-assets.mjs'
+      - 'scripts/test-ios-package-size.mjs'
+      - '.github/workflows/ios-package-size-check.yml'
+      - '.github/workflows/build-ios.yml'
+      - '.github/workflows/upload-ios-ipa.yml'
+  pull_request:
+    paths:
+      - 'scripts/cleanup-ios-web-assets.mjs'
+      - 'scripts/test-ios-package-size.mjs'
+      - '.github/workflows/ios-package-size-check.yml'
+      - '.github/workflows/build-ios.yml'
+      - '.github/workflows/upload-ios-ipa.yml'
+permissions:
+  contents: read
+jobs:
+  web-size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.19.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y ffmpeg)
+      - name: Check optimization guard and format compatibility
+        run: node scripts/test-ios-package-size.mjs
+      - name: Build the real iOS web bundle and enforce byte limit
+        run: pnpm run build:ios
+      - name: Verify runtime essentials after pruning
+        run: |
+          test -s dist/index.html
+          test -s dist/.vite/manifest.json
+          test -d dist/sprites
+          test -d dist/sfx
+          test -d dist/bgm-new
+          test ! -e dist/web-audio/bgm
+          python3 - <<'PY'
+          import pathlib
+          root = pathlib.Path('dist')
+          size = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+          print('Final offline byte count:', size)
+          assert size <= 3_700_000_000
+          PY
