@@ -113,3 +113,33 @@
 @media(orientation:landscape) and (max-height:340px){
  .sa-homestead-kitchen-open [data-homestead-kitchen-open]{display:none}
 }
+
+/* The bed is selected in the same map-first HUD as an adjacent kitchen. */
+.sa-homestead .sa-homestead-garden-open{max-height:48dvh}
+.sa-homestead-garden-open>.sa-homestead-stock,.sa-homestead-garden-open>p,
+.sa-homestead-garden-open>.sa-homestead-actions>:not([data-homestead-garden-panel]):not([data-homestead-garden-open]){display:none!important}
+.sa-homestead-actions [data-homestead-garden-panel]{display:grid;gap:4px;box-sizing:border-box;order:-1}
+.sa-homestead-actions [data-homestead-garden-panel] header{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.sa-homestead-actions [data-homestead-garden-panel] header>div{display:grid;min-width:0}
+.sa-homestead-actions [data-homestead-garden-panel] header>button{width:36px;flex:0 0 36px;min-height:32px;min-width:0;margin:0}
+.sa-homestead-actions [data-homestead-garden-panel] label select{max-width:75%;min-width:0;flex:0 1 auto}
+.sa-homestead-actions [data-homestead-garden-panel] small{display:block;color:#d4e1ca;line-height:1.3;overflow-wrap:anywhere}
+.sa-homestead-garden-info,.sa-homestead-garden-actions{display:grid;gap:3px;min-width:0}
+.sa-homestead-garden-crop{display:flex;align-items:center;min-width:0;gap:6px}
+.sa-homestead-garden-crop>svg{width:54px;height:54px;flex:none}
+.sa-homestead-garden-crop>div{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere;flex:1}
+.sa-homestead-garden-crop progress{width:100%;height:7px;accent-color:#e0c27d}
+.sa-homestead-actions [data-homestead-garden-panel] .sa-primary{white-space:normal;overflow-wrap:anywhere;min-height:34px;margin:0}
+@media(orientation:landscape) and (max-height:420px){
+ .sa-homestead .sa-homestead-garden-open{max-height:52dvh}
+ .sa-homestead-actions [data-homestead-garden-panel]{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px}
+ .sa-homestead-actions [data-homestead-garden-panel] header{grid-column:1/-1}
+ .sa-homestead-actions [data-homestead-garden-panel] header>button{min-height:29px;width:30px;flex-basis:30px;padding:1px}
+ .sa-homestead-actions [data-homestead-garden-panel] label{grid-column:1}
+ .sa-homestead-actions [data-homestead-garden-panel] label select{height:30px;min-height:0;padding:2px;font-size:11px}
+ .sa-homestead-garden-info{grid-column:2;grid-row:2/4}
+ .sa-homestead-actions [data-homestead-garden-panel]>.sa-primary{grid-column:1;grid-row:3;min-height:30px;padding:2px}
+ .sa-homestead-garden-crop>svg{width:32px;height:32px}
+ .sa-homestead-garden-actions{grid-column:2;align-content:start}
+}
+@media(orientation:landscape) and (max-height:340px){.sa-homestead-garden-open [data-homestead-garden-open]{display:none}}

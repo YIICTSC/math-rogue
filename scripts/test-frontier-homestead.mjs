@@ -241,3 +241,43 @@ walk(fieldCell(6,6),0);assert.equal(homesteadNearbyKitchen(s).filter(v=>v.kind==
 const foodCount=s.goods.ration;s.fatigue=2;dinner(tableEnd,tableId,'ration');assert.equal(s.goods.ration,foodCount-1);assert.equal(s.fatigue,0);
 const fed=structuredClone(s);fed.hp=maxHp(fed);fed.focus=maxFocus(fed);fed.fatigue=0;fed.lastMealAt=fed.time;assert.equal(go(fed,{type:'homestead',operation:'table-meal',cell:tableEnd,expected:tableId,meal:'ration',revision:fed.revision}),fed);
 console.log('W136 pot/oven recipe partition, resource/fuel receipts, knowledge/cap gates, closed walls, stale/reach restrictions, table footprint/effects, travel/save: PASS');
+
+// W137: actual cell farming, every type and each season, independently of town
+// workshops and OneBlock. The browser below proves legitimate acquisition.
+s=structuredClone(graduated);storage.clear();s.goods.timber=100;s.goods.seed=24;s.gold=1000;assert.equal(saveAdventure(s,null),'saved');
+const plant=fieldCell(3,0),secondBed=fieldCell(4,0),stand=fieldCell(2,0);
+walk(stand,0);const w=s.goods.timber;act('garden-build',{cell:plant});assert.equal(s.goods.timber,w-1);assert.deepEqual(s.homestead.garden,{[plant]:{}});
+reject('garden-build',{cell:plant});reject('garden-build',{cell:stand});reject('garden-build',{cell:fieldCell(7,0)});reject('lay-floor',{cell:plant});reject('place-piece',{cell:plant,piece:0});reject('garden-sow',{cell:plant,crop:'mushroom'});reject('step',{direction:1});
+const seed=s.goods.seed,when=s.time;act('garden-sow',{cell:plant,crop:'grain'});assert.equal(s.goods.seed,seed-1);assert.equal(s.time,when+1);assert.equal(s.homestead.garden[plant].crop.started,when);
+reject('garden-sow',{cell:plant,crop:'herb'});reject('garden-remove',{cell:plant});reject('garden-water',{cell:plant,plantedAt:when});reject('garden-harvest',{cell:plant,plantedAt:when});
+walk(HOMESTEAD_SITES.spring);act('garden-fill');assert.equal(s.homestead.gardenWater,6);reject('garden-fill');reject('garden-water',{cell:plant,plantedAt:when});
+walk(stand,0);act('wall-place',{cell:plant,edge:-1,material:0});reject('garden-water',{cell:plant,plantedAt:when});act('wall-door',{cell:plant,edge:-1});reject('garden-water',{cell:plant,plantedAt:when});act('wall-toggle',{cell:plant,edge:-1});
+const waterAt=s.time;act('garden-water',{cell:plant,plantedAt:when});assert.equal(s.time,waterAt+1);assert.equal(s.homestead.gardenWater,5);assert(s.homestead.garden[plant].crop.watered);reject('garden-water',{cell:plant,plantedAt:when});act('wall-remove',{cell:plant,edge:-1});
+const planting=structuredClone(s.homestead.garden);walk(HOMESTEAD_SITES.post);const q=homesteadExpansion(s.homestead);act('expand',{target:q.side,quote:q.gold});assert.deepEqual(s.homestead.garden,planting);
+walk(HOMESTEAD_SITES.road,0);act('exit');reject('garden-harvest',{cell:plant,plantedAt:when});assert.deepEqual(s.homestead.garden,planting);
+// Model clock advancement outside the meadow; browser exercises actual town waits.
+const journey=structuredClone(s.workshop);assert.equal(s.homestead.active,false);s.time=s.homestead.garden[plant].crop.ready;s.lastMealAt=s.time;s.frontier.hydration=s.time;act('enter');assert.deepEqual(s.workshop,journey);
+walk(stand,0);const previous=s.goods.grain,harvests=s.counters.harvests;act('garden-harvest',{cell:plant,plantedAt:when});assert.equal(s.goods.grain,previous+4);assert.equal(s.counters.harvests,harvests+1);assert.deepEqual(s.homestead.garden[plant],{});reject('garden-harvest',{cell:plant,plantedAt:when});
+// Reused field coordinates preserve each new planting's identity. Old crop
+// operations cannot consume a new crop even with the current revision.
+for(const kind of ['herb','vegetable','berry']){
+ const old=s.goods[kind],oldSeed=s.goods.seed,start=s.time;act('garden-sow',{cell:plant,crop:kind});assert.equal(s.goods.seed,oldSeed-1);reject('garden-water',{cell:plant,plantedAt:when});reject('garden-harvest',{cell:plant,plantedAt:when});
+ const growth=s.homestead.garden[plant].crop;assert.equal(growth.kind,kind);s.time=growth.ready;s.lastMealAt=s.time;s.frontier.hydration=s.time;
+ act('garden-harvest',{cell:plant,plantedAt:start});assert(s.goods[kind]>=old+2);reject('garden-harvest',{cell:plant,plantedAt:start});
+}
+act('garden-remove',{cell:plant});assert.equal(s.homestead.garden,undefined);reject('garden-remove',{cell:plant});assert.equal(s.goods.timber,w-4); // 4 timber expansion, wall and door reclaimed
+act('garden-build',{cell:plant});act('garden-sow',{cell:plant,crop:'grain'});
+const planted=structuredClone(s);const badGarden=[h=>{h.garden={}},h=>{h.garden=null},h=>{h.garden=[]},h=>{h.garden['01']={}},h=>{h.garden[HOMESTEAD_SITES.spring]={}},h=>{h.garden[h.cell]={}},h=>{h.garden[fieldCell(13,13)]={}},h=>{h.garden[plant].crop.ready++},h=>{h.garden[plant].crop.bonus=99},h=>{h.garden[plant].crop.watered='true'},h=>{h.garden[plant].crop.kind='mushroom'},h=>{h.garden[plant].crop.started=s.time},h=>{h.garden[plant].crop.protected=true},h=>{h.garden[plant].example=1},h=>{h.gardenWater=7},h=>{h.gardenWater=-1},h=>{h.gardenWater=0},h=>{h.gardenWater=1.5},h=>{h.garden[secondBed]=structuredClone(h.garden[plant])}];
+for(const corrupt of badGarden){const invalid=structuredClone(planted);corrupt(invalid.homestead);assert(!validHomestead(invalid));}
+const collision=structuredClone(planted);collision.homestead.yard.plot[cellAt(3,0,7)]=[0];assert(!validHomestead(collision));
+console.log('W137 garden: actual ground, four crop kinds, 6-use spring water, exact transactions, repeated replant/stale action, collision/wall/door/foreign lot/remote/occupied removal, 20 invalid saves, growth across estate expansion and town/clock PASS');
+// All four seasonal durations and harvest values use independently stated
+// expectations, without relying on cropHours/cropYield as the test oracle.
+const seasonBase=structuredClone(graduated);seasonBase.goods.timber=20;seasonBase.goods.seed=1;seasonBase.homestead.cell=stand;
+let seasonsProven=0;for(const [kind,hours,base] of [['grain',24,3],['herb',18,2],['vegetable',30,2],['berry',36,2]])for(let season=0;season<4;season++){
+ let sample=structuredClone(seasonBase);sample.time=72+168*season;sample.lastMealAt=sample.time;sample.frontier.hydration=sample.time;sample.homestead.gardenWater=1;
+ const step=(op,extra={})=>{const n=go(sample,{type:'homestead',operation:op,revision:sample.revision,cell:plant,...extra});assert.notEqual(n,sample);assert(validHomestead(n));sample=n;};
+ step('garden-build');const begin=sample.time;step('garden-sow',{crop:kind});assert.equal(sample.homestead.garden[plant].crop.ready,begin+hours+[-2,-4,0,8][season]);assert.equal(sample.goods.seed,0);
+ const raw=structuredClone(sample),old=sample.goods[kind];step('garden-water',{plantedAt:begin});assert.equal(sample.homestead.gardenWater,undefined);sample.time=sample.homestead.garden[plant].crop.ready;sample.lastMealAt=sample.time;sample.frontier.hydration=sample.time;step('garden-harvest',{plantedAt:begin});assert.equal(sample.goods[kind],old+base+1+Number(season===2));
+ raw.time=raw.homestead.garden[plant].crop.ready;raw.lastMealAt=raw.time;raw.frontier.hydration=raw.time;assert.equal(go(raw,{type:'homestead',operation:'garden-water',revision:raw.revision,cell:plant,plantedAt:begin}),raw);const n=go(raw,{type:'homestead',operation:'garden-harvest',revision:raw.revision,cell:plant,plantedAt:begin});assert.equal(n.goods[kind],old+base+Number(season===2));seasonsProven++;
+}console.log('W137 4 crops × 4 seasons exact unwatered/watered yields and durations:',seasonsProven);

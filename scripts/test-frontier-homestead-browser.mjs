@@ -35,11 +35,11 @@ for(const [width,height] of widths){
  p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,200));});
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});if(existsSync(path))return r.fulfill({path});return r.fulfill({status:404,body:''});});
  await p.goto('http://localhost/');await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
- const english=width===1200;const label=(en,ja)=>english?en:ja;const cookingTest=process.env.HOMESTEAD_COOKING==='1',storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
+ const english=width===1200;const label=(en,ja)=>english?en:ja;const gardenTest=process.env.HOMESTEAD_GARDEN==='1',cookingTest=process.env.HOMESTEAD_COOKING==='1',storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
  await p.evaluate(lang=>window.mount(lang),english?'ENGLISH':'JAPANESE');
  await p.getByRole('button',{name:label('New character','新しい主人公'),exact:true}).click();
  await p.locator('form.sa-create input').first().fill('Homestead proof');
- if(advanced||cookingTest){await p.getByRole('button',{name:label('Background','来歴'),exact:true}).click();await p.locator('.sa-create-fields select').first().selectOption(cookingTest?'harbor':'hills');await p.getByRole('button',{name:label('Gearwright','歯車の工匠'),exact:true}).click();}
+ if(advanced||cookingTest||gardenTest){await p.getByRole('button',{name:label('Background','来歴'),exact:true}).click();await p.locator('.sa-create-fields select').first().selectOption(cookingTest||gardenTest?'harbor':'hills');await p.getByRole('button',{name:label('Gearwright','歯車の工匠'),exact:true}).click();}
  await p.getByRole('button',{name:label('Journey rules','旅の設定'),exact:true}).click();
  assert(await p.locator('[data-homestead-tutorial-toggle]').isChecked(),'fresh detailed tutorial is default');
  const manual=p.getByRole('checkbox',{name:label('Manual tactical combat','手動の戦術戦闘'),exact:true});assert(await manual.isChecked(),'manual combat still default');if(width!==1200)await manual.uncheck();
@@ -84,12 +84,12 @@ for(const [width,height] of widths){
  await route(sites.post);await op('deed');await stage('tax');await shot(p,'deed-'+width);await op('tax');await stage('exit');
  await route(sites.road,0);await op('exit');await p.locator('[data-city-at-gate="0"]').waitFor();await shot(p,'town-'+width);
  let cookingPlan;
- if(cookingTest){
+ if(cookingTest||gardenTest){
   cookingPlan=await p.evaluate(s=>window.kitchenPlan(s),await slot(p));
   // Actual town market purchases supply the oven; no fixture or inventory injection.
   await p.getByRole('button',{name:label('Town life','暮らし'),exact:true}).click();
   await p.getByRole('button',{name:label('Market','市場'),exact:true}).click();
-  for(const [good,needed] of Object.entries(cookingPlan.cost))while((await slot(p)).goods[good]<needed){
+  for(const [good,needed] of Object.entries(gardenTest?{seed:2}:cookingPlan.cost))while((await slot(p)).goods[good]<needed){
    const row=p.locator('[data-good="'+good+'"]'),buy=row.getByRole('button',{name:/^(Buy|買う)/});
    const before=await slot(p),price=Number((await buy.innerText()).match(/(\d+) G/)[1]);await buy.click();
    await p.waitForFunction(r=>JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0].revision>r,before.revision);
@@ -113,6 +113,52 @@ for(const [width,height] of widths){
  assert.deepEqual((await slot(p)).homestead.yard.plot[newFloor],[0]);
  assert.equal((await slot(p)).goods.timber,woodBefore-1);
  await shot(p,'annex-floor-'+width);
+ if(gardenTest){
+  // This is the same unmodified fresh journey, including actual town seed purchases.
+  if(await p.locator('[data-homestead-build-panel]').count())await p.locator('[data-homestead-build]').click();
+  for(const r of resources.filter(r=>r.kind==='wood')){
+   if((await slot(p)).goods.timber>=12)break;await route(r.cell);const b=p.locator('[data-homestead-harvest="'+r.id+'"]');if(await b.count()&&await b.isEnabled())await b.click();
+  }
+  assert((await slot(p)).goods.seed>=2&& (await slot(p)).goods.timber>=8);
+  const bed=5*15+6,berryBed=6*15+6,pot=4*15+5,chest=6*15+4;
+  const target=p.locator('[data-homestead-build-panel] label select').first(),choice=p.locator('[data-homestead-furniture-choice]'),facing=p.locator('[data-homestead-facing]');
+  const build=async()=>{if(!await p.locator('[data-homestead-build-panel]').count())await p.locator('[data-homestead-build]').click();};
+  const shutBuild=async()=>{if(await p.locator('[data-homestead-build-panel]').count())await p.locator('[data-homestead-build]').click();};
+  await route(6*15+4,0);await build();await target.selectOption(String(chest));await op('lay-floor');
+  for(const [cell,id,stand] of [[pot,10000192,5*15+5],[chest,10000128,6*15+3]]){await route(stand,0);await build();await target.selectOption(String(cell));await choice.selectOption(String(id));await facing.selectOption('0');await op('place-furniture');}
+  await route(sites.spring);await op('water');await op('garden-fill');assert.equal((await slot(p)).homestead.gardenWater,6);assert(await p.locator('[data-homestead-op=garden-fill]').isDisabled());
+  for(const [cell,stand] of [[bed,5*15+5],[berryBed,6*15+7]]){await route(stand,0);await build();await target.selectOption(String(cell));const before=await slot(p);await op('garden-build');assert.equal((await slot(p)).goods.timber,before.goods.timber-1);assert.deepEqual((await slot(p)).homestead.garden[cell],{});assert(await p.locator('[data-homestead-op=lay-floor]').isDisabled());}
+  await shutBuild();
+  const panel=p.locator('[data-homestead-garden-panel]'),close=()=>p.locator('[data-homestead-garden-close]').click(),cropChoice=p.locator('[data-homestead-crop-choice]');
+  const open=async(cell)=>{if(await panel.count())await close();await p.locator('[data-homestead-garden-open="'+cell+'"]').click();};
+  const focus=async name=>{const button=p.locator('[data-homestead-op='+name+']');await button.scrollIntoViewIfNeeded();const box=await button.boundingBox(),hud=await p.locator('.sa-homestead-panel').boundingBox(),head=await panel.locator('header').boundingBox();assert(box.x>=hud.x-1&&box.x+box.width<=hud.x+hud.width+1&&box.y>=hud.y-1&&box.y+box.height<=hud.y+hud.height+1,'garden action visible');assert(head.y>=hud.y-1&&head.y+head.height<=hud.y+hud.height+1,'garden header visible');if(safe)assert(hud.x>=safe.left-1&&hud.x+hud.width<=width-safe.right+1&&hud.y+hud.height<=height-safe.bottom+1,'garden controls in safe area');if(width===568){const cell=await panel.getAttribute('data-homestead-garden-panel'),tile=await p.locator('[data-homestead-garden-bed="'+cell+'"]').boundingBox(),map=await p.locator('[data-homestead-map]').boundingBox();assert(tile&&tile.y>=map.y-1&&tile.y+tile.height<=hud.y+2,'selected soil remains above focused landscape panel');}};
+  for(const [cell,stand,kind] of [[bed,5*15+5,'grain'],[berryBed,6*15+7,'berry']]){
+   await route(stand,0);if(width===1200){await p.locator('[data-homestead-garden-object="'+cell+'"]').click();}else await open(cell);
+   await cropChoice.selectOption(kind);await focus('garden-sow');await shot(p,'garden-sow-'+kind+'-'+width);const before=await slot(p);await op('garden-sow');let after=await slot(p);assert.equal(after.goods.seed,before.goods.seed-1);assert.equal(after.time,before.time+1);assert.equal(after.homestead.garden[cell].crop.kind,kind);assert.equal(after.homestead.garden[cell].crop.started,before.time);assert.equal((await p.locator('[data-homestead-crop-cell="'+cell+'"]').getAttribute('data-homestead-crop-stage')),'0');assert.equal(await p.locator('[data-homestead-op=garden-harvest]').count(),0);await focus('garden-water');const watered=await slot(p);await op('garden-water');after=await slot(p);assert.equal(after.homestead.gardenWater,watered.homestead.gardenWater-1);assert(after.homestead.garden[cell].crop.watered);assert(await p.locator('[data-homestead-op=garden-water]').isDisabled());await shot(p,'garden-watered-'+kind+'-'+width);await close();
+  }
+  await build();await target.selectOption(String(berryBed));assert(await p.locator('[data-homestead-op=garden-remove]').isDisabled());assert(await p.locator('[data-homestead-growing-bed]').count());await shutBuild();
+  const planted=await slot(p),ready=Math.max(...Object.values(planted.homestead.garden).map(x=>x.crop.ready));
+  const leave=async()=>{await route(sites.road,0);assert.equal(await panel.count(),0);await op('exit');await p.getByRole('button',{name:label('Town life','暮らし'),exact:true}).click();await p.locator('.sa-workspace').getByRole('button',{name:label('Home','住まい'),exact:true}).click();};
+  const returnHome=async()=>{await p.getByRole('button',{name:label('Explore','探索'),exact:true}).click();await p.locator('[data-city-at-gate="0"]').waitFor();await p.locator('[data-city-homestead]').click();await stage('complete');};
+  const wait=p.getByRole('button',{name:label('Wait eight hours','8時間、時間を進める'),exact:true});
+  const waitEight=async()=>{const before=await slot(p);await wait.click();await p.waitForFunction(r=>JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0].revision>r,before.revision);assert.equal((await slot(p)).time,before.time+8);};
+  await leave();await waitEight();await waitEight();await returnHome();
+  await route(5*15+5,0);await open(bed);assert.equal(await p.locator('[data-homestead-crop-cell="'+bed+'"]').getAttribute('data-homestead-crop-stage'),'1');await shot(p,'garden-growing-'+width);await close();
+  await leave();for(let i=0;i<8&&(await slot(p)).time<ready;i++)await waitEight();
+  assert((await slot(p)).time>=ready);assert.deepEqual((await slot(p)).homestead.garden,planted.homestead.garden);assert.deepEqual((await slot(p)).workshop,planted.workshop);
+  await returnHome();
+  const mature=await slot(p);await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual(await slot(p),mature);
+  for(const [cell,stand,kind,quantity] of [[bed,5*15+5,'grain',4],[berryBed,6*15+7,'berry',3]]){await route(stand,0);await open(cell);assert.equal(await p.locator('[data-homestead-crop-cell="'+cell+'"]').getAttribute('data-homestead-crop-stage'),'2');await focus('garden-harvest');await shot(p,'garden-ripe-'+kind+'-'+width);const before=await slot(p);await op('garden-harvest');const after=await slot(p);assert.equal(after.goods[kind],before.goods[kind]+quantity);assert.equal(after.counters.harvests,before.counters.harvests+1);assert.deepEqual(after.homestead.garden[cell],{});assert.equal(await p.locator('[data-homestead-op=garden-harvest]').count(),0);await close();}
+  await route(5*15+5,0);await p.locator('[data-homestead-kitchen-open="'+pot+'"]').click();await p.locator('[data-homestead-meal-choice]').selectOption('garden-berry-porridge');const food=await slot(p);await op('prepare-meal');let after=await slot(p);assert.equal(after.goods.berry,food.goods.berry-1);assert.equal(after.goods.grain,food.goods.grain-1);assert.equal(after.journey.meals['garden-berry-porridge'],1);await shot(p,'garden-kitchen-'+width);await p.locator('[data-homestead-kitchen-close]').click();
+  console.log('W137',width,'prepared harvested produce; heading to storage');
+  await route(6*15+3,0);await p.locator('[data-homestead-storage-open="'+chest+'"]').click();await p.locator('[data-homestead-storage-good]').selectOption('grain');const carry=await slot(p);await op('storage-deposit');assert.equal((await slot(p)).goods.grain,carry.goods.grain-1);assert.equal((await slot(p)).homestead.storage[chest].grain,1);await p.locator('[data-homestead-storage-close]').click();
+  console.log('W137',width,'stored harvest; returning to clear empty bed');
+  await route(6*15+7,0);await build();await target.selectOption(String(berryBed));const wood=await slot(p);await op('garden-remove');assert.equal((await slot(p)).goods.timber,wood.goods.timber+1);assert.equal((await slot(p)).homestead.garden[berryBed],undefined);await shutBuild();
+  console.log('W137',width,'empty bed reclaimed, reloading title and kana');
+  const saved=await slot(p);await p.locator('.sa-status > button').first().click();await p.reload({waitUntil:'domcontentloaded',timeout:30000});await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});await p.evaluate(()=>window.mount('HIRAGANA'));await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual(await slot(p),saved);
+  await route(5*15+5,0);await open(bed);assert((await panel.innerText()).includes('はたけ'));await cropChoice.selectOption('vegetable');await focus('garden-sow');await shot(p,'garden-kana-'+width);
+  assert.deepEqual(errors,[]);console.log('W137 actual garden',width,height,'operations',accepted,'real seed purchase, two beds, spring water, 3 visible growth stages in town, exact save, ripe harvests, kitchen and storage, removal, kana, safe area PASS');await p.close();continue;
+ }
  if(advanced){
   const target=p.locator('[data-homestead-build-panel] label select').first(),select=async c=>target.selectOption(String(c));
   const material=p.locator('[data-homestead-material]'),choice=p.locator('[data-homestead-furniture-choice]'),facing=p.locator('[data-homestead-facing]');
