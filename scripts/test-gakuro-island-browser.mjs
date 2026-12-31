@@ -512,23 +512,12 @@ try{
    await info.waitFor();
    await currentRoom.getByRole('button',{name:'展示室に戻る',exact:true}).tap();
    await currentRoom.locator('[data-museum-fixtures=glb][data-island-museum-models="1"]').waitFor();
-   const directions=await page.evaluate(async data=>{
-     const {MUSEUM_ENTRY,museumStep,museumDistance}=await import('/src/mini-games/gakuro-island/museumLayout.ts');
-     const {MUSEUM_ROOM_STATIONS}=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
-     const stations=MUSEUM_ROOM_STATIONS[data.habitat], target=stations.find(s=>s.ids.includes(data.id));
-     const queue=[[MUSEUM_ENTRY,[]]],seen=new Set();
-     for(const [p,history] of queue){
-       if(museumDistance(target,p)<=1.64)return history;
-       if(history.length>=10)continue;
-       for(const [x,z,key] of [[1,0,'ArrowRight'],[0,1,'ArrowDown'],[-1,0,'ArrowLeft'],[0,-1,'ArrowUp']]){
-         const next=museumStep(p,x,z,stations),coord=next.x.toFixed(3)+','+next.z.toFixed(3);
-         if(!seen.has(coord)){seen.add(coord);queue.push([next,[...history,key]]);}
-       }
-     }
-     return null;
-   },{habitat,id});
-   assert(directions?.length);
-   for(const key of directions)await page.keyboard.press(key);
+   // Use the real room's entry, navigable floor and observation side. Short
+   // key taps were derived from a legacy room and did not verify movement.
+   const fromHabitat=await currentRoom.getAttribute('data-museum-position');
+   const {steps:habitatSteps}=await walkMuseumAisle(page,currentRoom,{room:habitat,exhibit:id,donated:[id],requireMove:true});
+   assert(habitatSteps.length>0,'The donated specimen is reached by walking in '+habitat);
+   assert.notEqual(await currentRoom.getAttribute('data-museum-position'),fromHabitat,'Physical movement reaches the exhibit in '+habitat);
    const inspect=currentRoom.getByRole('button',{name:'展示を調べる',exact:true});
    await inspect.waitFor();
    await page.screenshot({path:join(output,'museum-'+habitat+'-phone.png')});
