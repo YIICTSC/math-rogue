@@ -8,13 +8,13 @@ const {outputFiles}=await build({resolveExtensions:['.ts','.tsx','.js','.jsx','.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import SchoolTrpgEntry from './src/mini-games/school-trpg/SchoolTrpgEntry';
-import {cellAt} from '${dir}/plot';
+import {cellAt,edgeId} from '${dir}/plot';
 import {townAt} from '${dir}/world';
 import {mealRecipe} from '${dir}/provisions';
 import {homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY} from '${dir}/homestead';
 window.mount=(language='JAPANESE')=>createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode={language} onBack={()=>{}} problemMode="ADD_1DIGIT"/>);
 window.kitchenPlan=s=>{const biome=townAt(s.location).biome,oven={academy:'bell-bento',grove:'herb-pie',coast:'tide-rice',alpine:'ridge-bread',ember:'cinder-skewer',sky:'moon-cakes'}[biome],cost={...mealRecipe(oven).cost};cost.grain=(cost.grain??0)+1;return {oven,cost,ovenCost:mealRecipe(oven).cost,biome};};
-window.map={HOMESTEAD_SITES,HOMESTEAD_RESOURCES,newFloor:cellAt(5,4,7)};
+window.map={HOMESTEAD_SITES,HOMESTEAD_RESOURCES,newFloor:cellAt(5,4,7),edgeId:(x,y,d,side)=>edgeId(cellAt(x,y,side),d,side)};
 window.path=(h,target,dist=1)=>{const queue=[[h.cell,[]]],seen=new Set([h.cell]);const distance=(a,b)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
  while(queue.length){const [cell,dirs]=queue.shift();if(distance(cell,target)<=dist)return dirs;
  for(let d=0;d<4;d++){const n=homesteadStep({...h,cell},d);if(n<0||seen.has(n))continue;seen.add(n);queue.push([n,[...dirs,d]]);}}throw Error('No path');};
@@ -35,11 +35,11 @@ for(const [width,height] of widths){
  p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,200));});
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});if(existsSync(path))return r.fulfill({path});return r.fulfill({status:404,body:''});});
  await p.goto('http://localhost/');await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
- const english=width===1200;const label=(en,ja)=>english?en:ja;const poultryTest=process.env.HOMESTEAD_POULTRY==='1',gardenTest=process.env.HOMESTEAD_GARDEN==='1'||poultryTest,cookingTest=process.env.HOMESTEAD_COOKING==='1',storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
+ const english=width===1200;const label=(en,ja)=>english?en:ja;const depthTest=process.env.HOMESTEAD_DEPTH==='1',poultryTest=process.env.HOMESTEAD_POULTRY==='1',gardenTest=process.env.HOMESTEAD_GARDEN==='1'||poultryTest,cookingTest=process.env.HOMESTEAD_COOKING==='1',storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
  await p.evaluate(lang=>window.mount(lang),english?'ENGLISH':'JAPANESE');
  await p.getByRole('button',{name:label('New character','新しい主人公'),exact:true}).click();
  await p.locator('form.sa-create input').first().fill('Homestead proof');
- if(advanced||cookingTest||gardenTest){await p.getByRole('button',{name:label('Background','来歴'),exact:true}).click();await p.locator('.sa-create-fields select').first().selectOption(cookingTest||gardenTest?'harbor':'hills');await p.getByRole('button',{name:label('Gearwright','歯車の工匠'),exact:true}).click();}
+ if(advanced||cookingTest||gardenTest||depthTest){await p.getByRole('button',{name:label('Background','来歴'),exact:true}).click();await p.locator('.sa-create-fields select').first().selectOption(cookingTest||gardenTest||depthTest?'harbor':'hills');await p.getByRole('button',{name:label('Gearwright','歯車の工匠'),exact:true}).click();}
  await p.getByRole('button',{name:label('Journey rules','旅の設定'),exact:true}).click();
  assert(await p.locator('[data-homestead-tutorial-toggle]').isChecked(),'fresh detailed tutorial is default');
  const manual=p.getByRole('checkbox',{name:label('Manual tactical combat','手動の戦術戦闘'),exact:true});assert(await manual.isChecked(),'manual combat still default');if(width!==1200)await manual.uncheck();
@@ -80,7 +80,15 @@ for(const [width,height] of widths){
   }
  }
  await stage('floor');await route(sites.build);for(const operation of ['floor','walls','door','furnish'])await op(operation);
- await stage('deed');await shot(p,'house-'+width);await p.locator('[data-homestead-overview]').click();await shot(p,'meadow-'+width);await p.locator('[data-homestead-overview]').click();
+ await stage('deed');if(depthTest){
+  const ids=await p.evaluate(()=>({rear:window.map.edgeId(2,1,-5,5),near:window.map.edgeId(2,1,1,5)}));
+  const result=await p.evaluate(({rear,near})=>{
+   const bed=document.querySelector('[data-homestead-furniture="10000184"]'),r=document.querySelector('[data-homestead-wall="'+rear+'"]'),f=document.querySelector('[data-homestead-wall="'+near+'"]');
+   return {anchor:bed?.getAttribute('data-homestead-furniture-anchor'),depth:bed?.getAttribute('data-homestead-furniture-depth'),rearFirst:!!(r?.compareDocumentPosition(bed)&Node.DOCUMENT_POSITION_FOLLOWING),frontLast:!!(bed?.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING),rearOpacity:r?.getAttribute('opacity'),frontOpacity:f?.getAttribute('opacity')};
+  },ids);assert.deepEqual(result,{anchor:'16',depth:'17',rearFirst:true,frontLast:true,rearOpacity:'1',frontOpacity:'0.36'});
+  await shot(p,'bedfix-starter-'+width);
+ }
+ await shot(p,'house-'+width);await p.locator('[data-homestead-overview]').click();await shot(p,'meadow-'+width);await p.locator('[data-homestead-overview]').click();
  await route(sites.post);await op('deed');await stage('tax');await shot(p,'deed-'+width);await op('tax');await stage('exit');
  await route(sites.road,0);await op('exit');await p.locator('[data-city-at-gate="0"]').waitFor();await shot(p,'town-'+width);
  let cookingPlan;
@@ -113,6 +121,38 @@ for(const [width,height] of widths){
  assert.deepEqual((await slot(p)).homestead.yard.plot[newFloor],[0]);
  assert.equal((await slot(p)).goods.timber,woodBefore-1);
  await shot(p,'annex-floor-'+width);
+ if(depthTest&&!gardenTest){
+  const anchor=5*15+1,xEnd=5*15+2,yEnd=6*15+1,corner=6*15+2,stand=5*15;
+  const target=p.locator('[data-homestead-build-panel] label select').first(),choice=p.locator('[data-homestead-furniture-choice]'),facing=p.locator('[data-homestead-facing]'),edgeSelect=p.locator('[data-homestead-build-panel] label select').last();
+  const openBuild=async()=>{if(!await p.locator('[data-homestead-build-panel]').count())await p.locator('[data-homestead-build]').click();};
+  const shutBuild=async()=>{if(await p.locator('[data-homestead-build-panel]').count())await p.locator('[data-homestead-build]').click();};
+  for(const r of resources.filter(r=>r.kind==='wood')){if((await slot(p)).goods.timber>=16)break;await route(r.cell);const b=p.locator('[data-homestead-harvest="'+r.id+'"]');if(await b.count()&&await b.isEnabled())await b.click();}
+  for(const cell of [anchor,xEnd,yEnd,corner]){await route(cell,0);await openBuild();await target.selectOption(String(cell));await op('lay-floor');}
+  // Rear and front edges of both possible two-cell furniture footprints.
+  for(const [cell,d,approach] of [[xEnd,-5,4*15+2],[xEnd,1,5*15+3],[yEnd,-1,6*15],[yEnd,5,7*15+1]]){await route(approach,0);await openBuild();await target.selectOption(String(cell));await edgeSelect.selectOption(String(d));await op('wall-place');}
+  await route(stand,0);await openBuild();await target.selectOption(String(anchor));await choice.selectOption('10000184');await facing.selectOption('0');await op('place-furniture');
+  const proof=async(id,dir)=>{
+   const before=await slot(p),cell=dir%2?yEnd:xEnd,d=await p.evaluate(([x,y,dir])=>({rear:window.map.edgeId(x,y,dir%2?-1:-5,7),front:window.map.edgeId(x,y,dir%2?5:1,7)}),[cell%15,Math.floor(cell/15),dir]);
+   const result=await p.evaluate(({id,anchor,rear,front})=>{
+    const prop=document.querySelector('[data-homestead-furniture="'+id+'"][data-homestead-furniture-anchor="'+anchor+'"]'),r=document.querySelector('[data-homestead-wall="'+rear+'"]'),f=document.querySelector('[data-homestead-wall="'+front+'"]');
+    return {cell:prop?.getAttribute('data-homestead-furniture-depth'),rearFirst:!!(r?.compareDocumentPosition(prop)&Node.DOCUMENT_POSITION_FOLLOWING),frontLast:!!(prop?.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING),worldTransform:prop?.transform.baseVal.getItem(0).matrix.e+prop?.parentElement.transform.baseVal.getItem(0).matrix.e,worldY:prop?.transform.baseVal.getItem(0).matrix.f+prop?.parentElement.transform.baseVal.getItem(0).matrix.f};
+   },{id:id+dir,anchor,rear:d.rear,front:d.front});
+   assert.deepEqual(result,{cell:String(cell),rearFirst:true,frontLast:true,worldTransform:(1-5)*40,worldY:(1+5)*20});assert.deepEqual(await slot(p),before,'painting never mutates save');
+  };
+  for(let dir=0;dir<4;dir++){
+   if(dir){await openBuild();await target.selectOption(String(anchor));await facing.selectOption(String(dir));const pre=await slot(p);await op('rotate-piece');assert.equal((await slot(p)).goods.timber,pre.goods.timber);}
+   await shutBuild();await proof(10000184,dir);await shot(p,'bedfix-direction-'+dir+'-'+width);
+  }
+  // Replace the bed with two other actual multi-cell furnishings.
+  for(const [id,dir] of [[10000188,1],[10000148,0]]){
+   await openBuild();await target.selectOption(String(anchor));await op('remove-piece');await choice.selectOption(String(id));await facing.selectOption(String(dir));await op('place-furniture');await shutBuild();await proof(id,dir);await shot(p,'bedfix-prop-'+id+'-'+width);
+  }
+  await route(4*15+2,0);await openBuild();await target.selectOption(String(xEnd));await edgeSelect.selectOption('-5');await op('wall-door');await op('wall-toggle');await shutBuild();
+  // Door retains its actual depth layer, cannot change a furniture's anchor.
+  const roofSave=await slot(p);await proof(10000148,0);await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual(await slot(p),roofSave);
+  await proof(10000148,0);await shot(p,'bedfix-door-restored-'+width);
+  assert.deepEqual(errors,[]);console.log('W139 actual depth',width,height,'operations',accepted,'starter rear wall before bed, 4 directions, other two-cell furniture, outer edge/door after and before, exact anchor/save, JS0 PASS');await p.close();continue;
+ }
  if(gardenTest){
   // This is the same unmodified fresh journey, including actual town seed purchases.
   if(await p.locator('[data-homestead-build-panel]').count())await p.locator('[data-homestead-build]').click();

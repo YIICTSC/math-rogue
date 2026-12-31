@@ -44,6 +44,22 @@ const homesteadPiece=(piece:number)=>HOMESTEAD_MATERIALS.some(m=>structurePiece(
 const isRoad=(c:number)=>{const p=fieldXY(c);return p.y===3&&p.x>=5};
 const protectedCell=(c:number)=>reservedCells.has(c)||isRoad(c);
 const toField=(local:number)=>{const p=cellXY(local);return fieldCell(p.x,p.y)};
+/**
+ * Furniture art is anchored to the saved placement, but painted in the
+ * frontmost occupied tile's depth layer. Rear walls of every occupied tile
+ * must be painted first, and near walls/actors must still cover furniture.
+ * Neither the saved position nor any collision/footprint data is changed.
+ */
+export function homesteadFurnitureLayers(h:Homestead){
+ const side=yardSide(h.yard.plot);
+ return (h.yard.plot??[]).flatMap((stack,anchor)=>{
+  const piece=stack.at(-1);if(piece===undefined||!propFor(piece))return [];
+  const occupied=footprint(anchor,piece,side);if(!occupied.length)return [];
+  // Rectangular footprints are row-major: the final cell is also the
+  // unique maximum x+y in the orthographic isometric projection.
+  return [{cell:toField(anchor),depthCell:toField(occupied[occupied.length-1]),piece}];
+ });
+}
 export function homesteadPlacement(s:Adventure,cell:number,piece:number){
  const h=s.homestead;if(!h||h.stage!=='complete'||!point(cell)||!close(h.cell,cell)||!homesteadPiece(piece)||protectedCell(cell))return false;
  const side=yardSide(h.yard.plot),c=homeCell(h,cell),cells=footprint(c,piece,side);
