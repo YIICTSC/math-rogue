@@ -1,3 +1,4 @@
+import {activateIslandNearby} from './fixtures/island-current-entry.mjs';
 import assert from 'node:assert/strict';
 import {walkToIslandFacility} from "./fixtures/island-civic-walk.mjs";
 import {armCivicStop,checkCivicView,civicScreenshot,disableCivicWebgl,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
@@ -46,7 +47,8 @@ try{
     const a=await import('/src/mini-games/gakuro-island/islandFacilityConstructionActions.ts');
     const s=e.createIslandWithFacilityPlan({seed:'ribbon-river',mode:'real',name:'こもれび島',playerName:'ひなた',avatar:hero},time);
     const w=e.getIslandForState(s),hall=w.entities.find(e=>e.id==='hall');
-    const p=w.tiles.find(p=>e.canWalk(w,p)&&Math.abs(hall.x-p.x)+Math.abs(hall.z-p.z)===1);
+    const p={x:hall.x,z:hall.z+1};
+    if(!e.canWalk(w,p))throw Error('Physical workshop door is blocked');
     s.position={x:p.x,z:p.z};s.coins=104;s.energy=17;s.wardrobe={version:1,revision:1,owned:[wear],wear};
     s.gathered=Object.fromEntries(w.entities.filter(e=>e.item).slice(0,6).map(e=>[e.id,1]));
     const dishes=await import('/src/mini-games/gakuro-island/farmCatalog.ts');
@@ -94,7 +96,8 @@ try{
     }else{await page.keyboard.down(key);try{await stop();}finally{await page.keyboard.up(key);}}
    }
    await resume();
-   await act(page.getByRole('button',{name:/^(工作台を開く|Open workshop|こうさくだいを ひらく)$/}));
+   const workshop=page.locator('[data-island-door-entry=hall]');
+   await activateIslandNearby(page,workshop,act);
    await act(page.locator('[data-island-guide-workbench] [data-island-service=construction]').first());
    await act(page.locator('[data-open-island-construction]'));
    await pane.locator('[data-construction-facility]').selectOption(id);

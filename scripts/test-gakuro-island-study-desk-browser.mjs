@@ -1,3 +1,4 @@
+import {activateIslandNearby} from './fixtures/island-current-entry.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
@@ -34,7 +35,9 @@ try{
    const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
    const state=e.createIsland({mode:'real',name:'こもれび島',playerName:'ひなた',seed:'ribbon-river'});
    const world=e.getIsland(state.seed),hall=world.entities.find(x=>x.id==='hall');
-   state.position=mode==='normal'?world.tiles.find(x=>Math.abs(x.x-hall.x)+Math.abs(x.z-hall.z)<=1&&e.canWalk(world,x)):h.homeEntrance(state);
+   const approach={x:hall.x,z:hall.z+1};
+   if(!e.canWalk(world,approach))throw Error('Physical workshop door is blocked');
+   state.position=mode==='normal'?approach:h.homeEntrance(state);
    state.homeLevel=level;state.inventory.wood=3;state.inventory.stone=1;state.inventory.studyDesk=1;
    state.homeFurnishings=[{item:'bench',x:2,z:3,rotation:0},{item:'lantern',x:5,z:2,rotation:1}];
    const versioned=JSON.parse(e.writeIslandSave(state));
@@ -53,7 +56,7 @@ try{
   await choose();
   if(mode==='normal'){
    const initial=await read();
-   await b('工作台を開く').click();
+   await activateIslandNearby(page,page.locator('[data-island-door-entry=hall]'),l=>l.click());
    await page.locator('[data-island-service=craft]').click();
    const recipe=page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'学習机'});
    await recipe.getByRole('button',{name:'作る',exact:true}).click();

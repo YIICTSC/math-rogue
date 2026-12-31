@@ -1,3 +1,4 @@
+import {activateIslandNearby} from './fixtures/island-current-entry.mjs';
 import assert from 'node:assert/strict';
 import {walkToIslandFacility} from './fixtures/island-civic-walk.mjs';
 import {armCivicStop,civicScreenshot,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
@@ -109,7 +110,9 @@ try{
    stage='cast and reel on the actual rocky shoreline';
    assert.equal(await f.getAttribute('data-island-position'),'6,22');
    const cast=page.locator('[data-island-waterline-fishing=waterline-rockpool]');
-   await cast.evaluate((button,roll)=>{
+   await activateIslandNearby(page,cast,async action=>{
+    if(action!==cast){await action.click();return;}
+    await action.evaluate((button,roll)=>{
     button.addEventListener('click',()=>{
      const original=Math.random;let n=0;
      const caster=()=>{n++;if(n===2)Math.random=original;return n===1?.97:roll;};
@@ -125,7 +128,8 @@ try{
     observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-island-fishing']});
     setTimeout(()=>observer.disconnect(),12000);
    },sample.roll);
-   await cast.click();
+   await action.click();
+   });
    await page.getByText('つれた！ '+sample.name,{exact:true}).first().waitFor();
    const caught=await aft();assert.equal(caught.energy,16);assert.equal(caught.inventory[id],1);assert.equal(caught.fishLog[id],1);
    stage='walk the live game route to the museum';
