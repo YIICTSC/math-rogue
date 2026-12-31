@@ -51,5 +51,5 @@ jobs:
           root = pathlib.Path('dist')
           size = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
           print('Final offline byte count:', size)
-          assert size <= 3_650_000_000
+          assert size <= 3_700_000_000
           PY

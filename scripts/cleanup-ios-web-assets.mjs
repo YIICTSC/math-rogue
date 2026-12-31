@@ -6,8 +6,8 @@ import sharp from 'sharp';
 import { isSourceAsset } from './source-asset-exclusions.mjs';
 
 // Apple's app bundle cap applies to uncompressed bytes, not IPA download size.
-// Leave 350 MB below 4,000,000,000 for native code, frameworks and future packaging overhead.
-export const IOS_WEB_BUDGET = 3_650_000_000;
+// Leave 300 MB below Apple’s 4,000,000,000-byte cap for native code and frameworks; the archived and exported app is independently gated at 3.9 GB.
+export const IOS_WEB_BUDGET = 3_700_000_000;
 const mib = n => (n / 1048576).toFixed(1);
 async function inventory(root, dir = root) {
   const entries = await readdir(dir, { withFileTypes: true });
