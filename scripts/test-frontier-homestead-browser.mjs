@@ -32,7 +32,7 @@ for(const [width,height] of widths){
  p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,200));});
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});if(existsSync(path))return r.fulfill({path});return r.fulfill({status:404,body:''});});
  await p.goto('http://localhost/');await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
- const english=width===1200;const label=(en,ja)=>english?en:ja;const advanced=process.env.HOMESTEAD_ADVANCED==='1';
+ const english=width===1200;const label=(en,ja)=>english?en:ja;const storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
  await p.evaluate(lang=>window.mount(lang),english?'ENGLISH':'JAPANESE');
  await p.getByRole('button',{name:label('New character','新しい主人公'),exact:true}).click();
  await p.locator('form.sa-create input').first().fill('Homestead proof');
@@ -119,12 +119,80 @@ for(const [width,height] of widths){
   assert.equal((await slot(p)).goods.ore,oreBefore-3);assert.deepEqual((await slot(p)).homestead.yard.plot[newFloor],[0,34]);
  }
 
+ // W135: actual furniture placed on the W134 expanded stone and brick
+ // floors. No save injection; the tutorial's gathered food is stored.
+ const chestCell=4*15+6,cabinetCell=5*15+5,standing=5*15+6;
+ const storageOpen=c=>p.locator('[data-homestead-storage-open="'+c+'"]');
+ const storageGood=p.locator('[data-homestead-storage-good]'),storageAmount=p.locator('[data-homestead-storage-amount]');
+ const chooseStorage=async (cell,good,amount=1)=>{if(!await storageOpen(cell).isVisible()&&await p.locator('[data-homestead-storage-panel]').count())await p.locator('[data-homestead-storage-close]').click();await storageOpen(cell).click();await storageGood.selectOption(good);await storageAmount.selectOption(String(amount));};
+ let carryBefore;
+ if(storageTest){
+  for(const r of resources.filter(r=>r.kind==='wood')){
+   if((await slot(p)).goods.timber>=7)break;
+   await route(r.cell);const harvest=p.locator('[data-homestead-harvest="'+r.id+'"]');if(await harvest.count()&&await harvest.isEnabled())await harvest.click();
+  }
+  assert((await slot(p)).goods.timber>=5,'genuine timber for chest, cabinet, and deposit');
+  await route(standing,0);await p.locator('[data-homestead-build]').click();
+  const target=p.locator('[data-homestead-build-panel] label select').first(),choice=p.locator('[data-homestead-furniture-choice]'),face=p.locator('[data-homestead-facing]');
+  await target.selectOption(String(chestCell));await choice.selectOption('10000128');await face.selectOption('3');await op('place-furniture');
+  await target.selectOption(String(cabinetCell));await choice.selectOption('10000032');await face.selectOption('2');await op('place-furniture');
+  assert.equal(await storageOpen(chestCell).count(),1);assert.equal(await storageOpen(cabinetCell).count(),1);
+  carryBefore=await slot(p);
+  assert(carryBefore.goods.timber>=1&&carryBefore.goods.berry>=1&&carryBefore.homestead.mushrooms>=1);
+  if(width===1200){await p.locator('[data-homestead-build]').click();await p.locator('[data-homestead-storage-object="'+chestCell+'"]').click();await storageGood.selectOption('timber');await storageAmount.selectOption('1');}
+  else await chooseStorage(chestCell,'timber');
+  await op('storage-deposit');
+  assert.equal((await slot(p)).goods.timber,carryBefore.goods.timber-1);
+  assert.deepEqual((await slot(p)).homestead.storage[chestCell],{timber:1});
+  assert.equal(await p.locator('[data-homestead-storage-count]').textContent().then(x=>x.includes('1/16')),true);
+  await p.locator('[data-homestead-storage-amount]').selectOption('16');assert(await p.locator('[data-homestead-op="storage-deposit"]').isDisabled());await storageAmount.selectOption('1');
+  const reveal=p.locator('[data-homestead-op="storage-withdraw"]');await reveal.scrollIntoViewIfNeeded();await shot(p,'storage-chest-'+width);
+  if(safe){const box=await reveal.boundingBox(),hud=await p.locator('.sa-homestead-panel').boundingBox();assert(box.x>=safe.left-1&&box.x+box.width<=width-safe.right+1&&box.y>=hud.y-1&&box.y+box.height<=height-safe.bottom+1,'storage buttons inside safe area');const title=await p.locator('[data-homestead-storage-panel] header').boundingBox();assert(title.y>=hud.y-1&&title.y+title.height<=hud.y+hud.height+1,'storage header remains visible with transfer controls');}
+  await p.locator('[data-homestead-storage-close]').click();await p.locator('[data-homestead-build]').click();await target.selectOption(String(chestCell));
+  assert(await p.locator('[data-homestead-op=remove-piece]').isDisabled());assert(await p.locator('[data-homestead-filled-furniture]').count());
+  await face.selectOption('0');await op('rotate-piece');assert.deepEqual((await slot(p)).homestead.storage[chestCell],{timber:1});
+  await p.locator('[data-homestead-material]').selectOption('0');await p.locator('[data-homestead-build-panel] label select').last().selectOption('5');
+  if((await slot(p)).goods.timber>=1){
+   await op('wall-place');assert.equal(await storageOpen(chestCell).count(),0);await op('wall-remove');await storageOpen(chestCell).waitFor();
+  }
+  await chooseStorage(cabinetCell,'berry');assert.equal(await storageGood.locator('option[value="timber"]').count(),0);await op('storage-deposit');
+  await storageGood.selectOption('mushroom');await op('storage-deposit');
+  assert.deepEqual((await slot(p)).homestead.storage[cabinetCell],{berry:1,mushroom:1});
+  assert.equal((await slot(p)).goods.berry,carryBefore.goods.berry-1);assert.equal((await slot(p)).homestead.mushrooms,carryBefore.homestead.mushrooms-1);
+  assert.equal((await slot(p)).time,carryBefore.time);
+  await p.locator('[data-homestead-op=storage-withdraw]').scrollIntoViewIfNeeded();await shot(p,'storage-cabinet-'+width);
+  await route(sites.road,0);assert.equal(await p.locator('[data-homestead-storage-panel]').count(),0);assert.equal(await storageOpen(chestCell).count(),0);
+  const stored=structuredClone((await slot(p)).homestead.storage);
+  await op('exit');await p.locator('[data-city-homestead]').click();await stage('complete');
+  assert.deepEqual((await slot(p)).homestead.storage,stored);await shot(p,'storage-town-return-'+width);
+ }
+ if(storageTest&&width===844)console.log('W135 844: restore from title with filled furniture');
  const fullSaved=await slot(p),saved=fullSaved.homestead;await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual((await slot(p)).homestead,saved);if(advanced)assert.deepEqual(await slot(p),fullSaved);
  if(advanced&&width===844){
-  await p.reload();await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});await p.evaluate(()=>window.mount('HIRAGANA'));
+  if(storageTest)console.log('W135 844: fresh page reload before Japanese kana mount');
+  await p.reload({waitUntil:'domcontentloaded',timeout:30000});
+  if(storageTest)console.log('W135 844: document loaded');
+  await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
+  if(storageTest)console.log('W135 844: bundle mounted');
+  await p.evaluate(()=>window.mount('HIRAGANA'));
   await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual((await slot(p)).homestead,saved);
+  if(storageTest)console.log('W135 844: kana save resumed');
   await p.locator('[data-homestead-build]').click();assert(await p.locator('[data-homestead-build-panel]').textContent().then(text=>text.includes('ゆかと かべの そざい')&&text.includes('かぐの むき')));
   await p.locator('[data-homestead-furniture-choice]').scrollIntoViewIfNeeded();await shot(p,'advanced-kana-'+width);
+ }
+ if(storageTest){
+  // The save above contains both occupied cupboards; approach them again
+  // after the real title/reload entry, then withdraw and reclaim empty fixtures.
+  await route(standing,0);await chooseStorage(chestCell,'timber');assert.equal(await p.locator('[data-homestead-storage-stored]').textContent(),'1');await op('storage-withdraw');
+  await chooseStorage(cabinetCell,'mushroom');if(width===844)assert((await p.locator('[data-homestead-storage-panel]').textContent()).includes('てもち')&&(await p.locator('[data-homestead-storage-panel]').textContent()).includes('とりだす'));
+  await p.locator('[data-homestead-op=storage-withdraw]').scrollIntoViewIfNeeded();await shot(p,'storage-restored-'+width);await op('storage-withdraw');
+  await storageGood.selectOption('berry');await op('storage-withdraw');assert.equal((await slot(p)).homestead.storage,undefined);
+  const after=await slot(p);assert.deepEqual(after.goods,carryBefore.goods);assert.equal(after.homestead.mushrooms,carryBefore.homestead.mushrooms);assert.deepEqual(after.workshop,carryBefore.workshop);assert.equal(after.homestead.taxNextDay,carryBefore.homestead.taxNextDay);
+  await p.locator('[data-homestead-storage-close]').click();await p.locator('[data-homestead-build]').click();const target=p.locator('[data-homestead-build-panel] label select').first();
+  await target.selectOption(String(chestCell));await op('remove-piece');await target.selectOption(String(cabinetCell));await op('remove-piece');
+  assert.equal((await slot(p)).goods.timber,carryBefore.goods.timber+4);await shot(p,'storage-reclaimed-'+width);
+  const final=await slot(p);await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual(await slot(p),final);
+  console.log('W135 storage',width,height,'actual fresh play PASS, quantities, two fixtures, full/disabled, loaded rotation/removal gate, town and title return, reclaim, exact final save');
  }
  assert.deepEqual(errors,[]);console.log('Actual homestead',width,height,'PASS',accepted,'operations, 2 reloads and permanent 7×7 deed');await p.close();
 }

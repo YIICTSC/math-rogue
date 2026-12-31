@@ -1035,6 +1035,10 @@ jobs:
           node scripts/test-frontier-homestead-browser.mjs
           HOMESTEAD_ADVANCED=1 node scripts/test-frontier-homestead-browser.mjs
           HOMESTEAD_ADVANCED=1 HOMESTEAD_SAFE=1 WIDTH=390,568 node scripts/test-frontier-homestead-browser.mjs
+          HOMESTEAD_STORAGE=1 WIDTH=1200 node scripts/test-frontier-homestead-browser.mjs
+          for width in 390 568 844; do
+            HOMESTEAD_STORAGE=1 HOMESTEAD_SAFE=1 WIDTH="$width" node scripts/test-frontier-homestead-browser.mjs
+          done
 
       - name: Run Frontier character voice regression suite
         if: matrix.suite == 'voice'

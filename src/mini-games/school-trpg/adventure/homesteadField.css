@@ -34,3 +34,47 @@
 .sa-homestead-actions [data-homestead-build-panel] label select{min-width:0;max-width:64%;width:auto;flex:0 1 auto}
 .sa-homestead-actions [data-homestead-build-panel] button{white-space:normal;min-height:30px;overflow-wrap:anywhere}
 .sa-homestead-actions [data-homestead-build-panel] small{display:block;color:#d2e2cf;line-height:1.35}
+
+/* Physical storage is an inline HUD, with separate carried/stored amounts. */
+.sa-homestead-actions [data-homestead-storage-panel]{display:grid;gap:5px;box-sizing:border-box}
+.sa-homestead-actions [data-homestead-storage-panel] header{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.sa-homestead-actions [data-homestead-storage-panel] header>div{display:grid;min-width:0;overflow-wrap:anywhere}
+.sa-homestead-actions [data-homestead-storage-panel] header>button{width:36px;flex:0 0 36px;min-height:32px;min-width:0}
+.sa-homestead-actions [data-homestead-storage-panel] progress{width:100%;height:7px;accent-color:#d5b96e}
+.sa-homestead-actions [data-homestead-storage-panel] label select{max-width:70%;min-width:0;flex:0 1 auto}
+.sa-homestead-storage-amounts,.sa-homestead-storage-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.sa-homestead-storage-buttons button{min-width:0;min-height:34px;white-space:normal;overflow-wrap:anywhere}
+.sa-homestead-storage-amounts span{min-width:0;padding:4px;background:#25433d;border-radius:4px;overflow-wrap:anywhere}
+.sa-homestead-actions [data-homestead-storage-panel] small{display:block;color:#d4e1ca;line-height:1.35;overflow-wrap:anywhere}
+
+/* Focus the local storage view while open. The board and movement pad remain
+   present; close or step away to return to general field actions. */
+.sa-homestead .sa-homestead-storage-open{max-height:45dvh}
+.sa-homestead-storage-open>.sa-homestead-stock,.sa-homestead-storage-open>p,
+.sa-homestead-storage-open>.sa-homestead-actions>:not([data-homestead-storage-panel]):not([data-homestead-storage-open]){display:none!important}
+.sa-homestead-storage-open [data-homestead-storage-panel]{order:-1}
+@media(orientation:landscape) and (max-height:420px){
+ .sa-homestead .sa-homestead-storage-open{max-height:50dvh}
+}
+
+/* Arrange the important controls side by side on short landscape displays,
+   so the storage identity and quantities stay visible instead of being clipped. */
+@media(orientation:landscape) and (max-height:420px){
+ .sa-homestead-actions [data-homestead-storage-panel]{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px}
+ .sa-homestead-actions [data-homestead-storage-panel] header{grid-column:1/-1;grid-row:1}
+ .sa-homestead-actions [data-homestead-storage-panel] header>button{min-height:27px;min-width:30px;width:30px;flex-basis:30px;margin:0;font-size:12px}
+ .sa-homestead-actions [data-homestead-storage-panel]>progress,.sa-homestead-actions [data-homestead-storage-panel]>small:first-of-type{display:none}
+ .sa-homestead-actions [data-homestead-storage-panel]>label:first-of-type{grid-column:1;grid-row:2}
+ .sa-homestead-actions [data-homestead-storage-panel]>label:last-of-type{grid-column:2;grid-row:2}
+ .sa-homestead-actions [data-homestead-storage-panel]>label select{height:30px;min-height:0;max-width:75%;padding:2px 4px;font-size:11px}
+ .sa-homestead-storage-amounts{grid-column:1;grid-row:3;align-items:center}
+ .sa-homestead-storage-buttons{grid-column:2;grid-row:3}
+ .sa-homestead-storage-buttons button{min-height:32px;margin:0;padding:2px;font-size:10px}
+ .sa-homestead-actions [data-homestead-storage-panel]>small:last-of-type{grid-column:1/-1;grid-row:4}
+ .sa-homestead-storage-open [data-homestead-storage-open]{min-height:25px;padding:2px}
+}
+@media(orientation:landscape) and (max-height:340px){
+ /* The close control and actual map objects provide switching in tiny
+    landscape views; avoid partially clipped duplicate launch buttons. */
+ .sa-homestead-storage-open [data-homestead-storage-open]{display:none}
+}

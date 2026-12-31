@@ -5,12 +5,12 @@ const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',con
 import {CALLINGS,ORIGINS} from '${dir}/content';
 import {startAdventure,defaultCharacter,advance} from '${dir}/state';
 import {adventureTransition as go} from '${dir}/engine';
-import {validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue} from '${dir}/homestead';
+import {validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS} from '${dir}/homestead';
 import {loadAdventures,saveAdventure} from '${dir}/save';
 import {yardSide,yardRooms,cellAt,structurePiece,owner,edgeId} from '${dir}/plot';
-export {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId};
+export {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId};
 `},bundle:true,write:false,platform:'node',resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],format:'esm',loader:{'.css':'empty','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl'},define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}'}});
-const {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
+const {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
 const distance=(a,b)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
 let s=startAdventure({...defaultCharacter(),name:'Hana',fieldRules:{weather:false,tactical:false,safeWalk:true}},'homestead','homestead');
 let operations=0;const storage=new Map();globalThis.window={localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};assert.equal(saveAdventure(s,null),'saved');
@@ -27,7 +27,7 @@ assert(s.delve?.encounter?.enemies.length);for(let i=0;i<90&&s.delve;i++){const 
 walk(HOMESTEAD_SITES.build);for(const op of ['floor','walls','door','furnish'])act(op);
 assert(yardRooms(s.homestead.yard).some(r=>r.cells.length===4&&r.roofHeight!==null));walk(HOMESTEAD_SITES.post);act('deed');assert.equal(homesteadTaxDue(s),2);reject('tax',{quote:1});const gold=s.gold;act('tax',{quote:2});assert.equal(s.gold,gold-2);
 walk(HOMESTEAD_SITES.road,0);act('exit');assert.equal(s.homestead.stage,'complete');assert(!s.homestead.active);act('enter');assert(s.homestead.active);walk(HOMESTEAD_SITES.post);
-const old=structuredClone(s.homestead.yard);
+const old=structuredClone(s.homestead.yard),graduated=structuredClone(s);
 reject('lay-floor',{cell:HOMESTEAD_SITES.post});
 // Model only: independently audit the deed expansion price/shape with a funded state,
 // rather than burdening a fresh browser tutorial with repeating weekly income.
@@ -111,3 +111,76 @@ const invalidWall=structuredClone(s);invalidWall.homestead.yard.walls[edgeId(cel
 assert(!validHomestead(invalidWall));
 const invalidEmptyFloor=structuredClone(s);invalidEmptyFloor.homestead.yard.plot[cellAt(12,12,15)]=[32];assert(!validHomestead(invalidEmptyFloor));
 console.log('W134 rejects malformed new furnishings/walls on road or missing floors');
+
+// W135: independent physical storage model, with all quantity and preservation
+// assertions tied to the exact carried + furniture-local original quantities.
+const chest=10000128,cabinet=10000032;
+const transfer=(deposit,cell,expected,good,amount)=>act(deposit?'storage-deposit':'storage-withdraw',{cell,expected,good,amount});
+const deny=(deposit,cell,expected,good,amount)=>reject(deposit?'storage-deposit':'storage-withdraw',{cell,expected,good,amount});
+const total=(good,cell)=>homesteadCarried(s,good)+(s.homestead.storage?.[cell]?.[good]??0);
+const a=fieldCell(10,10),b=fieldCell(11,10);
+walk(fieldCell(10,9),0);act('place-piece',{cell:a,piece:chest});
+assert.equal(homesteadStorageView(s,a).capacity,16);
+assert.deepEqual(homesteadNearbyStorage(s).map(v=>v.cell),[a]);
+const originalWood=total('timber',a),beforeStock=structuredClone(s);
+transfer(true,a,chest,'timber',16);
+assert.equal(s.homestead.storage[a].timber,16);
+assert.equal(total('timber',a),originalWood);
+for(const k of ['time','gold','workshop','lastMealAt','hp','focus','fatigue','frontier','businessAccounts'])assert.deepEqual(s[k],beforeStock[k],k+' unchanged by transfer');
+assert.equal(s.homestead.taxNextDay,beforeStock.homestead.taxNextDay);
+assert.equal(s.homestead.taxPaid,beforeStock.homestead.taxPaid);
+assert.equal(homesteadStorageView(s,a).free,0);
+for(const bad of [0,-1,1.5,NaN,Infinity,17,1_000_000,undefined,'1'])deny(true,a,chest,'timber',bad);
+deny(true,a,chest,'timber',1);deny(false,a,chest,'timber',17);deny(false,a,chest,'ore',1);deny(false,a,chest,'unknown',1);
+deny(false,a,chest+1,'timber',1);
+reject('storage-withdraw',{cell:a,expected:chest,good:'timber',amount:1,revision:s.revision-1});
+reject('remove-piece',{cell:a});
+act('rotate-piece',{cell:a,direction:3,expected:chest});assert.equal(s.homestead.storage[a].timber,16);
+deny(false,a,chest,'timber',1);
+transfer(false,a,chest+3,'timber',4);assert.equal(total('timber',a),originalWood);
+assert.equal(s.homestead.storage[a].timber,12);
+act('wall-place',{cell:a,edge:-5,material:0});assert.equal(homesteadStorageView(s,a),null);
+deny(false,a,chest+3,'timber',1);deny(true,a,chest+3,'ore',1);
+act('wall-door',{cell:a,edge:-5});assert.equal(homesteadStorageView(s,a),null);deny(false,a,chest+3,'timber',1);
+act('wall-toggle',{cell:a,edge:-5});assert(homesteadStorageView(s,a));act('wall-remove',{cell:a,edge:-5});
+walk(fieldCell(11,9),0);assert.equal(homesteadStorageView(s,a),null);deny(false,a,chest+3,'timber',1);
+act('place-piece',{cell:b,piece:cabinet+2});assert.equal(homesteadStorageView(s,b).capacity,12);
+deny(true,b,cabinet+2,'timber',1);
+const food=['berry','mushroom','grain','fish','meat','ration','honey','egg','vegetable'];
+// Model-only funding after the legitimate tutorial for exhaustive food types.
+for(const g of food){if(g==='mushroom')s.homestead.mushrooms=2;else s.goods[g]=2;}
+for(const g of food){const qty=total(g,b);transfer(true,b,cabinet+2,g,1);assert.equal(total(g,b),qty);assert.equal(s.homestead.storage[b][g],1);}
+assert.equal(homesteadStorageView(s,b).count,9);assert.equal(s.homestead.storage[a].timber,12);
+for(const g of ['berry','grain','fish'])transfer(true,b,cabinet+2,g,1);
+assert.equal(homesteadStorageView(s,b).count,12);deny(true,b,cabinet+2,'meat',1);
+for(const g of ['berry','grain','fish'])transfer(false,b,cabinet+2,g,1);
+assert.equal(homesteadStorageView(s,b).count,9);
+const carriedFull=structuredClone(s);carriedFull.goods.berry=Number.MAX_SAFE_INTEGER;assert.equal(go(carriedFull,{type:'homestead',operation:'storage-withdraw',cell:b,expected:cabinet+2,good:'berry',amount:1,revision:carriedFull.revision}),carriedFull);
+const capCase=structuredClone(s);capCase.homestead.mushrooms=40;assert.equal(go(capCase,{type:'homestead',operation:'storage-withdraw',cell:b,expected:cabinet+2,good:'mushroom',amount:1,revision:capCase.revision}),capCase);
+const unreached=structuredClone(s);unreached.homestead.active=false;assert.equal(go(unreached,{type:'homestead',operation:'storage-withdraw',cell:b,expected:cabinet+2,good:'berry',amount:1,revision:unreached.revision}),unreached);
+const corrupted=[h=>{h.storage={}},h=>{h.storage[a].timber=-1},h=>{h.storage[a].timber=17},h=>{h.storage[a].berry=5},h=>{h.storage[b].ore=1},h=>{h.storage[0]={timber:1}},h=>{h.storage['01']={timber:1}},h=>{h.storage[b]={}},h=>{h.storage[a].unknown=1},h=>{h.storage[a].timber=1.5},h=>{h.storage[b]=[]},h=>{h.storage=null}];
+for(const change of corrupted){const invalid=structuredClone(s);change(invalid.homestead);assert(!validHomestead(invalid));}
+walk(HOMESTEAD_SITES.road,0);act('exit');const contents=structuredClone(s.homestead.storage);deny(false,b,cabinet+2,'berry',1);act('enter');
+assert.deepEqual(s.homestead.storage,contents);
+walk(fieldCell(11,9),0);for(const g of food){const qty=total(g,b);transfer(false,b,cabinet+2,g,1);assert.equal(total(g,b),qty);}
+assert(!s.homestead.storage[b]);act('remove-piece',{cell:b});
+walk(fieldCell(10,9),0);transfer(false,a,chest+3,'timber',12);assert.equal(s.homestead.storage,undefined);
+for(const g of HOMESTEAD_STORAGE_GOODS){
+ if(g==='mushroom')s.homestead.mushrooms=Math.max(1,s.homestead.mushrooms);else s.goods[g]=Math.max(1,s.goods[g]);
+ const qty=total(g,a);transfer(true,a,chest+3,g,1);assert.equal(total(g,a),qty);transfer(false,a,chest+3,g,1);assert.equal(total(g,a),qty);
+}
+assert.equal(s.homestead.storage,undefined);act('remove-piece',{cell:a});
+console.log('W135 storage model: two independent fixtures, 16/12 slots, all 19 goods, nine pantry foods, exact conservation, full/empty, invalid/stale/remote, walls/doors, loaded rotate/blocked removal, town return/save, 12 malformed states PASS');
+
+// W135: hold a chest across expansion from 5→7→9 using the actual graduated
+// state. Start from an empty local save book, not a replacement of another run.
+s=structuredClone(graduated);storage.clear();s.goods.timber=100;s.gold=1000;assert.equal(saveAdventure(s,null),'saved');
+const early=fieldCell(4,0);walk(fieldCell(5,0),0);act('lay-floor',{cell:early});act('place-piece',{cell:early,piece:chest+1});
+transfer(true,early,chest+1,'timber',3);act('wall-place',{cell:early,edge:1,material:0});assert.equal(homesteadStorageView(s,early),null);deny(false,early,chest+1,'timber',1);act('wall-remove',{cell:early,edge:1});assert(homesteadStorageView(s,early));
+const oldStore=structuredClone(s.homestead.storage);
+walk(HOMESTEAD_SITES.post);
+for(const target of [7,9]){
+ const q=homesteadExpansion(s.homestead);act('expand',{target,quote:q.gold});assert.deepEqual(s.homestead.storage,oldStore);
+}
+walk(fieldCell(5,0),0);assert.equal(homesteadStorageView(s,early).stock.timber,3);transfer(false,early,chest+1,'timber',3);act('remove-piece',{cell:early});assert(!s.homestead.storage);
+console.log('W135 stored goods keep the original field cell across 5→7→9 and exact save reloads PASS');

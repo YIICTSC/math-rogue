@@ -1,5 +1,7 @@
 import {advance,maxFocus,maxHp,note,recover,type Adventure,type Garden} from './state';
 import {addressKey,dayAt} from './world';
+import {GOOD_IDS,type Good} from './content';
+import {PANTRY_PROPS} from './pantry';
 import {dailySurface} from './outdoor';
 import {enterSurface} from './delve.ts';
 import {cellAt,cellXY,footprint,propFor,shapeOf,structurePiece,resourceOf,costOf,fits,owner,furnitureMovePreview,moveFurniture,canStand,canWalk,wallAt,editPlot,editEdgeWall,buildWallPerimeter,yardRooms,expandYard,yardSide,yardNeighbor,edgeGeometry,validPlot,validWalls,validTerrain,validWater,validRoomSettings,type YardSide,type EdgeDirection} from './plot';
@@ -8,7 +10,7 @@ import {cellAt,cellXY,footprint,propFor,shapeOf,structurePiece,resourceOf,costOf
 export const HOMESTEAD_SIDE=15;
 export const HOMESTEAD_STAGES=['walk','gather','camp','cook','bedroll','rest','combat','floor','walls','door','furnish','deed','tax','exit','complete'] as const;
 export type HomesteadStage=typeof HOMESTEAD_STAGES[number];
-export type Homestead={stage:HomesteadStage;active:boolean;cell:number;direction:number;yard:Garden;regrowth:Record<string,number>;mushrooms:number;woodGathered:number;fruitGathered:number;mushroomGathered:number;campfire:boolean;bedroll:boolean;deedDay?:number;taxNextDay?:number;taxPaid:number};
+export type Homestead={stage:HomesteadStage;active:boolean;cell:number;direction:number;yard:Garden;regrowth:Record<string,number>;mushrooms:number;woodGathered:number;fruitGathered:number;mushroomGathered:number;campfire:boolean;bedroll:boolean;deedDay?:number;taxNextDay?:number;taxPaid:number;storage?:HomesteadStorage};
 export const fieldCell=(x:number,y:number)=>y*HOMESTEAD_SIDE+x;
 export const fieldXY=(cell:number)=>({x:cell%HOMESTEAD_SIDE,y:Math.floor(cell/HOMESTEAD_SIDE)});
 export const HOMESTEAD_SITES={camp:fieldCell(3,3),bedroll:fieldCell(3,4),foe:fieldCell(6,6),build:fieldCell(2,3),post:fieldCell(4,1),road:fieldCell(11,3),spring:fieldCell(4,4)};
@@ -23,8 +25,8 @@ export const HOMESTEAD_RESOURCES=[
  {id:'mushroom-ridge',cell:fieldCell(13,10),kind:'mushroom'},
 ] as const;
 export type HomesteadResource=typeof HOMESTEAD_RESOURCES[number];
-export type HomesteadOp='enter'|'step'|'harvest'|'camp'|'cook'|'bedroll'|'rest'|'combat'|'floor'|'walls'|'door'|'furnish'|'deed'|'tax'|'exit'|'water'|'sell-timber'|'expand'|'lay-floor'|'lay-bed'|'wall-place'|'wall-door'|'wall-toggle'|'wall-remove'|'remove-piece'|'place-piece'|'rotate-piece';
-export type HomesteadAction={type:'homestead';revision:number;operation:HomesteadOp;direction?:number;resource?:string;cell?:number;edge?:EdgeDirection;target?:YardSide;quote?:number;piece?:number;material?:number;expected?:number};
+export type HomesteadOp='enter'|'step'|'harvest'|'camp'|'cook'|'bedroll'|'rest'|'combat'|'floor'|'walls'|'door'|'furnish'|'deed'|'tax'|'exit'|'water'|'sell-timber'|'expand'|'lay-floor'|'lay-bed'|'wall-place'|'wall-door'|'wall-toggle'|'wall-remove'|'remove-piece'|'place-piece'|'rotate-piece'|'storage-deposit'|'storage-withdraw';
+export type HomesteadAction={type:'homestead';revision:number;operation:HomesteadOp;direction?:number;resource?:string;cell?:number;edge?:EdgeDirection;target?:YardSide;quote?:number;piece?:number;material?:number;expected?:number;good?:HomesteadStorageGood;amount?:number};
 const point=(n:unknown):n is number=>Number.isSafeInteger(n)&&Number(n)>=0&&Number(n)<HOMESTEAD_SIDE**2;
 const whole=(n:unknown,max=Number.MAX_SAFE_INTEGER):n is number=>Number.isSafeInteger(n)&&Number(n)>=0&&Number(n)<=max;
 const distance=(a:number,b:number)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
@@ -54,6 +56,77 @@ export function homesteadRotation(s:Adventure,cell:number,direction:number,expec
  return furnitureMovePreview(h.yard,c,anchor,direction,expected);
 }
 const homeCell=(h:Homestead,c:number)=>{const p=fieldXY(c);return cellAt(p.x,p.y,yardSide(h.yard.plot))};
+// Keep stored stock with each physical furnishing, not in the town's shared
+// pantry. Field coordinates are stable through estate expansion and rotation.
+export type HomesteadStorageGood=Good|'mushroom';
+export type HomesteadStock=Partial<Record<HomesteadStorageGood,number>>;
+export type HomesteadStorage=Record<number,HomesteadStock>;
+export const HOMESTEAD_STORAGE_GOODS:readonly HomesteadStorageGood[]=[...GOOD_IDS,'mushroom'];
+const foodGoods:readonly HomesteadStorageGood[]=['fish','grain','meat','ration','honey','egg','vegetable','berry','mushroom'];
+const STORAGE_CABINET=10000032,STORAGE_CHEST=10000128;
+const storedCount=(stock:HomesteadStock|undefined)=>HOMESTEAD_STORAGE_GOODS.reduce((n,k)=>n+(stock?.[k]??0),0);
+function storageFixture(h:Homestead,cell:number){
+ if(!point(cell))return null;
+ const local=homeCell(h,cell),piece=h.yard.plot?.[local]?.at(-1),prop=piece===undefined?undefined:propFor(piece);
+ if(!prop||piece===undefined||prop.id!==STORAGE_CABINET&&prop.id!==STORAGE_CHEST)return null;
+ const capacity=PANTRY_PROPS.get(prop.id)!;
+ return {cell,local,piece,prop,capacity,allowed:prop.id===STORAGE_CABINET?foodGoods:HOMESTEAD_STORAGE_GOODS};
+}
+export const homesteadCarried=(s:Adventure,g:HomesteadStorageGood)=>g==='mushroom'?s.homestead?.mushrooms??0:s.goods[g];
+const carriedLimit=(g:HomesteadStorageGood)=>g==='mushroom'?40:Number.MAX_SAFE_INTEGER;
+export function homesteadStorageView(s:Adventure,cell:number){
+ const h=s.homestead;
+ if(!h?.active||h.stage!=='complete'||!homesteadHere(s)||distance(h.cell,cell)!==1)return null;
+ const f=storageFixture(h,cell);if(!f)return null;
+ const from=fieldXY(cell),to=fieldXY(h.cell),dx=to.x-from.x,dy=to.y-from.y;
+ const direction=(dx===1?1:dx===-1?-1:dy===1?5:-5) as EdgeDirection;
+ // Includes an outer property edge: a closed door or wall still blocks
+ // reaching into a cupboard from outside the owned footprint.
+ const wall=wallAt(h.yard.walls,f.local,direction,yardSide(h.yard.plot));
+ if(wall&&(wall.kind!=='door'||!wall.open))return null;
+ const stock=h.storage?.[cell]??{},count=storedCount(stock);
+ return {...f,stock,count,free:f.capacity-count};
+}
+export function homesteadNearbyStorage(s:Adventure){
+ const h=s.homestead;if(!h)return [];
+ const p=fieldXY(h.cell);
+ return [[0,-1],[1,0],[0,1],[-1,0]].flatMap(([dx,dy])=>{
+  const x=p.x+dx,y=p.y+dy;
+  if(x<0||x>=HOMESTEAD_SIDE||y<0||y>=HOMESTEAD_SIDE)return [];
+  const v=homesteadStorageView(s,fieldCell(x,y));return v?[v]:[];
+ });
+}
+export function homesteadStorageCanTransfer(s:Adventure,cell:number,piece:number,g:HomesteadStorageGood,amount:number,deposit:boolean){
+ const v=homesteadStorageView(s,cell);
+ if(!v||v.piece!==piece||!v.allowed.includes(g)||!whole(amount,v.capacity)||amount===0)return false;
+ const carry=homesteadCarried(s,g),stored=v.stock[g]??0;
+ return deposit?carry>=amount&&v.free>=amount:stored>=amount&&carry<=carriedLimit(g)-amount;
+}
+function transferStorage(s:Adventure,h:Homestead,a:HomesteadAction){
+ const deposit=a.operation==='storage-deposit',cell=a.cell,g=a.good,amount=a.amount,piece=a.expected;
+ if(cell===undefined||g===undefined||amount===undefined||piece===undefined||!homesteadStorageCanTransfer(s,cell,piece,g,amount,deposit))return false;
+ const stock=(h.storage??={})[cell]??={},carry=homesteadCarried(s,g),remaining=(stock[g]??0)+(deposit?amount:-amount);
+ if(g==='mushroom')h.mushrooms=carry+(deposit?-amount:amount);
+ else s.goods[g]=carry+(deposit?-amount:amount);
+ if(remaining)stock[g]=remaining;else delete stock[g];
+ if(Object.keys(stock).length)h.storage[cell]=stock;else delete h.storage[cell];
+ if(!Object.keys(h.storage).length)delete h.storage;
+ // A local inventory transfer does not consume food, time or tax.
+ return true;
+}
+function validHomesteadStorage(h:Homestead){
+ if(h.storage===undefined)return true;
+ if(h.stage!=='complete'||!h.storage||typeof h.storage!=='object'||Array.isArray(h.storage)||!Object.keys(h.storage).length)return false;
+ return Object.entries(h.storage).every(([key,stock])=>{
+  const cell=Number(key);if(!point(cell)||String(cell)!==key||!stock||typeof stock!=='object'||Array.isArray(stock))return false;
+  const f=storageFixture(h,cell);return !!f&&Object.keys(stock).length>0&&Object.entries(stock).every(([good,n])=>f.allowed.includes(good as HomesteadStorageGood)&&whole(n,f.capacity)&&n>0)&&storedCount(stock)<=f.capacity;
+ });
+}
+export function homesteadStoredAt(h:Homestead,cell:number){
+ const local=homeCell(h,cell),anchor=owner(h.yard.plot,local);
+ return anchor<0?0:storedCount(h.storage?.[toField(anchor)]);
+}
+
 const reservedCells=new Set<number>([HOMESTEAD_SITES.camp,HOMESTEAD_SITES.bedroll,HOMESTEAD_SITES.post,HOMESTEAD_SITES.road,HOMESTEAD_SITES.spring,...HOMESTEAD_RESOURCES.map(r=>r.cell)]);
 export function homesteadBuildAllowed(h:Homestead,cell:number,operation:HomesteadOp,edge?:EdgeDirection){
  if(!point(cell)||protectedCell(cell))return false;
@@ -130,6 +203,7 @@ export function validHomestead(s:Adventure){
   const g=edgeGeometry(Number(id),yardSide(h.yard.plot));
   if(wall.material!==0&&g&&[g.front,g.back].some(i=>i!==null&&protectedCell(toField(i))))return false;
  }
+ if(!validHomesteadStorage(h))return false;
  const c=homeCell(h,h.cell);if(c>=0&&!canStand(h.yard.plot,c,h.yard.water))return false;
  return true;
 }
@@ -217,6 +291,7 @@ export function applyHomestead(s:Adventure,a:HomesteadAction){
  }
  if(a.operation==='exit'&&(phase==='exit'||free)&&h.cell===HOMESTEAD_SITES.road){h.active=false;h.stage='complete';prompt(s,'自宅を残し、街道を通って町へ向かった。','Your home remains as you follow the road to town.','いえを のこし、まちへ むかった。');return true;}
  if(!free)return false;
+ if(a.operation==='storage-deposit'||a.operation==='storage-withdraw')return transferStorage(s,h,a);
  if(a.operation==='expand'&&readySite(h,'post')){
   const q=homesteadExpansion(h);
   if(!q||homesteadTaxDue(s)>0||a.target!==q.side||a.quote!==q.gold||s.gold<q.gold||s.goods.timber<q.timber||!expandYard(h.yard,q.side as Exclude<YardSide,5>))return false;
@@ -234,7 +309,7 @@ export function applyHomestead(s:Adventure,a:HomesteadAction){
  }
  if(a.operation==='lay-floor'&&!stack.length)return editPlot(yard,s.goods,c,0);
  if(a.operation==='lay-bed'&&!own&&stack.length===1&&stack[0]===0&&!footprint(c,BED,yardSide(yard.plot)).some(i=>toField(i)===h.cell))return editPlot(yard,s.goods,c,BED);
- if(a.operation==='remove-piece')return editPlot(yard,s.goods,c,null);
+ if(a.operation==='remove-piece')return !homesteadStoredAt(h,a.cell)&&editPlot(yard,s.goods,c,null);
  if(a.edge===undefined||!edges.includes(a.edge))return false;
  if(a.operation==='wall-place'&&(a.material===undefined||HOMESTEAD_MATERIALS.some(m=>m===a.material)))return editEdgeWall(yard,s.goods,c,a.edge,'place',a.material??0);
  if(a.operation==='wall-door')return editEdgeWall(yard,s.goods,c,a.edge,'door');
