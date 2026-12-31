@@ -74,6 +74,16 @@ try{
  // to reach the returning-player title without seeding any correct answers.
  const firstTitle=page.locator('[data-first-adventure-title="true"]');
  const adventure=firstTitle.locator('[data-first-adventure-action="true"]');
+ // A fresh web player must acknowledge the one-time adventure-limit notice.
+ // Do not seed the dismissal, alter the daily timer or bypass the actual modal.
+ await firstTitle.waitFor({timeout:65000});
+ const notice=page.locator('[role="dialog"][aria-labelledby="web-play-limit-title"]');
+ await notice.waitFor({timeout:65000});
+ assert.equal(await counts(),0,'the fresh web notice does not answer any questions');
+ await notice.getByRole('button',{name:'わかった！',exact:true}).click();
+ await notice.waitFor({state:'detached'});
+ assert.equal(await counts(),0,'acknowledging the notice does not answer any questions');
+ console.log('Acknowledged the web play limit notice through the real UI');
  await adventure.click({timeout:65000});
  const grade=page.locator('[data-gamepad-initial-scope="student-grade"]');
  await grade.getByRole('button',{name:'日本語',exact:true}).click();
