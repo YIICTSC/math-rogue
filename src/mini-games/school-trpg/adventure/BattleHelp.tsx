@@ -72,9 +72,9 @@ export function BattleTutorial({
               {t(
                 manual
                   ? [
-                      '敵の絵をタップして狙いを選びます。隣の通路をタップすると移動でき、技には射程と射線があります。移動も1手です。',
-                      'Tap a creature to target it. Tap an adjacent passage to move. Moving takes a turn. Techniques require range and a clear line of sight.',
-                      'てきの えを タッチして ねらいます。となりに いどうすると 1ターン。わざは とどく きょりで つかいます。',
+                      '敵をタップして狙い、隣の通路へ移動します。技には射程と射線があります。新しい広域遺跡では移動力3（敵から離れると2消費）を主行動の前に使えます。旧遺跡・野外では移動も1手です。',
+                      'Tap a creature to target it; tap an adjacent passage to move. Techniques require range and sight. In new expanded ruins, use 3 move points before acting; leaving enemy reach costs 2. In classic ruins and fields, movement takes a turn.',
+                      'てきを タッチして ねらいます。わざは とどく きょりで つかいます。あたらしい いせきは こうどうの まえに いどう3。てきから はなれると2。ふるい いせきと のはらでは いどうも1ターン。',
                     ]
                   : [
                       '相手を選ぶと、主人公と仲間が自動で戦います。「一時停止」や「戦闘の技」で手を選ぶ時間を取れます。',

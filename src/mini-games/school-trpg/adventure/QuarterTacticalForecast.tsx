@@ -1,6 +1,6 @@
 import React from 'react';
 import { COMBAT_MOVES, canCombatMove } from './delve';
-import { actionPosition, moveRange, tacticalSight, type SightReason } from './fieldTactics';
+import { actionPosition, moveRange, tacticalSight, tacticalStepCost, type SightReason } from './fieldTactics';
 import { tacticalCellForecast, tacticalTargetForecast, type FoeForecast } from './combatForecast';
 import { glancingSight } from './frontierWorld';
 import { TERRAIN } from './frontierContent';
@@ -70,7 +70,8 @@ export function QuarterTacticalLayer({s,floor,mode,target,frame,cells,foes,inspe
 export function StepForecastText({s,floor,cell,foes,t}:{s:Adventure;floor:Floor;cell:number;foes:FoeForecast[];t:Local}){
  const f=tacticalCellForecast(s,floor,cell,foes);
  const ground=f.linked?t(['主人公は移動しない','Hero stays in place','しゅじんこうは うごかない']):t(f.ground.effect);
- return <>{t(TERRAIN[f.terrain].name)} · {ground}{!f.linked&&f.ground.damage>0?' HP −'+f.ground.damage:''}
+ const cost=tacticalStepCost(s,cell);
+ return <>{cost!==null&&<>{t(cost===2?['慎重な離脱','Careful withdrawal','しんちょうに はなれる']:['移動力','Move cost','いどうりょく'])} {cost} · </>}{t(TERRAIN[f.terrain].name)} · {ground}{!f.linked&&f.ground.damage>0?' HP −'+f.ground.damage:''}
    {!f.linked&&f.ground.fatigue?' · '+t(['疲労 +1','Fatigue +1','ひろう +1']):''}
    {' · '+t(['回避補正','Cover','かいひ'])+' +'+f.heroCover}
    {' · '+t(['見えている敵の射程','Visible foe reach','みえる てき'])+' '+f.threat}</>;

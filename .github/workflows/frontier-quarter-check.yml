@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, town-estate, homestead, homestead-cooking, homestead-garden, homestead-poultry, homestead-depth, dungeon-expansion, combat-disciplines, voice]
+        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, town-estate, homestead, homestead-cooking, homestead-garden, homestead-poultry, homestead-depth, dungeon-expansion, combat-disciplines, tactical-movement, voice]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -1103,6 +1103,15 @@ jobs:
           for width in 1200 390 568; do
             WIDTH="$width" node scripts/test-frontier-combat-disciplines-browser.mjs
             MODERN_COMBAT=1 WIDTH="$width" node scripts/test-frontier-combat-disciplines-browser.mjs
+          done
+
+      - name: Verify expanded-ruin movement budget, disengagement and real UI
+        if: matrix.suite == 'tactical-movement'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for width in 1200 390 568; do
+            WIDTH="$width" node scripts/test-frontier-tactical-movement.mjs
           done
 
       - name: Run Frontier character voice regression suite

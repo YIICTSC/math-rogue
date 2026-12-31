@@ -18,6 +18,8 @@ export type Tactics = {
   aim: number | null;
   party?: Record<string, number>;
   linked?: { foe: number; until: number };
+  /** Present only in new expanded-floor encounters; absent means classic movement. */
+  movement?: number;
 };
 
 export const borrowedCreature = (battle: Encounter) => {
@@ -73,6 +75,19 @@ const distance = (a: number, b: number) => {
   return Math.abs(x.x - y.x) + Math.abs(x.y - y.y);
 };
 
+export const TACTICAL_MOVEMENT = 3;
+
+/** One step normally; carefully leaving a foe's immediate reach costs two.
+ * Adjacent foes are already visible. A staggered foe or a prepared guard
+ * presents no movement surcharge. The borrowed creature retains classic turns. */
+export function tacticalStepCost(s: Adventure, cell: number): number | null {
+  const d=s.delve, battle=d?.encounter, grid=battle?.tactics;
+  if (!d || !battle || grid?.movement===undefined || borrowedCreature(battle)>=0) return null;
+  if (battle.guard) return 1;
+  return battle.enemies.some((foe,i)=>foe.hp>0&&!foe.stagger &&
+    neighbors(d.cell).includes(grid.cells[i]) && !neighbors(cell).includes(grid.cells[i])) ? 2 : 1;
+}
+
 export function canTacticalStep(s: Adventure, cell: number, floor = fieldFloor(s)) {
   const d = s.delve;
   const battle = d?.encounter;
@@ -86,6 +101,8 @@ export function canTacticalStep(s: Adventure, cell: number, floor = fieldFloor(s
   )
     return false;
   if (borrowedCreature(battle) >= 0) return cell !== d.cell;
+  const cost=tacticalStepCost(s,cell);
+  if(cost!==null && battle.tactics.movement! <cost)return false;
   const feature = floor.features[d.cell];
   const record = s.floors[floorKey(s.location, d.floor)];
   return (

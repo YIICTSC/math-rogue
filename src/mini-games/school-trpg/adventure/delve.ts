@@ -32,7 +32,7 @@ import { alertLevel, fieldCondition, fieldSkill } from './frontierState';
 import { fieldFloor, fieldHazard, plannedWalk, surveySite, terrainAt } from './frontierWorld';
 import {
   approachParty, borrowedCreature, canTacticalStep, coverBonus, enemyCanHit, enemyTerrainEffect, partyAt,
-  partyPositions, startTactics, tacticalTarget,
+  partyPositions, startTactics, tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT,
 } from './fieldTactics';
 import { bestiaryRecord, relicPower } from './journeyState';
 import { guardianSignature } from './guardianSignatures';
@@ -292,6 +292,9 @@ function startEncounter(s: Adventure, guardian: boolean, bound: boolean, surface
   if(d.encounter.tactics) {
     if(d.surface&&s.surfaceTrip)d.encounter.tactics.cells=surfaceFoeIndices(s.surfaceTrip);
     d.encounter.tactics.party=partyPositions(s,d.encounter);
+    // Previously saved encounters have no budget, and the original tutorial,
+    // legacy floors and surface encounters retain classic movement.
+    if(!d.surface && currentRecord(s).layoutVersion===2)d.encounter.tactics.movement=TACTICAL_MOVEMENT;
   }
   note(
     s,
@@ -767,6 +770,7 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
   if (battle.enemies.every((enemy) => enemy.hp <= 0)) completeEncounter(s, 'fight');
   else {
     battle.turn++;
+    if(battle.tactics?.movement!==undefined)battle.tactics.movement=TACTICAL_MOVEMENT;
     battle.guard = false;
     delete battle.preparedTurn;
     delete battle.riposte;
@@ -1095,6 +1099,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
         return true;
       }
       const floor = currentFloor(s);
+      const cost=tacticalStepCost(s,action.cell);
       d.previous = d.cell;
       d.direction = [0, 1, 2, 3].find((direction) => neighbor(d.cell, direction) === action.cell) ?? d.direction;
       d.cell = action.cell;
@@ -1108,7 +1113,11 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
         const art = terrainAt(s, d.cell, d.floor, floor) === 'wire' ? 'shock' : 'fire';
         events?.push({ art, from: point, to: point, outcome: 'hit', hp: s.hp - before });
       }
-      if (!finishDefeat(s)) finishTurn(s, d, d.encounter, events);
+      if (cost!==null) {
+        battle.tactics!.movement! -= cost;
+        if(cost===2)note(s,['敵の間合いを慎重に離れた。移動力−2。','You carefully withdraw from enemy reach. Movement −2.','てきの まあいから はなれた。いどうりょく−2。']);
+        finishDefeat(s);
+      }else if (!finishDefeat(s)) finishTurn(s, d, d.encounter, events);
       return true;
     }
     if (action.type === 'tactical-aim' && d.encounter.tactics && tacticalTarget(s, 'spark', action.target)) {

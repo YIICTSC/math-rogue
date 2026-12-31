@@ -17,7 +17,7 @@ import {
   moveRange,
   partyAt,
   partyPositions,
-  tacticalTarget,
+  tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT,
 } from './fieldTactics';
 import { glancingSight, terrainAt } from './frontierWorld';
 import { maxHp, maxFocus, type Adventure, type CombatMove } from './state';
@@ -235,7 +235,11 @@ export function TacticalView({
     if(mode==='inspect')setInspected(cell);else send({type:'tactical-step',cell});
   };
 
-  const pad=<FieldPad t={t} tag="tactical-move" move={moveStep} can={canStep} enabled={!modalOpen&&!busy} repeat={false}/>;
+  const costText=(cell:number)=>{
+    const cost=tacticalStepCost(s,cell);
+    return cost===null?'':t(cost===2?['慎重な離脱：移動力2','Careful withdrawal: 2 move points','しんちょうに はなれる：いどう 2']:['移動力1','1 move point','いどう 1']);
+  };
+  const pad=<FieldPad t={t} tag="tactical-move" move={moveStep} can={canStep} enabled={!modalOpen&&!busy} repeat={false} tip={grid.movement!==undefined?dir=>costText(neighbor(from,dir)):undefined}/>;
   return (
     <section
       className="sa-panel sa-tactical"
@@ -256,7 +260,7 @@ export function TacticalView({
       </div>
       <QuarterCombatControls camera={camera} s={s} t={t} target={target}
         select={i=>{select(i);camera.lookAt();}} canTarget={i=>i!==linked&&canSee(grid.cells[i])}
-        extra={<TacticalForecastControl s={s} t={t} moves={forecastMoves} mode={mode} choose={m=>{setOverlay(m);setInspected(null);}}/>}/>
+        extra={<><TacticalForecastControl s={s} t={t} moves={forecastMoves} mode={mode} choose={m=>{setOverlay(m);setInspected(null);}}/>{grid.movement!==undefined&&linked<0&&<b className="sa-move-budget" data-move-budget={grid.movement} title={t(['主行動までに移動できる。敵の間合いを離れると2消費。攻撃・防御などで手番終了。','Move before your main action. Leaving enemy reach costs 2. Attack or guard to end your turn.','こうどうの まえに いどう。てきから はなれると 2。こうげき・ぼうぎょで てばん おわり。'])}> {t(['移動','Move','いどう'])} {grid.movement}/{TACTICAL_MOVEMENT}</b>}</>}/>
       {linked >= 0 && (
         <p className="sa-gold">
           {t(['影渡しで操作中', 'Steering via Shadow Steering', 'かげわたしで そうさちゅう'])} ·{' '}
@@ -358,7 +362,7 @@ export function TacticalView({
                 )}
               </span>
             ) : terrain ? (
-              step ? <span className="sa-quarter-step-mark" aria-hidden="true">{danger?forecast!.ground.damage>0?'−'+forecast!.ground.damage:'!':'◆'}{mode==='threat'&&forecast?.threat?' · '+forecast.threat: ''}</span> : null
+              step ? <span className="sa-quarter-step-mark" aria-hidden="true">{danger?(forecast!.ground.damage>0?'−'+forecast!.ground.damage:'!')+(tacticalStepCost(s,cell)===2?' · 2':''):(tacticalStepCost(s,cell)??'◆')}{mode==='threat'&&forecast?.threat?' · '+forecast.threat: ''}</span> : null
             ) : (
               ' '
             );
@@ -399,13 +403,15 @@ export function TacticalView({
               data-borrowed={borrowed || undefined}
               data-fog={!terrain || undefined}
               data-step={step&&!corpseStep || undefined}
+              data-step-cost={step&&!corpseStep?tacticalStepCost(s,cell)??undefined:undefined}
+              title={step&&!corpseStep?costText(cell)||undefined:undefined}
               data-step-risk={!corpseStep&&danger||undefined}
               data-step-preview={!corpseStep&&inspected===cell||undefined}
               data-hurt={
                 hurt >= 0 && (cell === hero || shown >= 0 || ally) ? cue?.revision : undefined
               }
               aria-pressed={unit >= 0 ? unit === target : undefined}
-              aria-label={label + ' ' + coords + (terrain ? ' · ' + t(TERRAIN[terrain].name) : '')+(forecast&&!forecast.linked?' · '+t(forecast.ground.effect)+(forecast.ground.damage?' HP −'+forecast.ground.damage:''):'')}
+              aria-label={label + ' ' + coords + (terrain ? ' · ' + t(TERRAIN[terrain].name) : '')+(forecast&&!forecast.linked?' · '+t(forecast.ground.effect)+(forecast.ground.damage?' HP −'+forecast.ground.damage:''):'')+(step&&costText(cell)?' · '+costText(cell):'')}
               style={
                 {
                   ...quarterCombatStyle(frame,cell,cell===hero||shown>=0||!!ally),
@@ -427,12 +433,12 @@ export function TacticalView({
               {mark}
               {unit>=0&&battle.enemies.length>1&&<span className="sa-quarter-foe-badge" aria-hidden="true">{unit+1}</span>}
             </button>
-            {corpseStep&&<button type="button" tabIndex={0} data-tile={cell} data-step data-corpse-step
+            {corpseStep&&<button type="button" tabIndex={0} data-tile={cell} data-step data-corpse-step data-step-cost={tacticalStepCost(s,cell)??undefined} title={costText(cell)||undefined}
               data-step-risk={danger||undefined} data-step-preview={inspected===cell||undefined}
-              aria-label={label+' '+coords+(terrain?' · '+t(TERRAIN[terrain].name):'')+(forecast&&!forecast.linked?' · '+t(forecast.ground.effect)+(forecast.ground.damage?' HP −'+forecast.ground.damage:''):'')}
+              aria-label={label+' '+coords+(terrain?' · '+t(TERRAIN[terrain].name):'')+(forecast&&!forecast.linked?' · '+t(forecast.ground.effect)+(forecast.ground.damage?' HP −'+forecast.ground.damage:''):'')+(step&&costText(cell)?' · '+costText(cell):'')}
               style={{...quarterCombatStyle(frame,cell,false),zIndex:1100}}
               onClick={selectStep}>
-              <span className="sa-quarter-step-mark" aria-hidden="true">{danger?forecast!.ground.damage>0?'−'+forecast!.ground.damage:'!':'◆'}{mode==='threat'&&forecast?.threat?' · '+forecast.threat:''}</span>
+              <span className="sa-quarter-step-mark" aria-hidden="true">{danger?(forecast!.ground.damage>0?'−'+forecast!.ground.damage:'!')+(tacticalStepCost(s,cell)===2?' · 2':''):(tacticalStepCost(s,cell)??'◆')}{mode==='threat'&&forecast?.threat?' · '+forecast.threat:''}</span>
             </button>}
             </React.Fragment>
           );

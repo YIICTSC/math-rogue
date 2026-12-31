@@ -1134,3 +1134,8 @@
     line-height:1.05;
   }
 }
+
+/* The short-landscape header is hidden; keep mobility beside existing camera controls. */
+.sa-move-budget {white-space:nowrap;font-size:clamp(10px,1.7vw,13px);color:#f4dfa0;border:1px solid #67807b;border-radius:5px;padding:3px 5px;background:#203b3a;line-height:1.1;flex-shrink:0}
+
+.sa-quarter-combat [data-step-cost="2"] .sa-quarter-step-mark {font-weight:900;opacity:1;color:#ffe5a7;text-shadow:0 1px 2px #122624}
