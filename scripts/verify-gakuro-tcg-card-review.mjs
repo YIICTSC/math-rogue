@@ -383,7 +383,22 @@ try {
     if (previous) {
       const saved = JSON.parse(previous);
       const historicalIdentity = row => [row.id, row.name, row.edition, row.kind, row.art.sourceType === 'CARD_ART' ? row.sourceCardId : row.character];
-      assert.deepEqual(rows.map(historicalIdentity), saved.cards.map(historicalIdentity), 'card ID/identity/order drift; document and verify an explicit migration before changing the baseline');
+      const replacements = cards.PLACEMENT_TCG_SUPPORT_ART_REPLACEMENTS;
+      assert.equal(rows.length, saved.cards.length);
+      for (let i = 0; i < rows.length; i += 1) {
+        const before = saved.cards[i], after = rows[i];
+        const newSource = before.kind === 'SUPPORT' ? replacements[before.sourceCardId] : undefined;
+        if (!newSource) {
+          assert.deepEqual(historicalIdentity(after), historicalIdentity(before), 'card ID/identity/order drift');
+          continue;
+        }
+        // Explicit visual-only migration: old saved TCG IDs, stats, programs, rules,
+        // reward availability and starter deck memberships must all remain stable.
+        assert.equal(after.sourceCardId, newSource);
+        assert.equal(after.art.sourceType, 'CARD_ART');
+        const normalize = ({ name, sourceCardId, art, ...mechanics }) => mechanics;
+        assert.deepEqual(normalize(after), normalize(before), before.id + ' visual migration changed mechanics');
+      }
       assert.deepEqual(inventory.legacyCardIds, saved.legacyCardIds, 'legacy alias drift');
     }
     await writeFile(fixturePath, gzipSync(exportText, { level: 9 }));

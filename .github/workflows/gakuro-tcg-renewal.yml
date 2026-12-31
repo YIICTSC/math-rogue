@@ -31,7 +31,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The full-repository TypeScript graph has grown beyond the former 4 GiB heap.
       - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
       - run: node scripts/audit-placement-tcg-unique-effects.mjs --strict
       - run: node scripts/verify-gakuro-tcg-card-review.mjs
       - run: node scripts/verify-placement-tcg-starter-review.mjs

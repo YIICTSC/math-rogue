@@ -8,6 +8,7 @@ try {
   const base = '/src/mini-games/placement-tcg/';
   const engine = await vite.ssrLoadModule(base + 'placementTcgEngine.ts');
   const cards = await vite.ssrLoadModule(base + 'placementTcgCards.ts');
+  const { CARDS_LIBRARY } = await vite.ssrLoadModule('/src/constants.ts');
   const card = (id) => {
     const result = cards.PLACEMENT_TCG_CARD_MAP.get('MTCG_' + id);
     assert(result, id);
@@ -108,6 +109,11 @@ try {
 
   // Compare full deterministic state traces for unaffected opening battles.
   // These hashes were measured on the prior engine, before the S5 change.
+  // For the supply artwork migration, normalize only exact play-log labels.
+  // All other state, including other log messages, must match the original hash.
+  const legacyPlayLabels = new Map(Object.entries(cards.PLACEMENT_TCG_SUPPORT_ART_REPLACEMENTS).map(([oldId,newId]) => [
+    'あなた：' + CARDS_LIBRARY[newId].name + 'を使用', 'あなた：' + CARDS_LIBRARY[oldId].name + 'を使用',
+  ]));
   const control = [
     ['ELEMENTARY',0,2221,'62a0a721637a3378b778192551341b2547093eca5603e5e01cec3ffc9d897176'],
     ['HIGH_SCHOOL',1,2222,'69882e94b262d8e31f7e1e916c7066255b00a17de52beb2eb16c0703d28f2bfb'],
@@ -134,9 +140,10 @@ try {
       if(!battle.winner)battle=engine.runCpuTurn(engine.endPlayerTurn(battle));
       history.push(battle);
     }
-    assert.equal(createHash('sha256').update(JSON.stringify(history)).digest('hex'),expected,edition+' baseline');
+    const normalizedHistory = history.map(turn => ({ ...turn, log: turn.log.map(line => legacyPlayLabels.get(line) ?? line) }));
+    assert.equal(createHash('sha256').update(JSON.stringify(normalizedHistory)).digest('hex'),expected,edition+' baseline');
   }
-  console.log('PASS S5 turn boundaries: both exact IDs, 6 initial placements, next turn, both owners, distinct same-ID units, blocked adjacency, support order, 3 byte-identical deterministic CPU traces');
+  console.log('PASS S5 turn boundaries: both exact IDs, 6 initial placements, next turn, both owners, distinct same-ID units, blocked adjacency, support order, 3 deterministic CPU traces identical after exact supply play-label migration');
 }finally{
   await vite.close();
 }
