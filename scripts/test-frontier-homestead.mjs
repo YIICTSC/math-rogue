@@ -7,10 +7,10 @@ import {startAdventure,defaultCharacter,advance} from '${dir}/state';
 import {adventureTransition as go} from '${dir}/engine';
 import {validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue} from '${dir}/homestead';
 import {loadAdventures,saveAdventure} from '${dir}/save';
-import {yardSide,yardRooms,cellAt} from '${dir}/plot';
-export {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,yardSide,yardRooms,cellAt};
+import {yardSide,yardRooms,cellAt,structurePiece,owner,edgeId} from '${dir}/plot';
+export {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId};
 `},bundle:true,write:false,platform:'node',resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],format:'esm',loader:{'.css':'empty','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl'},define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}'}});
-const {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,yardSide,yardRooms,cellAt}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
+const {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
 const distance=(a,b)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
 let s=startAdventure({...defaultCharacter(),name:'Hana',fieldRules:{weather:false,tactical:false,safeWalk:true}},'homestead','homestead');
 let operations=0;const storage=new Map();globalThis.window={localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};assert.equal(saveAdventure(s,null),'saved');
@@ -58,3 +58,56 @@ for(const calling of Object.keys(CALLINGS))for(const origin of Object.keys(ORIGI
  travel(HOMESTEAD_SITES.road,0);run('exit');assert.equal(v.homestead.stage,'complete');variants++;
 }
 console.log('Fresh character origins/callings proven:',variants);
+
+
+// W134: funded model after legitimate graduation and expansion; independently
+// exercise all shared material costs and each orientation with exact storage.
+s.goods.timber=100;s.goods.ore=100;
+const first=fieldCell(10,10),second=fieldCell(11,10),third=fieldCell(10,11);
+for(const [cell,material] of [[first,1],[second,2],[third,1]]){
+ walk(cell,0);const before=s.goods.ore,piece=structurePiece(material,0);
+ act('place-piece',{cell,piece});assert.equal(s.goods.ore,before-(material===2?2:1));reject('place-piece',{cell,piece});
+}
+walk(fieldCell(10,9),0);
+const before=s.goods.timber;act('place-piece',{cell:first,piece:10000188});
+assert.equal(s.goods.timber,before-3);
+assert.equal(owner(s.homestead.yard.plot,cellAt(11,10,15)),cellAt(10,10,15));
+reject('rotate-piece',{cell:first,direction:1,expected:10000189});
+act('rotate-piece',{cell:first,direction:1,expected:10000188});assert.equal(s.goods.timber,before-3);
+assert.equal(owner(s.homestead.yard.plot,cellAt(10,11,15)),cellAt(10,10,15));
+reject('step',{direction:2});
+act('remove-piece',{cell:first});assert.equal(s.goods.timber,before);
+reject('place-piece',{cell:first,piece:999});
+act('place-piece',{cell:first,piece:10000128+3});assert.equal(s.goods.timber,before-2);
+act('remove-piece',{cell:first});assert.equal(s.goods.timber,before);
+const ore=s.goods.ore;act('wall-place',{cell:first,edge:1,material:2});assert.equal(s.goods.ore,ore-2);
+act('wall-remove',{cell:first,edge:1});assert.equal(s.goods.ore,ore);
+walk(fieldCell(6,4),0);reject('place-piece',{cell:fieldCell(6,3),piece:4});reject('wall-place',{cell:fieldCell(6,4),edge:-5,material:1});
+const wrong=structuredClone(s);wrong.homestead.yard.plot[cellAt(6,3,15)]=[4];assert(!validHomestead(wrong));
+walk(fieldCell(11,3),0);act('exit');act('enter');assert.deepEqual(s.homestead.yard.plot[cellAt(10,10,15)],[4]);
+console.log('W134 advanced material/furniture footprints, costs, orientation, collision, reserved road, travel, exact save: PASS');
+
+// Enumerate the exposed nine items with fixed expected costs and two-cell widths
+// independently of the shared orientation helper.
+walk(fieldCell(10,9),0);
+const furniture=[[32,2,1],[10000004,2,1],[10000036,3,2],[10000032,2,1],[10000128,2,1],[10000184,3,2],[10000196,2,1],[10000216,2,1],[10000188,3,2]];
+let placements=0;
+for(const [id,cost,span] of furniture)for(let facing=0;facing<4;facing++){
+ const timber=s.goods.timber;act('place-piece',{cell:first,piece:id+facing});assert.equal(s.goods.timber,timber-cost);
+ const index=cellAt(10,10,15);assert.equal(owner(s.homestead.yard.plot,index),index);
+ if(span===2)assert.equal(owner(s.homestead.yard.plot,facing%2?cellAt(10,11,15):cellAt(11,10,15)),index);
+ reject('place-piece',{cell:first,piece:id+facing});reject('step',{direction:2});
+ act('remove-piece',{cell:first});assert.equal(s.goods.timber,timber);assert.equal(owner(s.homestead.yard.plot,index),-1);placements++;
+}
+const invalidStock=structuredClone(s);invalidStock.goods.timber=0;
+assert.equal(go(invalidStock,{type:'homestead',operation:'place-piece',cell:first,piece:10000188,revision:invalidStock.revision}),invalidStock);
+reject('place-piece',{cell:fieldCell(0,0),piece:0});
+console.log('W134 catalog independent 9 × 4 placements, all cost and collision / reclaim receipts:',placements);
+
+// Corrupted newly introduced fields cannot pass the homestead save validator.
+const invalidFurniture=structuredClone(s);
+invalidFurniture.homestead.yard.plot[cellAt(6,3,15)]=[0,32];assert(!validHomestead(invalidFurniture));
+const invalidWall=structuredClone(s);invalidWall.homestead.yard.walls[edgeId(cellAt(7,4,15),-5,15)]={material:1,kind:'wall'};
+assert(!validHomestead(invalidWall));
+const invalidEmptyFloor=structuredClone(s);invalidEmptyFloor.homestead.yard.plot[cellAt(12,12,15)]=[32];assert(!validHomestead(invalidEmptyFloor));
+console.log('W134 rejects malformed new furnishings/walls on road or missing floors');

@@ -4,8 +4,8 @@ import {FieldPad} from './FieldPad';
 import {CityProp} from './CityArchitecture';
 import {QuarterGroundTile,QuarterMaterialDefs,QuarterConstructedPiece,QuarterEdgeWall,QuarterRoofTile,quarterFinishes} from './QuarterMaterials';
 import {quarterHeroFacing,quarterHeroFrame} from './quarterHeroFacing';
-import {HOMESTEAD_SIDE,HOMESTEAD_STAGES,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldCell,fieldXY,homesteadStep,homesteadReady,homesteadBedNearby,homesteadBuildAllowed,homesteadNearby,homesteadTaxDue,homesteadTaxRate,homesteadExpansion,type HomesteadStage,type HomesteadOp,type HomesteadAction} from './homestead';
-import {yardSide,cellAt,cellXY,edgeGeometry,edgeSupport,wallAt,wallPosts,yardNeighbor,yardRooms,shapeOf,type EdgeDirection} from './plot';
+import {HOMESTEAD_SIDE,HOMESTEAD_FURNITURE,HOMESTEAD_MATERIALS,homesteadPlacement,homesteadRotation,HOMESTEAD_STAGES,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldCell,fieldXY,homesteadStep,homesteadReady,homesteadBedNearby,homesteadBuildAllowed,homesteadNearby,homesteadTaxDue,homesteadTaxRate,homesteadExpansion,type HomesteadStage,type HomesteadOp,type HomesteadAction} from './homestead';
+import {yardSide,cellAt,cellXY,propFor,owner,spanOf,costOf,resourceOf,structurePiece,materialOf,canEditEdgeWall,canReclaimPlot,edgeGeometry,edgeSupport,wallAt,wallPosts,yardNeighbor,yardRooms,shapeOf,type EdgeDirection} from './plot';
 import {dayAt,hourAt,isNight} from './world';
 import type {Adventure} from './state';
 import type {Text} from './content';
@@ -37,13 +37,19 @@ const diamond='M0 -20 40 0 0 20 -40 0Z',pos=(c:number)=>{const p=fieldXY(c);retu
 const fieldDistance=(a:number,b:number)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
 const adjacent=(a:number,b:number)=>fieldDistance(a,b)<=1;
 const Ground=React.memo(QuarterGroundTile);
+const finishes:Text[]=[['木材','Timber','もくざい'],['石材','Stone','いし'],['レンガ','Brick','レンガ']];
+const supplyText={timber:['木材','timber','もくざい'],ore:['鉱石','ore','こうせき'],relic:['遺物','relic','いぶつ']} satisfies Record<string,Text>;
+
 export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
  const h=s.homestead!,phase=h.stage,copy=stages[phase],free=phase==='complete',side=yardSide(h.yard.plot),debt=homesteadTaxDue(s),expansion=homesteadExpansion(h);
+ const [material,setMaterial]=useState(0),[furniture,setFurniture]=useState(32),[facing,setFacing]=useState(0);
  const [overview,setOverview]=useState(false),[build,setBuild]=useState(false),[selected,setSelected]=useState<number|null>(null),[edge,setEdge]=useState<EdgeDirection>(5);
  const target=copy.site?HOMESTEAD_SITES[copy.site]:undefined,nearby=phase==='walk'||phase==='combat'?[]:homesteadNearby(s),hero=pos(h.cell);
  const [x,y]=[hero.x,hero.y];const uid='homestead-'+useId().replace(/[^a-z0-9]/gi,'');
  const buildCells=Array.from({length:HOMESTEAD_SIDE**2},(_,c)=>c).filter(c=>adjacent(c,h.cell));
  const rooms=yardRooms(h.yard),selectedCell=selected??h.cell,selectedXY=fieldXY(selectedCell),selectedPlot=cellAt(selectedXY.x,selectedXY.y,side);
+ const floorPiece=structurePiece(material,0),wallPiece=structurePiece(material,1),furniturePiece=furniture+facing,anchor=owner(h.yard.plot,selectedPlot),installed=h.yard.plot?.[anchor]?.at(-1);
+ const price=(n:number)=>costOf(n)+' '+t(supplyText[resourceOf(n)]);
  const op=(operation:HomesteadOp,opts:Partial<HomesteadAction>={})=>send({type:'homestead',operation,revision:s.revision,...opts});
  const boardRef=useRef<HTMLDivElement>(null),[board,setBoard]=useState({width:660,height:420});
  useEffect(()=>{const element=boardRef.current;if(!element)return;const measure=()=>{const r=element.getBoundingClientRect();if(r.width&&r.height)setBoard(old=>old.width===r.width&&old.height===r.height?old:{width:r.width,height:r.height})};measure();const observer=new ResizeObserver(measure);observer.observe(element);return()=>observer.disconnect()},[]);
@@ -63,17 +69,17 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
    <svg viewBox={view} preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(['開拓の原野','Homestead meadow','かいたくの はらっぱ'])} data-homestead-map>
     <QuarterMaterialDefs prefix={uid}/>
     <rect x="-2200" y="-1200" width="4400" height="2800" fill={isNight(s.time)?'#294344':'#5d8253'}/>
-    {show.map(c=>{const p=pos(c),v=fieldXY(c),owned=v.x<side&&v.y<side,local=cellAt(v.x,v.y,side),floor=h.yard.plot?.[local]?.includes(0),road=v.y===3&&v.x>=5;
+    {show.map(c=>{const p=pos(c),v=fieldXY(c),owned=v.x<side&&v.y<side,local=cellAt(v.x,v.y,side),floor=h.yard.plot?.[local]?.find(n=>shapeOf(n)===0),road=v.y===3&&v.x>=5;
       return <g key={c} transform={`translate(${p.x} ${p.y})`} data-homestead-tile={c} onClick={()=>select(c)} style={free&&build&&adjacent(h.cell,c)?{cursor:'pointer'}:undefined}>
        <Ground prefix={uid} variation={c%61} material={road?'soil':'grass'}/>
        {owned&&<g pointerEvents="none"><path d={diamond} fill="#e9d8a018" stroke="#e6cb83" strokeOpacity=".28" strokeWidth=".9"/><path d={[v.x===0?'M-40 0 0-20':'',v.y===0?'M0-20 40 0':'',v.x===side-1?'M40 0 0 20':'',v.y===side-1?'M0 20-40 0':''].join(' ')} fill="none" stroke="#e4d39a" strokeWidth="2" strokeDasharray="6 3"/></g>}
-       {floor&&<QuarterConstructedPiece prefix={uid} material="timber" shape={0}/>}
+       {floor!==undefined&&<QuarterConstructedPiece prefix={uid} material={quarterFinishes[materialOf(floor)]} shape={0}/>}
        {rooms.some(r=>r.cells.includes(local)&&r.roofHeight!==null)&&<path transform="translate(0 -5)" d={diamond} fill="#e8d7ad18" stroke="#d5a66d" strokeOpacity=".45"/>}
        {(target===c||free&&build&&selectedCell===c)&&<path d={diamond} fill="#fff1a82e" stroke="#fef19f" strokeWidth="2.5" strokeDasharray="5 2"/>}
       </g>})}
     {show.map(c=>{const p=pos(c),v=fieldXY(c),local=cellAt(v.x,v.y,side),resource=HOMESTEAD_RESOURCES.find(r=>r.cell===c),site=(Object.keys(HOMESTEAD_SITES) as (keyof typeof HOMESTEAD_SITES)[]).find(k=>HOMESTEAD_SITES[k]===c);
       const relevant=resource&&(phase==='gather'&&fieldDistance(h.cell,c)<=3||free&&adjacent(h.cell,c)&&homesteadReady(s,resource)),siteVisible=site&&!(site==='foe'&&phase!=='combat');
-      const wallEntries=Object.entries(h.yard.walls??{}).filter(([id])=>{const g=edgeGeometry(Number(id),side);return g&&(g.front===local||g.front===null&&g.back===local)});const bed=h.yard.plot?.[local]?.some(piece=>shapeOf(piece)===4);
+      const wallEntries=Object.entries(h.yard.walls??{}).filter(([id])=>{const g=edgeGeometry(Number(id),side);return g&&(g.front===local||g.front===null&&g.back===local)});const item=h.yard.plot?.[local]?.at(-1),prop=item===undefined?undefined:propFor(item);
       return <g key={c} transform={`translate(${p.x} ${p.y})`}>
        {wallEntries.map(([id,w])=>{const g=edgeGeometry(Number(id),side)!;const dx=40*(g.x-g.y-v.x+v.y)+(g.horizontal?40:-40),dy=20*(g.x+g.y-v.x-v.y)-20-(edgeSupport(h.yard,Number(id))??0);const [postStart,postEnd]=wallPosts(h.yard,Number(id));return <g key={id} data-homestead-wall={id} transform={`translate(${dx} ${dy})`} opacity={!overview&&rooms.some(r=>r.boundary.includes(Number(id))&&!r.cells.includes(g.front??-1))?.36:1}><QuarterEdgeWall prefix={uid} material={quarterFinishes[w.material]} kind={w.kind} open={w.kind==='door'&&w.open} flip={!g.horizontal} postStart={postStart} postEnd={postEnd}/></g>})}
        {resource&&(homesteadReady(s,resource)?<CityProp id={resource.kind==='wood'&&resource.id.startsWith('pine')?10000252:resourceSprite[resource.kind]} size={resource.kind==='wood'?125:76}/>:resource.kind==='wood'?<g><ellipse rx="13" ry="6" fill="#674b31"/><ellipse cy="-5" rx="10" ry="5" fill="#b49360"/></g>:null)}
@@ -86,7 +92,7 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
         {site==='road'&&<g stroke="#e8e9bc" strokeWidth="4" strokeLinecap="round"><path d="M-12 5 16-9m-11 0 11 0-5 9" fill="none"/></g>}
         {site==='foe'&&<g><ellipse rx="20" ry="9" fill="#303c26"/><text y="-8" textAnchor="middle" fontWeight="900" fontSize="29" fill="#ffe4a4">!</text></g>}
        </g>}
-       {bed&&<g transform="translate(0 -5)"><CityProp id={10000184} size={100}/></g>}
+       {prop&&item!==undefined&&(()=>{const [w,h]=spanOf(item);return <g data-homestead-furniture={item}><CityProp id={prop.id} dir={item-prop.id} size={prop.size} offsetX={20*(w-h)} offsetY={10*(w+h-2)-5}/></g>})()}
        {((resource&&relevant&&homesteadReady(s,resource))||siteVisible&&(target===c||site==='spring'&&adjacent(h.cell,c)||free&&(site==='post'||site==='road'||adjacent(h.cell,c)&&(site==='camp'||site==='bedroll'))))&&<g pointerEvents="none"><rect x="-45" y={resource?.kind==='wood'?-114:-46} width="90" height="15" rx="4" fill="#173b34db"/><text textAnchor="middle" y={resource?.kind==='wood'?-103:-35} fill="#f8edc1" fontSize="11" fontWeight="700">{resource?t(resourceName[resource.kind]):t(siteNames[site!])}</text></g>}
        {c===h.cell&&<g><ellipse rx="18" ry="9" fill="#fbe6a5" stroke="#394e37" strokeWidth="1.6"/><svg data-homestead-hero x="-40" y="-78" width="80" height="80" viewBox={quarterHeroFrame(quarterHeroFacing(h.direction))} overflow="hidden"><image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/></svg></g>}
       </g>})}
@@ -97,7 +103,7 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
   <div className="sa-tutorial-hud sa-homestead-hud">
    <FieldPad t={t} tag="homestead-move" can={d=>homesteadStep(h,d)>=0} move={direction=>{setSelected(null);op('step',{direction})}}/>
    <div className="sa-tutorial-instruction sa-homestead-panel">
-    <div className="sa-homestead-stock"><span>{t(['木材','Timber','もくざい'])} {s.goods.timber}</span><span>{t(['木苺','Berries','きいちご'])} {s.goods.berry}</span><span>{t(['キノコ','Mushrooms','きのこ'])} {h.mushrooms}</span><span>{s.gold} G</span></div>
+    <div className="sa-homestead-stock"><span>{t(['木材','Timber','もくざい'])} {s.goods.timber}</span>{free&&<span>{t(['鉱石','Ore','こうせき'])} {s.goods.ore}</span>}<span>{t(['木苺','Berries','きいちご'])} {s.goods.berry}</span><span>{t(['キノコ','Mushrooms','きのこ'])} {h.mushrooms}</span><span>{s.gold} G</span></div>
     <p role="status">{t(copy.help)} {targetDist!==null&&targetDist>1&&<b data-homestead-distance>{fieldXY(target!).x},{fieldXY(target!).y} · {targetDist}{t(['歩',' steps','ほ'])}</b>}{phase==='gather'&&<b data-homestead-gather-progress> {t(['採集','Gathered','あつめた'])}: {Math.min(20,h.woodGathered)}/20 · {Math.min(2,h.fruitGathered)}/2 · {Math.min(2,h.mushroomGathered)}/2</b>}</p>
     <div className="sa-homestead-actions">
      {nearby.map(r=><button key={r.id} data-homestead-harvest={r.id} type="button" onClick={()=>op('harvest',{resource:r.id})}>{t(resourceName[r.kind])} +{r.kind==='wood'?5:2} {t(['採集','Gather','あつめる'])}</button>)}
@@ -116,11 +122,16 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
       </details>
       {build&&<section data-homestead-build-panel><label>{t(['建てる場所','Build target','たてる ばしょ'])} {selectedXY.x},{selectedXY.y}<select value={selectedCell} onChange={e=>setSelected(Number(e.target.value))}>{buildCells.map(c=><option key={c} value={c}>{fieldXY(c).x},{fieldXY(c).y}</option>)}</select></label>
        {selectedPlot<0?<small>{t(['未取得の土地です。測量杭で拡張できます。','Unowned land. Expand at the survey post.','まだ じぶんの とちでは ありません。'])}</small>:restricted('lay-floor')?<small>{t(['採集地や生活設備を残す区画です。','This tile preserves a resource or field service.','しげんや せつびを のこす ばしょ。'])}</small>:null}
-       {basic('lay-floor',['木の床（木材1）','Floor (1 timber)','きの ゆか（もくざい1）'],restricted('lay-floor')||selectedPlot<0||!!h.yard.plot?.[selectedPlot]?.length||s.goods.timber<1,{cell:selectedCell})}
-       {basic('lay-bed',['寝台（木材3）','Bed (3 timber)','ベッド（もくざい3）'],restricted('lay-bed')||selectedPlot<0||selectedCell===h.cell||h.yard.plot?.[selectedPlot]?.length!==1||s.goods.timber<3,{cell:selectedCell})}
-       {basic('remove-piece',['上の部材を撤去','Remove top piece','うえの ぶざいを とる'],selectedPlot<0||!h.yard.plot?.[selectedPlot]?.length,{cell:selectedCell})}
+       {basic('lay-bed',['寝台（木材3）','Bed (3 timber)','ベッド（もくざい3）'],!homesteadPlacement(s,selectedCell,10000184),{cell:selectedCell})}
+       <label>{t(['床・壁の素材','Floor and wall finish','ゆかと かべの そざい'])}<select data-homestead-material value={material} onChange={e=>setMaterial(Number(e.target.value))}>{HOMESTEAD_MATERIALS.map(m=><option key={m} value={m}>{t(finishes[m])}</option>)}</select></label>
+       {basic(material===0?'lay-floor':'place-piece',['床を張る · '+price(floorPiece),'Lay floor · '+price(floorPiece),'ゆかを はる · '+price(floorPiece)],!homesteadPlacement(s,selectedCell,floorPiece),{cell:selectedCell,piece:floorPiece})}
+       <small>{t(['家具には敷いた床と空きが必要です。向きを選ぶと、複数マス家具の占有範囲も変わります。','Furniture needs a floor and free space. Facing changes the footprint of large furnishings.','かぐには ゆかと あきが いるよ。むきで おおきな かぐの ひろさも かわるよ。'])}</small><label>{t(['家具','Furniture','かぐ'])}<select data-homestead-furniture-choice value={furniture} onChange={e=>setFurniture(Number(e.target.value))}>{HOMESTEAD_FURNITURE.map(id=><option key={id} value={id}>{t(propFor(id)!.name)}</option>)}</select></label>
+       <label>{t(['家具の向き','Furniture facing','かぐの むき'])}<select data-homestead-facing value={facing} onChange={e=>setFacing(Number(e.target.value))}>{['↘','↙','↖','↗'].map((d,i)=><option key={i} value={i}>{d}</option>)}</select></label>
+       <button type="button" data-homestead-op="place-furniture" className="sa-primary" disabled={!homesteadPlacement(s,selectedCell,furniturePiece)} onClick={()=>op('place-piece',{cell:selectedCell,piece:furniturePiece})}>{t(['家具を置く','Place furniture','かぐを おく'])} · {price(furniturePiece)}</button>
+       {installed!==undefined&&propFor(installed)&&basic('rotate-piece',['選んだ家具を回転','Rotate selected furniture','かぐを かいてん'],!homesteadRotation(s,selectedCell,facing,installed),{cell:selectedCell,expected:installed,direction:facing})}
+       {basic('remove-piece',['上の部材を撤去','Remove top piece','うえの ぶざいを とる'],selectedPlot<0||!canReclaimPlot(h.yard,s.goods,selectedPlot),{cell:selectedCell})}
        <label>{t(['壁の方向','Wall direction','かべの むき'])}<select value={edge} onChange={e=>setEdge(Number(e.target.value) as EdgeDirection)}>{[-5,1,5,-1].map((d,i)=><option key={d} value={d}>{['↑','→','↓','←'][i]}</option>)}</select></label>
-       {basic('wall-place',['壁（木材1）','Wall (1 timber)','かべ（もくざい1）'],restricted('wall-place')||selectedPlot<0||!!wallAt(h.yard.walls,selectedPlot,edge,side)||!s.goods.timber,{cell:selectedCell,edge})}
+       {<button type="button" data-homestead-op="wall-place" className="sa-primary" disabled={restricted('wall-place')||selectedPlot<0||!canEditEdgeWall(h.yard,s.goods,selectedPlot,edge,'place',material)} onClick={()=>op('wall-place',{cell:selectedCell,edge,material})}>{t(['壁を建てる','Build wall','かべを たてる'])} · {price(wallPiece)}</button>}
        {basic('wall-door',['扉にする（木材1）','Convert to door (1 timber)','とびらに する'],selectedPlot<0||wallAt(h.yard.walls,selectedPlot,edge,side)?.kind!=='wall'||!s.goods.timber,{cell:selectedCell,edge})}
        {basic('wall-toggle',['扉を開閉','Toggle door','とびらを あけしめ'],selectedPlot<0||wallAt(h.yard.walls,selectedPlot,edge,side)?.kind!=='door',{cell:selectedCell,edge})}
        {basic('wall-remove',['壁を撤去','Remove wall','かべを とる'],selectedPlot<0||!wallAt(h.yard.walls,selectedPlot,edge,side),{cell:selectedCell,edge})}

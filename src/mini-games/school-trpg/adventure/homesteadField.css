@@ -29,3 +29,8 @@
 @media(orientation:landscape) and (max-height:420px){.sa-homestead-panel{max-height:106px}}
 .sa-homestead .sa-homestead-panel{display:flex;flex-direction:column;align-self:flex-end;min-height:0;gap:4px;overflow:auto;overscroll-behavior:contain}
 .sa-homestead .sa-homestead-panel>p{overflow:visible}
+
+/* Keep longer localized catalog labels inside the scrolling HUD. */
+.sa-homestead-actions [data-homestead-build-panel] label select{min-width:0;max-width:64%;width:auto;flex:0 1 auto}
+.sa-homestead-actions [data-homestead-build-panel] button{white-space:normal;min-height:30px;overflow-wrap:anywhere}
+.sa-homestead-actions [data-homestead-build-panel] small{display:block;color:#d2e2cf;line-height:1.35}

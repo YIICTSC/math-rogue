@@ -26,14 +26,17 @@ const shot=(p,id)=>shots?p.screenshot({path:shots+'/'+id+'.jpg',type:'jpeg',qual
 try{
 for(const [width,height] of widths){
  const p=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200}),errors=[];
+ const safe=process.env.HOMESTEAD_SAFE==='1'?(width<height?{top:44,bottom:34,left:0,right:0}:{top:0,bottom:21,left:34,right:34}):null;
+ if(safe){const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:safe});}
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(20000);
  p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,200));});
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});if(existsSync(path))return r.fulfill({path});return r.fulfill({status:404,body:''});});
  await p.goto('http://localhost/');await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
- const english=width===1200;const label=(en,ja)=>english?en:ja;
+ const english=width===1200;const label=(en,ja)=>english?en:ja;const advanced=process.env.HOMESTEAD_ADVANCED==='1';
  await p.evaluate(lang=>window.mount(lang),english?'ENGLISH':'JAPANESE');
  await p.getByRole('button',{name:label('New character','新しい主人公'),exact:true}).click();
  await p.locator('form.sa-create input').first().fill('Homestead proof');
+ if(advanced){await p.getByRole('button',{name:label('Background','来歴'),exact:true}).click();await p.locator('.sa-create-fields select').first().selectOption('hills');await p.getByRole('button',{name:label('Gearwright','歯車の工匠'),exact:true}).click();}
  await p.getByRole('button',{name:label('Journey rules','旅の設定'),exact:true}).click();
  assert(await p.locator('[data-homestead-tutorial-toggle]').isChecked(),'fresh detailed tutorial is default');
  const manual=p.getByRole('checkbox',{name:label('Manual tactical combat','手動の戦術戦闘'),exact:true});assert(await manual.isChecked(),'manual combat still default');if(width!==1200)await manual.uncheck();
@@ -44,7 +47,7 @@ for(const [width,height] of widths){
  const move=async direction=>{const old=(await slot(p)).revision;await p.locator('[data-homestead-move="'+direction+'"]').click();await p.waitForFunction(r=>JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0].revision>r,old);accepted++};
  const route=async (target,dist=1)=>{const h=(await slot(p)).homestead,dirs=await p.evaluate(([h,t,d])=>window.path(h,t,d),[h,target,dist]);for(const d of dirs)await move(d)};
  await stage('walk');assert.equal(await p.locator('.sa-nav').count(),0);assert((await p.locator('[data-homestead-map]').boundingBox()).width>=width*.85);
- const pad=await p.locator('[data-field-pad=homestead-move]').boundingBox();assert(pad.x<width*.1&&pad.y+pad.height<=height+1,'pad lower left and within screen');
+ const pad=await p.locator('[data-field-pad=homestead-move]').boundingBox();assert(pad.x<width*.1&&pad.y+pad.height<=height+1,'pad lower left and within screen');if(safe)assert(pad.x>=safe.left-1&&pad.y+pad.height<=height-safe.bottom+1,'pad safe-area clearance');
  await shot(p,'wake-'+width);await move(0);await stage('gather');
  const {HOMESTEAD_SITES:sites,HOMESTEAD_RESOURCES:resources}=await p.evaluate(()=>window.map);
  for(const r of [...resources.filter(x=>x.kind==='wood').slice(0,4),resources.find(x=>x.kind==='fruit'),resources.find(x=>x.kind==='mushroom')]){
@@ -92,7 +95,37 @@ for(const [width,height] of widths){
  assert.deepEqual((await slot(p)).homestead.yard.plot[newFloor],[0]);
  assert.equal((await slot(p)).goods.timber,woodBefore-1);
  await shot(p,'annex-floor-'+width);
- const saved=(await slot(p)).homestead;await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual((await slot(p)).homestead,saved);
+ if(advanced){
+  const target=p.locator('[data-homestead-build-panel] label select').first(),select=async c=>target.selectOption(String(c));
+  const material=p.locator('[data-homestead-material]'),choice=p.locator('[data-homestead-furniture-choice]'),facing=p.locator('[data-homestead-facing]');
+  const oreBefore=(await slot(p)).goods.ore;assert(oreBefore>=4,'actual origin and calling supplies');
+  await select(4*15+6);await material.selectOption('1');await op('place-piece');
+  assert.equal((await slot(p)).goods.ore,oreBefore-1);
+  await select(5*15+5);await material.selectOption('2');await op('place-piece');
+  assert.equal((await slot(p)).goods.ore,oreBefore-3);
+  await select(4*15+5);await material.selectOption('1');await p.locator('[data-homestead-build-panel] label select').last().selectOption('1');
+  await op('wall-place');assert.equal((await slot(p)).goods.ore,oreBefore-4);await shot(p,'advanced-wall-'+width);
+  await op('wall-remove');assert.equal((await slot(p)).goods.ore,oreBefore-3);
+  await route(3*15+5,0);await select(4*15+5);await choice.selectOption('10000188');await facing.selectOption('0');
+  const wood=(await slot(p)).goods.timber;assert(wood>=3);
+  await op('place-furniture');assert.equal((await slot(p)).goods.timber,wood-3);
+  assert(await p.locator('[data-homestead-furniture="10000188"]').count());await shot(p,'advanced-table-'+width);
+  await facing.selectOption('1');await op('rotate-piece');assert.equal((await slot(p)).goods.timber,wood-3);assert(await p.locator('[data-homestead-furniture="10000189"]').count());await shot(p,'advanced-rotated-'+width);
+  await op('remove-piece');assert.equal((await slot(p)).goods.timber,wood);
+  await choice.selectOption('32');await facing.selectOption('2');await op('place-furniture');assert.equal((await slot(p)).goods.timber,wood-2);
+  assert(await p.locator('[data-homestead-furniture="34"]').count());await shot(p,'advanced-chair-'+width);
+  const bounds=await p.locator('[data-homestead-build-panel]').boundingBox();assert(bounds.x>=0&&bounds.x+bounds.width<=width+1);if(safe){const hud=await p.locator('.sa-homestead-panel').boundingBox();assert(hud.x>=safe.left-1&&hud.x+hud.width<=width-safe.right+1&&hud.y+hud.height<=height-safe.bottom+1,'builder safe-area clearance');}
+  await route(sites.road,0);await op('exit');await p.locator('[data-city-homestead]').click();await stage('complete');
+  assert.equal((await slot(p)).goods.ore,oreBefore-3);assert.deepEqual((await slot(p)).homestead.yard.plot[newFloor],[0,34]);
+ }
+
+ const fullSaved=await slot(p),saved=fullSaved.homestead;await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual((await slot(p)).homestead,saved);if(advanced)assert.deepEqual(await slot(p),fullSaved);
+ if(advanced&&width===844){
+  await p.reload();await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});await p.evaluate(()=>window.mount('HIRAGANA'));
+  await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual((await slot(p)).homestead,saved);
+  await p.locator('[data-homestead-build]').click();assert(await p.locator('[data-homestead-build-panel]').textContent().then(text=>text.includes('ゆかと かべの そざい')&&text.includes('かぐの むき')));
+  await p.locator('[data-homestead-furniture-choice]').scrollIntoViewIfNeeded();await shot(p,'advanced-kana-'+width);
+ }
  assert.deepEqual(errors,[]);console.log('Actual homestead',width,height,'PASS',accepted,'operations, 2 reloads and permanent 7×7 deed');await p.close();
 }
 }finally{await browser.close();}

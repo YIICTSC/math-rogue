@@ -2,7 +2,7 @@ import {advance,maxFocus,maxHp,note,recover,type Adventure,type Garden} from './
 import {addressKey,dayAt} from './world';
 import {dailySurface} from './outdoor';
 import {enterSurface} from './delve.ts';
-import {cellAt,cellXY,footprint,canStand,canWalk,wallAt,editPlot,editEdgeWall,buildWallPerimeter,yardRooms,expandYard,yardSide,yardNeighbor,validPlot,validWalls,validTerrain,validWater,validRoomSettings,type YardSide,type EdgeDirection} from './plot';
+import {cellAt,cellXY,footprint,propFor,shapeOf,structurePiece,resourceOf,costOf,fits,owner,furnitureMovePreview,moveFurniture,canStand,canWalk,wallAt,editPlot,editEdgeWall,buildWallPerimeter,yardRooms,expandYard,yardSide,yardNeighbor,edgeGeometry,validPlot,validWalls,validTerrain,validWater,validRoomSettings,type YardSide,type EdgeDirection} from './plot';
 
 /** The starting meadow is a real walkable field independent from town plots. */
 export const HOMESTEAD_SIDE=15;
@@ -23,20 +23,42 @@ export const HOMESTEAD_RESOURCES=[
  {id:'mushroom-ridge',cell:fieldCell(13,10),kind:'mushroom'},
 ] as const;
 export type HomesteadResource=typeof HOMESTEAD_RESOURCES[number];
-export type HomesteadOp='enter'|'step'|'harvest'|'camp'|'cook'|'bedroll'|'rest'|'combat'|'floor'|'walls'|'door'|'furnish'|'deed'|'tax'|'exit'|'water'|'sell-timber'|'expand'|'lay-floor'|'lay-bed'|'wall-place'|'wall-door'|'wall-toggle'|'wall-remove'|'remove-piece';
-export type HomesteadAction={type:'homestead';revision:number;operation:HomesteadOp;direction?:number;resource?:string;cell?:number;edge?:EdgeDirection;target?:YardSide;quote?:number};
+export type HomesteadOp='enter'|'step'|'harvest'|'camp'|'cook'|'bedroll'|'rest'|'combat'|'floor'|'walls'|'door'|'furnish'|'deed'|'tax'|'exit'|'water'|'sell-timber'|'expand'|'lay-floor'|'lay-bed'|'wall-place'|'wall-door'|'wall-toggle'|'wall-remove'|'remove-piece'|'place-piece'|'rotate-piece';
+export type HomesteadAction={type:'homestead';revision:number;operation:HomesteadOp;direction?:number;resource?:string;cell?:number;edge?:EdgeDirection;target?:YardSide;quote?:number;piece?:number;material?:number;expected?:number};
 const point=(n:unknown):n is number=>Number.isSafeInteger(n)&&Number(n)>=0&&Number(n)<HOMESTEAD_SIDE**2;
 const whole=(n:unknown,max=Number.MAX_SAFE_INTEGER):n is number=>Number.isSafeInteger(n)&&Number(n)>=0&&Number(n)<=max;
 const distance=(a:number,b:number)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
 const close=(a:number,b:number)=>distance(a,b)<=1;
 const edges:EdgeDirection[]=[-5,1,5,-1];
 const BED=10000184;
+export const HOMESTEAD_FURNITURE=[32,10000004,10000036,10000032,10000128,10000184,10000196,10000216,10000188] as const;
+export const HOMESTEAD_MATERIALS=[0,1,2] as const;
+const homesteadPiece=(piece:number)=>HOMESTEAD_MATERIALS.some(m=>structurePiece(m,0)===piece)||HOMESTEAD_FURNITURE.some(id=>piece>=id&&piece<id+4&&Number.isInteger(piece));
+const isRoad=(c:number)=>{const p=fieldXY(c);return p.y===3&&p.x>=5};
+const protectedCell=(c:number)=>reservedCells.has(c)||isRoad(c);
+const toField=(local:number)=>{const p=cellXY(local);return fieldCell(p.x,p.y)};
+export function homesteadPlacement(s:Adventure,cell:number,piece:number){
+ const h=s.homestead;if(!h||h.stage!=='complete'||!point(cell)||!close(h.cell,cell)||!homesteadPiece(piece)||protectedCell(cell))return false;
+ const side=yardSide(h.yard.plot),c=homeCell(h,cell),cells=footprint(c,piece,side);
+ if(!cells.length||cells.some(i=>protectedCell(toField(i)))||!!propFor(piece)&&cells.some(i=>toField(i)===h.cell))return false;
+ if(propFor(piece)&&cells.some(i=>h.yard.plot?.[i]?.length!==1||shapeOf(h.yard.plot[i][0])!==0))return false;
+ if(!propFor(piece)&&h.yard.plot?.[c]?.length)return false;
+ return s.goods[resourceOf(piece)]>=costOf(piece)&&fits(h.yard.plot,c,piece,h.yard.terrain,h.yard.water,h.yard.walls);
+}
+export function homesteadRotation(s:Adventure,cell:number,direction:number,expected:number){
+ const h=s.homestead;if(!h||h.stage!=='complete'||!point(cell)||!close(h.cell,cell)||!whole(direction,3))return null;
+ const side=yardSide(h.yard.plot),c=homeCell(h,cell),anchor=owner(h.yard.plot,c),prop=propFor(expected);
+ if(anchor<0||!prop||!HOMESTEAD_FURNITURE.some(id=>id===prop.id))return null;
+ const target=prop.id+direction,cells=footprint(anchor,target,side);
+ if(!cells.length||cells.some(i=>protectedCell(toField(i))||toField(i)===h.cell||!h.yard.plot?.[i]?.length||shapeOf(h.yard.plot[i][0])!==0))return null;
+ return furnitureMovePreview(h.yard,c,anchor,direction,expected);
+}
 const homeCell=(h:Homestead,c:number)=>{const p=fieldXY(c);return cellAt(p.x,p.y,yardSide(h.yard.plot))};
 const reservedCells=new Set<number>([HOMESTEAD_SITES.camp,HOMESTEAD_SITES.bedroll,HOMESTEAD_SITES.post,HOMESTEAD_SITES.road,HOMESTEAD_SITES.spring,...HOMESTEAD_RESOURCES.map(r=>r.cell)]);
 export function homesteadBuildAllowed(h:Homestead,cell:number,operation:HomesteadOp,edge?:EdgeDirection){
- if(!point(cell)||reservedCells.has(cell))return false;
+ if(!point(cell)||protectedCell(cell))return false;
  const side=yardSide(h.yard.plot),c=homeCell(h,cell);if(c<0)return false;
- const reserved=(local:number)=>{const p=cellXY(local);return reservedCells.has(fieldCell(p.x,p.y));};
+ const reserved=(local:number)=>{const p=cellXY(local);return protectedCell(fieldCell(p.x,p.y));};
  if(operation==='lay-bed'&&footprint(c,BED,side).some(reserved))return false;
  if(operation==='wall-place'&&edge!==undefined){const n=yardNeighbor(c,edge,side);if(n>=0&&reserved(n))return false;}
  return true;
@@ -67,7 +89,7 @@ export function homesteadBedNearby(h:Homestead){
  if(h.bedroll&&close(h.cell,HOMESTEAD_SITES.bedroll))return true;
  const current=homeCell(h,h.cell),side=yardSide(h.yard.plot);
  if(current<0)return false;
- return !!h.yard.plot?.some((stack,anchor)=>stack.includes(BED)&&footprint(anchor,BED,side).some(c=>{
+ return !!h.yard.plot?.some((stack,anchor)=>stack.some(p=>propFor(p)?.id===BED)&&footprint(anchor,stack.at(-1)!,side).some(c=>{
   const from=fieldXY(h.cell),to=cellXY(c),dx=to.x-from.x,dy=to.y-from.y;if(Math.abs(dx)+Math.abs(dy)!==1)return false;
   const d=(dx===1?1:dx===-1?-1:dy===1?5:-5) as EdgeDirection;
   const wall=wallAt(h.yard.walls,current,d,side);return !wall||wall.kind==='door'&&wall.open;
@@ -85,7 +107,7 @@ export function validHomestead(s:Adventure){
  const h=s.homestead;if(h===undefined)return true;
  if(!h||typeof h!=='object'||s.tutorial!==undefined||!HOMESTEAD_STAGES.includes(h.stage)||typeof h.active!=='boolean'||!point(h.cell)||!whole(h.direction,3)||!h.yard||
     h.yard.level!==1||!Array.isArray(h.yard.planted)||h.yard.planted.length!==0||!h.yard.plot||!validPlot(h.yard.plot)||!validWalls(h.yard.walls,h.yard)||!validTerrain(h.yard.terrain,h.yard.plot)||!validWater(h.yard.water,h.yard.plot)||!validRoomSettings(h.yard.roomSettings,h.yard)||
-    Object.keys(h.yard).some(k=>!['level','planted','plot','walls','terrain','water','roomSettings'].includes(k))||h.yard.plot.some(stack=>stack.some(p=>p!==0&&p!==BED))||
+    Object.keys(h.yard).some(k=>!['level','planted','plot','walls','terrain','water','roomSettings'].includes(k))||h.yard.plot.some(stack=>stack.some(p=>h.stage==='complete'?!homesteadPiece(p):p!==0&&p!==BED))||
     !whole(h.mushrooms,40)||!whole(h.woodGathered)||!whole(h.fruitGathered)||!whole(h.mushroomGathered)||typeof h.campfire!=='boolean'||typeof h.bedroll!=='boolean'||!whole(h.taxPaid)||
     !h.regrowth||typeof h.regrowth!=='object'||Array.isArray(h.regrowth)||Object.entries(h.regrowth).some(([id,day])=>!HOMESTEAD_RESOURCES.some(r=>r.id===id)||!whole(day,dayAt(s.time)+1)||day<1))return false;
  const i=HOMESTEAD_STAGES.indexOf(h.stage),deed=HOMESTEAD_STAGES.indexOf('tax');
@@ -96,6 +118,18 @@ export function validHomestead(s:Adventure){
  if(i>HOMESTEAD_STAGES.indexOf('gather')&&(h.woodGathered<20||h.fruitGathered<2||h.mushroomGathered<2))return false;
  if((h.stage==='exit'||h.stage==='complete')&&h.taxPaid<2)return false;
  if(h.stage!=='complete'&&yardSide(h.yard.plot)!==5)return false;
+ // Legacy wood floors and the legacy bed are retained wherever W133 accepted them.
+ // New furnishings and finishes may never occupy meadow resources or the road.
+ for(const [anchor,stack] of h.yard.plot.entries()){
+  if(stack.some(p=>p!==0&&p!==BED&&footprint(anchor,p,yardSide(h.yard.plot)).some(i=>protectedCell(toField(i)))))return false;
+  const top=stack.at(-1);if(top!==undefined&&top!==BED&&propFor(top)&&footprint(anchor,top,yardSide(h.yard.plot)).some(i=>!h.yard.plot?.[i]?.length||shapeOf(h.yard.plot[i][0])!==0))return false;
+ }
+
+ for(const [id,wall] of Object.entries(h.yard.walls??{})){
+  if(!HOMESTEAD_MATERIALS.some(m=>m===wall.material)||h.stage!=='complete'&&wall.material!==0)return false;
+  const g=edgeGeometry(Number(id),yardSide(h.yard.plot));
+  if(wall.material!==0&&g&&[g.front,g.back].some(i=>i!==null&&protectedCell(toField(i))))return false;
+ }
  const c=homeCell(h,h.cell);if(c>=0&&!canStand(h.yard.plot,c,h.yard.water))return false;
  return true;
 }
@@ -192,11 +226,17 @@ export function applyHomestead(s:Adventure,a:HomesteadAction){
  const c=homeCell(h,a.cell);if(c<0)return false;
  const yard=h.yard,stack=yard.plot?.[c]??[],own=a.cell===h.cell;
  if(['lay-floor','lay-bed','wall-place'].includes(a.operation)&&!homesteadBuildAllowed(h,a.cell,a.operation,a.edge))return false;
+ if(a.operation==='place-piece'&&a.piece!==undefined&&homesteadPlacement(s,a.cell,a.piece))return editPlot(yard,s.goods,c,a.piece);
+ if(a.operation==='rotate-piece'){
+  if(a.expected===undefined||a.direction===undefined)return false;
+  const move=homesteadRotation(s,a.cell,a.direction,a.expected);
+  return !!move&&moveFurniture(yard,c,move.target,a.direction,a.expected);
+ }
  if(a.operation==='lay-floor'&&!stack.length)return editPlot(yard,s.goods,c,0);
- if(a.operation==='lay-bed'&&!own&&stack.length===1&&stack[0]===0)return editPlot(yard,s.goods,c,BED);
+ if(a.operation==='lay-bed'&&!own&&stack.length===1&&stack[0]===0&&!footprint(c,BED,yardSide(yard.plot)).some(i=>toField(i)===h.cell))return editPlot(yard,s.goods,c,BED);
  if(a.operation==='remove-piece')return editPlot(yard,s.goods,c,null);
  if(a.edge===undefined||!edges.includes(a.edge))return false;
- if(a.operation==='wall-place')return editEdgeWall(yard,s.goods,c,a.edge,'place',0);
+ if(a.operation==='wall-place'&&(a.material===undefined||HOMESTEAD_MATERIALS.some(m=>m===a.material)))return editEdgeWall(yard,s.goods,c,a.edge,'place',a.material??0);
  if(a.operation==='wall-door')return editEdgeWall(yard,s.goods,c,a.edge,'door');
  if(a.operation==='wall-toggle')return editEdgeWall(yard,s.goods,c,a.edge,'toggle');
  if(a.operation==='wall-remove')return editEdgeWall(yard,s.goods,c,a.edge,'remove');

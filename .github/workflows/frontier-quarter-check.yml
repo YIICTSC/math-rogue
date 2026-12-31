@@ -1033,6 +1033,8 @@ jobs:
           set -euo pipefail
           node scripts/test-frontier-homestead.mjs
           node scripts/test-frontier-homestead-browser.mjs
+          HOMESTEAD_ADVANCED=1 node scripts/test-frontier-homestead-browser.mjs
+          HOMESTEAD_ADVANCED=1 HOMESTEAD_SAFE=1 WIDTH=390,568 node scripts/test-frontier-homestead-browser.mjs
 
       - name: Run Frontier character voice regression suite
         if: matrix.suite == 'voice'
