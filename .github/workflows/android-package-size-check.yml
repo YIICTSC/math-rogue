@@ -1,0 +1,78 @@
+name: Android offline bundle size check
+on:
+  push:
+    branches: ['codex/android-package-size-112']
+    paths:
+      - 'scripts/prepare-android-dist.mjs'
+      - 'scripts/optimize-android-assets.mjs'
+      - 'scripts/test-android-package-size.mjs'
+      - 'scripts/validate-android-aab-size.py'
+      - 'scripts/test-android-bundled-audio-browser.mjs'
+      - 'src/services/audioService.ts'
+      - '.github/workflows/build-android.yml'
+      - '.github/workflows/android-package-size-check.yml'
+  pull_request:
+    paths:
+      - 'scripts/prepare-android-dist.mjs'
+      - 'scripts/optimize-android-assets.mjs'
+      - 'scripts/test-android-package-size.mjs'
+      - 'scripts/validate-android-aab-size.py'
+      - 'scripts/test-android-bundled-audio-browser.mjs'
+      - '.github/workflows/build-android.yml'
+      - '.github/workflows/android-package-size-check.yml'
+permissions:
+  contents: read
+jobs:
+  android-web-size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --global pnpm@11.19.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y ffmpeg)
+      - name: Check fixtures and unchanged hosted manifest generator
+        run: |
+          node scripts/test-android-package-size.mjs
+          node scripts/test-android-asset-manifest-scope.mjs
+      - name: Check real audio service alternate resolution
+        run: node scripts/test-android-bundled-audio-browser.mjs
+      - name: Build the real paid Android bundle and verify install-time pack sizes
+        run: pnpm run build:android
+      - name: Verify exact offline paths and actual bytes
+        run: |
+          test -s dist/index.html
+          test -s dist/.vite/manifest.json
+          python3 - <<'PY'
+          import pathlib,json
+          r=json.loads(pathlib.Path('build/android-bundle-proof.json').read_text())
+          b=json.loads(pathlib.Path('dist/android-bundled-assets.json').read_text())
+          packs=r['packs']
+          assert b['delivery']=='install-time' and len(packs)==3
+          assert b['packs']==packs
+          assert sorted(b['omittedWebAudio'])==sorted(x['canonical'] for x in r['optimized']['omittedWebAudio'])
+          assert r['actual']<=3_750_000_000 and r['actual']<r['preOptimization']
+          def file_bytes(root):
+              return sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+          total=file_bytes(pathlib.Path('dist'))
+          for pack in packs:
+              amount=file_bytes(pathlib.Path('android',pack['name'],'src/main/assets/public'))
+              assert amount==pack['bytes'] and amount<=1_450_000_000
+              total+=amount
+          assert total==r['actual']
+          print('Actual Android offline bytes:',total,'saved:',r['preOptimization']-total,
+                'verified duplicates:',len(b['omittedWebAudio']))
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-offline-bundle-proof
+          path: build/android-bundle-proof.json
+          if-no-files-found: error

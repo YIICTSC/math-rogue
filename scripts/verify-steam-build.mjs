@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import { access, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { verifySteamCardAssets } from './verify-steam-card-assets.mjs';
+import { verifySteamWebAudio } from './steam-web-audio.mjs';
 
 const root = path.resolve('release/steam/win-unpacked');
 const executable = path.join(root, 'LearningRogue.exe');
@@ -16,14 +17,17 @@ await Promise.all([
 ]);
 
 const buildMetadata = JSON.parse(await readFile(buildMetadataPath, 'utf8'));
+const { version } = JSON.parse(await readFile('package.json', 'utf8'));
 if (
-  buildMetadata.platform !== 'steam'
+  buildMetadata.version !== version
+  || buildMetadata.platform !== 'steam'
   || buildMetadata.paidEdition !== true
   || buildMetadata.offlineDistributable !== false
 ) {
   throw new Error(`Unexpected Steam build metadata: ${JSON.stringify(buildMetadata)}`);
 }
 
+const audioOptimization = await verifySteamWebAudio({ archive: asar, publicRoot: path.resolve('public'), report: buildMetadata.audioOptimization });
 const cardArt = await verifySteamCardAssets(asar);
 console.log(`Verified ${cardArt.manifestFileCount} card illustrations in app.asar (exact names and bytes).`);
 
@@ -43,7 +47,8 @@ const [executableStat, asarStat, executableSha256, asarSha256] = await Promise.a
 ]);
 
 const manifest = {
-  version: JSON.parse(await readFile('package.json', 'utf8')).version,
+  version,
+  audioOptimization,
   platform: 'windows',
   architecture: 'x64',
   runtimePlatform: buildMetadata.platform,

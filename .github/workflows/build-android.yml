@@ -83,6 +83,7 @@ jobs:
     if: "!cancelled() && inputs.retry_run == '' && (needs.reserve.result == 'success' || needs.reserve.result == 'skipped')"
     runs-on: ubuntu-latest
     env:
+      NODE_OPTIONS: --max-old-space-size=6144
       HAS_ANDROID_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
       VITE_ONLINE_SERVER_URL: 'https://learning-rogue-online.onrender.com'
     steps:
@@ -111,6 +112,11 @@ jobs:
 
       - name: Install runtime audit browser
         run: pnpm exec playwright install --with-deps chromium
+
+      - name: Verify media optimizer prerequisites and fixture
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y ffmpeg)
+          node scripts/test-android-package-size.mjs
 
       - name: Build paid Android web assets
         run: pnpm run build:android
@@ -144,6 +150,9 @@ jobs:
           ANDROID_KEYSTORE_TYPE: PKCS12
         run: ./gradlew bundleRelease --no-daemon --stacktrace
 
+      - name: Check signed AAB size before artifact or upload
+        run: python3 scripts/validate-android-aab-size.py android/app/build/outputs/bundle/release/app-release.aab
+
       - name: Upload app bundle
         uses: actions/upload-artifact@v7
         with:
@@ -169,6 +178,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /scripts/play-release.py
+            /scripts/validate-android-aab-size.py
             /.github/play-builds.json
           sparse-checkout-cone-mode: false
       - name: Validate original release reservation
@@ -195,6 +205,7 @@ jobs:
       - name: Verify AAB signature and registered upload certificate
         run: |
           file=bundle/app-release.aab
+          python3 scripts/validate-android-aab-size.py "$file"
           jarsigner -verify -J-Duser.language=en "$file" > "$RUNNER_TEMP/verify.log"
           grep -Fq 'jar verified.' "$RUNNER_TEMP/verify.log"
           if grep -qi 'unsigned entries' "$RUNNER_TEMP/verify.log"; then exit 1; fi
