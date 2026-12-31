@@ -75,6 +75,14 @@ export function cityVenueTitle(s:Adventure,id:CityVenue):Text{
  if(id==='dining')return ['食堂','Dining hall','しょくどう'];
  return BIOMES[townAt(s.location).biome].sites[Number(id.slice(5))];
 }
+export function cityPlaceTitle(s:Adventure,id:CityPlace):Text{
+ if(isCityVenue(id))return cityVenueTitle(s,id);
+ if(id==='square')return ['広場','Town square','ひろば'];
+ if(id==='homes')return ['住居・休息','Homes and rest','すまい・きゅうそく'];
+ if(id==='home-shop')return ['自宅の店','Home shop','じたくの みせ'];
+ return ['同行中','Traveling with you','どうこうちゅう'];
+}
+
 function mealStaff(resident:Resident,h:number){return resident.role==='host'&&h===12||resident.role==='keeper'&&h===19;}
 function assignment(s:Adventure,r:Resident,time:number):{place:CityPlace;staff:boolean}{
  if(s.followers.includes(r.id))return {place:'party',staff:false};

@@ -578,7 +578,8 @@ export function FieldSupplies({
   t,
   target,
   foe,
-}: Props & { target?: number; foe?: number }) {
+  guideTown,
+}: Props & { target?: number; foe?: number; guideTown?:(id:string)=>void }) {
   const [liquid, setLiquid] = useState<Liquid>('water');
   const [mixWith, setMixWith] = useState<Liquid>('sap');
   const [base, setBase] = useState<BlendBase>('fish');
@@ -657,17 +658,17 @@ export function FieldSupplies({
                 volume >= vesselCapacity(s) ||
                 s.gold < (liquid === 'water' ? 2 : 4)
               }
-              onClick={() => command(send, { kind: 'fill', id: liquid })}
+              onClick={() => guideTown?guideTown(liquid==='water'?'well':'market'):command(send, { kind: 'fill', id: liquid })}
             >
-              {t(['水筒に買い足す', 'Fill a flask', 'すいとうに かいたす'])} ·{' '}
+              {guideTown?t(['補給場所へ案内','Guide to flask supply','ほきゅうばしょへ あんない']):t(['水筒に買い足す', 'Fill a flask', 'すいとうに かいたす'])} ·{' '}
               {liquid === 'water' ? 2 : 4} G
             </button>
             <button
               type="button"
               disabled={s.frontier.hydration === s.time}
-              onClick={() => command(send, { kind: 'well' })}
+              onClick={() => guideTown?guideTown('well'):command(send, { kind: 'well' })}
             >
-              {t(['井戸で水を飲む', 'Drink from the well', 'いどの みずを のむ'])}
+              {guideTown?t(['町の井戸へ案内','Guide to the well','まちの いどへ あんない']):t(['井戸で水を飲む', 'Drink from the well', 'いどの みずを のむ'])}
             </button>
           </>
         )}
@@ -850,7 +851,7 @@ export function FieldSupplies({
   );
 }
 
-function Camp({ s, send, t }: Props) {
+function Camp({ s, send, t, guideTown }: Props&{guideTown?:(id:string)=>void}) {
   const [choice, setChoice] = useState<Good>('ration');
   const [code, setCode] = useState('');
   const [status, setStatus] = useState<'ready' | 'done' | 'error'>('ready');
@@ -866,7 +867,7 @@ function Camp({ s, send, t }: Props) {
           {t(['荷物の重さ', 'Carried weight', 'にもつの おもさ'])} {carriedWeight(s)}/
           {carryCapacity(s)}
         </p>
-        <FieldSupplies s={s} send={send} t={t} />
+        <FieldSupplies s={s} send={send} t={t} guideTown={guideTown}/>
         <div className="sa-inline">
           <label className="sa-field">
             <span>{t(['水と物資を交換', 'Barter with water', 'みずと こうかん'])}</span>
@@ -881,7 +882,7 @@ function Camp({ s, send, t }: Props) {
           <button
             type="button"
             disabled={s.frontier.liquids.water < rate}
-            onClick={() => command(send, { kind: 'barter', good: choice })}
+            onClick={() => guideTown?guideTown('market'):command(send, { kind: 'barter', good: choice })}
           >
             {t(LIQUIDS.water.name)} ×{rate}
           </button>
@@ -973,11 +974,11 @@ export function FrontierPanel({
   send,
   t,
   view,
-  changeView,
-}: Props & { view: FieldView; changeView: (view: FieldView) => void }) {
+  changeView, guideTown, compact=false,
+}: Props & { view: FieldView; changeView: (view: FieldView) => void; guideTown?:(id:string)=>void;compact?:boolean }) {
   return (
     <div className="sa-stack">
-      <nav
+      {!compact&&<nav
         className="sa-journal-tabs"
         aria-label={t(['野外手帳の項目', 'Field guide tabs', 'やがい てちょう'])}
       >
@@ -992,13 +993,13 @@ export function FrontierPanel({
             {t(VIEWS[key])}
           </button>
         ))}
-      </nav>
+      </nav>}
       {view === 'training' ? (
         <Training s={s} t={t} send={send} />
       ) : view === 'workshop' ? (
         <Workshop s={s} t={t} send={send} />
       ) : view === 'camp' ? (
-        <Camp s={s} t={t} send={send} />
+        <Camp s={s} t={t} send={send} guideTown={guideTown}/>
       ) : (
         <SiteBook s={s} t={t} send={send} />
       )}

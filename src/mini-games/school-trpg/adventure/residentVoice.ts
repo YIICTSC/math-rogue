@@ -392,32 +392,32 @@ const REGIONAL_SEASON:Record<Biome,readonly [Text,Text,Text,Text]>={
   line('芽吹きの週は、温室で新しい葉を探すのが楽しいね。','During the week of sprouts, look for new leaves in the glasshouse.','めぶきの しゅうは、おんしつで あたらしい はを さがすのが たのしいね。'),
   line('雨巡りの週は、書庫でゆっくり本を開くのもいいね。','The week of showers is a lovely time to open a book in the library.','あめめぐりの しゅうは、しょこで ゆっくり ほんを ひらくのも いいね。'),
   line('実り市の週は、市場で食材を見比べるのが楽しみだね。','During harvest market week, comparing ingredients at the market is fun.','みのりいちの しゅうは、いちばで しょくざいを みくらべるのが たのしみだね。'),
-  line('霜の週は、紅茶の工房の温かい飲み物が恋しくなるね。','In the week of frost, I crave a warm drink from the tea workshop.','しもの しゅうは、こうちゃの こうぼうの あたたかい のみものが こいしくなるね。')],
+  line('霜の週は、食堂の温かい飲み物が恋しくなるね。','In the week of frost, I crave a warm drink from the dining hall.','しもの しゅうは、しょくどうの あたたかい のみものが こいしくなるね。')],
  grove:[
   line('芽吹きの週は、木橋から小さな葉を探してみてね。','During the week of sprouts, try spotting tiny leaves from the footbridge.','めぶきの しゅうは、きばしから ちいさな はを さがしてみてね。'),
   line('雨巡りの週の薬園は、水の音を聞くのが楽しみだよ。','I enjoy listening to the water in the rain garden during the week of showers.','あめめぐりの しゅうの やくえんは、みずの おとを きくのが たのしみだよ。'),
-  line('実り市の週には、樹冠の市で森の味を見つけたいね。','In harvest market week, I want to find woodland flavors in the canopy market.','みのりいちの しゅうには、じゅかんの いちで もりの あじを みつけたいね。'),
-  line('霜の週の森では、暖かくして木橋の宿で休みたいね。','In the frosty woodland week, I like warming up at the footbridge inn.','しもの しゅうの もりでは、あたたかくして きばしの やどで やすみたいね。')],
+  line('実り市の週には、交易所で森の味を見つけたいね。','In harvest market week, I want to find woodland flavors at the trading post.','みのりいちの しゅうには、こうえきじょで もりの あじを みつけたいね。'),
+  line('霜の週の森では、暖かくして月灯りの宿で休みたいね。','In the frosty woodland week, I like warming up at the Moonlit Inn.','しもの しゅうの もりでは、あたたかくして つきあかりの やどで やすみたいね。')],
  coast:[
   line('芽吹きの週は、岬の小さな草にも目を向けてみよう。','During the week of sprouts, look out for small plants on the headland.','めぶきの しゅうは、みさきの ちいさな くさにも めを むけてみよう。'),
   line('雨巡りの週は魚がよく釣れるから、食堂の献立も楽しみだ。','Fish are plentiful in the week of showers, which makes the kitchen menu exciting.','あめめぐりの しゅうは さかなが よく つれるから、しょくどうの こんだても たのしみだ。'),
-  line('実り市の週は、浮き市から何を食堂へ持ち帰ろうかな。','I wonder what to take home to the kitchen from the floating market in harvest week.','みのりいちの しゅうは、うきいちから なにを しょくどうへ もちかえろうかな。'),
+  line('実り市の週は、交易所から何を食堂へ持ち帰ろうかな。','I wonder what to take home to the kitchen from the trading post in harvest week.','みのりいちの しゅうは、こうえきじょから なにを しょくどうへ もちかえろうかな。'),
   line('霜の週は海からの風も考えて、一枚多く羽織るといいね。','During the week of frost, consider the sea wind and wear an extra layer.','しもの しゅうは うみからの かぜも かんがえて、いちまい おおく はおると いいね。')],
  alpine:[
   line('芽吹きの週には、山道の足元にも小さな変化を探したいな。','During the week of sprouts I like looking for tiny changes along mountain paths.','めぶきの しゅうには、やまみちの あしもとにも ちいさな へんかを さがしたいな。'),
   line('雨巡りの週の山道は、急がず足場を選んで歩きたいね。','During the week of showers, I take my time choosing footing on mountain paths.','あめめぐりの しゅうの やまみちは、いそがず あしばを えらんで あるきたいね。'),
   line('実り市の週に山の市へ行くなら、温かい食材も探してみよう。','If you visit the mountain market in harvest week, look for food that will warm you.','みのりいちの しゅうに やまの いちへ いくなら、あたたかい しょくざいも さがしてみよう。'),
-  line('霜の週は遠出を急がず、稜線の宿でひと息つくのがいい。','In the week of frost, take your time traveling and rest at the ridge inn.','しもの しゅうは とおでを いそがず、りょうせんの やどで ひといき つくのが いい。')],
+  line('霜の週は遠出を急がず、月灯りの宿でひと息つくのがいい。','In the week of frost, take your time traveling and rest at the Moonlit Inn.','しもの しゅうは とおでを いそがず、つきあかりの やどで ひといき つくのが いい。')],
  ember:[
   line('芽吹きの週は、赤岩の隙間にも植物を見つけると嬉しいね。','In the week of sprouts, finding plants between red rocks is a joy.','めぶきの しゅうは、あかいわの すきまにも しょくぶつを みつけると うれしいね。'),
   line('雨巡りの週は、峡谷の道を歩く前に天気を確かめたいね。','During the week of showers, check the weather before following a canyon road.','あめめぐりの しゅうは、きょうこくの みちを あるくまえに てんきを たしかめたいね。'),
-  line('実り市の週は、夕映えの市でいつもと違う食べ物を探そう。','In harvest market week, look for something different to eat at the dusk bazaar.','みのりいちの しゅうは、ゆうばえの いちで いつもと ちがう たべものを さがそう。'),
+  line('実り市の週は、交易所でいつもと違う食べ物を探そう。','In harvest market week, look for something different to eat at the trading post.','みのりいちの しゅうは、こうえきじょで いつもと ちがう たべものを さがそう。'),
   line('霜の週は峡谷でも油断せず、宿で温かい食事を取ろうね。','Even in the canyon during the week of frost, make time for a warm meal at the inn.','しもの しゅうは きょうこくでも ゆだんせず、やどで あたたかい しょくじを とろうね。')],
  sky:[
   line('芽吹きの週は空の庭にも、新しい緑を見つけたくなるね。','During the week of sprouts, I want to find fresh greenery in sky gardens too.','めぶきの しゅうは そらの にわにも、あたらしい みどりを みつけたくなるね。'),
   line('雨巡りの週は、出発前に気象台のことも思い出してね。','In the week of showers, think about checking the observatory before departure.','あめめぐりの しゅうは、しゅっぱつまえに きしょうだいの ことも おもいだしてね。'),
-  line('実り市の週は月糸の市場で、小さな贈り物も探したいな。','During harvest market week, I like searching the moonthread market for little gifts.','みのりいちの しゅうは つきいとの いちばで、ちいさな おくりものも さがしたいな。'),
-  line('霜の週は雲海茶房で、温かいカップを手にしたいね。','During the week of frost, I want a warm cup at the cloud tea house.','しもの しゅうは うんかいさぼうで、あたたかい カップを てにしたいね。')],
+  line('実り市の週は交易所で、小さな贈り物も探したいな。','During harvest market week, I like searching the trading post for little gifts.','みのりいちの しゅうは こうえきじょで、ちいさな おくりものも さがしたいな。'),
+  line('霜の週は食堂で、温かいカップを手にしたいね。','During the week of frost, I want a warm cup at the dining hall.','しもの しゅうは しょくどうで、あたたかい カップを てにしたいね。')],
 };
 const REGIONAL_WEATHER:Record<Biome,readonly [Text,Text,Text]>={
  academy:[

@@ -14,7 +14,7 @@ import {defaultCharacter,startAdventure} from './state';
 import {residentsAt,residentRoutine} from './world';
 const initial=startAdventure({...defaultCharacter(),name:'Mina',portrait:'f1'},'plaza-ui');
 const clock=(s,time)=>({...s,time,lastMealAt:time,frontier:{...s.frontier,hydration:time}});
-let current=clock(initial,17),locale=0;
+let current=clock(initial,20),locale=0;
 const people=residentsAt(current.location);
 const root=createRoot(document.querySelector('main'));
 const render=()=>root.render(<WorldMap state={current} t={v=>v[locale]??v[0]} send={a=>{const old=current;current=play(current,a);render();return old!==current}}/>);
@@ -82,7 +82,7 @@ try{for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]].filte
  assert.deepEqual(await p.evaluate(()=>window.snapshot()),remoteBefore);
  await p.locator('[data-plaza-back]').tap();await p.evaluate(()=>window.clock(12));await check();
  await p.locator('[data-plaza-districts]').tap();await p.locator('[data-plaza="districts"] [data-town-districts]').waitFor();
- assert.equal(await p.locator('[data-town-district="dining"] [data-resident-full-body]').count(),6);
+ assert.equal(await p.locator('[data-town-district="dining"] [data-resident-full-body]').count(),5);assert.equal(await p.locator('[data-town-district="market"] [data-district-resident="broker"]').count(),1);
  if(process.env.SHOTS){await p.locator('[data-town-district="dining"]').scrollIntoViewIfNeeded();await p.screenshot({path:process.env.SHOTS+'/dining-'+width+'.jpg',type:'jpeg'});}
  await p.locator('[data-district-resident="host"]').tap();await p.locator('.sa-resident-picker select').waitFor();assert.match(await p.locator('.sa-resident-picker select').inputValue(),/\/host$/);
  await p.locator('[data-plaza-back]').tap();await p.evaluate(()=>window.clock(3));await check();

@@ -1,3 +1,4 @@
+import {cityFacilityKind} from './cityVenueModel';
 import {RegionalMaterialStock} from './RegionalMaterialStock';
 import {MATERIAL_NAMES,MATERIAL_GRADE,materialOrigin} from './regionalMaterials';
 import {townAt as materialTownAt} from './world';
@@ -654,11 +655,12 @@ export default function AdventurePlay(props: PlayProps) {
   } = props;
   const [tab, setTab] = useState<Tab>(()=>outpostVisitHere(s)||surfaceTripHere(s)||landmarkTrailHere(s)||ecologyTrailHere(s)||travelerTrailHere(s)||shelterTrailHere(s)||riverTrailHere(s)?'map':'town');
   const [townEntry,setTownEntry]=useState(0);
+  const [cityDestination,setCityDestination]=useState<string>();
   const [townArrivalEpoch,advanceTownArrival]=useState(0);
   const [pendingTownArrival,setPendingTownArrival]=useState<number|null>(null);
   const trailSession=useRef<TrailSession|null>(null);
   const rememberTrail=useCallback((session:TrailSession|null)=>{trailSession.current=session;},[]);
-  const arriveAtTown=(direction:number)=>{rememberTrail(null);setPendingTownArrival(null);setTownEntry(direction);advanceTownArrival(n=>n+1);setTab('town');};
+  const arriveAtTown=(direction:number)=>{rememberTrail(null);setPendingTownArrival(null);setTownEntry(direction);setCityDestination(undefined);advanceTownArrival(n=>n+1);setTab('town');};
   // Tutorial is optional saved state; its one-time completion is a new town arrival.
   const tutorialStage=(s as typeof s&{tutorial?:{stage?:string}}).tutorial?.stage;
   const previousTutorial=useRef(tutorialStage);
@@ -714,6 +716,10 @@ export default function AdventurePlay(props: PlayProps) {
   const showGuideMap=(address:Address)=>{rememberTrail(null);setMapDestination(address);setTab('map');};
   const showReportResident=(id:string)=>{rememberTrail(null);setReportGuide(id);setPeopleDistricts(false);setTab('people');};
   const showLife=(destination?:LifeDestination)=>{rememberTrail(null);setLifeDestination(destination);setTab('life');};
+  const guideCity=(id:string)=>{
+    const role=['smith','reader','keeper','grower'].includes(id)?([0,1,2,3].map(n=>('site-'+n) as `site-${number}`).find(v=>cityFacilityKind(s,v)===id)??id):id;
+    rememberTrail(null);setCityDestination(role);advanceTownArrival(n=>n+1);setTab('town');
+  };
   const showRoutes = () => {
     setJournalView('routes');
     setTab('journal');
@@ -778,7 +784,7 @@ export default function AdventurePlay(props: PlayProps) {
           <RegionExpeditionView s={s} t={t} send={send}/>
         ) : tab === 'town' ? (
           <TownOverview
-            key={addressKey(s.location)+'/'+townArrivalEpoch} entryDirection={townEntry}
+            key={addressKey(s.location)+'/'+townArrivalEpoch} entryDirection={townEntry} cityDestination={cityDestination}
             state={s}
             t={t}
             send={send}
@@ -793,9 +799,9 @@ export default function AdventurePlay(props: PlayProps) {
         ) : tab === 'map' ? (
           <WorldMap state={s} t={t} send={send} destination={mapDestination} onTownArrival={arriveAtTown} pendingTownArrival={pendingTownArrival} markPendingTownArrival={setPendingTownArrival} resumeTrail={trailSession.current} rememberTrail={rememberTrail} lesson={startCityLesson}/>
         ) : tab === 'life' ? (
-          <LifePanel state={s} t={t} send={send} lesson={() => setLesson(true)} destination={lifeDestination} />
+          <LifePanel state={s} t={t} send={send} lesson={() => setLesson(true)} destination={lifeDestination} guideCity={guideCity} />
         ) : tab === 'people' ? (
-          <PeoplePanel state={s} t={t} send={send} key={addressKey(s.location)+'/'+(reportGuide??'default')} startGuide={!reportGuide} initialResidentId={reportGuide} startDistricts={peopleDistricts} showLife={showLife} showMap={showGuideMap}/>
+          <PeoplePanel state={s} t={t} send={send} key={addressKey(s.location)+'/'+(reportGuide??'default')} startGuide={!reportGuide} initialResidentId={reportGuide} startDistricts={peopleDistricts} showLife={showLife} showMap={showGuideMap} guideCity={guideCity}/>
         ) : tab === 'gear' ? (
           <GearPanel s={s} t={t} send={send} />
         ) : (
@@ -829,7 +835,7 @@ export default function AdventurePlay(props: PlayProps) {
               ) : journalView === 'survey' ? (
                 <FieldNotes s={s} t={t} send={send} guideMap={showGuideMap} />
               ) : journalView === 'frontier' ? (
-                <FrontierPanel s={s} t={t} send={send} view={fieldView} changeView={setFieldView} />
+                <FrontierPanel s={s} t={t} send={send} view={fieldView} changeView={setFieldView} guideTown={guideCity} />
               ) : (
                 <TravelJournal s={s} t={t} send={send} notifications={notifications} showReportResident={showReportResident} showReportMap={showGuideMap} />
               )}

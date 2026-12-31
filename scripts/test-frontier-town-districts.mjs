@@ -8,6 +8,7 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {TownOverview,PeoplePanel} from './Town';
 import {townDistricts} from './TownDistrictView';
+import {cityPeople} from './cityVenueModel';
 import {adventureTransition as play} from './engine';
 import {defaultCharacter,startAdventure} from './state';
 import {saveAdventure,loadAdventures,deleteAdventure} from './save';
@@ -22,7 +23,9 @@ for(const address of addresses)for(let h=0;h<24;h++){
  for(const p of all){
  const r=residentRoutine(p.resident,h);
  check(p.available===r.present,'availability exact');
- check(!r.present?p.place==='homes':r.working?p.place.startsWith('site-'):h===12||p.resident.role==='reader'&&h===19?p.place==='dining':p.place==='square','actual routine location');
+ check(p.place===cityPeople(s).find(a=>a.resident.id===p.resident.id).place,'same actual city location');
+ if(r.working&&p.resident.role==='host')check(p.place==='inn'&&r.activity[0]==='月灯りの宿','host works at inn');
+ if(r.working&&p.resident.role==='broker')check(p.place==='market'&&r.activity[0]==='交易所','broker works at trading post');
  }
 }
 const host=residentsAt(current.location)[0];
@@ -54,15 +57,15 @@ try{for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
  await p.locator('[data-plaza-back]').tap();
  await p.locator('[data-town-visit]').tap();await p.locator('[data-town-districts]').waitFor();
  assert.equal(await p.locator('[data-district-resident]').count(),6);
- assert.equal(await p.locator('[data-town-district^="site-"] [data-district-resident="host"]').count(),1);
+ assert.equal(await p.locator('[data-town-district="inn"] [data-district-resident="host"]').count(),1);
  const before=await p.evaluate(()=>window.model());
  if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.screenshot({path:process.env.SHOTS+'/town-districts-'+width+'.jpg',type:'jpeg'});}
  await p.locator('[data-district-resident="host"]').tap();await p.locator('[data-resident-talk]').waitFor();assert.deepEqual(await p.evaluate(()=>window.model()),before);
  await p.locator('[data-resident-talk]').tap();assert.equal((await p.evaluate(()=>window.model())).time,12);assert.ok((await p.evaluate(()=>window.model())).host.trust>=1);
  await p.getByRole('button',{name:'町の地区',exact:true}).tap();
- assert.equal(await p.locator('[data-town-district="dining"] [data-district-resident]').count(),6);
+ assert.equal(await p.locator('[data-town-district="dining"] [data-district-resident]').count(),5);assert.equal(await p.locator('[data-town-district="market"] [data-district-resident="broker"]').count(),1);
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/town-dining-'+width+'.jpg',type:'jpeg'});
- await p.evaluate(()=>window.reload());assert.equal(await p.locator('[data-town-district="dining"] [data-district-resident]').count(),6);
+ await p.evaluate(()=>window.reload());assert.equal(await p.locator('[data-town-district="dining"] [data-district-resident]').count(),5);assert.equal(await p.locator('[data-town-district="market"] [data-district-resident="broker"]').count(),1);
  await p.evaluate(()=>window.language(1));await p.getByRole('heading',{name:'Visit the town'}).waitFor();
  await p.evaluate(()=>window.language(2));await p.getByRole('heading',{name:'まちを たずねる'}).waitFor();
  await p.evaluate(()=>window.language(0));await p.evaluate(()=>window.night());

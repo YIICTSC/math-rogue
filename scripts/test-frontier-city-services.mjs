@@ -107,7 +107,7 @@ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidt
    assert.equal(a.counters.jobs,b.counters.jobs+1);assert(a.gold>b.gold);await screen('grower-wage');
   }else if(role==='keeper'){
    const b=await read();const accept=panel.locator('.sa-order button').first();await tap(accept);const a=await read();assert(a.mission);assert.equal(a.gold,b.gold);
-   const well=panel.getByRole('button',{name:/Drink from the well/});assert(await well.isEnabled());await tap(well);assert.equal((await read()).frontier.hydration,(await read()).time);await screen('keeper-commission');
+   assert.equal(await panel.getByRole('button',{name:/Drink from the well/}).count(),0);assert(await panel.locator('[data-city-guide-well]').isEnabled());await screen('keeper-commission');
    await tap('[data-interior-profile]');const beforeGuide=await read();const ref=p.locator('[data-interior-profile-panel] [data-tourism-broker]');await ref.waitFor();await tap(ref);
    await p.locator('[data-city-position="'+door+'"]').waitFor();assert.equal(await p.locator('[data-city-guide]').inputValue(),'market');assert.deepEqual(await read(),beforeGuide);await screen('keeper-referral');
    finalDoor=await entry('market');await tap('[data-interior-service]');assert.equal(await p.locator('[data-city-service="market"] [data-facility-ledger]').count(),1);

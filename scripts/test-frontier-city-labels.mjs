@@ -58,7 +58,8 @@ window.cityProof=()=>{
   return {id:site.id,door:site.door,path:cityRoute(map,{x:0,y:0},site.door),place,service,guide:place+(service?' · '+service:''),open:role?cityVenueState(s,site.id).open:null};
  });
  const gates=[0,1,2,3].map(direction=>{const id='gate-'+direction,door=cityEntryGate(direction),place=t(DIRECTIONS[(direction+2)%4])+t(['門',' gate','もん']);return {id,door,path:cityRoute(map,{x:0,y:0},door),place,service:null,guide:place,open:null}});
- return [...content,...gates];
+ const civic=[['well',0,-2,['町の井戸','Town well','まちの いど']],['bench',0,2,['休憩ベンチ','Rest bench','きゅうけいベンチ']],['garden',-10,0,['共同採集園','Community gathering garden','きょうどう さいしゅうえん']],['landmark',6,0,townAt(s.location).landmark],['ruins',0,-10,['遺跡の入口','Ruins entrance','いせきの いりぐち']],['fishing',10,0,['釣り場','Fishing spot','つりば']]].map(([id,x,y,title])=>{const door={x,y},place=t(title);return {id,door,path:cityRoute(map,{x:0,y:0},door),place,service:null,guide:place,open:null}});
+ return [...content,...civic,...gates];
 };window.reset();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}','process.env.NODE_ENV':'"production"'}});
 
@@ -95,7 +96,7 @@ try{
   await p.locator('[data-map-city]').tap();
   const map=p.locator('[data-city-position="0,0"]');await map.waitFor();
   const region=await map.getAttribute('data-city-biome');
-  let routes=await p.evaluate(()=>window.cityProof());assert.equal(routes.length,14);assert(routes.every(r=>r.path.length>0));assert.equal(new Set(routes.filter(r=>r.service).map(r=>r.service)).size,4);
+  let routes=await p.evaluate(()=>window.cityProof());assert.equal(routes.length,20);assert(routes.every(r=>r.path.length>0));assert.equal(new Set(routes.filter(r=>r.service).map(r=>r.service)).size,4);
   let expectedLabels=routes.map(r=>({id:r.id,place:r.place}));
   let expectedMenu=routes.map(r=>({id:r.id,place:r.place,service:r.service,guide:r.guide}));
   let seen=0,checked=0;

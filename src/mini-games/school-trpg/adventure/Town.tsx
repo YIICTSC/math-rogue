@@ -16,9 +16,9 @@ import {quarterHeroFacing,quarterHeroFrame,quarterHeroScreenFacing,type QuarterH
 import {FieldPad} from './FieldPad';
 import {Continent} from './Continent';
 import {CityField} from './CityField';
-import {cityEntryGate} from './cityLayout';
+import {cityEntryGate,cityUtilityNear,CITY_UTILITIES,type CityUtility} from './cityLayout';
 import {CityInterior} from './CityInterior';
-import {cityVenueState,cityFacilityService,cityPeople,type CityVenue} from './cityVenueModel';
+import {cityVenueState,cityFacilityService,cityPeople,cityPlaceTitle,type CityVenue} from './cityVenueModel';
 import {riverSite,riverOptions,riverTrailHere,RIVER_NAMES} from './riverCrossing';
 import {WarehouseDesk,WarehouseMarket} from './TownWarehousePanel';
 import {BardStagePanel} from './BardStagePanel';
@@ -82,7 +82,7 @@ import { assetUrl } from '../../../utils/assetPaths';
 import React, { useEffect, useRef, useState } from 'react';
 import ScreenDialog from './ScreenDialog';
 import PanelNavigation from './PanelNavigation';
-import { HYDRATION_MENU, SURVIVAL_GUIDE, SurvivalGuide, TownHydration } from './FrontierSurvival';
+import { HYDRATION_MENU, SURVIVAL_GUIDE, SurvivalGuide, TownHydration, TownLiquidShop } from './FrontierSurvival';
 import { CompanionStats } from './CharacterParameters';
 import {
   ArrowDown,
@@ -137,7 +137,7 @@ import {
 import { BUILDINGS, HOUSE_MATERIALS, IMPROVEMENTS, MAX_HOME_LEVEL, hasImprovement } from './building';
 import { FACTIONS, favorAvailable, residentFaction, standing, standingName } from './factions';
 import { FactionMediationView } from './FactionMediationView';
-import type { FieldView } from './FrontierPanel';
+import { FrontierPanel, type FieldView } from './FrontierPanel';
 import { FOLLOWER_ORDERS, ESCORT_HINT, type FollowerOrder } from './frontierContent';
 import { ROUTE_BY_ID, seasonAt, SEASONS } from './journeyContent';
 import { MEAL_IDS, mealRecipe, mealArt } from './provisions';
@@ -288,6 +288,7 @@ export function TownOverview({
   entryDirection=0,
   lesson,
   furnitureLesson,
+  cityDestination,
 }: PanelProps & {
   declare: () => void;
   showMap: () => void;
@@ -297,6 +298,7 @@ export function TownOverview({
   entryDirection?:number;
   lesson?:()=>void;
   furnitureLesson?:LessonSelection;
+  cityDestination?:string;
 }) {
   const town = townAt(s.location),
     biome = BIOMES[town.biome];
@@ -309,19 +311,20 @@ export function TownOverview({
   const expedition = s.journey.expedition;
   const [panel, setPanel] = useState<'landmark' | 'commissions' | 'water' | 'guide' | null>(null);
   const [city,setCity]=useState(true);
+  const [requestedCity,setRequestedCity]=useState(cityDestination??'');
   const [hobby,setHobby]=useState(false),hobbyHost=useRef<HTMLElement|null>(null);
   const openHobby=()=>{hobbyHost.current=document.querySelector('.sa-app[data-adventure-screen]')??document.querySelector('.sa-app');setHobby(true)};
   const hobbyView=hobby&&<React.Suspense fallback={<p role="status">{t(['遊び場を準備中…','Preparing game court…','あそびばを じゅんびちゅう…'])}</p>}><FrontierFurnitureGames biome={town.biome} name={s.character.name} selection={furnitureLesson} t={t} host={hobbyHost.current} close={()=>setHobby(false)}/></React.Suspense>;
   const [entryPos,rememberPos]=useState(()=>cityEntryGate(entryDirection));
   const [entryFace,rememberFace]=useState<QuarterHeroFacing>(()=>quarterHeroFacing(entryDirection));
-  if(city)return <><Plaza key={key} state={s} t={t} send={send} direct arrival entryPos={entryPos} entryFace={entryFace} onPosition={rememberPos} onFacing={rememberFace} townMenu road={showMap} lesson={lesson} hobby={openHobby} leave={()=>setCity(false)}/>{hobbyView}</>;
+  if(city)return <><Plaza key={key} state={s} t={t} send={send} direct arrival entryPos={entryPos} entryFace={entryFace} onPosition={rememberPos} onFacing={rememberFace} townMenu road={showMap} routes={showRoutes} initialDestination={requestedCity} lesson={lesson} hobby={openHobby} leave={()=>setCity(false)}/>{hobbyView}</>;
   const ruinTitle = t(biome.ruin);
   return (
     <div className="sa-town-hub">
       <section className="sa-town-banner" data-night={isNight(s.time) || undefined}>
         <img src={art(townArt(s.location))} alt="" decoding="async" />
         <nav className="sa-town-utility" aria-label={t(['町での備え', 'Town provisions', 'まちでの そなえ'])}>
-          <button type="button" onClick={() => setPanel('water')}><Droplets size={16} />{t(HYDRATION_MENU)}</button>
+          <button type="button" onClick={() => {setRequestedCity('well');setCity(true);}}><Droplets size={16} />{t(HYDRATION_MENU)}</button>
           <button type="button" onClick={() => setPanel('guide')} aria-label={t(SURVIVAL_GUIDE)}>
             <BookOpen size={16} />{t(['生き方', 'Life guide', 'いきかた'])}
           </button>
@@ -354,7 +357,7 @@ export function TownOverview({
           <Compass size={19} />
           {t(['街道を行く', 'Take the road', 'かいどうを いく'])}
         </button>
-        <button type="button" data-enter-city="" onClick={()=>setCity(true)}><MapPin size={19}/>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
+        <div className="sa-inline" style={{flexWrap:"wrap"}}><small>{t(['現地を歩いて利用できます。旧メニューは町内ショートカットです。','Walk to the actual site, or use the legacy town-wide shortcuts.','まちを あるくか、まえの メニューも つかえるよ。'])}</small>{(['well','ruins','landmark'] as CityUtility[]).map(id=><button key={id} data-town-route={id} onClick={()=>{setRequestedCity(id);setCity(true)}}>{t(CITY_UTILITIES[id].title)} · {t(['案内','Guide','あんない'])}</button>)}</div><button type="button" data-enter-city="" onClick={()=>setCity(true)}><MapPin size={19}/>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
         {Math.abs(entryPos.x)+Math.abs(entryPos.y)<=1&&<button type="button" data-town-furniture onClick={openHobby}>🎲 {t(FRONTIER_FURNITURE_GAMES[town.biome].name)}</button>}
         {deep > 0 && (
           <button type="button" onClick={() => send({ type: 'enter', floor: deep + 1 })}>
@@ -613,7 +616,7 @@ function FacilityRoom({t,inn,portrait,activate,label,night}:{t:Local;night:boole
 
 type PlazaDestination='inn'|'market'|'tourism'|{resident:string;x:number};
 const plazaPositions=[{x:114,y:208},{x:156,y:222},{x:198,y:247},{x:282,y:247},{x:324,y:222},{x:366,y:208}];
-function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFace,onPosition,onFacing,townMenu=false,road,lesson,hobby}:PanelProps & {leave:()=>void;direct?:boolean;arrival?:boolean;entryPos?:{x:number;y:number};entryFace?:QuarterHeroFacing;onPosition?:(p:{x:number;y:number})=>void;onFacing?:(d:QuarterHeroFacing)=>void;townMenu?:boolean;road?:()=>void;lesson?:()=>void;hobby?:()=>void}){
+function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFace,onPosition,onFacing,townMenu=false,road,routes,lesson,hobby,initialDestination}:PanelProps & {leave:()=>void;direct?:boolean;arrival?:boolean;entryPos?:{x:number;y:number};entryFace?:QuarterHeroFacing;onPosition?:(p:{x:number;y:number})=>void;onFacing?:(d:QuarterHeroFacing)=>void;townMenu?:boolean;road?:()=>void;routes?:()=>void;lesson?:()=>void;hobby?:()=>void;initialDestination?:string}){
  const [walking,setWalking]=useState(direct);
  const [pos,stand]=useState(entryPos??{x:0,y:0});
  const [cityFace,faceCity]=useState<QuarterHeroFacing>(entryFace??1);
@@ -621,7 +624,8 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
  const turnCity=(d:QuarterHeroFacing)=>{faceCity(d);onFacing?.(d)};
  const [shop,open]=useState<'inn'|'market'|null>(null);
  const [venue,setVenue]=useState<CityVenue|null>(null);
- const [cityGuide,setCityGuide]=useState('');
+ const [cityGuide,setCityGuide]=useState(initialDestination??'');
+ const [utility,setUtility]=useState<CityUtility|'performance'|null>(null);
  const [provisionsGuide,setProvisionsGuide]=useState(false);
  const [tourism,showTourism]=useState(false);
  const [estate,openEstate]=useState(false);
@@ -706,6 +710,14 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
   setCityGuide(person.place==='home-shop'?'player-home':person.place==='party'?'square':person.place);
   setVenue(null);
  };
+ const utilityDialog=utility&&<ScreenDialog title={utility==='performance'?t(['広場の演奏','Square performance','ひろばの えんそう']):t(utility==='landmark'?townAt(s.location).landmark:CITY_UTILITIES[utility].title)} t={t} close={()=>{setUtility(null);setProvisionsGuide(false)}}>
+  {utility==='well'&&cityUtilityNear(pos,'well')?<TownHydration s={s} t={t} send={send} showGuide={()=>setProvisionsGuide(true)}/>:
+   utility==='ruins'&&cityUtilityNear(pos,'ruins')?<div className="sa-action-list"><button data-city-ruins-entry onClick={()=>send({type:'enter'})}>{t(['遺跡へ入る','Enter the ruins','いせきへ はいる'])}</button>{(s.deepest[addressKey(s.location)]??0)>0&&<button data-city-ruins-stairs onClick={()=>send({type:'enter',floor:s.deepest[addressKey(s.location)]+1})}>{t(['開通済みの階段','Cleared stairwell','かいつうずみの かいだん'])} B{s.deepest[addressKey(s.location)]+1}</button>}</div>:
+   utility==='landmark'&&cityUtilityNear(pos,'landmark')?<div className="sa-stack"><p>{t(['名所の案内碑で郷土の歴史を調べます。','Read the local landmark marker to study the region’s history.','めいしょの あんないひで きょうどの れきしを しらべるよ。'])}</p><p>{t(townAt(s.location).lead)}</p><button data-city-landmark-survey disabled={!canActivity(s,'survey')} onClick={()=>send({type:'life',activity:'survey'})}>{t(['名所を調べる','Survey a landmark','めいしょを しらべる'])}</button><strong>{t(TALES[townAt(s.location).biome].name)}</strong><p>{t(TALES[townAt(s.location).biome].opening)}</p>{TALES[townAt(s.location).biome].options.map((o,index)=><button key={o.boon} data-city-landmark-story={index} disabled={Boolean(s.townTales[addressKey(s.location)]?.boon)||s.townTales[addressKey(s.location)]?.day===dayAt(s.time)} onClick={()=>send({type:'tale',option:index})}>{t(o.choice)} · {t(BOONS[o.boon].name)}</button>)}</div>:
+   utility==='bench'&&cityUtilityNear(pos,'bench')?<div className="sa-action-list"><button data-city-bench-rest onClick={()=>send({type:'rest',rest:'bench'})}>{t(['ベンチで休む','Rest on a bench','ベンチで やすむ'])} · 2h</button><button data-city-bench-wait onClick={()=>send({type:'rest',rest:'bench',hours:8})}>{t(['8時間、時間を進める','Wait eight hours','8じかん まつ'])}</button><button data-town-wait-hour onClick={()=>send({type:'town-wait-hour',revision:s.revision})}>{t(['1時間待つ（回復なし）','Wait one hour (no recovery)','1じかん まつ'])}</button></div>:
+   (utility==='garden'&&cityUtilityNear(pos,'garden')||utility==='fishing'&&cityUtilityNear(pos,'fishing')||utility==='performance'&&Math.abs(pos.x)+Math.abs(pos.y)<=1)?<div className="sa-stack">{(utility==='garden'?['gather','forage']:utility==='fishing'?['fish']:['performance']).map(id=><button key={id} data-city-civic-action={id} disabled={!canActivity(s,id as LifeActivity)} onClick={()=>send({type:'life',activity:id as LifeActivity})}>{t(ACTIVITIES[id as LifeActivity].name)} · {activityHours(s,ACTIVITIES[id as LifeActivity].hours)}h</button>)}{utility==='performance'&&<BardStagePanel s={s} t={t} send={send}/>}</div>:null}
+  {provisionsGuide&&<SurvivalGuide t={t}/>}
+ </ScreenDialog>;
  if(venue){
   const service=cityFacilityService(s,venue);
   const activity=(id:LifeActivity)=><button type="button" data-city-activity={id} disabled={!canActivity(s,id)} onClick={()=>send({type:'life',activity:id})}>{t(ACTIVITIES[id].name)} · {activityHours(s,ACTIVITIES[id].hours)}h</button>;
@@ -717,12 +729,12 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
   return <section data-plaza={venue} className="sa-panel sa-plaza sa-city-interior-panel" style={{minHeight:0,height:'100%',flex:'1 1 auto',overflow:'hidden',padding:6}}>
    <CityInterior key={venue} s={s} t={t} send={send} id={venue} direct={false} exit={()=>setVenue(null)}
     services={service&&<section data-city-service={service} className="sa-stack">
-     {service==='market'?<><TradeList state={s} send={send} t={t}/><FacilityAccounts s={s} t={t}/></>:
+     {service==='market'?<><TradeList state={s} send={send} t={t}/><TownLiquidShop s={s} send={send} t={t}/><FacilityAccounts s={s} t={t}/></>:
       service==='inn'?innServices:
       service==='dining'?<><DiningCirclePanel s={s} t={t} send={send}/>{mealService}<RegionalKitchen state={s} send={send} t={t}/></>:
-      service==='smith'?<WorkshopCatalog state={s} send={send} t={t}/>:
-      service==='reader'?<>{activity('practice')}{lesson&&<button type="button" data-city-lesson disabled={s.inspirationLessonDay===dayAt(s.time)} onClick={lesson}>{t(['学園の復習','Review a lesson','がくえんの ふくしゅう'])}</button>}</>:
-      service==='keeper'?<><Commission state={s} send={send} t={t}/><TownHydration s={s} t={t} send={send} showGuide={()=>setProvisionsGuide(true)}/></>:
+      service==='smith'?<><WorkshopCatalog state={s} send={send} t={t}/><details><summary>{t(['専門の工房設備','Specialist workshop','せんもんの こうぼう'])}</summary><FrontierPanel s={s} t={t} send={send} view='workshop' changeView={()=>{}} compact/></details></>:
+      service==='reader'?<>{activity('practice')}<details><summary>{t(['専門の研究・技能','Specialist study and skills','せんもんの けんきゅう'])}</summary><FrontierPanel s={s} t={t} send={send} view='training' changeView={()=>{}} compact/></details><details><summary>{t(['史跡・書物の記録','Historic records and books','しせき・ほんの きろく'])}</summary><FrontierPanel s={s} t={t} send={send} view='sites' changeView={()=>{}} compact/></details>{lesson&&<button type="button" data-city-lesson disabled={s.inspirationLessonDay===dayAt(s.time)} onClick={lesson}>{t(['学園の復習','Review a lesson','がくえんの ふくしゅう'])}</button>}</>:
+      service==='keeper'?<><Commission state={s} send={send} t={t}/><RegionDepartureButton s={s} t={t} send={send}/>{routes&&<button data-city-expedition-board onClick={routes}>{t(['遠征掲示板','Expedition board','えんせい けいじばん'])}</button>}<button type="button" data-city-guide-well onClick={()=>{setVenue(null);setCityGuide('well')}}>{t(['町の井戸への案内','Guide to the town well','まちの いどへの あんない'])}</button></>:
       <>{activity('work')}<p className="sa-hint">{t(['種と薬草の世話を手伝い、仕事の報酬を受け取ります。','Help tend seeds and herbs to earn the regular wage.','たねと やくそうの せわを して おきゅうりょうを もらうよ。'])}</p></>}
      {provisionsGuide&&service==='keeper'&&<ScreenDialog title={t(SURVIVAL_GUIDE)} t={t} close={()=>setProvisionsGuide(false)}><SurvivalGuide t={t}/></ScreenDialog>}
     </section>}
@@ -741,8 +753,9 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
  <span>{s.gold} G · {dayAt(s.time)}d {hourAt(s.time)}:00</span>
  <button type="button" data-plaza-back="" onClick={()=>shop?open(null):leave()}>{shop?town:townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])}</button>
  </div>}
- {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} face={cityFace} turn={turnCity} arrival={arrival} road={road} hobby={hobby} back={leave} initialDestination={cityGuide} backLabel={townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])} visit={selectResident}
+ {!shop&&walking&&<CityField s={s} t={t} groups={groups} pos={pos} setPos={setPos} face={cityFace} turn={turnCity} arrival={arrival} road={road} hobby={hobby} utility={id=>{if(cityUtilityNear(pos,id)){setUtility(id);setProvisionsGuide(false)}}} performance={()=>{if(Math.abs(pos.x)+Math.abs(pos.y)<=1)setUtility('performance')}} back={leave} initialDestination={cityGuide} backLabel={townMenu?t(['町の案内','Town activities','まちの あんない']):direct?t(['戻る','Back','もどる']):t(['探索に戻る','Back to trail','たんけんに もどる'])} visit={selectResident}
    shop={id=>{if(cityVenueState(s,id).open){rested(false);setProvisionsGuide(false);setCityGuide('');setVenue(id);}}} home={()=>openEstate(true)} exit={()=>{setWalking(false);setPos({x:0,y:0})}}/>}
+ {utilityDialog}
  {!shop&&!walking&&<div className="sa-plaza-content">
  <svg className="sa-plaza-map" viewBox="0 0 480 290" style={{touchAction:'manipulation'}}>
  <defs><clipPath id="fr-court"><path d="M240 46L478 165 240 284 2 165Z"/></clipPath></defs>
@@ -2017,7 +2030,7 @@ const LIFE_PANELS = {
   craft: ['工房', 'Workshop', 'こうぼう'],
 } satisfies Record<string, Text>;
 
-export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps & { lesson: () => void; destination?:LifeDestination }) {
+export function LifePanel({ state: s, send, t, lesson, destination, guideCity }: PanelProps & { lesson: () => void; destination?:LifeDestination; guideCity?:(id:string)=>void }) {
   const initial=destination==='home-visits'?'home':destination==='ledger'?'market':destination??'work';
   const [panel, setPanel] = useState<keyof typeof LIFE_PANELS>(initial);
   const workspace=useRef<HTMLDivElement>(null);
@@ -2047,6 +2060,11 @@ export function LifePanel({ state: s, send, t, lesson, destination }: PanelProps
         name={['暮らしの項目', 'Town life panels', 'くらしの こうもく']}
       />
       <div className="sa-workspace-body" key={panel}>
+        {guideCity&&<section className="sa-panel" data-life-city-guide>
+          <strong>{t(['町の現地へ案内','Guide to the actual town site','まちの ばしょへ あんない'])}</strong>
+          <div className="sa-inline" style={{flexWrap:'wrap'}}>{(panel==='work'?[['grower',['仕事受付','Work desk','しごと']],['reader',['学習施設','Study desk','がくしゅう']],['garden',CITY_UTILITIES.garden.title],['fishing',CITY_UTILITIES.fishing.title],['square',['広場','Square','ひろば']]]:panel==='meals'?[['inn',['宿','Inn','やど']],['dining',['食堂','Dining hall','しょくどう']],['well',CITY_UTILITIES.well.title]]:panel==='home'?[['player-home',['自宅・売地','Home / land','じぶんの いえ・とち']],['bench',CITY_UTILITIES.bench.title],['inn',['宿','Inn','やど']]]:panel==='market'?[['market',['交易所','Trading post','こうえきじょ']]]:[['smith',['工房','Workshop','こうぼう']],['player-home',['自宅工房','Home workshop','いえの こうぼう']]]).map(([id,label])=><button key={id as string} data-life-guide={id as string} onClick={()=>guideCity(id as string)}>{t(label as Text)}</button>)}</div>
+          <small>{t(['下の操作は従来の町内ショートカットです。現地で遊ぶ場合は上から案内を選べます。','The controls below are the legacy town-wide shortcuts. Choose a destination above to walk there.','したの ボタンは まちの べんりな きゅうメニュー。うえで いきさきを えらべるよ。'])}</small>
+        </section>}
         {panel === 'work' && (
           <section className="sa-panel">
             <h2>
@@ -2325,7 +2343,7 @@ const PEOPLE_PANELS = {
   party: ['仲間と陣形', 'Party and formation', 'なかまと じんけい'],
 } satisfies Record<string, Text>;
 
-export function PeoplePanel({ state: s, send, t, startGuide=false, startDistricts=false, startParty=false, initialResidentId, showLife, showMap, interiorResident, meetResident }: PanelProps & {startGuide?:boolean;startDistricts?:boolean;startParty?:boolean;initialResidentId?:string;interiorResident?:string;meetResident?:(id:string)=>void;showLife?:(destination:LifeDestination)=>void;showMap?:(address:Address)=>void}) {
+export function PeoplePanel({ state: s, send, t, startGuide=false, startDistricts=false, startParty=false, initialResidentId, showLife, showMap, interiorResident, meetResident, guideCity }: PanelProps & {startGuide?:boolean;startDistricts?:boolean;startParty?:boolean;initialResidentId?:string;interiorResident?:string;meetResident?:(id:string)=>void;showLife?:(destination:LifeDestination)=>void;showMap?:(address:Address)=>void;guideCity?:(id:string)=>void}) {
   const people = residentsAt(s.location);
   const [picked, setPicked] = useState(initialResidentId??people[0].id);
   const pickResident=(id:string)=>interiorResident?meetResident?.(id):setPicked(id);
@@ -2353,6 +2371,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
   const [showStats, setShowStats] = useState(false);
   const subject = people.find((person) => person.id === (interiorResident??picked)) ?? people[0];
   const npcConversation=useResidentConversation(panel==='residents'?subject.id:undefined,t);
+  const actualPlace=cityPeople(s).find(p=>p.resident.id===subject.id)?.place;
   const friend = s.friends[subject.id];
   const role = RESIDENT_ROLES[subject.role];
   const trust = friend?.trust ?? 0;
@@ -2399,6 +2418,7 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                 ))}
               </select>
             </label>}
+            {guideCity&&!interiorResident&&actualPlace&&actualPlace!=='party'&&<div className="sa-inline"><button data-city-resident-route onClick={()=>guideCity(actualPlace==='home-shop'?'player-home':actualPlace)}>{t(['住人のいる場所へ案内','Guide to this resident','じゅうみんへ あんない'])}</button><small>{t(['下の操作は町内の旧ショートカットです。','The actions below are legacy town shortcuts.','したは まちの べんりな きゅうメニュー。'])}</small></div>}
             <div className="sa-npc-head">
               <ResidentPortrait role={subject.role} residentId={subject.id} />
               <div>
@@ -2408,11 +2428,11 @@ export function PeoplePanel({ state: s, send, t, startGuide=false, startDistrict
                 <p>
                   {isFollower
                     ? t(['同行中', 'Traveling with you', 'どうこうちゅう'])
-                    : t(routine.activity) +
+                    : (actualPlace?t(cityPlaceTitle(s,actualPlace)):t(routine.activity)) +
                       ' · ' +
                       String(routine.until).padStart(2, '0') +
                       ':00 ' +
-                      t(['まで', 'change', 'まで'])}
+                      t(['日課切替', 'Routine changes', 'にっか きりかえ'])}
                 </p>
                 <b className="sa-gold">
                   {t(['親しさ', 'Trust'])} {trust}/8

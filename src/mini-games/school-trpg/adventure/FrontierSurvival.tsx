@@ -1,3 +1,6 @@
+import {GOOD_IDS,GOODS,type Good} from './content';
+import {marketPrice} from './life';
+import {LIQUID_IDS,LIQUIDS} from './frontierContent';
 import React from 'react';
 import { Backpack, Droplets, Flame, HeartHandshake, Swords, Utensils } from 'lucide-react';
 import { totalLiquid, thirst, thirstPenalty, vesselCapacity } from './frontierState';
@@ -53,7 +56,7 @@ export function TownHydration({
       <div className="sa-action-list">
         <button
           type="button"
-          className="sa-primary"
+          className="sa-primary" data-city-well-drink
           disabled={s.frontier.hydration === s.time}
           onClick={() => send({ type: 'field', operation: { kind: 'well' } })}
         >
@@ -62,7 +65,7 @@ export function TownHydration({
         </button>
         <button
           type="button"
-          disabled={volume >= capacity || s.gold < 2}
+          data-city-well-fill disabled={volume >= capacity || s.gold < 2}
           onClick={() => send({ type: 'field', operation: { kind: 'fill', id: 'water' } })}
         >
           <span>
@@ -156,4 +159,10 @@ export function SurvivalGuide({ t }: { t: Local }) {
       ))}
     </div>
   );
+}
+
+export function TownLiquidShop({s,send,t}:{s:Adventure;send:Send;t:Local}){
+ const [good,pick]=React.useState<Good>('ration'),rate=Math.max(1,Math.ceil(marketPrice(s,good,false)/2));
+ return <details data-city-liquid-shop className="sa-public-project"><summary>{t(['水筒の液体販売','Flask supplies','すいとうの えきたい'])}</summary>
+ <small>{totalLiquid(s)}/{vesselCapacity(s)}</small><div className="sa-action-list">{LIQUID_IDS.filter(id=>id!=='resin').map(id=><button key={id} data-city-liquid={id} disabled={totalLiquid(s)>=vesselCapacity(s)||s.gold<(id==='water'?2:4)} onClick={()=>send({type:'field',operation:{kind:'fill',id}})}>{t(LIQUIDS[id].name)} +1 · {id==='water'?2:4} G</button>)}</div><label>{t(['水と物資を交換','Barter with water','みずと こうかん'])}<select data-city-barter-good value={good} onChange={e=>pick(e.target.value as Good)}>{GOOD_IDS.map(g=><option key={g} value={g}>{t(GOODS[g].name)}</option>)}</select></label><button data-city-barter disabled={s.frontier.liquids.water<rate} onClick={()=>send({type:'field',operation:{kind:'barter',good}})}>{t(LIQUIDS.water.name)} ×{rate}</button></details>;
 }

@@ -298,6 +298,16 @@ export type Resident = {
   site: Text;
   shift: 'day' | 'night' | 'all';
 };
+// Existing names, resident IDs, professions and saves stay stable. Match each
+// town specialist to the named facility rather than a shuffled slot.
+const SPECIALIST_SITE:Record<Biome,Partial<Record<ResidentRole,number>>>={
+ academy:{smith:3,keeper:0,reader:1,grower:2},
+ grove:{smith:0,keeper:3,reader:2,grower:1},
+ coast:{smith:1,keeper:0,reader:3,grower:2},
+ alpine:{smith:1,keeper:0,reader:3,grower:2},
+ ember:{smith:2,keeper:3,reader:1,grower:0},
+ sky:{smith:3,keeper:0,reader:2,grower:1},
+};
 export function residentsAt(address: Address): Resident[] {
   const key = addressKey(address);
   const biome = BIOMES[townAt(address).biome];
@@ -308,7 +318,7 @@ export function residentsAt(address: Address): Resident[] {
     name: NAMES[roster?.[i] ?? (start + i * 7) % NAMES.length],
     role,
     art: i,
-    site: biome.sites[(i + (roster ? 0 : hash(key + '/districts'))) % biome.sites.length],
+    site: role==='host'?['月灯りの宿','Moonlit Inn','つきあかりの やど']:role==='broker'?['交易所','Trading post','こうえきじょ']:biome.sites[SPECIALIST_SITE[townAt(address).biome][role]??((i + (roster ? 0 : hash(key + '/districts'))) % biome.sites.length)],
     shift: i === 0 || i === 3 ? 'all' : i === 4 ? 'night' : 'day',
   }));
 }
