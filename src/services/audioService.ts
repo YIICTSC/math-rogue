@@ -53,6 +53,7 @@ const APP_ASSET_VERSION = typeof __APP_ASSET_VERSION__ === 'string' ? __APP_ASSE
 const versionBgmPath = (path: string) =>
     `${path}${path.includes('?') ? '&' : '?'}v=${encodeURIComponent(APP_ASSET_VERSION)}`;
 const IS_IOS_BUILD = String(import.meta.env.VITE_APP_PLATFORM || '').trim().toLowerCase() === 'ios';
+const IS_ANDROID_BUNDLED_BUILD = String(import.meta.env.VITE_APP_PLATFORM || '').trim().toLowerCase() === 'android' && import.meta.env.VITE_ANDROID_BUNDLED_ASSETS === 'true';
 const MASTER_PLAYBACK_GAIN = 0.4;
 const WEB_OPUS_AUDIO_MIME = 'audio/ogg; codecs="opus"';
 const THEMED_BGM_TYPES = new Set([
@@ -1743,10 +1744,30 @@ class AudioService {
       return `${bgmRoot}/${type}.mp3`;
   }
 
+  private androidOmittedWebAudio = new Set<string>();
+  private androidBundleManifestPromise: Promise<void> | null = null;
+  private loadAndroidBundleManifest(): Promise<void> {
+      if (!IS_ANDROID_BUNDLED_BUILD) return Promise.resolve();
+      if (!this.androidBundleManifestPromise) {
+          this.androidBundleManifestPromise = fetch(assetUrl('android-bundled-assets.json'))
+              .then(response => response.ok ? response.json() : null)
+              .then(manifest => {
+                  if (manifest?.delivery === 'install-time' && Array.isArray(manifest.omittedWebAudio)) {
+                      this.androidOmittedWebAudio = new Set<string>(manifest.omittedWebAudio.filter((value: unknown): value is string =>
+                          typeof value === 'string' && /^(?:bgm|bgm-new|sfx)\/.+\.mp3$/i.test(value) && !value.includes('..')));
+                  }
+              })
+              .catch(() => { /* Existing legacy fallback remains available. */ });
+      }
+      return this.androidBundleManifestPromise;
+  }
+
   private getWebBgmPaths(assetPath: string, dedicated = false): string[] {
       const mp3Path = versionBgmPath(assetUrl(assetPath));
       // iOS release cleanup removes the separate web-audio tree.
       if ((dedicated && IS_IOS_BUILD) || !this.supportsWebOpusAudio(dedicated)) return [mp3Path];
+      // Android can omit a proven duplicate encoding, never an unverified alternate.
+      if (IS_ANDROID_BUNDLED_BUILD && this.androidOmittedWebAudio.has(assetPath.normalize('NFC'))) return [mp3Path];
       const opusPath = versionBgmPath(assetUrl(`web-audio/${assetPath.replace(/\.mp3$/i, '.ogg')}`));
       return [opusPath, mp3Path];
   }
@@ -1786,6 +1807,10 @@ class AudioService {
       const pixelTrack = type.startsWith('pixel-rpg-') ? type as PixelRpgTrack : undefined;
       const pixelAsset = pixelTrack && PIXEL_RPG_MUSIC[pixelTrack];
       const pixelFallback = pixelTrack && PIXEL_RPG_MUSIC_FALLBACKS[pixelTrack];
+      if (IS_ANDROID_BUNDLED_BUILD) {
+          await this.loadAndroidBundleManifest();
+          if (!this.isCurrentPlayback(type, playbackGeneration)) return;
+      }
       const legacyPlaybackPaths = pixelAsset
           ? [...this.getWebBgmPaths(pixelAsset), ...(pixelFallback ? this.getWebBgmPaths(pixelFallback) : [])]
           : WEB_PERFORMANCE_MODE ? this.getWebBgmPaths(this.getCanonicalWebBgmAssetPath(bgmRoot, resolvedTheme, type)) : paths;
@@ -2090,6 +2115,7 @@ class AudioService {
           `sfx/${name}.mp3`,
       ];
       if (!WEB_PERFORMANCE_MODE || !this.supportsWebOpusAudio()) return canonicalMp3Paths;
+      if (IS_ANDROID_BUNDLED_BUILD && this.androidOmittedWebAudio.has(`sfx/${name}.mp3`.normalize('NFC'))) return canonicalMp3Paths;
       return [
           assetUrl(`web-audio/sfx/${name}.ogg`),
           canonicalMp3Paths[0],
@@ -2101,6 +2127,7 @@ class AudioService {
       if (this.sfxLoadPromises[name]) return this.sfxLoadPromises[name];
 
       const promise = (async () => {
+          if (IS_ANDROID_BUNDLED_BUILD && WEB_PERFORMANCE_MODE) await this.loadAndroidBundleManifest();
           const paths = selectedPaths ?? this.getSfxPlaybackPaths(name);
           for (const path of paths) {
               try {
