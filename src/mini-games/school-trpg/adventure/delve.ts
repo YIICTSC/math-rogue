@@ -1,3 +1,4 @@
+import { commandPartySupport } from './partyTactics';
 import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
 import {beaconDiscount,placeBeacon} from './dungeonBeacon';
 import {departRevisit,followRevisit,planRevisit} from './dungeonRevisit';
@@ -773,6 +774,7 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     if(battle.tactics?.movement!==undefined)battle.tactics.movement=TACTICAL_MOVEMENT;
     battle.guard = false;
     delete battle.preparedTurn;
+    delete battle.supportAlly;
     delete battle.riposte;
     delete battle.tideWard;
     for (const ally of battle.allies ?? []) delete ally.braced;
@@ -1073,6 +1075,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     return true;
   }
   if (d.encounter) {
+    if(action.type==='party-support')return commandPartySupport(s,action.id,action.target,action.revision,currentFloor(s),events);
     if(action.type==='combat-preparation')return prepareCombat(s,action.id,action.target,action.revision,d.encounter.tactics?currentFloor(s):undefined,events);
     if (action.type === 'rescue-companion') {
       if (!rescueCompanion(s, action.id, action.revision, events)) return false;

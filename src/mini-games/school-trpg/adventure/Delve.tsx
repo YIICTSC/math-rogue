@@ -50,6 +50,7 @@ import { fieldFloor, glancingSight, groundForecast, plannedWalk, terrainAt } fro
 import { actionPosition, borrowedCreature } from './fieldTactics';
 import { canEat } from './life';
 import { formParty } from './party';
+import { partySupport, partyTacticsActive } from './partyTactics';
 import { CompanionRescuePanel } from './CompanionRescuePanel';
 import { MEAL_IDS, mealRecipe } from './provisions';
 import { ruinCondition } from './ruinConditions';
@@ -863,6 +864,14 @@ export default function DelveView({
                 {t(['仲間', 'Party', 'なかま'])} · {s.followers.length + 1}/{MAX_PARTY_SIZE}
               </h3>
               <CombatParty s={s} t={t} showStats={statsFromMenu} />
+              {manual&&partyTacticsActive(s)&&!!battle.allies?.length&&<section className="sa-find" data-party-support={battle.supportAlly??'ready'}>
+                <h3>{t(['仲間への指示','Party support','なかまへの しじ'])}</h3>
+                <p className="sa-hint">{t(['手番に1回。指示した仲間の自動行動に代わります。主人公の主行動は残ります。','Once per turn; replaces that companion’s automatic action. The hero keeps the main action.','てばんに 1かい。なかまの じどうこうどうの かわり。しゅじんこうは まだ こうどうできる。'])}</p>
+                {battle.allies.map(ally=>{const choice=partySupport(s,ally.id,target,floor);return choice&&<div key={ally.id} className="sa-stack">
+                  <strong>{t(s.friends[ally.id].resident.name)} · {t(choice.name)}</strong>
+                  <small>{t(choice.description)}{choice.kind==='mark'&&battle.enemies[target]?' · '+t(battle.enemies[target].epithets??FOES[battle.enemies[target].template].name):''} · {t(['射程','Range','しゃてい'])} {choice.range} · {t(['集中','Focus','しゅうちゅう'])} {choice.cost}</small>
+                  <button type="button" data-party-command={ally.id} disabled={!choice.ready||animating} onClick={()=>{send({type:'party-support',id:ally.id,target,revision:s.revision});setSheet(null)}}>{t(choice.ready?choice.name:choice.reason)}</button>
+                </div>})}</section>}
               <CompanionRescuePanel s={s} t={t} send={send} busy={animating} />
               <div className="sa-inline">
                 {!manual && (

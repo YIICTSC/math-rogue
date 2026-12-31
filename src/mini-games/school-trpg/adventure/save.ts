@@ -354,6 +354,7 @@ function validSlot(slot: Adventure) {
     integer(d.threat) &&
     (e === null ||
       (integer(e.turn, 1) && validBattleResearch(e) &&
+        (e.supportAlly===undefined || (typeof e.supportAlly==='string' && e.tactics?.movement!==undefined && Array.isArray(e.allies) && e.allies.some(ally=>ally?.id===e.supportAlly) && slot.followers.includes(e.supportAlly))) &&
         (e.preparedTurn===undefined || (!!e.tactics && e.preparedTurn===e.turn && learnedPreparations(slot).length>0)) &&
         (e.rescueUsed===undefined || (e.rescueUsed===true && !!e.allies?.length)) &&
         (e.callingPractice===undefined || e.callingPractice==="performed" || (e.callingPractice==="bonus"&&slot.callingPractice===CALLING_PRACTICE_GOAL)) &&

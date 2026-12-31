@@ -161,6 +161,7 @@ export type Encounter = {
   guardianCountered?:true;
   research?:BattleResearch;
   preparedTurn?: number;
+  supportAlly?: string;
   rescueUsed?: true;
   callingPractice?: "performed" | "bonus";
   bound: boolean;
@@ -326,6 +327,7 @@ export type Action =
   | { type: 'tactical-step'; cell: number }
   | { type: 'tactical-aim'; target: number }
   | { type: 'combat-discipline'; id: import('./combatDiscipline').DisciplineId; revision:number }
+  | { type: 'party-support'; id:string; target:number; revision:number }
   | { type: 'combat-preparation'; id: import('./combatDiscipline').Preparation; target:number; revision:number }
   | { type: 'faction-favor'; resident: string }
   | { type: 'faction-mediation'; resident:string; revision:number }

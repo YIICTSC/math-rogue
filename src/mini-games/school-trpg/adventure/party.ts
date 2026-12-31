@@ -183,7 +183,7 @@ export function companionTurn(
   const linked = borrowedCreature(battle);
   const escorts=new Set<string>();
   for (const ally of party) {
-    if (ally.hp <= 0 || ally.id === skipAlly || s.frontier.orders[ally.id] === 'hold') continue;
+    if (ally.hp <= 0 || ally.id === skipAlly || ally.id === battle.supportAlly || s.frontier.orders[ally.id] === 'hold') continue;
     const targets = battle.enemies.flatMap((foe, index) =>
       foe.hp > 0 && index !== linked ? [index] : [],
     );
