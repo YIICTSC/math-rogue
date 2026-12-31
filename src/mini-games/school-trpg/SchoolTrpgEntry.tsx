@@ -104,7 +104,7 @@ function FrontierEntryContent(props: MiniGameComponentProps) {
       if (action.type === 'auto-combat') {
         if (!next.delve?.encounter)
           audioService.playSound(top?.tone === 'risk' ? 'wrong' : 'correct');
-      } else if (action.type === 'declare' || action.type === 'combat' || top?.check) {
+      } else if (action.type === 'bypass-encounter' || action.type === 'combat' || top?.check) {
         audioService.playSound(
           top?.tone === 'risk' ? 'wrong' : top?.tone === 'good' ? 'correct' : 'select',
         );

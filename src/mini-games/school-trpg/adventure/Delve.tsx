@@ -1,3 +1,4 @@
+import {learnedPreparations} from './combatDiscipline';
 import {beaconCoverage,beaconHere,beaconSite} from './dungeonBeacon';
 import {revisitOptions,revisitRecord,revisitSample} from './dungeonRevisit';
 import {useFieldKeys} from './FieldPad';
@@ -23,16 +24,17 @@ import {
   Map,
   RotateCcw,
   RotateCw,
-  Sparkles,
   Swords,
 } from 'lucide-react';
-import { BIOMES, FOES, GOODS, INTENTS, creatureArt, type Text } from './content';
+import { BIOMES, FOES, GOODS, INTENTS, STATS, creatureArt, type Text } from './content';
 import { BattleCompanions, BattleEffects } from './BattleEffects';
 import { BATTLE_ART, battleCueDelay, type BattleCue } from './battleFeedback';
 import { BattleTechniqueMenu, BattleTutorial, TECHNIQUES_TITLE, readCombatIntro, rememberCombatIntro } from './BattleHelp';
 import {
   RUNES,
   damageNames,
+  canBypassEncounter,
+  encounterBypassCheck,
   delveDestination,
   foeIntent,
   recordFor,
@@ -51,7 +53,7 @@ import { formParty } from './party';
 import { CompanionRescuePanel } from './CompanionRescuePanel';
 import { MEAL_IDS, mealRecipe } from './provisions';
 import { ruinCondition } from './ruinConditions';
-import { MECHANISMS, circuitAt, historyTitle, ruinLayout } from './ruinSystems';
+import { MECHANISMS, circuitAt, historyTitle, ruinLayout, ruinLayoutFor } from './ruinSystems';
 import { AutomaticQuarterBattle, TacticalMoves, TacticalTarget, TacticalView } from './TacticalView';
 import ScreenDialog from './ScreenDialog';
 import DungeonCorridor from './DungeonCorridor';
@@ -69,8 +71,8 @@ import {
   DIRECTIONS,
   ENTRY_CELL,
   FEATURES,
-  SIDE,
-  addressKey,
+  floorBounds, floorCells,
+  addressKey, floorKey,
   neighbor,
   townAt,
   type Feature,
@@ -133,11 +135,11 @@ export function Supplies({ state: s, send, t }: { state: Adventure; send: Send; 
 function LabyrinthMap({ s, floor, t, layout }: { s: Adventure; floor: Floor; t: Local; layout: ReturnType<typeof ruinLayout> }) {
   const d = s.delve!;
   const record = recordFor(s, d.floor);
-  const seen = new Set(record.seen);
+  const seen = new Set(record.seen),bounds=floorBounds(floor);
   const mapped = new Set(
     record.seen.flatMap((cell) => [
       cell,
-      ...Array.from({ length: 4 }, (_, i) => neighbor(cell, i)),
+      ...Array.from({ length: 4 }, (_, i) => neighbor(cell, i,bounds)),
     ]),
   );
   const arrows = ['↑', '→', '↓', '←'];
@@ -149,14 +151,14 @@ function LabyrinthMap({ s, floor, t, layout }: { s: Adventure; floor: Floor; t: 
           <Map size={16} />
           {t(['見取り図', 'Automap', 'みとりず'])}
         </b>
-        <small>{record.seen.length}</small>
+        <small>{floor.layout?bounds.width+"×"+bounds.height+" · ":""}{record.seen.length}</small>
       </div>
       <div
-        className="sa-maze"
+        className="sa-maze" data-dungeon-width={bounds.width} data-dungeon-height={bounds.height} style={floor.layout?{gridTemplateColumns:"repeat("+bounds.width+",minmax(0,1fr))"}:undefined}
         role="img"
         aria-label={t(['探索済みのマス', 'Mapped tiles']) + ' ' + seen.size}
       >
-        {Array.from({ length: SIDE * SIDE }, (_, i) => {
+        {floorCells(floor).map(i => {
           const feature = floor.features[i];
           const here = i === d.cell;
           const route=record.revisit;
@@ -165,7 +167,7 @@ function LabyrinthMap({ s, floor, t, layout }: { s: Adventure; floor: Floor; t: 
           const shortcut = powered && i === layout.shortcut;
           return (
             <span
-              key={i}
+              key={i} data-dungeon-cell={i}
               data-cell={
                 here
                   ? 'current'
@@ -428,13 +430,30 @@ function DungeonScene({
   );
 }
 
+function EncounterBypass({s,t,send,busy,close}:{s:Adventure;t:Local;send:Send;busy:boolean;close:()=>void}) {
+  const check = encounterBypassCheck(s);
+  if (!check) return null;
+  const attempt = (inspiration:boolean) => {
+    if (send({type:'bypass-encounter', inspiration, revision:s.revision})) close();
+  };
+  return <section className="sa-find" data-encounter-bypass>
+    <h3>{t(['隙を突いて突破','Slip past the foe','すきを ついて とっぱ'])}</h3>
+    <p className="sa-hint">{t(['器用の判定。成功すれば戦闘を回避して先へ進めるが、討伐の獲物や守護者の記念品は得られない。失敗すると敵の行動を受ける。','Roll Finesse. Success clears the encounter without combat loot or guardian trophies; failure gives the enemy a turn.','きようの はんてい。せいこうで たたかわずに すすめるが、てきの せんりひんや きねんひんは もらえない。しっぱいすると てきが うごく。'])}</p>
+    <small data-bypass-check>DC {check.dc} · {t(STATS.finesse)} {check.bonus>=0?'+':''}{check.bonus}</small>
+    <div className="sa-inline">
+      <button type="button" data-bypass-normal disabled={busy} onClick={()=>attempt(false)}>{t(['突破を試みる','Attempt bypass','とっぱを ためす'])}</button>
+      <button type="button" data-bypass-inspired disabled={busy||!s.inspiration} onClick={()=>attempt(true)}>{t(['ひらめきで突破','Inspired bypass','ひらめきで とっぱ'])} · {s.inspiration}</button>
+    </div>
+    <small>{t(['ひらめきでダイスを2個振り、良い出目を使う。','Spend one Inspiration to roll twice and use the better result.','ひらめき1で ダイスを 2こ ふり、よい でめを つかう。'])}</small>
+  </section>;
+}
+
 export default function DelveView({
   state: s,
   cue,
   onCampViewChange,
   send,
   t,
-  declare,
   showStats,
   modalOpen,
 }: {
@@ -443,7 +462,6 @@ export default function DelveView({
   onCampViewChange: (open: boolean) => void;
   send: Send;
   t: Local;
-  declare: () => void;
   showStats: (id: string) => void;
   modalOpen: boolean;
 }) {
@@ -452,8 +470,8 @@ export default function DelveView({
   const address = addressKey(s.location);
   const setting = circuitAt(s)?.mode;
   const carved = s.frontier.alterations[`${address}/${d.floor}`]?.dug.length ?? 0;
-  const floor = useMemo(() => fieldFloor(s), [address, d.floor, setting, carved, surface, s.surfaceTrip?.cell]);
-  const layout = useMemo(() => ruinLayout(s.location, d.floor), [address, d.floor]);
+  const floor = useMemo(() => fieldFloor(s), [address, d.floor, setting, carved, surface, s.surfaceTrip?.cell,s.floors[floorKey(s.location,d.floor)]?.layoutVersion]);
+  const layout = useMemo(() => ruinLayoutFor(s,d.floor), [address, d.floor, s.floors[floorKey(s.location,d.floor)]?.layoutVersion]);
   const landmarksAt = (i:number): 'device'|'inscription'|'shortcut'|'beacon'|undefined => {
     if (surface) return undefined;
     if (i === beaconHere(s)) return 'beacon';
@@ -552,24 +570,20 @@ export default function DelveView({
         : explore?.location;
   const groundArt = battle ? null : d.cell === ENTRY_CELL ? stairsImage(town.biome, 'up')
     : !recordFor(s, d.floor).cleared.includes(d.cell) ? encounterImage(floor.features[d.cell], town.biome) : null;
-  const declareFromMenu = () => {
-    setSheet(null);
-    declare();
-  };
   const statsFromMenu = (id: string) => {
     setSheet(null);
     showStats(id);
   };
 
   const interact = (option: NonNullable<typeof explore>['options'][number]) =>
-    send({ type: 'feature', verb: option.verb, symbol: option.symbol });
+    send({ type: 'feature', verb: option.verb, symbol: option.symbol,layoutVersion:2 });
 
   return (
     <div className="sa-delve" data-mode={manual ? 'tactical' : battle ? 'battle' : 'explore'}
-      data-party-turn={animating || undefined} inert={ending || undefined}>
+      data-dungeon-layout={floor.layout?.style} data-dungeon-size={floor.layout?floor.layout.width+"×"+floor.layout.height:undefined} data-party-turn={animating || undefined} inert={ending || undefined}>
       <header className="sa-delve-head">
         <h1>
-          {surface ? <>{t(town.name)} <strong>{t(['野外戦闘','Field battle','やがいせんとう'])}</strong></> : <>{t(biome.ruin)} <strong>B{d.floor}</strong></>}
+          {surface ? <>{t(town.name)} <strong>{t(['野外戦闘','Field battle','やがいせんとう'])}</strong></> : <>{t(biome.ruin)} <strong>B{d.floor}</strong>{floor.layout&&<small className="sa-dungeon-extent">{floor.layout.width}×{floor.layout.height}</small>}</>}
         </h1>
         {manual&&battle&&<span className="sa-tactical-turn-short" data-tactical-turn={battle.turn}
           aria-label={t(['戦術戦闘・手番','Tactical combat · Turn','せんじゅつせんとう・てばん'])+' '+battle.turn}>
@@ -735,9 +749,9 @@ export default function DelveView({
                     : t(['一時停止', 'Pause', 'いちじていし'])}
                 </button>
               )}
-              <button type="button" onClick={() => setSheet('techniques')}>
+              <button type="button" aria-label={techniquesLabel} onClick={() => setSheet('techniques')} title={battle?.tactics&&learnedPreparations(s).length>0?t(['戦闘の技・戦術補助','Combat techniques and preparations','せんとうの わざ・せんじゅつ ほじょ']):undefined}>
                 <Swords size={16} />
-                {techniquesLabel}
+                {battle?.tactics&&learnedPreparations(s).length>0?<span>{techniquesLabel}<small data-preparation-hud={battle.preparedTurn!==battle.turn?'ready':'spent'} aria-hidden="true">{t(['補助','Prep','ほじょ'])} {battle.preparedTurn!==battle.turn?'1/1':'0/1'}</small></span>:techniquesLabel}
               </button>
               <button type="button" aria-label={actionLabel} className="sa-command-options" onClick={() => setSheet('actions')}>
                 <List size={16} /><span>{actionLabel}<small data-command-formation={s.journey.formation} title={t(['戦闘の方針','Combat formation','せんとうの ほうしん'])}>{t(FORMATIONS[s.journey.formation].name)}</small></span>
@@ -878,15 +892,12 @@ export default function DelveView({
                 >
                   {t(['退却を試みる', 'Try to retreat', 'たいきゃくを こころみる'])}
                 </button>
-                <button type="button" onClick={declareFromMenu}>
-                  <Sparkles size={16} />
-                  {t(['自由宣言', 'Declare', 'じゆうせんげん'])}
-                </button>
                 <button type="button" onClick={() => setSheet('tutorial')}>
                   <BookOpen size={16} />
                   {t(['戦い方', 'Combat tutorial', 'たたかいかた'])}
                 </button>
               </div>
+              {canBypassEncounter(s) && <EncounterBypass s={s} t={t} send={send} busy={animating} close={() => setSheet(null)} />}
               <FormationChoice s={s} t={t} send={send} />
               <FoeIntelPanel s={s} t={t} floor={manual?floor:undefined}/>
               <CombatResearchPanel s={s} t={t}/>
@@ -901,7 +912,6 @@ export default function DelveView({
                   fixture={fixture}
                   shortcut={layout.shortcut >= 0}
                   savedMoves={layout.savedMoves}
-                  declare={declareFromMenu}
                 />
               ) : (
                 <section className="sa-find">
@@ -919,10 +929,6 @@ export default function DelveView({
                         {t(option.name)}
                       </button>
                     ))}
-                    <button type="button" onClick={declareFromMenu}>
-                      <Sparkles size={16} />
-                      {t(['自由宣言', 'Declare an action', 'じゆうせんげん'])}
-                    </button>
                   </div>
                 </section>
               )}

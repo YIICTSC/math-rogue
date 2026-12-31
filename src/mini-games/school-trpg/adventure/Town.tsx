@@ -281,7 +281,6 @@ export function TownOverview({
   state: s,
   send,
   t,
-  declare,
   showMap,
   showRoutes,
   showField,
@@ -291,7 +290,6 @@ export function TownOverview({
   furnitureLesson,
   cityDestination,
 }: PanelProps & {
-  declare: () => void;
   showMap: () => void;
   showRoutes: () => void;
   showField: (view: FieldView) => void;
@@ -348,7 +346,7 @@ export function TownOverview({
         <button
           className="sa-primary"
           type="button"
-          onClick={() => send({ type: 'enter' })}
+          onClick={() => send({ type: 'enter',layoutVersion:2 })}
           title={ruinTitle}
         >
           <DoorOpen size={19} />
@@ -361,7 +359,7 @@ export function TownOverview({
         <div className="sa-inline" style={{flexWrap:"wrap"}}><small>{t(['現地を歩いて利用できます。旧メニューは町内ショートカットです。','Walk to the actual site, or use the legacy town-wide shortcuts.','まちを あるくか、まえの メニューも つかえるよ。'])}</small>{(['well','ruins','landmark'] as CityUtility[]).map(id=><button key={id} data-town-route={id} onClick={()=>{setRequestedCity(id);setCity(true)}}>{t(CITY_UTILITIES[id].title)} · {t(['案内','Guide','あんない'])}</button>)}</div><button type="button" data-enter-city="" onClick={()=>setCity(true)}><MapPin size={19}/>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
         {Math.abs(entryPos.x)+Math.abs(entryPos.y)<=1&&<button type="button" data-town-furniture onClick={openHobby}>🎲 {t(FRONTIER_FURNITURE_GAMES[town.biome].name)}</button>}
         {deep > 0 && (
-          <button type="button" onClick={() => send({ type: 'enter', floor: deep + 1 })}>
+          <button type="button" onClick={() => send({ type: 'enter', floor: deep + 1,layoutVersion:2 })}>
             <DoorOpen size={19} />
             {t(['開通済みの階段', 'Cleared stairwell', 'かいつうずみの かいだん'])} B{deep + 1}
           </button>
@@ -403,10 +401,6 @@ export function TownOverview({
           <MapPin size={19}/>{t(['町を訪ねる','Visit the town','まちを たずねる'])}
         </button>}
         <RegionDepartureButton s={s} t={t} send={send}/>
-        <button type="button" onClick={declare}>
-          <Sparkles size={19} />
-          {t(['自由宣言', 'Declare an action', 'じゆうせんげん'])}
-        </button>
       </section>
       {hobbyView}
       {panel && (
@@ -713,7 +707,7 @@ function Plaza({state:s,t,send,leave,direct=false,arrival=false,entryPos,entryFa
  };
  const utilityDialog=utility&&<ScreenDialog title={utility==='performance'?t(['広場の演奏','Square performance','ひろばの えんそう']):t(utility==='landmark'?townAt(s.location).landmark:CITY_UTILITIES[utility].title)} t={t} close={()=>{setUtility(null);setProvisionsGuide(false)}}>
   {utility==='well'&&cityUtilityNear(pos,'well')?<TownHydration s={s} t={t} send={send} showGuide={()=>setProvisionsGuide(true)}/>:
-   utility==='ruins'&&cityUtilityNear(pos,'ruins')?<div className="sa-action-list"><button data-city-ruins-entry onClick={()=>send({type:'enter'})}>{t(['遺跡へ入る','Enter the ruins','いせきへ はいる'])}</button>{(s.deepest[addressKey(s.location)]??0)>0&&<button data-city-ruins-stairs onClick={()=>send({type:'enter',floor:s.deepest[addressKey(s.location)]+1})}>{t(['開通済みの階段','Cleared stairwell','かいつうずみの かいだん'])} B{s.deepest[addressKey(s.location)]+1}</button>}</div>:
+   utility==='ruins'&&cityUtilityNear(pos,'ruins')?<div className="sa-action-list"><button data-city-ruins-entry onClick={()=>send({type:'enter',layoutVersion:2})}>{t(['遺跡へ入る','Enter the ruins','いせきへ はいる'])}</button>{(s.deepest[addressKey(s.location)]??0)>0&&<button data-city-ruins-stairs onClick={()=>send({type:'enter',floor:s.deepest[addressKey(s.location)]+1,layoutVersion:2})}>{t(['開通済みの階段','Cleared stairwell','かいつうずみの かいだん'])} B{s.deepest[addressKey(s.location)]+1}</button>}</div>:
    utility==='landmark'&&cityUtilityNear(pos,'landmark')?<div className="sa-stack"><p>{t(['名所の案内碑で郷土の歴史を調べます。','Read the local landmark marker to study the region’s history.','めいしょの あんないひで きょうどの れきしを しらべるよ。'])}</p><p>{t(townAt(s.location).lead)}</p><button data-city-landmark-survey disabled={!canActivity(s,'survey')} onClick={()=>send({type:'life',activity:'survey'})}>{t(['名所を調べる','Survey a landmark','めいしょを しらべる'])}</button><strong>{t(TALES[townAt(s.location).biome].name)}</strong><p>{t(TALES[townAt(s.location).biome].opening)}</p>{TALES[townAt(s.location).biome].options.map((o,index)=><button key={o.boon} data-city-landmark-story={index} disabled={Boolean(s.townTales[addressKey(s.location)]?.boon)||s.townTales[addressKey(s.location)]?.day===dayAt(s.time)} onClick={()=>send({type:'tale',option:index})}>{t(o.choice)} · {t(BOONS[o.boon].name)}</button>)}</div>:
    utility==='bench'&&cityUtilityNear(pos,'bench')?<div className="sa-action-list"><button data-city-bench-rest onClick={()=>send({type:'rest',rest:'bench'})}>{t(['ベンチで休む','Rest on a bench','ベンチで やすむ'])} · 2h</button><button data-city-bench-wait onClick={()=>send({type:'rest',rest:'bench',hours:8})}>{t(['8時間、時間を進める','Wait eight hours','8じかん まつ'])}</button><button data-town-wait-hour onClick={()=>send({type:'town-wait-hour',revision:s.revision})}>{t(['1時間待つ（回復なし）','Wait one hour (no recovery)','1じかん まつ'])}</button></div>:
    (utility==='garden'&&cityUtilityNear(pos,'garden')||utility==='fishing'&&cityUtilityNear(pos,'fishing')||utility==='performance'&&Math.abs(pos.x)+Math.abs(pos.y)<=1)?<div className="sa-stack">{(utility==='garden'?['gather','forage']:utility==='fishing'?['fish']:['performance']).map(id=><button key={id} data-city-civic-action={id} disabled={!canActivity(s,id as LifeActivity)} onClick={()=>send({type:'life',activity:id as LifeActivity})}>{t(ACTIVITIES[id as LifeActivity].name)} · {activityHours(s,ACTIVITIES[id as LifeActivity].hours)}h</button>)}{utility==='performance'&&<BardStagePanel s={s} t={t} send={send}/>}</div>:null}

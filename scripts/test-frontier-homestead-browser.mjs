@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-import {existsSync} from 'node:fs';
+import {existsSync,createReadStream,statSync} from 'node:fs';
+import {createServer} from 'node:http';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 const dir='./src/mini-games/school-trpg/adventure';
@@ -9,18 +10,42 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import SchoolTrpgEntry from './src/mini-games/school-trpg/SchoolTrpgEntry';
 import {cellAt,edgeId} from '${dir}/plot';
+import {fieldFloor,pathsFrom,pathTo} from '${dir}/frontierWorld';
+import {floorKey,cellPoint,neighbor} from '${dir}/world';
 import {townAt} from '${dir}/world';
 import {mealRecipe} from '${dir}/provisions';
 import {homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY} from '${dir}/homestead';
 window.mount=(language='JAPANESE')=>createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode={language} onBack={()=>{}} problemMode="ADD_1DIGIT"/>);
 window.kitchenPlan=s=>{const biome=townAt(s.location).biome,oven={academy:'bell-bento',grove:'herb-pie',coast:'tide-rice',alpine:'ridge-bread',ember:'cinder-skewer',sky:'moon-cakes'}[biome],cost={...mealRecipe(oven).cost};cost.grain=(cost.grain??0)+1;return {oven,cost,ovenCost:mealRecipe(oven).cost,biome};};
 window.map={HOMESTEAD_SITES,HOMESTEAD_RESOURCES,newFloor:cellAt(5,4,7),edgeId:(x,y,d,side)=>edgeId(cellAt(x,y,side),d,side)};
+window.dungeonPlan=(s,kind)=>{
+ const d=s.delve,f=fieldFloor(s),record=s.floors[floorKey(s.location,d.floor)],closed=c=>!record.cleared.includes(c)&&['pack','guardian','trap','runes'].includes(f.features[c]);
+ const paths=pathsFrom(d.cell,(n,from)=>f.open.has(n)&&(!closed(from)||from===d.cell)&&(!closed(n)||kind==='pack'&&f.features[n]==='pack'));
+ const candidates=[...paths.keys()].filter(c=>c!==d.cell&& (kind==='pack'?f.features[c]==='pack'&&!record.cleared.includes(c):c>=81));
+ const goal=kind==='pack'?candidates[0]:candidates.find(c=>!record.seen.includes(c))??candidates[0];
+ return {goal,route:goal===undefined?[]:pathTo(paths,d.cell,goal),layout:f.layout,signature:[...f.open].sort((a,b)=>a-b).join(','),feature:f.features[d.cell]};
+};
+window.dungeonDirection=(from,to)=>[0,1,2,3].find(d=>neighbor(from,d)===to);
+window.dungeonDistance=(a,b)=>{const x=cellPoint(a),y=cellPoint(b);return Math.abs(x.x-y.x)+Math.abs(x.y-y.y)};
 window.path=(h,target,dist=1)=>{const queue=[[h.cell,[]]],seen=new Set([h.cell]);const distance=(a,b)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
  while(queue.length){const [cell,dirs]=queue.shift();if(distance(cell,target)<=dist)return dirs;
  for(let d=0;d<4;d++){const n=homesteadStep({...h,cell},d);if(n<0||seen.has(n))continue;seen.add(n);queue.push([n,[...dirs,d]]);}}throw Error('No path');};
 `},bundle:true,write:false,loader:{'.css':'css','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl','.woff':'dataurl','.woff2':'dataurl','.ttf':'dataurl'},outfile:'out.js',define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}',global:'globalThis'}});
 const javascript=outputFiles.find(x=>x.path.endsWith('.js')).text,css=outputFiles.find(x=>x.path.endsWith('.css'))?.text??'';
 if(process.env.BUILD_ONLY){console.log("Actual entry bundle ready: "+javascript.length+" JS bytes, "+css.length+" CSS bytes");process.exit(0);}
+// The expanded-dungeon path uses a local static harness rather than
+// serializing the entire application through the browser protocol.
+const dungeonHarness=process.env.HOMESTEAD_DUNGEON==='1';
+const server=dungeonHarness?createServer((req,res)=>{
+ const name=new URL(req.url,'http://127.0.0.1').pathname;
+ if(name==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/__frontier.css"><main></main><script src="/__frontier.js"></script>');return;}
+ if(name==='/__frontier.js'||name==='/__frontier.css'){res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript; charset=utf-8':'text/css');res.end(name.endsWith('.js')?javascript:css);return;}
+ const path='public'+name;const types={png:'image/png',webp:'image/webp',jpg:'image/jpeg',jpeg:'image/jpeg',ogg:'audio/ogg',mp3:'audio/mpeg',svg:'image/svg+xml'};
+ if(existsSync(path)&&statSync(path).isFile()){res.setHeader('Content-Type',types[path.split('.').at(-1)]??'application/octet-stream');createReadStream(path).pipe(res);return;}
+ res.statusCode=404;res.end('');
+}):null;
+if(server)await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const harnessURL=server?'http://127.0.0.1:'+server.address().port+'/':'http://localhost/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
 const shots=process.env.SHOTS;if(shots)await mkdir(shots,{recursive:true});
 const widths=[[390,844],[844,390],[1200,850],[568,320]].filter(([w])=>!process.env.WIDTH||process.env.WIDTH.split(',').includes(String(w)));
@@ -33,16 +58,17 @@ for(const [width,height] of widths){
  if(safe){const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:safe});}
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(20000);
  p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,200));});
- await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});if(existsSync(path))return r.fulfill({path});return r.fulfill({status:404,body:''});});
- await p.goto('http://localhost/');await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
- const english=width===1200;const label=(en,ja)=>english?en:ja;const depthTest=process.env.HOMESTEAD_DEPTH==='1',poultryTest=process.env.HOMESTEAD_POULTRY==='1',gardenTest=process.env.HOMESTEAD_GARDEN==='1'||poultryTest,cookingTest=process.env.HOMESTEAD_COOKING==='1',storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
+ if(!dungeonHarness)await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});if(existsSync(path))return r.fulfill({path});return r.fulfill({status:404,body:''});});
+ await p.goto(harnessURL);if(!dungeonHarness){await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});}else await p.waitForFunction(()=>typeof window.mount==='function');
+ const english=width===1200;const label=(en,ja)=>english?en:ja;const dungeonTest=process.env.HOMESTEAD_DUNGEON==='1',depthTest=process.env.HOMESTEAD_DEPTH==='1',poultryTest=process.env.HOMESTEAD_POULTRY==='1',gardenTest=process.env.HOMESTEAD_GARDEN==='1'||poultryTest,cookingTest=process.env.HOMESTEAD_COOKING==='1',storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
  await p.evaluate(lang=>window.mount(lang),english?'ENGLISH':'JAPANESE');
  await p.getByRole('button',{name:label('New character','新しい主人公'),exact:true}).click();
  await p.locator('form.sa-create input').first().fill('Homestead proof');
- if(advanced||cookingTest||gardenTest||depthTest){await p.getByRole('button',{name:label('Background','来歴'),exact:true}).click();await p.locator('.sa-create-fields select').first().selectOption(cookingTest||gardenTest||depthTest?'harbor':'hills');await p.getByRole('button',{name:label('Gearwright','歯車の工匠'),exact:true}).click();}
+ if(advanced||cookingTest||gardenTest||depthTest||dungeonTest){await p.getByRole('button',{name:label('Background','来歴'),exact:true}).click();await p.locator('.sa-create-fields select').first().selectOption(cookingTest||gardenTest||depthTest||dungeonTest?'harbor':'hills');await p.getByRole('button',{name:label('Gearwright','歯車の工匠'),exact:true}).click();}
  await p.getByRole('button',{name:label('Journey rules','旅の設定'),exact:true}).click();
  assert(await p.locator('[data-homestead-tutorial-toggle]').isChecked(),'fresh detailed tutorial is default');
  const manual=p.getByRole('checkbox',{name:label('Manual tactical combat','手動の戦術戦闘'),exact:true});assert(await manual.isChecked(),'manual combat still default');if(width!==1200)await manual.uncheck();
+ if(dungeonTest){const weather=p.getByRole('checkbox',{name:label('Thirst and terrain effects','渇きと地形効果'),exact:true});if(await weather.count()&&await weather.isChecked())await weather.uncheck();}
  await p.locator('form.sa-create button[type=submit]').click();
  const stage=ph=>p.locator('[data-homestead-stage='+ph+']').waitFor();
  let accepted=0;
@@ -91,6 +117,46 @@ for(const [width,height] of widths){
  await shot(p,'house-'+width);await p.locator('[data-homestead-overview]').click();await shot(p,'meadow-'+width);await p.locator('[data-homestead-overview]').click();
  await route(sites.post);await op('deed');await stage('tax');await shot(p,'deed-'+width);await op('tax');await stage('exit');
  await route(sites.road,0);await op('exit');await p.locator('[data-city-at-gate="0"]').waitFor();await shot(p,'town-'+width);
+ if(dungeonTest){
+  const btn=(en,ja)=>p.getByRole('button',{name:label(en,ja),exact:true});
+  const enter=async()=>{await btn('Explore','探索').click();await btn('Town activities','町の案内').click();await btn('Enter the ruins','遺跡へ入る').click();await p.locator('.sa-delve[data-mode=explore]').waitFor();};
+  const restore=async()=>{const save=await slot(p);await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await p.locator('.sa-delve[data-mode=explore]').waitFor();assert.deepEqual(await slot(p),save);};
+  const refill=async()=>{const before=await slot(p);if(before.delve.light<=5&&before.goods.lantern>0){const b=p.locator('.sa-lamp');if(await b.count()&&await b.first().isEnabled())await b.first().click();}};
+  const goRoute=async route=>{for(const cell of route){
+   await refill();const before=await slot(p),direction=await p.evaluate(([from,to])=>window.dungeonDirection(from,to),[before.delve.cell,cell]);assert.notEqual(direction,undefined);
+   const b=p.locator(['.sa-step-front','.sa-turn-right','.sa-step-back','.sa-turn-left'][direction]);assert(await b.isEnabled());await b.click();await p.waitForFunction(r=>JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0].revision>r,before.revision);const after=await slot(p);assert.equal(after.delve.cell,cell);accepted++;
+   assert(!after.delve.encounter,'unexpected random encounter while following planned corridor');
+  }};
+  const battle=async()=>{
+   const initial=await slot(p);await btn('Confront','対峙する').click();await p.locator('[data-quarter-combat]').waitFor();const help=btn('Continue to battle','戦闘を始める');if(await help.isVisible())await help.click();await shot(p,'variable-battle-'+initial.location.x+'-'+width);
+   if(width===1200){
+    const guard=btn('Guard and counter','防御・反撃'),strike=btn('Strike','通常攻撃'),spell=btn('Starlight','星灯の術');
+    for(let i=0;i<80;i++){
+     const state=await slot(p);if(!state.delve?.encounter)break;
+     const foe=state.delve.encounter.tactics.cells[state.delve.encounter.enemies.findIndex(x=>x.hp>0)];
+     if(await strike.isEnabled())await strike.click();else if(await spell.isEnabled())await spell.click();else{
+      const cells=await p.locator('.sa-tactical-grid [data-step="true"]:enabled').evaluateAll(items=>items.map(x=>({id:Number(x.dataset.tile),risk:!!x.dataset.stepRisk})));
+      const best=await p.evaluate(([cells,from,foe])=>cells.sort((a,b)=>Number(a.risk)-Number(b.risk)||window.dungeonDistance(a.id,foe)-window.dungeonDistance(b.id,foe)).find(c=>window.dungeonDistance(c.id,foe)<window.dungeonDistance(from,foe)),[cells,state.delve.cell,foe]);
+      if(best)await p.locator('.sa-tactical-grid [data-tile="'+best.id+'"]').click();else await guard.click();
+     }await p.waitForTimeout(900);
+    }
+   }
+   await p.locator('.sa-delve[data-mode=explore]').waitFor({timeout:90000});const after=await slot(p);assert(after.counters.combats+after.counters.pacified>initial.counters.combats+initial.counters.pacified);
+  };
+  const mapShot=async suffix=>{await btn('Automap','見取り図').click();const map=p.locator('.sa-screen-dialog .sa-maze');await map.waitFor();const size=await p.locator('.sa-delve').getAttribute('data-dungeon-size'),[w,h]=size.split('×').map(Number);assert.equal(await map.locator('span').count(),w*h);assert.equal(await map.getAttribute('data-dungeon-width'),String(w));await shot(p,'variable-map-'+suffix+'-'+width);await p.locator('.sa-screen-dialog').getByRole('button',{name:label('Close','閉じる'),exact:true}).click();};
+  const layouts=[],places=[];let extended=0;
+  for(let trip=0;trip<2;trip++){
+   await enter();let state=await slot(p),plan=await p.evaluate(s=>window.dungeonPlan(s,'pack'),state);assert(plan.layout&&plan.layout.width>=11&&plan.layout.height>=11);layouts.push(plan.signature);places.push(state.location);await shot(p,'variable-entry-'+trip+'-'+width);
+   if(trip===0){assert(plan.route.length);await goRoute(plan.route);await battle();}
+   state=await slot(p);plan=await p.evaluate(s=>window.dungeonPlan(s,'extended'),state);
+   if(plan.route.length){await goRoute(plan.route);state=await slot(p);assert(state.delve.cell>=81);extended++;await shot(p,'variable-extended-'+trip+'-'+width);}
+   await mapShot(trip);await restore();await btn('Return to town','地上へ戻る').click();assert(!(await slot(p)).delve);
+   if(trip===0){
+    await btn('Map','地図').click();await btn('Roads and notes','街道と目印').click();await p.locator('.sa-road-list button').nth(3).click();await p.locator('[data-leave-trail],[data-city-field]').first().waitFor();if(await p.locator('[data-leave-trail]').isVisible())await p.locator('[data-leave-trail]').click();await p.locator('[data-city-field]').waitFor();
+   }
+  }
+  assert.notDeepEqual(places[0],places[1]);assert.notEqual(layouts[0],layouts[1]);assert(extended>=1,'walk extended coordinates on at least one real floor');assert.deepEqual(errors,[]);console.log('W140 actual two region dungeons',width,height,'steps',accepted,'extended floors traversed',extended,'combat / variable map / exact restores PASS');await p.close();continue;
+ }
  let cookingPlan;
  if(cookingTest||gardenTest){
   cookingPlan=await p.evaluate(s=>window.kitchenPlan(s),await slot(p));
@@ -385,4 +451,4 @@ for(const [width,height] of widths){
  }
  assert.deepEqual(errors,[]);console.log('Actual homestead',width,height,'PASS',accepted,'operations, 2 reloads and permanent 7×7 deed');await p.close();
 }
-}catch(error){console.error(error);throw error;}finally{await browser.close();}
+}catch(error){console.error(error);throw error;}finally{await browser.close();if(server)await new Promise(resolve=>server.close(resolve));}

@@ -20,7 +20,6 @@ import {
   BookOpen,
   ChartNoAxesColumnIncreasing,
   Compass,
-  Dice5,
   Heart,
   HeartHandshake,
   Home,
@@ -29,7 +28,6 @@ import {
   Sparkles,
   Swords,
   Utensils,
-  X,
 } from 'lucide-react';
 import type {
   AnswerMode,
@@ -43,19 +41,16 @@ import type { FrontierBgmScene } from '../frontierSoundtrack';
 import {
   AFFIXES,
   CALLINGS,
-  DECLARATIONS,
   GOODS,
   MASTERWORKS,
   SLOT_NAMES,
   STATS,
   STAT_IDS,
-  type Stat,
   type Text,
 } from './content';
 import DelveView, { Supplies } from './Delve.tsx';
 import type { BattleCue } from './battleFeedback';
 import { CharacterParameters, PARAMETERS_TITLE } from './CharacterParameters';
-import { declarationDifficulty } from './delve';
 import {shelterTrailHere} from './shelter';
 import {riverTrailHere} from './riverCrossing';
 import {travelerTrailHere} from './traveler';
@@ -515,112 +510,6 @@ function TravelJournal({ s, send, t, notifications, showReportResident, showRepo
   );
 }
 
-function Declaration({
-  s,
-  send,
-  t,
-  close,
-}: {
-  s: Adventure;
-  send: Send;
-  t: Local;
-  close: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [statement, setStatement] = useState('');
-  const [stat, setStat] = useState<Stat>(CALLINGS[s.character.calling].stat);
-  const [inspiration, setInspiration] = useState(false);
-  useEffect(() => {
-    const windowDialog = dialog.current;
-    windowDialog?.showModal();
-    return () => windowDialog?.close();
-  }, []);
-  return (
-    <dialog
-      ref={dialog}
-      className="sa-dialog"
-      aria-labelledby="sa-declare-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(event) => {
-        if (event.currentTarget === event.target) close();
-      }}
-    >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (send({ type: 'declare', statement, stat, inspiration })) close();
-        }}
-      >
-        <div className="sa-section-row">
-          <h2 id="sa-declare-title">{t(['自由宣言', 'Declare an action', 'じゆうせんげん'])}</h2>
-          <button type="button" onClick={close} aria-label={t(['閉じる', 'Close'])}>
-            <X size={18} />
-          </button>
-        </div>
-        <label className="sa-field">
-          <span>{t(['何を試す？', 'What will you try?'])}</span>
-          <textarea
-            required
-            autoFocus
-            value={statement}
-            maxLength={120}
-            rows={2}
-            onChange={(event) => setStatement(event.target.value)}
-            placeholder={t(
-              s.delve
-                ? ['例・守護者に通路の由来を尋ねる', 'e.g. Ask the guardian who built this passage']
-                : ['例・工匠の荷物を広場まで運ぶ', 'e.g. Carry the smith’s supplies to the square'],
-            )}
-          />
-        </label>
-        <div className="sa-approaches" role="group" aria-label={t(['試すやり方', 'Approach'])}>
-          {STAT_IDS.map((id) => (
-            <button type="button" key={id} aria-pressed={stat === id} onClick={() => setStat(id)}>
-              <strong>{t(DECLARATIONS[id].name)}</strong>
-              <small>
-                {t(STATS[id])} · {t(s.delve ? DECLARATIONS[id].dungeon : DECLARATIONS[id].town)}
-              </small>
-            </button>
-          ))}
-        </div>
-        <p className="sa-hint">
-          {t([
-            '宣言文を旅日誌に記録し、選んだやり方で結果を判定します。',
-            'Your statement goes in the journal. The approach you choose determines the mechanical result.',
-          ])}
-        </p>
-        <div className="sa-section-row">
-          <label className="sa-checkbox">
-            <input
-              type="checkbox"
-              checked={inspiration}
-              disabled={!s.inspiration}
-              onChange={(event) => setInspiration(event.target.checked)}
-            />
-            {t(['ひらめきを使う', 'Spend Inspiration'])} ({s.inspiration})
-          </label>
-          <span className="sa-gold">
-            DC {declarationDifficulty(s, stat)} · {checkBonus(s, stat) >= 0 ? '+' : ''}
-            {checkBonus(s, stat)}
-          </span>
-        </div>
-        {inspiration && (
-          <p className="sa-hint">
-            {t(['2個振って、大きい出目を使います。', 'Roll twice and keep the higher result.'])}
-          </p>
-        )}
-        <button className="sa-primary sa-begin" type="submit" disabled={!statement.trim()}>
-          <Dice5 size={18} />
-          {t(['ダイスを振る', 'Roll the dice', 'ダイスを ふる'])}
-        </button>
-      </form>
-    </dialog>
-  );
-}
-
 function FallenJournal({ s, t, back }: { s: Adventure; t: Local; back: () => void }) {
   return (
     <section className="sa-panel sa-fallen">
@@ -682,7 +571,6 @@ export default function AdventurePlay(props: PlayProps) {
   const [mapDestination,setMapDestination]=useState<Address>();
   const [journalView, setJournalView] = useState<JournalView>('journal');
   const [fieldView, setFieldView] = useState<FieldView>('sites');
-  const [declare, setDeclare] = useState(false);
   const [lesson, setLesson] = useState(false);
   // A lesson started beside a real resident is an overlay on that visit.
   // Keep the city/room mounted (and inert) so returning does not teleport the
@@ -716,7 +604,6 @@ export default function AdventurePlay(props: PlayProps) {
   useEffect(() => {
     main.current?.scrollTo({ top: 0 });
   }, [tab, journalView, delving, lesson]);
-  const openDeclaration = () => setDeclare(true);
   const showMap = () => {setMapDestination(undefined);setTab('map');};
   const showGuideMap=(address:Address)=>{rememberTrail(null);setMapDestination(address);setTab('map');};
   const showReportResident=(id:string)=>{rememberTrail(null);setReportGuide(id);setPeopleDistricts(false);setTab('people');};
@@ -779,9 +666,8 @@ export default function AdventurePlay(props: PlayProps) {
             onCampViewChange={setFieldCamp}
             t={t}
             send={send}
-            declare={openDeclaration}
             showStats={setStats}
-            modalOpen={declare || logOpen || stats !== null}
+            modalOpen={logOpen || stats !== null}
           />
         ) : training ? (
           homestead?<HomesteadField s={s} t={t} send={send}/>:<TutorialClearing s={s} t={t} send={send}/>
@@ -793,7 +679,6 @@ export default function AdventurePlay(props: PlayProps) {
             state={s}
             t={t}
             send={send}
-            declare={openDeclaration}
             showMap={showMap}
             showRoutes={showRoutes}
             showField={showField}
@@ -887,9 +772,6 @@ export default function AdventurePlay(props: PlayProps) {
         </ScreenDialog>
       )}
       {stats !== null && <CharacterParameters s={s} initial={stats} t={t} close={() => setStats(null)} send={send}/>}
-      {!fallen && declare && (
-        <Declaration s={s} t={t} send={send} close={() => setDeclare(false)} />
-      )}
     </>
   );
 }

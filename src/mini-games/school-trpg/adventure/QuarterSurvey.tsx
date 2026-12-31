@@ -3,7 +3,7 @@ import { useSurveyCamera } from './useSurveyCamera';
 import React, {useState} from 'react';
 import { Cog, ScrollText, Signpost, LocateFixed, ZoomIn, ZoomOut } from 'lucide-react';
 import { assetUrl } from '../../../utils/assetPaths';
-import { DIRECTIONS, FEATURES, neighbor, type Feature, type Floor } from './world';
+import { DIRECTIONS, FEATURES, neighbor, floorBounds, type Feature, type Floor } from './world';
 import {project, survey, surfaceLinks, wallEdges} from './quarter';
 import {QuarterDungeonWall, QuarterMasonryDefs, dungeonWallJunctions, RegionMasonry} from './QuarterDungeonWall';
 import type { Local } from './ui';
@@ -89,8 +89,8 @@ export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,flo
   const [goal,pick]=useState(cell);
 
   React.useLayoutEffect(()=>pick(cell),[cell]);
-  const {explored,cells}=survey(seen,cell);
-  const adjacent=field && floor.open.has(goal) && [0,1,2,3].some(dir=>neighbor(cell,dir)===goal)
+  const bounds=floorBounds(floor),{explored,cells}=survey(seen,cell,bounds);
+  const adjacent=field && floor.open.has(goal) && [0,1,2,3].some(dir=>neighbor(cell,dir,bounds)===goal)
     && (field.retreat===undefined || field.retreat===goal);
   const path=goal===cell ? [] : adjacent ? [goal] : plan(goal);
   const floors=cells.filter(i=>floor.open.has(i));
@@ -116,6 +116,7 @@ export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,flo
       (kind==='snow'?biome==='alpine'&&ground(i)==='floor':ground(i)===kind));
     return {kind,index,d:surfaceLinks(ids)};
   }).filter(j=>j.d);
+  const maskBounds=floor.layout?{x:-48*(bounds.height+1),y:-96,width:48*(bounds.width+bounds.height+2),height:48*(bounds.width+bounds.height+3)}:{x:-480,y:-96,width:960,height:960};
   const focus=ground(goal);
   const surfaceName=focus==='floor' ? null : t(TERRAIN[focus].name);
   const detail=surfaceName && forecast?.(goal,focus);
@@ -124,7 +125,7 @@ export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,flo
     if(!cells.includes(next)||!floor.open.has(next))return false;
     pick(next);
     return true;
-  },field?174:390);
+  },field?174:390,bounds);
   const actor=React.useRef<SVGGElement>(null);
   const idle=React.useRef<SVGImageElement>(null);
   const stride=React.useRef<SVGImageElement>(null);
@@ -166,7 +167,7 @@ export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,flo
       {...bindings}>
       <defs>
         <image id="fr-join-sheet" href={assetUrl('sprites/frontier-quarter/codex/webp/joins.webp')} width={1254} height={1254}/>
-        <filter id="fr-soft" filterUnits="userSpaceOnUse" x="-480" y="-96" width="960" height="960">
+        <filter id="fr-soft" filterUnits="userSpaceOnUse" {...maskBounds}>
           <feGaussianBlur stdDeviation="4"/>
         </filter>
         {joins.map(({kind,index,d})=><React.Fragment key={kind}>
@@ -175,7 +176,7 @@ export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,flo
               <svg width="192" height="192" overflow="hidden" viewBox={`${index%2*627+4} ${Math.floor(index/2)*627+4} 619 619`}><use href="#fr-join-sheet"/></svg>
             </g>)}
           </pattern>
-          <mask id={'fr-band-'+kind} maskUnits="userSpaceOnUse" x="-480" y="-96" width="960" height="960">
+          <mask id={'fr-band-'+kind} maskUnits="userSpaceOnUse" {...maskBounds}>
             <path d={d} fill="none" stroke="white" strokeLinecap="round" strokeWidth={kind==='snow'?34:51} filter="url(#fr-soft)"/>
           </mask>
         </React.Fragment>)}
@@ -193,7 +194,7 @@ export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,flo
       })}
       {floors.filter(i=>litCells.includes(i)&&explored.has(i)).map(i=>{const p=project(i);return <g key={'lit:'+i} data-beacon-lit={i} transform={`translate(${p.x} ${p.y})`} pointerEvents="none"><path d="M0 -21L42 0 0 21 -42 0Z" fill="none" stroke="#fbd480" strokeWidth="2" strokeDasharray="4 4"/><circle cx="0" cy="14" r="2.5" fill="#fbd480"/></g>})}
       {field&&[0,1,2,3].map(dir=>{
-        const next=neighbor(cell,dir);
+        const next=neighbor(cell,dir,bounds);
         if(!floor.open.has(next)||(field.retreat!==undefined&&field.retreat!==next))return null;
         const p=project(next),from=project(cell),dx=Math.sign(p.x-from.x),dy=Math.sign(p.y-from.y);
         // Mark an opening at the shared edge, never on a wall or a hazard icon.
@@ -204,7 +205,7 @@ export default function QuarterSurvey({circuit,landmarksAt,litCells=[],biome,flo
         </g>;
       })}
       <g transform="scale(1 .5)" pointerEvents="none">
-        {joins.map(({kind})=><rect key={kind} data-join={kind} x="-480" y="-96" width="960" height="960"
+        {joins.map(({kind})=><rect key={kind} data-join={kind} {...maskBounds}
           fill={'url(#fr-fill-'+kind+')'} mask={'url(#fr-band-'+kind+')'} opacity={kind==='snow'?0.72:0.94}/>)}
       </g>
       {[

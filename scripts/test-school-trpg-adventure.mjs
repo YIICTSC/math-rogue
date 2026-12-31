@@ -184,15 +184,15 @@ try {
     lifeGame = play(lifeGame, { type: 'social', id: host.id, verb });
   assert.equal(lifeGame.followers[0], host.id);
   assert(lifeGame.friends[host.id].trust >= 4);
-  lifeGame = play(lifeGame, {
-    type: 'declare',
-    stat: 'presence',
-    statement: 'Trade ideas at the fair',
-    inspiration: true,
-  });
-  assert.equal(lifeGame.journal[0].check.faces.length, 2);
-  assert.equal(lifeGame.inspiration, 0);
-  assert(lifeGame.journal[0].text[1].includes('Trade ideas at the fair'));
+  // Arbitrary text must not dispatch a hidden economy shortcut after its removal.
+  const oldDeclaration = {type:'declare',stat:'presence',statement:'Trade ideas at the fair',inspiration:true};
+  const beforeRemovedDeclaration = structuredClone(lifeGame);
+  assert.equal(transition(lifeGame, oldDeclaration), lifeGame);
+  assert.deepEqual(lifeGame, beforeRemovedDeclaration);
+  assert.equal(transition(lifeGame, {type:'bypass-encounter',inspiration:true,revision:lifeGame.revision}), lifeGame,
+    'Specific bypass is battle-only; it cannot generate wages');
+  lifeGame=play(lifeGame,{type:'life',activity:'work'});
+  assert(lifeGame.gold>beforeRemovedDeclaration.gold&&lifeGame.counters.jobs===beforeRemovedDeclaration.counters.jobs+1);
 
   const seedFor = (predicate) => {
     for (let rng = 0; rng < 10000; rng++) if (predicate(1 + nextRandom({ rng }, 20))) return rng;
@@ -247,6 +247,14 @@ try {
   assert.equal(transition(lifeGame, { type: 'badge', id: 'towns' }), lifeGame);
 
   let explorer = play(newGame(), { type: 'enter' });
+  assert.equal(transition(explorer, oldDeclaration),explorer,'No text-based action in ordinary exploration');
+  assert.equal(transition(explorer,{type:'bypass-encounter',inspiration:false,revision:explorer.revision}),explorer,'Bypass requires an enemy encounter');
+  assert.equal(delve.encounterBypassCheck(explorer),null);
+  let training=startAdventure(draft,'no-bypass-training',true);
+  for(const action of [{type:'tutorial-step',direction:0},{type:'tutorial-act'},{type:'tutorial-step',direction:2},{type:'tutorial-act'},{type:'tutorial-act'}])training=play(training,action);
+  assert(training.delve.encounter);
+  assert(!delve.canBypassEncounter(training));
+  assert.equal(transition(training,{type:'bypass-encounter',inspiration:false,revision:training.revision}),training,'Training cannot be skipped by contextual bypass');
   const floor = world.generateFloor(explorer.location, 1);
   function walkTo(current, target) {
     const reached = paths(floor, current.delve.cell);
@@ -1056,6 +1064,15 @@ try {
     assert.deepEqual(save.loadAdventures(),[prior],'modern explicit battle mode survives reload');
     assert(save.deleteAdventure(prior.id));
   }
+
+  // Existing journals contain plain text and the roll result, not action commands.
+  // Keep the old declaration's actual history exactly when restoring a save.
+  const recorded = structuredClone(original);
+  const rolled = state.rollCheck(recorded, 'presence', 11, true);
+  state.note(recorded, ['「市場の伝言を訳す」を試みた。11 Gの報酬を得た。','You attempt “Translate the market message” and earn 11 G.'], 'good', rolled);
+  assert.equal(save.saveAdventure(recorded,null),'saved');
+  assert.deepEqual(save.loadAdventures(),[recorded], 'Legacy free-text journal and dice faces are preserved unchanged');
+  assert(save.deleteAdventure(recorded.id));
 
   const legacy = structuredClone(original);
   legacy.version = 1;

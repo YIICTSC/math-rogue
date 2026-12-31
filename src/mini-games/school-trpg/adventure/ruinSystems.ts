@@ -3,7 +3,7 @@ import { type Biome, type Good, type Stat, type Text } from './content';
 import { FACTIONS, alliesWith, changeStanding } from './factions';
 import { ARCHIVE_CHOICES, CIRCUIT_MODES, type ArchiveChoice, type CircuitMode } from './fieldworkState';
 import { advance, awardExperience, awardInspiration, note, rollCheck, spendGoods, succeeded, type Adventure } from './state';
-import { DIRECTIONS, ENTRY_CELL, SIDE, addressKey, floorKey, generateFloor, hash, neighbor, townAt, type Address, type Floor } from './world';
+import { DIRECTIONS, ENTRY_CELL, floorCells, floorBounds, addressKey, floorKey, generateFloor, hash, neighbor, townAt, type Address, type Floor } from './world';
 
 type Effects = Partial<Record<'light' | 'patrol' | 'checks' | 'shards', number>>;
 type Mechanism = {
@@ -114,18 +114,24 @@ function distance(open: Set<number>, from: number, to: number) {
 }
 
 export function ruinLayout(place: Address, depth: number, floor = generateFloor(place, depth)): Layout {
-  const key = floorKey(place, depth);
+  const key = floorKey(place, depth)+(floor.layout?'/v2':'');
   const found = cache.get(key);
   if (found) return found;
-  const empty = [...floor.open].filter((cell) => cell !== ENTRY_CELL && !floor.features[cell]);
+  const reachable=new Set<number>([ENTRY_CELL]),queue=[ENTRY_CELL];
+  if(floor.layout)for(const c of queue)for(let dir=0;dir<4;dir++){
+    const n=neighbor(c,dir,floorBounds(floor));if(floor.open.has(n)&&!floor.features[n]&&!reachable.has(n)){reachable.add(n);queue.push(n);}
+  }
+  const allEmpty=[...floor.open].filter(cell=>cell!==ENTRY_CELL&&!floor.features[cell]);
+  const accessible=floor.layout?allEmpty.filter(cell=>reachable.has(cell)):allEmpty;
+  const empty=accessible.length>=2?accessible:allEmpty;
   empty.sort((a, b) => hash(key + '/fixture/' + a) - hash(key + '/fixture/' + b));
   let shortcut = -1;
   let savedMoves = 2;
-  for (let cell = 0; cell < SIDE * SIDE; cell++) {
+  for (const cell of floorCells(floor)) {
     if (floor.open.has(cell)) continue;
     for (const axis of [0, 1]) {
-      const before = neighbor(cell, axis);
-      const after = neighbor(cell, axis + 2);
+      const before = neighbor(cell, axis,floorBounds(floor));
+      const after = neighbor(cell, axis + 2,floorBounds(floor));
       if (!floor.open.has(before) || !floor.open.has(after)) continue;
       const saving = distance(floor.open, before, after) - 2;
       if (saving > savedMoves) { shortcut = cell; savedMoves = saving; }
@@ -137,14 +143,15 @@ export function ruinLayout(place: Address, depth: number, floor = generateFloor(
   return layout;
 }
 
+export const ruinLayoutFor=(s:Adventure,depth=s.delve!.floor)=>ruinLayout(s.location,depth,generateFloor(s.location,depth,s.floors[floorKey(s.location,depth)]?.layoutVersion));
 export const circuitAt = (s: Adventure) => s.delve && !s.delve.surface ? s.fieldwork.circuits[floorKey(s.location, s.delve.floor)] : undefined;
 export function circuitEffects(s: Adventure): Effects {
   const mode = circuitAt(s)?.mode;
   return mode ? MECHANISMS[townAt(s.location).biome][mode].effects : {};
 }
 
-export function ruinFloor(place: Address, depth: number, mode: CircuitMode | null | undefined): Floor {
-  const floor = generateFloor(place, depth);
+export function ruinFloor(place: Address, depth: number, mode: CircuitMode | null | undefined,version?:2): Floor {
+  const floor = generateFloor(place, depth,version);
   if (mode === 'channel') {
     const { shortcut } = ruinLayout(place, depth, floor);
     if (shortcut >= 0) floor.open.add(shortcut);
@@ -172,7 +179,7 @@ export const localHistoryChapter = (depth: number) => (depth - 1) % CHAPTER_TYPE
 export function applyRuinAction(s: Adventure, action: Exclude<RuinAction, { type: 'file-history' | 'trace-history' }>) {
   const d = s.delve;
   if (!d || d.encounter) return false;
-  const layout = ruinLayout(s.location, d.floor);
+  const layout = ruinLayoutFor(s,d.floor);
   const biome = townAt(s.location).biome;
   if (action.type === 'read-inscription') {
     if (d.cell !== layout.inscription) return false;

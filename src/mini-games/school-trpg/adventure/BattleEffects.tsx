@@ -9,7 +9,8 @@ import {
 } from './battleFeedback';
 import type { Adventure, Ally } from './state';
 import { art, CompanionPortrait, Portrait, type Local } from './ui';
-import { SIDE } from './world';
+import { SIDE, cellPoint, floorBounds } from './world';
+import { fieldFloor } from './frontierWorld';
 import { QuarterCombatHero } from './QuarterBattleGround';
 import { FOES } from './content';
 import { QuarterCompanion, QuarterCreature } from './quarterActors';
@@ -88,10 +89,7 @@ export function useBattleSound(cue: BattleCue | null) {
 }
 
 type Point = { x: number; y: number };
-const gridAnchor = (cell: number): Point => ({
-  x: ((cell % SIDE) + 0.5) * (100 / SIDE),
-  y: (Math.floor(cell / SIDE) + 0.5) * (100 / SIDE),
-});
+const gridAnchor = (cell:number,width=SIDE,height=SIDE):Point=>{const {x,y}=cellPoint(cell);return {x:(x+.5)*100/width,y:(y+.5)*100/height};};
 const HERO_ANCHOR = { x: 50, y: 94 };
 
 function Impact({
@@ -254,7 +252,7 @@ export function BattleEffects({
   }, [grid, creatures]);
   const anchor = (point: BattlePoint): Point => {
     if (pointAnchor) return pointAnchor(point);
-    if (grid && point.cell !== undefined) return gridAnchor(point.cell);
+    if (grid && point.cell !== undefined) {const bounds=s.delve?floorBounds(fieldFloor(s)):undefined;return gridAnchor(point.cell,bounds?.width,bounds?.height);}
     if (point.side === 'foe') return anchors[point.index] ?? { x: 50, y: 48 };
     if (point.side === 'party') return anchors[point.id] ?? { x: 33, y: 93 };
     return HERO_ANCHOR;

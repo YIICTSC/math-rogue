@@ -182,13 +182,14 @@ try {
   const systems = await vite.ssrLoadModule('/src/mini-games/school-trpg/adventure/ruinSystems.ts');
   async function walkInRuin(floor, destination) {
     if (await view.getByRole('button', { name: 'First person', exact: true }).isVisible()) await click('First person');
-    const { delve: current } = await slot();
+    const saved = await slot(),current=saved.delve;
+    const cleared=saved.floors[model.floorKey(saved.location,current.floor)].cleared;
     const came = new Map([[current.cell, null]]);
     const queue = [current.cell];
     for (const cell of queue) {
       for (let direction = 0; direction < 4; direction++) {
         const next = model.neighbor(cell, direction);
-        if (!floor.open.has(next) || came.has(next)) continue;
+        if (!floor.open.has(next) || came.has(next) || (next!==destination&&['pack','guardian'].includes(floor.features[next])&&!cleared.includes(next))) continue;
         came.set(next, { cell, direction });
         queue.push(next);
       }
@@ -262,15 +263,11 @@ try {
   await living.getByText('After 24 hours', { exact: false }).waitFor();
   await closePanel();
 
-  await click(/^Declare an action/);
-  await view.getByLabel('What will you try?').fill('Translate a message for the market');
-  await view.getByRole('button', { name: /^Use presence/ }).click();
-  await view.getByLabel('Spend Inspiration').check();
-  await click('Roll the dice');
-  const roll = (await slot()).journal[0].check;
-  assert.equal(roll.faces.length, 2);
-  assert.equal((await slot()).inspiration, 0);
+  assert.equal(await view.getByRole('button', {name:/^Declare(?: an action)?$/}).count(),0);
+  assert.equal(await view.locator('#sa-declare-title').count(),0);
+  const beforeTownWork=await slot();
   await click('Town life');
+  await view.getByRole('button', { name: /^Work a shift/ }).click();
   await view.getByRole('button', { name: /^Review a lesson/ }).click();
   const challenge = view.locator('[data-adventure-problem] .main-challenge-screen');
   await challenge.locator('.basic-challenge-question h3').waitFor();
@@ -291,6 +288,7 @@ try {
   assert((await slot()).inspiration > 0);
   await view.getByRole('button', { name: /^Work a shift/ }).click();
   await view.getByRole('button', { name: /^Work a shift/ }).click();
+  assert((await slot()).gold>beforeTownWork.gold, 'Concrete town jobs still pay wages');
   await click('Home');
   await view.getByRole('button', { name: /^Buy a house/ }).click();
   await click('Market');
@@ -401,9 +399,13 @@ try {
   const initial = await slot();
   const stairUp = view.locator('.sa-scene-encounter[data-encounter-art*="stairs-up-"]');
   await stairUp.evaluate((image) => image.decode());
-  const floor = model.generateFloor(initial.location, 1);
-  const target = Object.entries(floor.features).find(([, feature]) => feature === 'pack');
-  await walkInRuin(floor, Number(target[0]));
+  const floor = model.generateFloor(initial.location, 1,initial.floors[model.floorKey(initial.location,1)]?.layoutVersion);
+  const reachablePack = (floor, state) => {
+    const cleared=state.floors[model.floorKey(state.location,state.delve.floor)].cleared,queue=[state.delve.cell],seen=new Set(queue);
+    for(const cell of queue){if(floor.features[cell]==='pack'&&!cleared.includes(cell))return cell;for(let d=0;d<4;d++){const next=model.neighbor(cell,d);if(!floor.open.has(next)||seen.has(next)||floor.features[next]==='guardian'&&!cleared.includes(next))continue;queue.push(next);seen.add(next);}}
+  };
+  const target = reachablePack(floor,initial);assert(Number.isInteger(target));
+  await walkInRuin(floor,target);
   await click('Confront');
   const tutorial = view.getByRole('dialog', { name: 'Your first Frontier battle' });
   await tutorial.waitFor();
@@ -424,6 +426,8 @@ try {
   assert.equal((await slot()).delve.encounter.turn, pausedTurn);
   await click('Battle options');
   assert.equal(await view.locator('.sa-combat-party article').count(), 2);
+  assert.equal(await view.getByRole('dialog').getByRole('button',{name:/^Declare(?: an action)?$/}).count(),0);
+  await view.locator('[data-encounter-bypass]').getByText('Slip past the foe',{exact:true}).waitFor();
   await click('Combat tutorial');
   await tutorial.waitFor();
   await closePanel();
@@ -559,8 +563,8 @@ try {
   const survey = await slot();
   const site = model.addressKey(survey.location);
   const levelKey = model.floorKey(survey.location, 1);
-  const native = model.generateFloor(survey.location, 1);
-  const fixture = systems.ruinLayout(survey.location, 1);
+  const native = model.generateFloor(survey.location, 1,survey.floors[model.floorKey(survey.location,1)]?.layoutVersion);
+  const fixture = systems.ruinLayout(survey.location, 1,native);
   await walkInRuin(native, fixture.inscription);
   await click('Examine inscription');
   await click(/^Read inscription/);
@@ -654,8 +658,7 @@ try {
   if ((await slot()).goods.lantern < 2) await oil.getByRole('button', { name: /^Buy/ }).click();
   await click('Explore');await click('Town activities');
   await click(/^Enter the ruins/);
-  const remaining = (await slot()).floors[levelKey].cleared;
-  const nextPack = Object.keys(native.features).map(Number).find((cell) => native.features[cell] === 'pack' && !remaining.includes(cell));
+  const nextPack = reachablePack(native,await slot());
   assert(Number.isInteger(nextPack), 'The playtest ruin offers an unbeaten pack');
   await walkInRuin(native, nextPack);
   await click('Confront');
@@ -824,7 +827,8 @@ try {
   await jp.getByRole('button', { name: '一人称', exact: true }).tap();
   await jp.getByRole('button', { name: '右を向く', exact: true }).tap();
   await jp.getByRole('button', { name: '探索メニュー', exact: true }).tap();
-  await jp.getByRole('dialog').getByRole('button', { name: '自由宣言', exact: true }).waitFor();
+  assert.equal(await jp.getByRole('dialog').getByRole('button', { name: '自由宣言', exact: true }).count(),0);
+  await jp.getByRole('dialog').getByRole('button',{name:'未踏の道を探す',exact:true}).waitFor();
   console.log(
     'PASS Frontier routing, JP/EN phone sizes, survival, character stats, technique progression, companion positions and actions, combat art, chest, stairs and save reload',
     out,

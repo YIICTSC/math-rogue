@@ -21,10 +21,9 @@ const MODIFIER_COPY = {
 
 type PanelProps = { s: Adventure; send: Send; t: Local };
 
-export function RuinFixture({ s, send, t, fixture, shortcut, savedMoves, declare }: PanelProps & { fixture: 'device' | 'inscription'; shortcut: boolean; savedMoves?: number; declare: () => void }) {
+export function RuinFixture({ s, send, t, fixture, shortcut, savedMoves }: PanelProps & { fixture: 'device' | 'inscription'; shortcut: boolean; savedMoves?: number }) {
   const [picked, setPicked] = useState<CircuitMode>('channel');
   const town = townAt(s.location);
-  const declaration = <button type="button" className="sa-text-button" onClick={declare}>{t(['自由宣言', 'Declare', 'じゆうせんげん'])}</button>;
   if (fixture === 'inscription') {
     const part = historyParts(s.location)[localHistoryChapter(s.delve!.floor)];
     const known = (s.fieldwork.histories[addressKey(s.location)]?.chapters ?? 0) & part.bit;
@@ -34,7 +33,6 @@ export function RuinFixture({ s, send, t, fixture, shortcut, savedMoves, declare
       <button type="button" className="sa-primary" disabled={Boolean(known)} onClick={() => send({ type: 'read-inscription' })}>
         {known ? t(['記録済み', 'Recorded', 'きろくずみ']) : t(['刻印を読む', 'Read inscription', 'こくいんを よむ'])} · {t(part.title)}
       </button>
-      {declaration}
     </section>;
   }
   const mechanism = MECHANISMS[town.biome];
@@ -80,7 +78,6 @@ export function RuinFixture({ s, send, t, fixture, shortcut, savedMoves, declare
         )}
       </>
     )}
-    {declaration}
   </section>;
 }
 

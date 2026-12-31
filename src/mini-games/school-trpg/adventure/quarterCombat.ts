@@ -1,6 +1,6 @@
 import type { BattlePoint } from './battleFeedback';
 import { project } from './quarter';
-import { cellPoint, neighbor, SIDE, type Floor } from './world';
+import { cellPoint, neighbor, validDungeonCell, type Floor } from './world';
 
 type Point = { x: number; y: number };
 export type QuarterCombatFrame = { left:number; top:number; width:number; height:number };
@@ -12,7 +12,7 @@ export const quarterDistance = (a:number,b:number) => {
 // Reuse the exploration map's projection. Camera bounds include every present
 // actor (including a cue's departing cell), but not distant explored corridors.
 export function quarterCombatFrame(cells:readonly number[]):QuarterCombatFrame {
-  const points=[...new Set(cells)].filter(n=>n>=0&&n<SIDE*SIDE).map(n=>project(n));
+  const points=[...new Set(cells)].filter(validDungeonCell).map(n=>project(n));
   if(!points.length) points.push(project(0));
   let left=Math.min(...points.map(p=>p.x))-58;
   let right=Math.max(...points.map(p=>p.x))+58;

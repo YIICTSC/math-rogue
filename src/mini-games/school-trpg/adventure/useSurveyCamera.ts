@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useEffect, useRef, useState } from 'react';
-import { SIDE } from './world';
+import { LEGACY_FLOOR_BOUNDS, type FloorBounds } from './world';
 import { project, unproject } from './quarter';
 
 type Point = {x:number; y:number};
@@ -8,13 +8,13 @@ const clamp = (n:number, min:number, max:number) => Math.max(min,Math.min(max,n)
 const distance = (a:Point,b:Point) => Math.hypot(a.x-b.x,a.y-b.y);
 const home = (cell:number): Camera => ({...project(cell),zoom:1.5});
 // Clamp on the two world axes so diagonal pans stop at the diamond edge.
-const limits = (c:Camera): Camera => {
-  const col=clamp(c.y/48+c.x/96,0,SIDE-1);
-  const row=clamp(c.y/48-c.x/96,0,SIDE-1);
+const limits = (c:Camera,bounds:FloorBounds): Camera => {
+  const col=clamp(c.y/48+c.x/96,0,bounds.width-1);
+  const row=clamp(c.y/48-c.x/96,0,bounds.height-1);
   return {x:48*(col-row),y:24*(col+row),zoom:clamp(c.zoom,0.5,3)};
 };
 
-export function useSurveyCamera(cell:number, select:(cell:number)=>boolean, radius=390) {
+export function useSurveyCamera(cell:number, select:(cell:number)=>boolean, radius=390,bounds:FloorBounds=LEGACY_FLOOR_BOUNDS) {
   const world=useRef<SVGGElement>(null);
   const svg=useRef<SVGSVGElement>(null);
   const [camera,setCamera]=useState(()=>home(cell));
@@ -25,9 +25,9 @@ export function useSurveyCamera(cell:number, select:(cell:number)=>boolean, radi
     // A move invalidates a gesture begun over the previous tile.
     pointers.current.clear();
     setCamera(c=>({...c,...project(cell)}));
-  },[cell]);
+  },[cell,bounds.width,bounds.height]);
   const size=radius/camera.zoom;
-  const scaleBy=(factor:number)=>setCamera(c=>limits({...c,zoom:c.zoom*factor}));
+  const scaleBy=(factor:number)=>setCamera(c=>limits({...c,zoom:c.zoom*factor},bounds));
   useEffect(()=>{
     const el=svg.current;
     if(!el)return;
@@ -37,14 +37,14 @@ export function useSurveyCamera(cell:number, select:(cell:number)=>boolean, radi
     };
     el.addEventListener('wheel',wheel,{passive:false});
     return ()=>el.removeEventListener('wheel',wheel);
-  },[]);
+  },[bounds.width,bounds.height]);
   const finish=(e:React.PointerEvent<SVGSVGElement>)=>{
     if(!pointers.current.delete(e.pointerId) || pointers.current.size || drag.current || e.type!=='pointerup')return;
     // Include the tracking layer's current offset when tapping mid-step.
     const matrix=world.current?.getScreenCTM();
     if(!matrix || distance(origin.current,{x:e.clientX,y:e.clientY})>6)return;
     const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
-    const target=unproject(p.x,p.y);
+    const target=unproject(p.x,p.y,0,bounds);
     if(target>=0 && select(target))setCamera(c=>({...c,...project(target)}));
   };
   return {
@@ -70,7 +70,7 @@ export function useSurveyCamera(cell:number, select:(cell:number)=>boolean, radi
         points.set(e.pointerId,next);
         const ratio=other?Math.max(10,distance(next,other))/Math.max(10,distance(old,other)):1;
         const scale=matrix.a*(other?2:1);
-        setCamera(c=>limits({x:c.x-(next.x-old.x)/scale,y:c.y-(next.y-old.y)/scale,zoom:c.zoom*ratio}));
+        setCamera(c=>limits({x:c.x-(next.x-old.x)/scale,y:c.y-(next.y-old.y)/scale,zoom:c.zoom*ratio},bounds));
       },
       onPointerUp:finish,onPointerCancel:finish,onLostPointerCapture:finish,
     },

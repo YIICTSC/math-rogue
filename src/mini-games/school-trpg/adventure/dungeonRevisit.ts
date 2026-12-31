@@ -13,8 +13,8 @@ function ordinary(place:Address,depth:number,cell:number,floor=generateFloor(pla
  const layout=ruinLayout(place,depth,floor);
  return Number.isSafeInteger(cell)&&cell!==ENTRY_CELL&&floor.open.has(cell)&&!floor.features[cell]&&cell!==layout.device&&cell!==layout.inscription;
 }
-export function revisitBranches(place:Address,depth:number,source:number,seen:readonly number[]){
- const floor=generateFloor(place,depth);
+export function revisitBranches(place:Address,depth:number,source:number,seen:readonly number[],version?:2){
+ const floor=generateFloor(place,depth,version);
  if(!ordinary(place,depth,source,floor)||!seen.includes(source))return [];
  const branches=[0,1,2,3].flatMap(direction=>{
   const target=neighbor(source,direction);
@@ -32,7 +32,7 @@ export function revisitOptions(s:Adventure){
  const d=s.delve;
  if(!d||d.surface||d.encounter||s.hp<=0||revisitRecord(s))return [];
  const seen=s.floors[floorKey(s.location,d.floor)]?.seen??[];
- const branches=revisitBranches(s.location,d.floor,d.cell,seen).filter(q=>terrainAt(s,q.target,d.floor)==='floor');
+ const branches=revisitBranches(s.location,d.floor,d.cell,seen,s.floors[floorKey(s.location,d.floor)]?.layoutVersion).filter(q=>terrainAt(s,q.target,d.floor)==='floor');
  if(terrainAt(s,d.cell,d.floor)!=='floor'||branches.length<2)return [];
  return REVISIT_MODES.map((mode,index)=>{
   const cost=revisitCost(s,mode);
@@ -87,7 +87,7 @@ export function validRevisits(s:Adventure,validAddress:(place:Address)=>boolean)
   if(p.claimedAt!==undefined&&(p.departedAt===undefined||!time(p.claimedAt,p.departedAt)||dayAt(p.claimedAt)<=dayAt(p.plannedAt)))return false;
   // A branch may be explored after planning, so the original pair need not still
   // be the first two by direction. The chosen edge and another real branch must exist.
-  const branches=revisitBranches(place,depth,p.source,record.seen);
+  const branches=revisitBranches(place,depth,p.source,record.seen,record.layoutVersion);
   const target=branches.find(v=>v.target===p.target),other=branches.find(v=>v.target===p.other);
   return !!target&&!!other&&(p.mode==='rest'?target.direction<other.direction:target.direction>other.direction);
  });

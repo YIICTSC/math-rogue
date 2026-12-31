@@ -12,7 +12,7 @@ import {
   floorKey,
   hash,
   neighbor,
-  SIDE,
+  floorBounds, dungeonCell,
   townAt,
   type Address,
   type Floor,
@@ -36,6 +36,7 @@ export function fieldFloor(s: Adventure, depth = s.delve!.floor): Floor {
     s.location,
     depth,
     s.delve?.floor === depth ? circuitAt(s)?.mode : undefined,
+    s.floors[floorKey(s.location,depth)]?.layoutVersion,
   );
   for (const cell of alterationAt(s, depth)?.dug ?? []) floor.open.add(cell);
   return floor;
@@ -71,15 +72,16 @@ function mutableFloor(s: Adventure) {
 export const canDig = (s: Adventure) => {
   const d = s.delve;
   if (!d || d.encounter || d.surface) return false;
-  const cell = neighbor(d.cell, d.direction);
+  const floor=fieldFloor(s),bounds=floorBounds(floor);
+  const cell = neighbor(d.cell, d.direction,bounds);
   if (cell < 0) return false;
   const point = cellPoint(cell);
   return (
     point.x > 0 &&
     point.y > 0 &&
-    point.x < SIDE - 1 &&
-    point.y < SIDE - 1 &&
-    !fieldFloor(s).open.has(cell)
+    point.x < bounds.width - 1 &&
+    point.y < bounds.height - 1 &&
+    !floor.open.has(cell)
   );
 };
 
@@ -177,7 +179,7 @@ export function glancingSight(floor: Floor, from: number, to: number, maximum: n
   for (let i = 1; i <= steps; i++) {
     const x = Math.round(a.x + (dx * i) / steps),
       y = Math.round(a.y + (dy * i) / steps);
-    const cell = y * SIDE + x;
+    const cell = dungeonCell(x,y);
     if (
       !floor.open.has(cell) ||
       (i < steps && ['runes', 'guardian'].includes(floor.features[cell] ?? ''))
@@ -186,8 +188,8 @@ export function glancingSight(floor: Floor, from: number, to: number, maximum: n
     if (
       x !== before.x &&
       y !== before.y &&
-      !floor.open.has(before.y * SIDE + x) &&
-      !floor.open.has(y * SIDE + before.x)
+      !floor.open.has(dungeonCell(x,before.y)) &&
+      !floor.open.has(dungeonCell(before.x,y))
     )
       return false;
     before = { x, y };

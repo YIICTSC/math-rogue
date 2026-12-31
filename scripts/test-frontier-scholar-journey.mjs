@@ -18,7 +18,7 @@ import {ruinLayout} from './src/mini-games/school-trpg/adventure/ruinSystems';
 // Compute legal routes from the actual saved floor. This helper reads only; it never dispatches or writes a value.
 window.inspectRuins=()=>{
  const s=JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0];
- const d=s.delve,floor=generateFloor(s.location,d.floor),layout=ruinLayout(s.location,d.floor,floor);
+ const d=s.delve,floor=generateFloor(s.location,d.floor,s.floors[floorKey(s.location,d.floor)]?.layoutVersion),layout=ruinLayout(s.location,d.floor,floor);
  const pathTo=target=>{const seen=new Set([d.cell]),q=[[d.cell,[]]];for(const [cell,path] of q){if(cell===target)return path;for(let dir=0;dir<4;dir++){const n=neighbor(cell,dir);if(!floor.open.has(n)||seen.has(n)||floor.features[n])continue;seen.add(n);q.push([n,[...path,{dir,cell:n}]]);}}return null;};
  return {key:addressKey(s.location),floorKey:floorKey(s.location,d.floor),inscription:pathTo(layout.inscription),device:pathTo(layout.device)};
 };

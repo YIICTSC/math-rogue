@@ -141,7 +141,7 @@ export type Friend = {
   travelMemory?: import('./companionTravel').CompanionMemory;
   creature?: number;
 };
-export type DungeonRecord = { seen: number[]; cleared: number[]; inspected: number[]; beacon?:number; revisit?:import("./dungeonRevisit").DungeonRevisit };
+export type DungeonRecord = { layoutVersion?:2; seen: number[]; cleared: number[]; inspected: number[]; beacon?:number; revisit?:import("./dungeonRevisit").DungeonRevisit };
 export type Enemy = {
   template: number;
   hp: number;
@@ -160,6 +160,7 @@ export type Encounter = {
   guardian: boolean;
   guardianCountered?:true;
   research?:BattleResearch;
+  preparedTurn?: number;
   rescueUsed?: true;
   callingPractice?: "performed" | "bonus";
   bound: boolean;
@@ -231,6 +232,7 @@ export type Adventure = {
   gear: Gear[];
   equipment: Partial<Record<Slot, string>>;
   weaponTraining?: Partial<Record<Weapon, number>>;
+  combatDiscipline?: import('./combatDiscipline').DisciplineChoice;
   callingPractice?: number;
   callingApprenticeship?: import('./callingApprenticeship').CallingApprenticeship;
   lifePractice?: import('./lifePractice').LifePractice;
@@ -323,6 +325,8 @@ export type Action =
   | { type: 'auto-walk'; target?: number }
   | { type: 'tactical-step'; cell: number }
   | { type: 'tactical-aim'; target: number }
+  | { type: 'combat-discipline'; id: import('./combatDiscipline').DisciplineId; revision:number }
+  | { type: 'combat-preparation'; id: import('./combatDiscipline').Preparation; target:number; revision:number }
   | { type: 'faction-favor'; resident: string }
   | { type: 'faction-mediation'; resident:string; revision:number }
   | { type: 'cook-dish' | 'eat-dish'; id: MealId }
@@ -394,8 +398,8 @@ export type Action =
   | { type: 'badge'; id: BadgeId }
   | { type: 'goal'; text: string }
   | { type: 'complete-goal'; id: string }
-  | { type: 'declare'; statement: string; stat: Stat; inspiration: boolean; target?: number }
-  | { type: 'enter'; floor?: number }
+  | { type: 'bypass-encounter'; inspiration: boolean; revision: number }
+  | { type: 'enter'; floor?: number; layoutVersion?:2 }
   | { type: 'surface-encounter'; cell: number; event: boolean }
   | { type: 'leave-surface' }
   | import('./regionalStories').RegionalStoryAction
@@ -420,7 +424,7 @@ export type Action =
   | { type: 'leave-shelter' }
   | { type: 'leave-delve' }
   | { type: 'move'; direction: DelveMove; target?: number }
-  | { type: 'feature'; verb: DungeonVerb; symbol?: number }
+  | { type: 'feature'; verb: DungeonVerb; symbol?: number; layoutVersion?:2 }
   | { type: 'combat'; move: CombatMove; target: number }
   | { type: 'auto-combat'; target: number }
   | { type: 'rescue-companion'; id: string; revision: number };

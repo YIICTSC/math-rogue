@@ -432,7 +432,20 @@ export function missionsAt(from: Address, time: number): Mission[] {
     .filter((_, i) => (dayAt(time) + i) % 5 !== 0);
 }
 
+// Legacy saves store the 9×9 cell numbers. Keep those 81 IDs exactly;
+// extension coordinates occupy a disjoint, contiguous range.
 export const SIDE = 9;
+export const MAX_DUNGEON_SIDE=19;
+export type FloorBounds={width:number;height:number};
+export type ExpandedFloorLayout=FloorBounds&{style:'galleries'|'caverns'|'crossroads';rooms:number};
+export const LEGACY_FLOOR_BOUNDS:FloorBounds={width:SIDE,height:SIDE};
+export const validDungeonCell=(cell:unknown):cell is number=>Number.isSafeInteger(cell)&&Number(cell)>=0&&Number(cell)<MAX_DUNGEON_SIDE**2;
+export function dungeonCell(x:number,y:number){
+ if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=MAX_DUNGEON_SIDE||y>=MAX_DUNGEON_SIDE)return -1;
+ if(x<SIDE&&y<SIDE)return y*SIDE+x;
+ const east=MAX_DUNGEON_SIDE-SIDE;
+ return y<SIDE?SIDE*SIDE+y*east+x-SIDE:SIDE*MAX_DUNGEON_SIDE+(y-SIDE)*MAX_DUNGEON_SIDE+x;
+}
 export const ENTRY_CELL = 10;
 export type Feature =
   | 'pack'
@@ -459,15 +472,28 @@ export type Floor = {
   answer: number;
   seal: number;
   stairs: number;
+  layout?:ExpandedFloorLayout;
 };
-export const cellPoint = (cell: number): Point => ({ x: cell % SIDE, y: Math.floor(cell / SIDE) });
-export function neighbor(cell: number, direction: number) {
-  const { x, y } = atOffset(cellPoint(cell), direction);
-  return x < 0 || y < 0 || x >= SIDE || y >= SIDE ? -1 : y * SIDE + x;
+export const floorBounds=(floor:Floor):FloorBounds=>floor.layout??LEGACY_FLOOR_BOUNDS;
+export const floorCells=(floor:Floor)=>{const {width,height}=floorBounds(floor);return Array.from({length:width*height},(_,i)=>dungeonCell(i%width,Math.floor(i/width)));};
+export const cellPoint = (cell: number): Point => {
+ if(!validDungeonCell(cell))return {x:-1,y:-1};
+ if(cell<SIDE*SIDE)return {x:cell%SIDE,y:Math.floor(cell/SIDE)};
+ if(cell<SIDE*MAX_DUNGEON_SIDE){const n=cell-SIDE*SIDE,east=MAX_DUNGEON_SIDE-SIDE;return {x:SIDE+n%east,y:Math.floor(n/east)};}
+ const n=cell-SIDE*MAX_DUNGEON_SIDE;return {x:n%MAX_DUNGEON_SIDE,y:SIDE+Math.floor(n/MAX_DUNGEON_SIDE)};
+};
+export const floorContains=(floor:Floor,cell:number)=>{
+ const {x,y}=cellPoint(cell),{width,height}=floorBounds(floor);return x>=0&&y>=0&&x<width&&y<height;
+};
+export function neighbor(cell: number, direction: number,bounds:FloorBounds={width:MAX_DUNGEON_SIDE,height:MAX_DUNGEON_SIDE}) {
+ if(!validDungeonCell(cell)||!Number.isInteger(direction)||direction<0||direction>3)return -1;
+ const { x, y } = atOffset(cellPoint(cell), direction);
+ return x<0||y<0||x>=bounds.width||y>=bounds.height?-1:dungeonCell(x,y);
 }
 export const floorKey = (address: Address, depth: number) => addressKey(address) + '/' + depth;
 
-export function generateFloor(address: Address, depth: number): Floor {
+export function generateFloor(address: Address, depth: number,version?:2): Floor {
+  if(version===2)return cachedRoomFloor(address,depth);
   const seed = floorKey(address, depth);
   const open = new Set([ENTRY_CELL]);
   const route = [ENTRY_CELL];
@@ -475,8 +501,8 @@ export function generateFloor(address: Address, depth: number): Floor {
   while (route.length) {
     const cell = route.at(-1)!;
     const paths = STEPS.flatMap((_, dir) => {
-      const midpoint = neighbor(cell, dir);
-      const next = midpoint < 0 ? -1 : neighbor(midpoint, dir);
+      const midpoint = neighbor(cell, dir,LEGACY_FLOOR_BOUNDS);
+      const next = midpoint < 0 ? -1 : neighbor(midpoint, dir,LEGACY_FLOOR_BOUNDS);
       return next < 0 || open.has(next) ? [] : [{ midpoint, next }];
     });
     if (!paths.length) {
@@ -519,7 +545,7 @@ export function generateFloor(address: Address, depth: number): Floor {
   const queue = [ENTRY_CELL];
   for (const cell of queue)
     for (let dir = 0; dir < STEPS.length; dir++) {
-      const next = neighbor(cell, dir);
+      const next = neighbor(cell, dir,LEGACY_FLOOR_BOUNDS);
       if (open.has(next) && !distance.has(next)) {
         distance.set(next, distance.get(cell)! + 1);
         queue.push(next);
@@ -550,4 +576,90 @@ export function generateFloor(address: Address, depth: number): Floor {
     features[sorted[i]] = feature;
   });
   return { open, features, seal, stairs, answer: hash(seed + '/answer') % 3 };
+}
+
+
+// Seeded variable-size floors. Sectors contain rooms of different sizes,
+// connected by an explicit spanning tree and optional cross-links. No save
+// contains a generated map or depends on wall-clock randomness.
+function generateRoomFloor(address:Address,depth:number):Floor{
+ const seed=floorKey(address,depth)+'/rooms-v2',tier=Math.min(3,Math.floor(Math.sqrt(Math.max(0,depth-1))));
+ const sizes:readonly (readonly [number,number])[][]=[[[11,11],[13,11],[11,13]],[[13,13],[15,11],[11,15]],[[15,15],[17,13],[13,17]],[[17,17],[19,15],[15,19],[19,19]]];
+ const [width,height]=choice(sizes[tier],seed+'/extent');
+ const style=choice(['galleries','caverns','crossroads'] as const,seed+'/style');
+ const bounds={width,height},open=new Set<number>(),centers:Point[]=[],roomCells=new Set<number>();
+ const add=(x:number,y:number,room=false)=>{if(x>0&&y>0&&x<width-1&&y<height-1){const id=dungeonCell(x,y);open.add(id);if(room)roomCells.add(id);}};
+ const pick=(range:number,name:string)=>hash(seed+'/'+name)%Math.max(1,range);
+ const cols=width>=13?3:2,rows=height>=13?3:2;
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+  const index=row*cols+col,first=index===0;
+  const ax=1+Math.floor(col*(width-2)/cols),bx=Math.floor((col+1)*(width-2)/cols)-Number(col<cols-1);
+  const ay=1+Math.floor(row*(height-2)/rows),by=Math.floor((row+1)*(height-2)/rows)-Number(row<rows-1);
+  const availableW=bx-ax+1,availableH=by-ay+1;
+  // Some interior sectors are absent: floors cannot all become identical grids.
+  if(!first&&index!==cols*rows-1&&cols*rows>=6&&pick(7,'skip/'+index)===0)continue;
+  const minW=Math.min(availableW,style==='galleries'?3:2),minH=Math.min(availableH,style==='galleries'?3:2);
+  const w=first?Math.min(availableW,3):Math.max(minW,availableW-(style==='galleries'?0:pick(2,'w/'+index)));
+  const h=first?Math.min(availableH,3):Math.max(minH,availableH-(style==='galleries'?0:pick(2,'h/'+index)));
+  const x=first?ax:ax+pick(availableW-w+1,'x/'+index),y=first?ay:ay+pick(availableH-h+1,'y/'+index);
+  const center={x:x+Math.floor((w-1)/2),y:y+Math.floor((h-1)/2)};
+  centers.push(center);
+  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){
+   // A cavern may have a chipped corner or isolated pillar; the room center
+   // and the aisle through it are always solidly connected.
+   const corner=(xx===x||xx===x+w-1)&&(yy===y||yy===y+h-1);
+   if(!first&&style==='caverns'&&w>=3&&h>=3&&corner&&pick(3,'notch/'+index+'/'+xx+'/'+yy)===0)continue;
+   add(xx,yy,true);
+  }
+ }
+ const line=(a:Point,b:Point,horizontalFirst:boolean)=>{
+  let x=a.x,y=a.y;add(x,y);
+  const horizontal=()=>{while(x!==b.x){x+=Math.sign(b.x-x);add(x,y);}};
+  const vertical=()=>{while(y!==b.y){y+=Math.sign(b.y-y);add(x,y);}};
+  if(horizontalFirst){horizontal();vertical();}else{vertical();horizontal();}
+ };
+ add(1,1,true);line({x:1,y:1},centers[0],true);
+ for(let i=1;i<centers.length;i++){
+  const current=centers[i],nearest=centers.slice(0,i).map((p,j)=>({p,j,d:Math.abs(p.x-current.x)+Math.abs(p.y-current.y)})).sort((a,b)=>a.d-b.d||a.j-b.j);
+  const parent=nearest[pick(Math.min(nearest.length,style==='crossroads'?2:1),'parent/'+i)];
+  line(parent.p,current,pick(2,'bend/'+i)===0);
+ }
+ const pairs=centers.flatMap((a,i)=>centers.slice(i+2).map((b,j)=>({a,b,id:i+'/'+(i+j+2),d:Math.abs(a.x-b.x)+Math.abs(a.y-b.y)})));
+ const loops=pairs.filter(p=>p.d<=Math.max(width,height)).sort((a,b)=>hash(seed+'/loop/'+a.id)-hash(seed+'/loop/'+b.id));
+ for(const p of loops.slice(0,style==='crossroads'?3:1+tier%2))line(p.a,p.b,pick(2,'loopbend/'+p.id)===0);
+ // Offshoots and short cul-de-sacs add optional exploration without breaking
+ // the connected core or any of the real rooms.
+ for(let i=0;i<Math.min(8,2+tier*2);i++){
+  const anchors=[...open].sort((a,b)=>hash(seed+'/spur/'+i+'/'+a)-hash(seed+'/spur/'+i+'/'+b));
+  const root=anchors.find(cell=>[0,1,2,3].some(d=>{const p=cellPoint(neighbor(cell,d,bounds));return p.x>0&&p.y>0&&p.x<width-1&&p.y<height-1&&!open.has(neighbor(cell,d,bounds));}));
+  if(root===undefined)continue;
+  const dirs=[0,1,2,3].filter(d=>{const n=neighbor(root,d,bounds),p=cellPoint(n);return p.x>0&&p.y>0&&p.x<width-1&&p.y<height-1&&!open.has(n);});
+  const p=cellPoint(neighbor(root,choice(dirs,seed+'/spurdirection/'+i),bounds));add(p.x,p.y);
+ }
+ const distance=new Map<number,number>([[ENTRY_CELL,0]]),queue=[ENTRY_CELL];
+ for(const c of queue)for(let d=0;d<4;d++){const next=neighbor(c,d,bounds);if(open.has(next)&&!distance.has(next)){distance.set(next,distance.get(c)!+1);queue.push(next);}}
+ const stairs=queue.at(-1)!;
+ const middle=queue.filter(c=>distance.get(c)!>2&&c!==stairs);
+ const seal=choice(middle.filter(c=>distance.get(c)!>=distance.get(stairs)!-4),seed+'/seal');
+ const features:Floor['features']={[stairs]:'stairs',[seal]:'guardian'};
+ const candidates=middle.filter(c=>c!==seal).sort((a,b)=>hash(seed+'/feature/'+a)-hash(seed+'/feature/'+b));
+ const choose=(feature:Feature,prefer:(c:number)=>boolean=()=>true)=>{
+  const index=candidates.findIndex(c=>prefer(c)),position=index>=0?index:0;
+  const cell=candidates.splice(position,1)[0];if(cell!==undefined)features[cell]=feature;
+ };
+ choose('pack',c=>distance.get(c)!<=7&&roomCells.has(c));
+ choose('cache',c=>distance.get(c)!<=9&&roomCells.has(c));
+ choose('sanctum',c=>distance.get(c)!>=6&&roomCells.has(c));
+ for(const type of ['pack','cache','runes','trap','vein','pack','cache','trap','vein'] as const)choose(type,c=>roomCells.has(c)&&[0,1,2,3].filter(d=>open.has(neighbor(c,d,bounds))).length>=2);
+ for(let i=0;i<tier*2;i++)choose(i%2?'vein':'pack',c=>roomCells.has(c)&&distance.get(c)!>6);
+ return {open,features,seal,stairs,answer:hash(seed+'/answer')%3,layout:{width,height,style,rooms:centers.length}};
+}
+
+// Callers may carve a shortcut or dig the returned floor. Never expose the
+// cached base set; the version/address/depth determines a fresh value.
+const expandedFloorCache=new Map<string,Floor>();
+function cachedRoomFloor(address:Address,depth:number){
+ const key=floorKey(address,depth),existing=expandedFloorCache.get(key),floor=existing??generateRoomFloor(address,depth);
+ if(!existing){if(expandedFloorCache.size>=128)expandedFloorCache.delete(expandedFloorCache.keys().next().value!);expandedFloorCache.set(key,floor);}
+ return {...floor,open:new Set(floor.open),features:{...floor.features},layout:floor.layout?{...floor.layout}:undefined};
 }

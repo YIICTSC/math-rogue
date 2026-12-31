@@ -1,7 +1,9 @@
+import {validCombatDiscipline,learnedPreparations} from './combatDiscipline';
 import {validHomestead} from './homestead';
 import {validBusinessAccounts} from './businessAccounts';
 import {validMarketJournal} from './marketJournal';
 import {validBeacons} from './dungeonBeacon';
+import {ruinLayout,ruinFloor} from './ruinSystems';
 import {validRevisits} from './dungeonRevisit';
 import {heroVoiceFor,validFrontierHeroVoice} from './heroVoiceSettings';
 import {validQualityMaterials} from './regionalMaterials';
@@ -76,7 +78,7 @@ import { ADDRESS_NAMES } from './frontierContent';
 import { legacyFieldRules, newFrontier, twoHanded, validFieldRules, validFrontier } from './frontierState';
 import { newJourney, validJourney } from './journeyState';
 import { ADVENTURE_VERSION, DEATH_RULES, MAX_LIGHT, MAX_PARTY_SIZE, PORTRAIT_IDS, type Adventure } from './state';
-import { addressKey, dayAt, hash, SIDE, townAt, type Address } from './world';
+import { addressKey, dayAt, hash, SIDE, floorKey, floorContains, floorBounds, cellPoint, neighbor, generateFloor, townAt, type Address } from './world';
 
 export const ADVENTURE_SLOTS = 8;
 
@@ -96,6 +98,30 @@ const validAddress = (address: Address) =>
   Number.isSafeInteger(address.x) &&
   Number.isSafeInteger(address.y);
 
+// Validate only the new layout records strictly; old records keep the exact
+// legacy format and geometry, including previously visited floors.
+function validExpandedDungeonRecords(s:Adventure){
+ return Object.entries(s.floors??{}).every(([key,record])=>{
+  if(!record||record.layoutVersion===undefined)return true;
+  if(record.layoutVersion!==2)return false;
+  const split=key.lastIndexOf('/'),place=s.knownTowns[key.slice(0,split)],depth=Number(key.slice(split+1));
+  if(!place||!validAddress(place)||!Number.isSafeInteger(depth)||depth<1||key!==floorKey(place,depth)||depth>(s.deepest?.[addressKey(place)]??0)+1)return false;
+  const base=generateFloor(place,depth,2),shortcut=ruinLayout(place,depth,base).shortcut,changes=s.frontier?.alterations?.[key];
+  const possible=new Set([...base.open,...(shortcut>=0?[shortcut]:[])]);
+  if(changes){
+   if(!Array.isArray(changes.dug)||new Set(changes.dug).size!==changes.dug.length)return false;
+   for(const cell of changes.dug){
+    const p=cellPoint(cell),bounds=floorBounds(base);
+    if(!floorContains(base,cell)||p.x<=0||p.y<=0||p.x>=bounds.width-1||p.y>=bounds.height-1||base.open.has(cell)||![0,1,2,3].some(d=>possible.has(neighbor(cell,d,bounds))))return false;
+    possible.add(cell);
+   }
+  }
+  if(changes?.patches&&Object.keys(changes.patches).some(k=>!possible.has(Number(k))))return false;
+  if(!Array.isArray(record.seen)||!Array.isArray(record.cleared)||!Array.isArray(record.inspected))return false;
+  if([record.seen,record.cleared,record.inspected].some(list=>new Set(list).size!==list.length||list.some(cell=>!Number.isInteger(cell)||!possible.has(cell))))return false;
+  return record.cleared.every(cell=>Object.hasOwn(base.features,cell)&&record.seen.includes(cell))&&record.inspected.every(cell=>record.seen.includes(cell));
+ });
+}
 function validSlot(slot: Adventure) {
   const c = slot?.character;
   if (
@@ -173,6 +199,7 @@ function validSlot(slot: Adventure) {
     !validGuestContacts(slot.guestContacts,slot.knownTowns,slot.time) ||
     !validCircleHistory(slot.circleHistory,slot.knownTowns,slot.time) ||
     !slot.floors ||
+    !validExpandedDungeonRecords(slot) ||
     !validBeacons(slot,validAddress) ||
     !validRevisits(slot,validAddress) ||
     !slot.workshop ||
@@ -193,6 +220,7 @@ function validSlot(slot: Adventure) {
     !validLifePractice(slot.lifePractice,slot.time) ||
     !validApprenticeship(slot,validAddress) ||
     (slot.callingPractice !== undefined && !integer(slot.callingPractice,0,CALLING_PRACTICE_GOAL)) ||
+    !validCombatDiscipline(slot) ||
     (slot.weaponTraining !== undefined &&
       (!slot.weaponTraining || Array.isArray(slot.weaponTraining) || typeof slot.weaponTraining !== 'object' ||
         Object.entries(slot.weaponTraining).some(([weapon, uses]) =>
@@ -221,7 +249,7 @@ function validSlot(slot: Adventure) {
       (sample.kind==='region'&&(!sample.region||(slot.regionHistory?.[sample.region]??0)<dayAt(Math.max(0,sample.at-1))))))))return false;
   if(slot.journey.bardStage&&(slot.character.calling!=='bard'||(slot.journey.bardStage.last&&(!Object.hasOwn(slot.knownTowns,addressKey(slot.journey.bardStage.last.place))||!Object.hasOwn(slot.friends,slot.journey.bardStage.last.listener)))))return false;
   if (!validRegionState(slot)) return false;
-  if (!validFrontier(slot.frontier, slot.time, validAddress, slot.gear.map((gear) => gear.id), slot.followers)) return false;
+  if (!validFrontier(slot.frontier, slot.time, validAddress, slot.gear.map((gear) => gear.id), slot.followers,new Set(Object.entries(slot.floors).filter(([,record])=>record?.layoutVersion===2).map(([key])=>key)))) return false;
   if (slot.frontier.formulas&&Object.keys(slot.frontier.formulas).length&&(slot.character.calling!=='scholar'||!(slot.journey?.combatResearch?.insight?.length)))return false;
   if (slot.frontier.offhand !== null) {
     const paired = slot.gear.find((gear) => gear.id === slot.frontier.offhand);
@@ -301,13 +329,18 @@ function validSlot(slot: Adventure) {
       }))return false;
     if(e.tactics.party&&Object.values(e.tactics.party).some(cell=>!arena.has(cell)))return false;
   }
+  const modern=!d.surface&&slot.floors[floorKey(slot.location,d.floor)]?.layoutVersion===2;
+  const modernFloor=modern?ruinFloor(slot.location,d.floor,slot.fieldwork.circuits[floorKey(slot.location,d.floor)]?.mode,2):undefined;
+  if(modernFloor)for(const cell of slot.frontier.alterations[floorKey(slot.location,d.floor)]?.dug??[])modernFloor.open.add(cell);
+  const validCell=(cell:number)=>modernFloor?Number.isInteger(cell)&&modernFloor.open.has(cell):integer(cell,0,SIDE*SIDE-1);
+  if(modernFloor&&(!validCell(d.cell)||(d.previous!==null&&!floorContains(modernFloor,d.previous))||e&&!validCell(e.cell)))return false;
   const positions = e?.tactics?.party;
   if (positions !== undefined) {
     if (!positions || Array.isArray(positions) || typeof positions !== 'object' ||
       !Array.isArray(e?.tactics?.cells) || (e.allies !== undefined && !Array.isArray(e.allies))) return false;
     const cells = new Set([d.cell, ...e.tactics.cells.filter((_, at) => (e.enemies?.[at]?.hp ?? 0) > 0)]);
     for (const [id, cell] of Object.entries(positions)) {
-      if (!slot.followers.includes(id) || !integer(cell, 0, SIDE * SIDE - 1)) return false;
+      if (!slot.followers.includes(id) || !validCell(cell)) return false;
       if (e?.allies?.some((ally) => ally?.id === id && ally.hp <= 0)) continue;
       if (cells.has(cell)) return false;
       cells.add(cell);
@@ -316,11 +349,12 @@ function validSlot(slot: Adventure) {
   return (
     integer(d.floor, 1) &&
     integer(d.direction, 0, 3) &&
-    integer(d.cell, 0, SIDE * SIDE - 1) &&
+    validCell(d.cell) &&
     integer(d.light, 0, MAX_LIGHT) &&
     integer(d.threat) &&
     (e === null ||
       (integer(e.turn, 1) && validBattleResearch(e) &&
+        (e.preparedTurn===undefined || (!!e.tactics && e.preparedTurn===e.turn && learnedPreparations(slot).length>0)) &&
         (e.rescueUsed===undefined || (e.rescueUsed===true && !!e.allies?.length)) &&
         (e.callingPractice===undefined || e.callingPractice==="performed" || (e.callingPractice==="bonus"&&slot.callingPractice===CALLING_PRACTICE_GOAL)) &&
         (e.guardianCountered===undefined||(e.guardianCountered===true&&e.guardian===true&&e.bound===true&&!d.surface&&Array.isArray(e.enemies)&&e.enemies.length===1&&
@@ -332,7 +366,7 @@ function validSlot(slot: Adventure) {
         Array.isArray(e.enemies) &&
         e.enemies.length >= 1 &&
         (e.tactics === undefined || (e.tactics && Array.isArray(e.tactics.cells) && e.tactics.cells.length === e.enemies.length &&
-          e.tactics.cells.every((cell) => integer(cell, 0, SIDE * SIDE - 1)) &&
+          e.tactics.cells.every(validCell) &&
           (e.tactics.aim === null || integer(e.tactics.aim, 0, e.enemies.length - 1)) &&
           (e.tactics.linked === undefined || (e.tactics.linked && integer(e.tactics.linked.foe, 0, e.enemies.length - 1) && integer(e.tactics.linked.until))))) &&
         e.enemies.every(

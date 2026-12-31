@@ -1,3 +1,4 @@
+import {selectDiscipline,unchosenDisciplines} from './combatDiscipline';
 import {applyHomestead,observeHomestead,homesteadActive} from './homestead';
 import {startBusiness,recordBusiness,pruneBusiness} from './businessAccounts';
 import {applyRegionalStory} from './regionalStories';
@@ -31,9 +32,8 @@ import { surfaceKey, surfaceTripHere } from './outdoor';
 import type { BattleEvent } from './battleFeedback';
 import { ADVANCED_IDS } from './advancedTechniques';
 import { meetsTechniqueUnlock, techniqueFor } from './battleTechniques';
-import { applyTownAction, declareInTown } from './life';
+import { applyTownAction } from './life';
 import { claimBadge } from './guild';
-import { STAT_IDS } from './content';
 import { applyExpeditionAction, observeExpedition } from './expeditions';
 import { mediateFactions, pledgeHelp } from './factions';
 import { applyField } from './frontierActions';
@@ -57,20 +57,21 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     if(!startBusiness(next,action))return state;
     next.revision++;return next;
   }
-  if(state.outpostVisit?.room!==undefined&&action.type!=='road-outpost'&&!(action.type==='regional-story'&&action.operation==='choose'))return state;
-  if (state.fallenAt !== null || state.regionExpedition && !action.type.startsWith('region-')) return state;
-  if(homesteadActive(state)){
+  if(state.outpostVisit?.room!==undefined&&action.type!=='combat-discipline'&&action.type!=='road-outpost'&&!(action.type==='regional-story'&&action.operation==='choose'))return state;
+  if (state.fallenAt !== null || state.regionExpedition && action.type!=='combat-discipline' && !action.type.startsWith('region-')) return state;
+  if(homesteadActive(state)&&action.type!=='combat-discipline'&&action.type!=='combat-preparation'){
     if(!state.delve&&action.type!=='homestead')return state;
-    if(state.delve&&!['combat','auto-combat','tactical-step','tactical-aim','field','declare','use','leave-delve'].includes(action.type))return state;
+    if(state.delve&&!['combat','auto-combat','tactical-step','tactical-aim','field','use','leave-delve'].includes(action.type))return state;
   }
-  if(tutorialActive(state)){
+  if(tutorialActive(state)&&action.type!=='combat-discipline'&&action.type!=='combat-preparation'){
     if(!state.delve&&action.type!=='tutorial-step'&&action.type!=='tutorial-act')return state;
-    if(state.delve&&!['combat','auto-combat','tactical-step','tactical-aim','field','declare','use','leave-delve'].includes(action.type))return state;
+    if(state.delve&&!['combat','auto-combat','tactical-step','tactical-aim','field','use','leave-delve'].includes(action.type))return state;
   }
   const next = structuredClone(state);
   const priorJournal = new Set(next.journal);
   let changed: boolean;
   switch (action.type) {
+    case 'combat-discipline': changed=selectDiscipline(next,action.id,action.revision); break;
     case 'road-outpost': changed=applyOutpost(next,action);break;
     case 'regional-story': changed=applyRegionalStory(next,action);break;
     case 'regional-exchange': changed=applyRegionalExchange(next,action);break;
@@ -225,13 +226,6 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
       changed = true;
       break;
     }
-    case 'declare': {
-      const statement = action.statement.trim().slice(0, 120);
-      if (!statement || !STAT_IDS.includes(action.stat)) return state;
-      const declaration = { ...action, statement };
-      changed = next.delve ? applyDelveAction(next, declaration, events) : declareInTown(next, declaration);
-      break;
-    }
     default:
       changed =
         next.delve || action.type === 'enter'
@@ -270,6 +264,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     'You learned ' + learned.map((tech) => tech.name[1]).join(', ') + '.',
     learned.map((tech) => tech.name[2] ?? tech.name[0]).join('、') + 'を おぼえた。',
   ], 'good');
+  if(unchosenDisciplines(next).length>unchosenDisciplines(state).length) note(next,['戦術技能の選択が解放された。能力・戦闘技から選ぼう。','A combat discipline choice is unlocked. Choose one in character techniques.','せんじゅつ ぎのうを えらべるように なった。のうりょく・せんとうわざから えらぼう。'],'good');
   annotateJournal(state,next,priorJournal,action);
   pruneBusiness(next);
   next.revision++;

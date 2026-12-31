@@ -886,49 +886,6 @@ export function useSupply(s: Adventure, good: Extract<Action, { type: 'use' }>['
   return true;
 }
 
-export function declareInTown(s: Adventure, action: Extract<Action, { type: 'declare' }>) {
-  const check = rollCheck(
-    s,
-    action.stat,
-    11 + BIOMES[townAt(s.location).biome].risk,
-    action.inspiration,
-  );
-  const success = succeeded(check);
-  const money = success
-    ? 11 + Number(check.outcome === 'critical') * 5
-    : check.outcome === 'partial'
-      ? 6
-      : 2;
-  const town = townAt(s.location);
-  advance(s, 3);
-  workCount(s);
-  s.fatigue = Math.min(9, s.fatigue + 1);
-  s.gold += money;
-  if (success && action.stat === 'presence') {
-    const listener = residentsAt(s.location).find(
-      (resident) => resident.role === 'broker' && residentPresent(resident, s.time),
-    );
-    if (listener) addTrust(s, listener, 2);
-  } else if (success && action.stat === 'insight') {
-    s.goods.relic++;
-  } else if (success && action.stat === 'finesse') {
-    s.goods[BIOMES[town.biome].local]++;
-  } else if (success) {
-    s.goods.timber++;
-  }
-  awardExperience(s, success ? 8 : 4);
-  note(
-    s,
-    [
-      `「${action.statement}」を試みた。${money} Gの報酬を得た。`,
-      `You attempt “${action.statement}” and earn ${money} G.`,
-    ],
-    success ? 'good' : 'risk',
-    check,
-  );
-  return true;
-}
-
 export function applyTownAction(s: Adventure, action: Action): boolean {
   switch (action.type) {
     case 'market-journal': return observeMarket(s,action,marketPrice);

@@ -1,3 +1,4 @@
+import {applyWeaponInsight, masteryCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
 import {beaconDiscount,placeBeacon} from './dungeonBeacon';
 import {departRevisit,followRevisit,planRevisit} from './dungeonRevisit';
 import {spendFormula} from './spellFormula';
@@ -58,6 +59,7 @@ import {
   recover,
   rollCheck,
   scoreFor,
+  checkBonus,
   succeeded,
   type Action,
   type Adventure,
@@ -182,11 +184,11 @@ export function recordFor(s: Adventure, depth: number): DungeonRecord {
 const currentFloor = (s: Adventure) => fieldFloor(s);
 const currentRecord = (s: Adventure) => recordFor(s, s.delve!.floor);
 export const runeClue = (floor: Floor) => RUNE_CLUES[floor.answer];
-function mapCell(s: Adventure) {
+function mapCell(s: Adventure,layoutVersion?:2) {
   const d = s.delve!;
   if(d.surface)return recordFor(s,d.floor);
   const key = floorKey(s.location, d.floor);
-  const record = (s.floors[key] ??= { seen: [], cleared: [], inspected: [] });
+  const record = (s.floors[key] ??= { seen: [], cleared: [], inspected: [],...(layoutVersion===2&&d.floor>(s.deepest[addressKey(s.location)]??0)?{layoutVersion}: {}) });
   if (!record.seen.includes(d.cell)) record.seen.push(d.cell);
   return record;
 }
@@ -196,16 +198,16 @@ function clearFeature(s: Adventure, cell = s.delve!.cell) {
   if (!record.cleared.includes(cell)) record.cleared.push(cell);
 }
 const squareRootTier = (floor: number) => Math.floor(Math.sqrt(floor - 1));
-function setFloor(s: Adventure, floor: number) {
+function setFloor(s: Adventure, floor: number,layoutVersion?:2) {
   const d = s.delve!;
   d.floor = floor;
   d.cell = ENTRY_CELL;
   d.previous = null;
   d.direction = 1;
   d.encounter = null;
-  mapCell(s);
+  mapCell(s,layoutVersion);
 }
-function enter(s: Adventure, floor = 1) {
+function enter(s: Adventure, floor = 1,layoutVersion?:2) {
   const last = s.deepest[addressKey(s.location)] ?? 0;
   if (!Number.isSafeInteger(floor) || floor < 1 || floor > last + 1 || s.delve) return false;
   s.delve = {
@@ -217,7 +219,7 @@ function enter(s: Adventure, floor = 1) {
     threat: 0,
     encounter: null,
   };
-  mapCell(s);
+  mapCell(s,layoutVersion);
   note(s, [`灯りを持って地下${floor}階へ入った。`, `You enter floor ${floor} with your lamp lit.`]);
   return true;
 }
@@ -405,13 +407,13 @@ function featureAction(s: Adventure, d: Delve, action: Extract<Action, { type: '
   const type = floor.features[d.cell];
   if (action.verb === 'ascend') {
     if (d.cell !== ENTRY_CELL || d.floor <= 1) return false;
-    setFloor(s, d.floor - 1);
+    setFloor(s, d.floor - 1,action.layoutVersion??currentRecord(s).layoutVersion);
     return true;
   }
   if (!type) return false;
   if (action.verb === 'descend') {
     if (type !== 'stairs' || !secured(s, floor.seal)) return false;
-    setFloor(s, d.floor + 1);
+    setFloor(s, d.floor + 1,action.layoutVersion??currentRecord(s).layoutVersion);
     awardInspiration(s);
     return true;
   }
@@ -766,6 +768,7 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
   else {
     battle.turn++;
     battle.guard = false;
+    delete battle.preparedTurn;
     delete battle.riposte;
     delete battle.tideWard;
     for (const ally of battle.allies ?? []) delete ally.braced;
@@ -815,7 +818,7 @@ function attack(
     stat,
     8 + Math.min(8, squareRootTier(s.delve!.floor)),
     false,
-    darkness + aimed + (tool === WEAPONS.bow && fieldSkill(s, 'marksman') ? 2 : 0)+Number(guardianTrophyActive(s,'sky')&&enemy.known&&template.weak===damageType),
+    darkness + aimed + masteryCheckBonus(s,move) + (tool === WEAPONS.bow && fieldSkill(s, 'marksman') ? 2 : 0)+Number(guardianTrophyActive(s,'sky')&&enemy.known&&template.weak===damageType),
   );
   if (battle.tactics && (check.natural === 1 || (check.outcome === 'fail' && check.total <= check.target - 4))) {
     note(s, ['狙いが外れた。', 'Your attack misses.'], 'risk', check);
@@ -833,8 +836,10 @@ function attack(
     (weapon?.masterwork === 'archiveWand' && damageType === 'arcane' ? 2 : 0) +
     (weapon?.masterwork === 'kilnHammer' && move === 'heavy' ? 3 : 0) +
     (weapon?.masterwork === 'skyPike' && intent === 'brace' ? 3 : 0);
+  const insightReady=!!weapon?.weapon&&weaponInsightReady(s,weaponId,move);
+  const terrainBonus=insightReady&&battle.tactics?weaponInsightPower(s,weaponId,move,terrainAt(s,battle.tactics.cells[index],s.delve!.floor,currentFloor(s))):0;
   const raw =
-    base +
+    base + terrainBonus +
     relicPower(s, 'ember') + mealEffect(s, 'damage') + (s.journey.formation === 'rush' ? 3 : 0) +
     edge + masteryDamage + (offhand ? Math.min(4, offhand.power) : 0) +
     (guardianTrophyActive(s,'ember')&&move==='heavy'&&(intent==='brace'||intent==='heavy')?2:0)+
@@ -846,7 +851,7 @@ function attack(
   const damage = Math.max(
     1,
     Math.round(raw * factor * (weakness ? 1.55 : resistance ? 0.65 : 1) * (1 + penetrations * .24)) -
-      (intent === 'brace' && move !== 'heavy' && move !== 'spark' && !technique?.attack?.ignoreBrace ? 3 : 0),
+      (intent === 'brace' && move !== 'heavy' && move !== 'spark' && !technique?.attack?.ignoreBrace && !(insightReady&&weaponId==='hammer') ? 3 : 0),
   ) + (marked ? 3 : 0);
   const weaponHit=move==='strike'||move==='heavy'||technique?.weapon===weapon?.weapon&&!!technique?.weapon||technique?.unlock?.kind==='equipment'&&weapon?.masterwork===technique.unlock.item;
   const impact=weaponHit&&borrowedCreature(battle)<0?servicedWeaponDamage(s,damage,enemy.hp):damage;
@@ -871,6 +876,7 @@ function attack(
           battle.combo +
             Number(weakness || move === 'quick' || (move === 'strike' && tool.effect === 'quick')),
         );
+  if(lost>0&&insightReady)applyWeaponInsight(s,battle,weaponId,index,weakness,intent==='brace',insightReady,terrainBonus);
   if (weakness && ((tool.effect === 'spark' && move === 'strike') || technique?.attack?.weaknessFocus)) recover(s, 0, 1);
   const label = enemy.epithets ?? template.name;
   note(
@@ -1001,120 +1007,39 @@ function autoCombat(s: Adventure, requested: number, events?: BattleEvent[]) {
   return combat(s, { type: 'combat', move, target }, events);
 }
 
-export function declarationDifficulty(s: Adventure, stat: Stat) {
+/** A specific risk/reward choice replaces free text. Unlike retreat, a
+ * successful bypass clears the encounter and its route, but earns no trophy. */
+export function encounterBypassCheck(s: Adventure) {
   const d = s.delve;
-  if (!d) return 11 + BIOMES[townAt(s.location).biome].risk;
-  const tier = Math.min(8, squareRootTier(d.floor));
-  const isKeeper = d.encounter?.guardian || currentFloor(s).features[d.cell] === 'guardian';
-  return (
-    (isKeeper ? 17 : 12) +
-    tier +
-    (d.encounter ? 0 : ruinCondition(s.location, d.floor).checks + (circuitEffects(s).checks ?? 0)) +
-    (d.light <= 0 ? 2 : 0) -
-    Number(stat === 'insight' && d.encounter !== null)
-  );
+  if (!d?.encounter) return null;
+  const inspected = currentRecord(s).inspected.includes(d.cell) && Boolean(currentFloor(s).features[d.cell]);
+  const dc = (d.encounter.guardian || currentFloor(s).features[d.cell] === 'guardian' ? 17 : 12) +
+    Math.min(8, squareRootTier(d.floor)) + (d.light <= 0 ? 2 : 0);
+  return { dc, bonus: checkBonus(s, 'finesse') + (inspected ? 2 : 0), inspected: inspected ? 2 : 0 };
 }
-function declareInDelve(s: Adventure, action: Extract<Action, { type: 'declare' }>, events?: BattleEvent[]) {
-  const d = s.delve!;
-  const battle = d.encounter;
-  const type = currentFloor(s).features[d.cell];
-  const check = rollCheck(
-    s,
-    action.stat,
-    declarationDifficulty(s, action.stat),
-    action.inspiration,
-    type && currentRecord(s).inspected.includes(d.cell) ? 2 : 0,
-  );
-  const success = succeeded(check);
-  const effect: Text = !success
-    ? ['思いどおりにはいかなかった。', 'The attempt falls short.']
-    : action.stat === 'presence'
-      ? ['語りかけに相手が応じた。', 'Someone answers your appeal.']
-      : action.stat === 'insight'
-        ? ['見落としていた手がかりが見つかった。', 'You uncover a clue you overlooked.']
-        : action.stat === 'finesse'
-          ? ['うまく足場を選べた。', 'You find a way through.']
-          : ['思い切った動きで流れを変えた。', 'A decisive move changes the situation.'];
-  note(
-    s,
-    [`「${action.statement}」。${effect[0]}`, `“${action.statement}” — ${effect[1]}`],
-    success ? 'good' : 'risk',
-    check,
-  );
-  if (battle) {
-    if (success && (action.stat === 'presence' || action.stat === 'finesse')) {
-      completeEncounter(s, action.stat === 'presence' ? 'parley' : 'bypass', check);
-      return true;
-    }
-    if (action.stat === 'insight' && check.outcome !== 'fail') {
-      battle.enemies.forEach((enemy) => {
-        enemy.known = true;
-      });
-      battle.guard = true;
-    }
-    if (action.stat === 'might' && success) {
-      const index =
-        battle.enemies[action.target ?? 0]?.hp > 0
-          ? action.target ?? 0
-          : battle.enemies.findIndex((foe) => foe.hp > 0);
-      const damage = 5 + scoreFor(s, 'might') * 2 + (check.outcome === 'critical' ? 4 : 0);
-      const lost = hurtFoe(battle, index, damage, 'crush', actingPoint(s, battle), events);
-      battle.enemies[index].stagger = true;
-      note(
-        s,
-        [`工夫した攻撃で${lost}ダメージ。`, `Your improvised attack deals ${lost} damage.`],
-        'good',
-      );
-    }
+export function canBypassEncounter(s: Adventure) {
+  // A tutorial battle must be won or settled using its taught actions.
+  return Boolean(s.delve?.encounter && s.tutorial?.stage !== 'combat' &&
+    !(s.homestead?.active && s.homestead.stage === 'combat') && s.fallenAt === null);
+}
+function bypassEncounter(s: Adventure, action: Extract<Action, { type: 'bypass-encounter' }>, events?: BattleEvent[]) {
+  const plan = encounterBypassCheck(s);
+  if (!plan || !canBypassEncounter(s) || action.revision !== s.revision ||
+      typeof action.inspiration !== 'boolean' || (action.inspiration && s.inspiration <= 0)) return false;
+  const d = s.delve!, battle = d.encounter!;
+  const check = rollCheck(s, 'finesse', plan.dc, action.inspiration, plan.inspected);
+  if (succeeded(check)) {
+    completeEncounter(s, 'bypass', check);
+  } else {
     if (check.outcome === 'partial') battle.guard = true;
-    if (battle.enemies.every((enemy) => enemy.hp <= 0)) completeEncounter(s, 'fight', check);
-    else finishTurn(s, d, battle, events);
-    return true;
+    note(s, ['突破を見破られた。敵が行動する！', 'Your attempt to slip past is detected. The enemy acts!'], 'risk', check);
+    finishTurn(s, d, battle, events);
   }
-  const live = type && !secured(s, d.cell);
-  if (success && live) {
-    if (
-      (type === 'guardian' || type === 'pack') &&
-      (action.stat === 'insight' || action.stat === 'might')
-    ) {
-      startEncounter(s, type === 'guardian', true);
-      const enemy = s.delve!.encounter!.enemies[0];
-      if (action.stat === 'insight') enemy.known = true;
-      else {
-        enemy.stagger = true;
-        enemy.hp = Math.max(1, enemy.hp - 5);
-      }
-    } else if (type !== 'stairs' && type !== 'sanctum') succeedRoom(s, type, check);
-    else if (type === 'sanctum') {
-      recover(s, 8, 4);
-      clearFeature(s);
-    }
-  } else if (success && !live && action.stat === 'insight') {
-    const record = currentRecord(s);
-    if (!record.inspected.includes(d.cell)) {
-      record.inspected.push(d.cell);
-      const floor = currentFloor(s);
-      for (let dir = 0; dir < 4; dir++) {
-        const next = neighbor(d.cell, dir);
-        if (floor.open.has(next) && !record.seen.includes(next)) record.seen.push(next);
-      }
-      awardExperience(s, 3);
-    }
-  } else if (!success && live) {
-    if (type === 'pack' || type === 'guardian') startEncounter(s, type === 'guardian', true);
-    else if (type === 'trap' || type === 'runes') {
-      takeHit(s, check.outcome === 'partial' ? 1 : 4);
-      if (type === 'trap') clearFeature(s);
-      finishDefeat(s);
-    }
-  }
-  advance(s, 1);
-  if (s.delve) s.delve.light = Math.max(0, s.delve.light - 1);
   return true;
 }
 
 export function applyDelveAction(s: Adventure, action: Action, events?: BattleEvent[]): boolean {
-  if (action.type === 'enter') return enter(s, action.floor);
+  if (action.type === 'enter') return enter(s, action.floor,action.layoutVersion);
   const d = s.delve;
   if (!d) return false;
   if (d.encounter?.tactics) d.encounter.tactics.party ??= partyPositions(s, d.encounter);
@@ -1130,7 +1055,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     }
     return true;
   }
-  if (action.type === 'declare') return declareInDelve(s, action, events);
+  if (action.type === 'bypass-encounter') return bypassEncounter(s, action, events);
   if (action.type === 'use' || action.type === 'eat-dish') {
     const before = s.hp;
     if (!(action.type === 'use' ? useSupply(s, action.good) : eatDish(s, action.id))) return false;
@@ -1144,6 +1069,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     return true;
   }
   if (d.encounter) {
+    if(action.type==='combat-preparation')return prepareCombat(s,action.id,action.target,action.revision,d.encounter.tactics?currentFloor(s):undefined,events);
     if (action.type === 'rescue-companion') {
       if (!rescueCompanion(s, action.id, action.revision, events)) return false;
       finishTurn(s, d, d.encounter, events, false, action.id);

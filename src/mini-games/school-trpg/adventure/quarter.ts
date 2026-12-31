@@ -1,23 +1,23 @@
-import { cellPoint, neighbor, SIDE } from './world';
+import { cellPoint, neighbor, dungeonCell, LEGACY_FLOOR_BOUNDS, type FloorBounds } from './world';
 
 export function project(cell:number, level=0) {
   const {x,y}=cellPoint(cell);
   return {x:(x-y)*48, y:(x+y)*24-level*12};
 }
 
-export function unproject(x:number,y:number,level=0) {
+export function unproject(x:number,y:number,level=0,bounds:FloorBounds=LEGACY_FLOOR_BOUNDS) {
   const v=(y+level*12)/48;
   const col=Math.round(v+x/96), row=Math.round(v-x/96);
-  return col>=0 && row>=0 && col<SIDE && row<SIDE ? row*SIDE+col : -1;
+  return col>=0 && row>=0 && col<bounds.width && row<bounds.height ? dungeonCell(col,row) : -1;
 }
 
 // Reveal only the same fringe as the existing paper map.
-export function survey(seen: number[], start: number) {
+export function survey(seen: number[], start: number,bounds:FloorBounds=LEGACY_FLOOR_BOUNDS) {
   const explored = new Set([...seen, start]);
   const fringe = new Set(explored);
   for (const cell of explored) {
     for (let dir = 0; dir < 4; dir++) {
-      const next = neighbor(cell, dir);
+      const next = neighbor(cell, dir,bounds);
       if (next >= 0) fringe.add(next);
     }
   }

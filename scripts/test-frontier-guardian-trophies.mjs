@@ -31,7 +31,7 @@ window.sounds=[];window.actions=[];
 audioService.playAttackEffectSound=sound=>window.sounds.push(sound);
 audioService.playStatusEffectSound=sound=>window.sounds.push(sound);
 function App(){useBattleSound(cue);return collection||!state.delve?<JourneyCollection s={state} t={t} send={send}/>:
- <DelveView state={cue?.ending??state} cue={cue} send={send} t={t} modalOpen={false} onCampViewChange={noop} declare={noop} showStats={noop}/>;}
+ <DelveView state={cue?.ending??state} cue={cue} send={send} t={t} modalOpen={false} onCampViewChange={noop} showStats={noop}/>;}
 const render=()=>root.render(<App/>);
 function beforeWarden(biome,manual,seed){
  let s=startAdventure({...defaultCharacter(),name:'Aoi',deathRule:'return-town'},'guardian-proof-'+biome+'-'+seed);
@@ -72,7 +72,7 @@ window.info=()=>{
  return {turn:b?.turn,light:state.delve?.light,focus:state.focus,inspiration:state.inspiration,proof:b?.guardianCountered,trophies:state.journey.guardianTrophies??{},equipped:state.journey.guardianRelic??null,relic:state.journey.relic,journal:state.journal[0]?.text,
   template:e?.template,art:e?creatureArt(FOES[e.template]):null,rec,cell:state.delve?.cell,foeCell:b?.tactics?.cells[0]};
 };
-window.seedNext=()=>{state.rng=rngFor(20);};
+window.seedNext=(face=20)=>{state.rng=rngFor(face);};
 window.restore=()=>{state=loadAdventures()[0];cue=null;render();};
 window.collection=()=>{collection=true;cue=null;render();};
 function rngFor(n){for(let rng=0;rng<10000;rng++)if(1+nextRandom({rng},20)===n)return rng;throw Error('seed');}
@@ -91,7 +91,7 @@ function enterWardenFromTown(s,depth=2){
 function resolve(s,method){
  const copy=structuredClone(s);copy.rng=rngFor(20);const events=[];
  if(method==='fight'){copy.delve.encounter.enemies[0].hp=1;return play(copy,{type:'combat',move:'strike',target:0},events);}
- if(method==='bypass')return play(copy,{type:'declare',statement:'Find a safe passage',stat:'finesse',inspiration:false,target:0},events);
+ if(method==='bypass')return play(copy,{type:'bypass-encounter',inspiration:false,revision:copy.revision},events);
  return play(copy,{type:'combat',move:'parley',target:0},events);
 }
 window.proveModels=()=>{
@@ -107,6 +107,17 @@ window.proveModels=()=>{
   const early=resolve(s,'parley');if(early.delve.encounter||early.journey.guardianTrophies?.[biome])throw Error('uncountered agreement granted trophy '+biome);
   const past=structuredClone(s);past.journey.bestiary[e.template].signatureSeen=1;past.journey.bestiary[e.template].signatureCounters=1;const historyOnly=resolve(past,'parley');if(historyOnly.journey.guardianTrophies?.[biome])throw Error('prior encounter counter granted trophy '+biome);
   const skip=resolve(counter,'bypass');if(skip.delve.encounter||skip.journey.guardianTrophies?.[biome])throw Error('bypass granted trophy '+biome);
+  const removed={type:'declare',statement:'Magic words',stat:'might',inspiration:false};
+  if(play(counter,removed)!==counter)throw Error('removed free declaration still changes battle '+biome);
+  if(play(counter,{type:'bypass-encounter',inspiration:false,revision:counter.revision-1})!==counter)throw Error('stale bypass allowed '+biome);
+  const inspired=structuredClone(counter);inspired.rng=rngFor(20);inspired.inspiration=1;
+  const won=play(inspired,{type:'bypass-encounter',inspiration:true,revision:inspired.revision},[]);
+  if(won.delve.encounter||!won.journal.some(j=>j.check?.faces.length===2&&j.text[1].includes('slip past')))throw Error('inspired contextual bypass did not roll twice '+biome);
+  const depleted=structuredClone(counter);depleted.inspiration=0;
+  if(play(depleted,{type:'bypass-encounter',inspiration:true,revision:depleted.revision})!==depleted)throw Error('no inspiration should block inspired attempt '+biome);
+  const fail=structuredClone(counter);fail.rng=rngFor(1);const failure=play(fail,{type:'bypass-encounter',inspiration:false,revision:fail.revision},[]);
+  if(!failure.delve?.encounter||failure.delve.encounter.turn!==fail.delve.encounter.turn+1||failure.gold!==fail.gold||
+     !failure.journal.some(j=>j.check?.faces[0]===1&&j.text[1].includes('detected')))throw Error('failed bypass must consume enemy turn without reward '+biome);
   const retreat=structuredClone(counter);retreat.rng=rngFor(20);const escaped=play(retreat,{type:'combat',move:'retreat',target:0},[]);
   if(escaped.delve.encounter||escaped.journey.guardianTrophies?.[biome])throw Error('retreat granted trophy '+biome);
   const method=manual?'fight':'parley',cleared=resolve(counter,method),proof=cleared.journey.guardianTrophies?.[biome];
@@ -189,7 +200,7 @@ try{
    await p.evaluate(()=>localStorage.setItem('learning_rogue_school_frontier_combat_intro_v1','seen'));
    await p.addScriptTag({content:outputFiles[0].text});
    if(!checked){const models=await p.evaluate(()=>window.proveModels());assert.equal(models.length,12);assert.equal(new Set(models.map(m=>m.template)).size,6);
-    console.log('PASS six actual guardian seals × fight/parley, all six equipped engine effects, no duplicate/bypass/retreat, old saves');checked=true;}
+    console.log('PASS six actual guardian seals × fight/parley, all six equipped engine effects, no duplicate/bypass/retreat, specific normal/inspired/stale/failure checks, old saves');checked=true;}
    await p.evaluate(manual=>window.reset(manual),manual);
    await p.getByRole('button',{name:'Confront',exact:true}).tap();
    const board=p.locator('[data-quarter-combat="'+(manual?'tactical':'automatic')+'"]');await board.waitFor();
@@ -254,7 +265,32 @@ try{
      await p.evaluate(()=>window.languageForProof(true));await card.scrollIntoViewIfNeeded();
      await p.screenshot({path:process.env.SHOTS+'/guardian-trophy-'+(manual?'tactical':'auto')+'-'+width+'.jpg',type:'jpeg',quality:82});
    }
-   assert.deepEqual(errors,[]);console.log('PASS real coast counter → parley → return → seal equip/swap/save, actual art and audio',width,height,manual?'tactical':'auto');
+   // Separate native UI replay: do not change the original trophy victory/playback.
+   await p.evaluate(manual=>{window.languageForProof(false);window.reset(manual)},manual);
+   await p.getByRole('button',{name:'Confront',exact:true}).tap();await board.waitFor();
+   if(!manual)await p.getByRole('button',{name:'Pause',exact:true}).tap();
+   await p.getByRole('button',{name:'Battle options',exact:true}).tap();
+   const bypass=p.locator('[data-encounter-bypass]');await bypass.waitFor();
+   assert.equal(await p.getByRole('button',{name:/^Declare(?: an action)?$/}).count(),0);
+   assert.equal(await p.getByRole('dialog').locator('textarea').count(),0);
+   assert.match(await bypass.locator('[data-bypass-check]').textContent(), /DC \d+.*Finesse/);
+   const normalBypass=bypass.locator('[data-bypass-normal]');
+   await normalBypass.scrollIntoViewIfNeeded();
+   assert(await normalBypass.evaluate(e=>{const r=e.getBoundingClientRect();return r.width>20&&r.height>20&&r.x>=0&&r.x+r.width<=innerWidth+1&&r.y>=0&&r.y+r.height<=innerHeight+1}),'context action fits the viewport');
+   if(process.env.SHOTS){
+     await p.evaluate(()=>window.languageForProof(true));await normalBypass.scrollIntoViewIfNeeded();
+     await p.screenshot({path:process.env.SHOTS+'/bypass-option-'+(manual?'tactical':'auto')+'-'+width+'.jpg',type:'jpeg',quality:86});
+     await p.evaluate(()=>window.languageForProof(false));
+   }
+   await p.evaluate(()=>window.seedNext(20));const startBypass=await p.evaluate(()=>window.info());
+   const button=manual&&startBypass.inspiration>0?bypass.locator('[data-bypass-inspired]'):normalBypass;
+   await button.tap();await p.waitForFunction(()=>window.info().turn===undefined);
+   const resultBypass=await p.evaluate(()=>window.info());
+   assert.equal(Object.keys(resultBypass.trophies).length,0);
+   assert(resultBypass.journal[1].includes('slip past'));
+   await p.evaluate(()=>window.restore());await p.waitForFunction(()=>window.info().turn===undefined);
+   assert.equal(Object.keys((await p.evaluate(()=>window.info())).trophies).length,0);
+   assert.deepEqual(errors,[]);console.log('PASS real coast counter → parley → seal; separate contextual bypass/no trophy and save',width,height,manual?'tactical':'auto');
    await p.close();
   }
  }

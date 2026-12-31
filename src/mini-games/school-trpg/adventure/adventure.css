@@ -1131,16 +1131,6 @@
   gap: 9px;
   padding: 13px;
 }
-.sa-approaches {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
-}
-.sa-approaches button {
-  display: grid;
-  justify-items: start;
-  text-align: start;
-}
 .sa-checkbox {
   display: flex;
   align-items: center;
@@ -1975,3 +1965,7 @@
 .sa-business-amounts dd { margin:3px 0 0; font-size:.99em; font-weight:700; font-variant-numeric:tabular-nums; color:#fff2cc; overflow-wrap:anywhere; }
 .sa-business-row { min-width:0; padding:7px 0; border-top:1px solid #ffffff26; }
 .sa-business-accounts details > summary { cursor:pointer; padding:10px 0; }
+
+/* Larger dungeon minimaps use their actual rectangle instead of stretching a 9×9 grid. */
+.sa-delve-head .sa-dungeon-extent{font-size:.68em;font-weight:500;white-space:nowrap;color:#d1e4d5;margin-left:.4em}
+.sa-maze[data-dungeon-width] span{overflow:hidden}

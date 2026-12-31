@@ -81,7 +81,7 @@ const nav = (p,name) => p.locator('.sa-nav').getByRole('button',{name,exact:true
 const closeDialog = p => p.getByRole('dialog').getByRole('button',{name:'閉じる',exact:true}).click();
 
 function routeToPack(model, s) {
-  const floor = model.generateFloor(s.location, s.delve.floor);
+  const floor = model.generateFloor(s.location, s.delve.floor,s.floors[model.floorKey(s.location,s.delve.floor)]?.layoutVersion);
   const prev = new Map([[s.delve.cell, null]]);
   const queue = [s.delve.cell];
   let target;

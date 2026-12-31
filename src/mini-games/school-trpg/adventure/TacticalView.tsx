@@ -21,7 +21,7 @@ import {
 } from './fieldTactics';
 import { glancingSight, terrainAt } from './frontierWorld';
 import { maxHp, maxFocus, type Adventure, type CombatMove } from './state';
-import { neighbor, SIDE, townAt, type Floor } from './world';
+import { neighbor, cellPoint, townAt, type Floor } from './world';
 import { project } from './quarter';
 import { combatPointCell, autoCombatPositions, quarterCombatFrame, quarterPercent, type QuarterCombatFrame } from './quarterCombat';
 import { surfaceFoeIndices, surfaceGround } from './outdoor';
@@ -362,7 +362,7 @@ export function TacticalView({
             ) : (
               ' '
             );
-          const coords = (cell % SIDE) + 1 + ',' + (Math.floor(cell / SIDE) + 1);
+          const point=cellPoint(cell),coords=(point.x+1)+','+(point.y+1);
           const label =
             cell === hero
               ? t(['主人公', 'Hero', 'しゅじんこう'])

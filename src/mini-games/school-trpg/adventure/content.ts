@@ -682,26 +682,3 @@ export const regionalWardenIndex = (biome: Biome) => FOES.indexOf(REGIONAL_WARDE
 
 export const creatureArt = (template: EnemyTemplate) =>
   template.artKey ? 'expedition/' + template.artKey : template.image === 12 ? 'foe-5' : 'bestiary-' + template.image;
-
-export const DECLARATIONS = {
-  might: {
-    name: ['押し通す', 'Use force'],
-    town: ['力仕事を引き受ける', 'Take on a demanding job'],
-    dungeon: ['障害を力で突破する', 'Force your way through'],
-  },
-  finesse: {
-    name: ['手先・隠密', 'Use finesse'],
-    town: ['細工や運搬で工夫する', 'Improvise a repair or delivery'],
-    dungeon: ['忍び足や道具で切り抜ける', 'Sneak past or use tools'],
-  },
-  insight: {
-    name: ['観察・知識', 'Use insight'],
-    town: ['調べものを引き受ける', 'Investigate a local lead'],
-    dungeon: ['仕掛けや弱点を調べる', 'Read the mechanism or find a weakness'],
-  },
-  presence: {
-    name: ['会話・交渉', 'Use presence'],
-    town: ['町の人と交渉する', 'Negotiate with the locals'],
-    dungeon: ['霊や守護者に働きかける', 'Reason with a spirit or guardian'],
-  },
-} satisfies Record<Stat, { name: Text; town: Text; dungeon: Text }>;

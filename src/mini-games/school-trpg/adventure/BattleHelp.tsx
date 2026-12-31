@@ -1,3 +1,4 @@
+import {BattlePreparationPanel} from './CombatDisciplinePanel';
 import {formulaReady,SPELL_FORMULAS} from './spellFormula';
 import {LIQUIDS} from './frontierContent';
 import React from 'react';
@@ -199,6 +200,7 @@ export function BattleTechniqueMenu({
         <BookOpen size={16} />
         {t(['技の習得条件を見る', 'View unlock requirements', 'わざの おぼえかたを みる'])}
       </button>
+      <BattlePreparationPanel s={s} t={t} send={send} target={target} floor={floor} busy={busy} showLearning={showLearning}/>
       {sections.map(({ title, moves }) => (
         <section key={title[0]}>
           <h3>{t(title)}</h3>

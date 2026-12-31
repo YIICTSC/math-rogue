@@ -34,7 +34,7 @@ import {
   type Terrain,
 } from './frontierContent';
 import type { Adventure } from './state';
-import { addressKey, floorKey, SIDE, type Address } from './world';
+import { addressKey, floorKey, SIDE, MAX_DUNGEON_SIDE, type Address } from './world';
 
 export const FRONTIER_RULES = ['weather', 'tactical', 'safeWalk'] as const;
 export type FrontierRule = (typeof FRONTIER_RULES)[number];
@@ -237,7 +237,6 @@ const entriesMatch = (
   );
 const keysOf = (value: Record<string, unknown>, keys: object, check: (v: unknown) => boolean) =>
   entriesMatch(value, (id, item) => Object.hasOwn(keys, id) && check(item));
-const tile = (value: unknown) => integer(value, 0, SIDE * SIDE - 1);
 
 export function validFrontier(
   f: Frontier,
@@ -245,6 +244,7 @@ export function validFrontier(
   validAddress: (address: Address) => boolean,
   gearIds: string[],
   followers: string[],
+  expandedFloorKeys:ReadonlySet<string>=new Set(),
 ) {
   if (
     !f ||
@@ -326,17 +326,19 @@ export function validFrontier(
     }) ||
     !entriesMatch(f.alterations, (key, value) => {
       const floor = value as AlteredFloor;
+      const max=expandedFloorKeys.has(key)?MAX_DUNGEON_SIDE**2:SIDE*SIDE;
+      const validTile=(value:unknown)=>integer(value,0,max-1);
       return Boolean(
         key.length <= 90 &&
           floor &&
           Array.isArray(floor.dug) &&
-          floor.dug.length < SIDE * SIDE &&
-          floor.dug.every(tile) &&
+          floor.dug.length < max &&
+          floor.dug.every(validTile) &&
           entriesMatch(floor.patches, (id, value) => {
             const patch = value as FieldPatch;
             return (
               /^\d+$/.test(id) &&
-              tile(Number(id)) &&
+              validTile(Number(id)) &&
               Boolean(
                 patch &&
                   Object.hasOwn(TERRAIN, patch.terrain) &&

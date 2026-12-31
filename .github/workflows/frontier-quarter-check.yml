@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, town-estate, homestead, homestead-cooking, homestead-garden, homestead-poultry, homestead-depth, voice]
+        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, town-estate, homestead, homestead-cooking, homestead-garden, homestead-poultry, homestead-depth, dungeon-expansion, combat-disciplines, voice]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -518,6 +518,9 @@ jobs:
           }
           echo "::group::node scripts/test-school-trpg-adventure.mjs"
           check_regression node scripts/test-school-trpg-adventure.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-context-actions.mjs"
+          check_regression node scripts/test-frontier-context-actions.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter.mjs"
           check_regression node scripts/test-frontier-quarter.mjs
@@ -1078,6 +1081,28 @@ jobs:
           HOMESTEAD_DEPTH=1 WIDTH=1200 node scripts/test-frontier-homestead-browser.mjs
           for width in 390 568; do
             HOMESTEAD_DEPTH=1 HOMESTEAD_SAFE=1 WIDTH="$width" node scripts/test-frontier-homestead-browser.mjs
+          done
+
+      - name: Verify variable dungeon floor generation and true exploration
+        if: matrix.suite == 'dungeon-expansion'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/test-frontier-variable-dungeons.mjs
+          HOMESTEAD_DUNGEON=1 WIDTH=1200 node scripts/test-frontier-homestead-browser.mjs
+          for width in 390 568; do
+            HOMESTEAD_DUNGEON=1 HOMESTEAD_SAFE=1 WIDTH="$width" node scripts/test-frontier-homestead-browser.mjs
+          done
+
+      - name: Verify level-chosen tactical disciplines and actual combat
+        if: matrix.suite == 'combat-disciplines'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/test-frontier-combat-disciplines-model.mjs
+          for width in 1200 390 568; do
+            WIDTH="$width" node scripts/test-frontier-combat-disciplines-browser.mjs
+            MODERN_COMBAT=1 WIDTH="$width" node scripts/test-frontier-combat-disciplines-browser.mjs
           done
 
       - name: Run Frontier character voice regression suite

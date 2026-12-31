@@ -89,7 +89,7 @@ function ActiveExpedition({ s, e, send, t, showMap, showLife }: BoardProps & { e
           <button type="button" className="sa-primary" onClick={showLife}>{t(['町の施設へ', 'Town facilities', 'まちの しせつへ'])}</button>
         ) : (
           <div className="sa-inline">
-            <button type="button" className="sa-primary" onClick={() => send({ type: 'enter', floor: route.objective === 'warden' ? e.floor : 1 })}>
+            <button type="button" className="sa-primary" onClick={() => send({ type: 'enter', floor: route.objective === 'warden' ? e.floor : 1, layoutVersion:2 })}>
               {t(['遠征先の遺跡へ', 'Enter the expedition ruins', 'えんせいさきの いせきへ'])}
             </button>
             {route.objective === 'accord' && s.journey.formation !== 'envoy' && (

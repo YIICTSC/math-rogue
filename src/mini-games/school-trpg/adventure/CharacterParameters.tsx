@@ -1,3 +1,5 @@
+import {unchosenDisciplines} from './combatDiscipline';
+import {DisciplineLearning} from './CombatDisciplinePanel';
 import {formulaLearned} from './spellFormula';
 import {SavedHeroVoiceEditor} from './HeroVoiceEditor';
 import React, { useState } from 'react';
@@ -238,9 +240,10 @@ const UNLOCK_GROUPS = {
   equipment: ['特別な装備', 'Special equipment', 'とくべつな そうび'],
 } satisfies Record<string, Text>;
 
-function TechniqueJournal({ s, t }: { s: Adventure; t: Local }) {
+function TechniqueJournal({ s, t, send }: { s: Adventure; t: Local; send?: Send }) {
   return (
     <div className="sa-techniques sa-learn-techniques">
+      <DisciplineLearning s={s} t={t} send={send}/>
       <CallingPracticePanel s={s} t={t} />
       <p>
         {t([
@@ -329,11 +332,11 @@ export function CharacterParameters({
         ))}
       </div>
       {tab === 'hero' ? (
-        <><HeroParameters s={s} t={t} /><button type="button" data-apprenticeship-shortcut onClick={()=>setTab('life')}>{t(['職業の巡回修行','Travelling apprenticeship','しょくぎょうの じゅんかい しゅぎょう'])} · {t(apprenticeshipPlan(s).title)} · {s.callingApprenticeship?.records.length??0}/3</button></>
+        <><HeroParameters s={s} t={t} />{unchosenDisciplines(s).length>0&&<button type="button" data-discipline-shortcut onClick={()=>setTab('techniques')}>{t(['新しい戦術技能を選ぶ','Choose a new combat discipline','あたらしい せんじゅつ ぎのうを えらぶ'])} · {unchosenDisciplines(s).length}</button>}<button type="button" data-apprenticeship-shortcut onClick={()=>setTab('life')}>{t(['職業の巡回修行','Travelling apprenticeship','しょくぎょうの じゅんかい しゅぎょう'])} · {t(apprenticeshipPlan(s).title)} · {s.callingApprenticeship?.records.length??0}/3</button></>
       ) : tab === 'voice' ? (
         <SavedHeroVoiceEditor s={s} t={t} send={send}/>
       ) : tab === 'techniques' ? (
-        <TechniqueJournal s={s} t={t} />
+        <TechniqueJournal s={s} t={t} send={send}/>
       ) : tab === 'life' ? (
         <><CallingApprenticeshipPanel s={s} t={t} send={send}/><LifePracticePanel s={s} t={t} /></>
       ) : resident ? (
