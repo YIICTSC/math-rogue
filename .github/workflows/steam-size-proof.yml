@@ -1,0 +1,82 @@
+name: Steam Windows offline audio size proof
+
+on:
+  push:
+    branches: [codex/steam-size-112]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: steam-size-proof-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Enable long checkout paths
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install dependencies and verify size guard
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checked out unexpected source.' }
+          npm install --global pnpm@11.19.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pnpm exec playwright install chromium
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          ffmpeg -version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/test-steam-release-size.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/test-steam-audio-paths.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/test-steam-upload-guard.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build 1.1.2 Windows x64 Steam format and verify real packaged data
+        run: |
+          node scripts/prepare-steam-release.mjs 1.1.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pnpm run dist:steam:win
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $actual = (Get-Item 'release/steam/win-unpacked/LearningRogue.exe').VersionInfo.ProductVersion
+          if ($actual -notin @('1.1.2', '1.1.2.0')) { throw "Windows executable version mismatch: $actual" }
+          node scripts/test-steam-card-art-electron.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify depot with no Steam login, upload or promotion
+        env:
+          STEAM_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          node scripts/steam-upload-guard.mjs preview
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $manifest = Get-Content 'release/steam/build-manifest.json' -Raw | ConvertFrom-Json
+          if ($manifest.version -ne '1.1.2' -or $manifest.audioOptimization.removedCount -le 0 -or $manifest.audioOptimization.removedBytes -le 0) { throw 'No verified Steam audio saving.' }
+          $depotBytes = (Get-ChildItem 'release/steam/win-unpacked' -File -Recurse | Measure-Object -Property Length -Sum).Sum
+          "Version: $($manifest.version), original audio exact: $($manifest.audioOptimization.removedCount), removed Web Opus bytes: $($manifest.audioOptimization.removedBytes)" >> $env:GITHUB_STEP_SUMMARY
+          "ASAR bytes: $($manifest.files.'resources/app.asar'.bytes); total unpacked depot bytes: $depotBytes" >> $env:GITHUB_STEP_SUMMARY
+          "Source: $env:GITHUB_SHA. Nothing sent to Steam." >> $env:GITHUB_STEP_SUMMARY
+      - name: Publish only the non-sensitive verification manifest and receipt
+        uses: actions/upload-artifact@v7
+        with:
+          name: steam-size-proof-${{ github.sha }}
+          path: |
+            release/steam/build-manifest.json
+            release/steam/steampipe-receipt.json
+          if-no-files-found: error
+          retention-days: 14

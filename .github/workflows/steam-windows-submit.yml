@@ -7,6 +7,11 @@ on:
         description: "Exact reviewed 40-character main commit"
         required: true
         type: string
+      version:
+        description: "Release version in major.minor.patch format"
+        default: "1.1.2"
+        required: true
+        type: string
       upload_to_steam:
         description: "Upload to SteamPipe (never make live). Off = build and verify only."
         default: false
@@ -26,10 +31,12 @@ jobs:
       - name: Enforce repository, reviewed commit and ref
         env:
           REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          STEAM_RELEASE_VERSION: ${{ inputs.version }}
         run: |
           [[ "$GITHUB_REPOSITORY" = YIICTSC/math-rogue ]]
           [[ "$GITHUB_EVENT_NAME" = workflow_dispatch && "$GITHUB_REF" = refs/heads/main ]]
           [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ && "$REVIEWED_SHA" = "$GITHUB_SHA" ]]
+          [[ "$STEAM_RELEASE_VERSION" =~ ^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$ ]]
 
   build:
     needs: request
@@ -50,6 +57,8 @@ jobs:
         with:
           node-version: 24
       - name: Build and verify the Windows Steam executable and depot
+        env:
+          STEAM_RELEASE_VERSION: ${{ inputs.version }}
         run: |
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Checked out unexpected source.' }
           npm install --global pnpm@11.19.0
@@ -58,10 +67,29 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           pnpm exec playwright install chromium
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          ffmpeg -version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/test-steam-release-size.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/test-steam-audio-paths.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/prepare-steam-release.mjs $env:STEAM_RELEASE_VERSION
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           pnpm run dist:steam:win
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $actual = (Get-Item 'release/steam/win-unpacked/LearningRogue.exe').VersionInfo.ProductVersion
+          if ($actual -notin @($env:STEAM_RELEASE_VERSION, "${env:STEAM_RELEASE_VERSION}.0")) { throw "Windows executable version mismatch: $actual" }
           node scripts/test-steam-card-art-electron.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $manifest = Get-Content 'release/steam/build-manifest.json' -Raw | ConvertFrom-Json
+          if ($manifest.version -ne $env:STEAM_RELEASE_VERSION -or $manifest.audioOptimization.removedBytes -le 0) { throw 'Missing reviewed version or Steam audio size proof.' }
+          $depotBytes = (Get-ChildItem 'release/steam/win-unpacked' -File -Recurse | Measure-Object -Property Length -Sum).Sum
+          "Version: $($manifest.version), original audio exact: $($manifest.audioOptimization.removedCount), removed Web Opus bytes: $($manifest.audioOptimization.removedBytes)" >> $env:GITHUB_STEP_SUMMARY
+          "ASAR bytes: $($manifest.files.'resources/app.asar'.bytes); total unpacked depot bytes: $depotBytes" >> $env:GITHUB_STEP_SUMMARY
       - name: Credentialless content preview
         if: ${{ !inputs.upload_to_steam }}
         env:

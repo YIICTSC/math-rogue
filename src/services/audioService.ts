@@ -53,6 +53,16 @@ const APP_ASSET_VERSION = typeof __APP_ASSET_VERSION__ === 'string' ? __APP_ASSE
 const versionBgmPath = (path: string) =>
     `${path}${path.includes('?') ? '&' : '?'}v=${encodeURIComponent(APP_ASSET_VERSION)}`;
 const IS_IOS_BUILD = String(import.meta.env.VITE_APP_PLATFORM || '').trim().toLowerCase() === 'ios';
+const IS_STEAM_BUILD = String(import.meta.env.VITE_APP_PLATFORM || '').trim().toLowerCase() === 'steam';
+// Only the paths proven to be the same recordings are omitted from the Steam
+// ASAR. A retained alternate or a development build uses its previous route.
+const STEAM_OMITTED_WEB_AUDIO = (() => {
+    try {
+        const omitted = JSON.parse(String(import.meta.env.VITE_STEAM_OMITTED_WEB_AUDIO || '[]'));
+        return new Set<string>(Array.isArray(omitted) ? omitted.filter(value => typeof value === 'string') : []);
+    } catch { return new Set<string>(); }
+})();
+const steamOmittedWebAudio = (path: string) => IS_STEAM_BUILD && STEAM_OMITTED_WEB_AUDIO.has(path);
 const MASTER_PLAYBACK_GAIN = 0.4;
 const WEB_OPUS_AUDIO_MIME = 'audio/ogg; codecs="opus"';
 const THEMED_BGM_TYPES = new Set([
@@ -1747,7 +1757,9 @@ class AudioService {
       const mp3Path = versionBgmPath(assetUrl(assetPath));
       // iOS release cleanup removes the separate web-audio tree.
       if ((dedicated && IS_IOS_BUILD) || !this.supportsWebOpusAudio(dedicated)) return [mp3Path];
-      const opusPath = versionBgmPath(assetUrl(`web-audio/${assetPath.replace(/\.mp3$/i, '.ogg')}`));
+      const opusAssetPath = `web-audio/${assetPath.replace(/\.mp3$/i, '.ogg')}`;
+      if (steamOmittedWebAudio(opusAssetPath)) return [mp3Path];
+      const opusPath = versionBgmPath(assetUrl(opusAssetPath));
       return [opusPath, mp3Path];
   }
 
@@ -2089,9 +2101,10 @@ class AudioService {
           `/sfx/${name}.mp3`,
           `sfx/${name}.mp3`,
       ];
-      if (!WEB_PERFORMANCE_MODE || !this.supportsWebOpusAudio()) return canonicalMp3Paths;
+      const opusAssetPath = `web-audio/sfx/${name}.ogg`;
+      if (steamOmittedWebAudio(opusAssetPath) || !WEB_PERFORMANCE_MODE || !this.supportsWebOpusAudio()) return canonicalMp3Paths;
       return [
-          assetUrl(`web-audio/sfx/${name}.ogg`),
+          assetUrl(opusAssetPath),
           canonicalMp3Paths[0],
       ];
   }
