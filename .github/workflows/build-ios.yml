@@ -27,7 +27,7 @@ jobs:
   ipa:
     if: github.ref == 'refs/heads/main'
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 75
     outputs:
       artifact_id: ${{ steps.artifact.outputs.artifact-id }}
     env:
@@ -60,9 +60,12 @@ jobs:
           npm install --global pnpm@11.19.0
           pnpm install --frozen-lockfile
           pnpm exec playwright install chromium
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          ffmpeg -version
 
       - name: Build and sync iOS web assets
         run: |
+          node scripts/test-ios-package-size.mjs
           pnpm run build:ios
           pnpm exec cap sync ios
           rm -r dist
@@ -122,6 +125,16 @@ jobs:
             CODE_SIGN_IDENTITY='Apple Distribution' PROVISIONING_PROFILE_SPECIFIER="$APP_PROFILE_UUID" \
             APS_ENVIRONMENT=production archive
           codesign --verify --deep --strict "$archive/Products/Applications/App.app"
+          python3 - "$archive/Products/Applications/App.app" <<'PY'
+          import os, pathlib, sys
+          app = pathlib.Path(sys.argv[1])
+          if not app.is_dir():
+              raise SystemExit('Missing archived App.app')
+          total = sum(f.lstat().st_size for f in app.rglob('*') if not f.is_dir() or f.is_symlink())
+          print(f'Archived app uncompressed size: {total:,} bytes (safe cap 3,900,000,000).')
+          if total > 3_900_000_000:
+              raise SystemExit('App archive exceeds safe iOS size cap; do not export or upload.')
+          PY
           python3 - <<'PY'
           import os, pathlib, plistlib
           temporary = pathlib.Path(os.environ['RUNNER_TEMP'])
@@ -153,6 +166,11 @@ jobs:
           with zipfile.ZipFile(ipa) as package:
               info, = (name for name in package.namelist() if
                        name.startswith('Payload/') and name.endswith('.app/Info.plist') and name.count('/') == 2)
+              prefix = info.rsplit('/', 1)[0] + '/'
+              payload_bytes = sum(entry.file_size for entry in package.infolist() if entry.filename.startswith(prefix))
+              print(f'Exported app uncompressed size: {payload_bytes:,} bytes.')
+              if payload_bytes > 3_900_000_000:
+                  raise SystemExit('Exported app exceeds safe iOS size cap; do not upload.')
               metadata = plistlib.loads(package.read(info))
               for key in ('CFBundleIdentifier', 'CFBundleShortVersionString', 'CFBundleVersion'):
                   if metadata[key] != archived[key]:
