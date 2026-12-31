@@ -2,6 +2,7 @@ import {activeShopBuyer,pendingShop} from './homeShop';
 import {lodgingVisitor,pendingLodging} from './homeLodging';
 import {QuarterResidentSvg} from './quarterActors';
 import {FieldPad} from './FieldPad';
+import {yardWalkingViewBox} from './interiorCamera';
 import {quarterHeroFacing,quarterHeroFrame,type QuarterHeroFacing} from './quarterHeroFacing';
 import {FurnitureCatalog,FurniturePreview} from './FurnitureCatalog';
 import {FurnitureDyeEditor} from './FurnitureDyeEditor';
@@ -29,7 +30,7 @@ import {isApiaryProp,apiaryFacilities} from './apiary';
 import {BundleOrder,CourierOrders} from './CourierOrders';
 import {FacilityAccounts,StallSales} from './StallEconomy';
 import {workshopYield,courierShifts,gardenFacilities,nextHarvest} from './life';
-import React,{useState,useId,useEffect,useRef} from 'react';
+import React,{useState,useId,useEffect,useLayoutEffect,useRef} from 'react';
 import {assetUrl} from '../../../utils/assetPaths';
 import {affordable} from './state';
 import {GOOD_IDS,RECIPES,GOODS,type Goods,type Text} from './content';
@@ -85,18 +86,19 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  const [confirmExpand,requestExpand]=useState(false);
  const [zoom,setZoom]=useState(false);
  const [cell,select]=useState(12);
- const boardScroll=useRef<HTMLDivElement>(null);
+ const boardScroll=useRef<HTMLDivElement>(null),walkMap=useRef<SVGSVGElement>(null);
+ const [walkCamera,setWalkCamera]=useState<string|undefined>();
  // The larger estate can be panned without making the main page wider.
  // Focus the current plot on zoom and keep the walker in view on a step.
  useEffect(()=>{
   const board=boardScroll.current;
-  if(!zoom||side!==9||!board)return;
+  if(walker!==null||!zoom||side!==9||!board)return;
   const tile=board.querySelector('[data-plot="'+cell+'"]');
   if(!tile)return;
   const a=board.getBoundingClientRect(),b=tile.getBoundingClientRect();
   board.scrollLeft+=(b.left+b.width/2)-(a.left+a.width/2);
   board.scrollTop+=(b.top+b.height/2)-(a.top+a.height/2);
- },[zoom,side,cell]);
+ },[zoom,side,cell,walker]);
  const [mat,material]=useState(0);
  const [part,shape]=useState(1);
  const [flip,turn]=useState(false);
@@ -262,6 +264,23 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
   const top=items.reduce((n,{n:p})=>n+(propFor(p)?.size??rise[shapeOf(p)]??0),0);
   return 236+20*(x+y)-groundAt(i)-top-30;
  }));
+ // Test walking is a full-width field with a local camera; building retains
+ // exactly the original overview and optional 9×9 editing zoom.
+ useLayoutEffect(()=>{
+  if(walker===null){setWalkCamera(undefined);return}
+  const map=walkMap.current;if(!map)return;
+  const update=()=>{
+   const actor=map.querySelector<SVGSVGElement>('[data-yard-hero-face]'),tile=actor?.parentElement;
+   const offset=tile instanceof SVGGraphicsElement?tile.transform.baseVal.consolidate()?.matrix:undefined;
+   if(!actor||!offset)return;
+   const point={x:offset.e+actor.x.baseVal.value+30,y:offset.f+actor.y.baseVal.value+52};
+   const m=map.getScreenCTM(),b=actor.getBoundingClientRect();
+   const bounds=m&&m.a>0&&m.d>0?{left:(b.left-m.e)/m.a,right:(b.right-m.e)/m.a,top:(b.top-m.f)/m.d,bottom:(b.bottom-m.f)/m.d}:undefined;
+   setWalkCamera(yardWalkingViewBox(map.clientWidth,map.clientHeight,point,bounds));
+  };
+  update();const observer=new ResizeObserver(update);observer.observe(map);
+  return ()=>observer.disconnect();
+ },[walker,walkFace,side,home]);
  return <section className="sa-build-yard" data-yard-walking={walker!==null?"true":undefined} style={{width:'100%',minWidth:0,boxSizing:'border-box'}}>
  <h3>{t(['立体建築','Build in layers','たてものづくり'])} · {selectedXY.x+1},{selectedXY.y+1} · {top.length}/{LIMIT}{waterDepth(home.water,cell)>0&&<> · {t(['水深','Depth','ふかさ'])} {waterDepth(home.water,cell)}</>}{selectedRoom&&<> · {t(['屋内','Indoors','おくない'])}{selectedSetting&&<> · {selectedSetting.name||t(roomUses[selectedSetting.purpose])}</>}</>}</h3>
  {stock&&<small data-shop-building="" className="sa-gold" style={{display:'block'}}>{t(['陳列中の店舗：棚・入口と床を保ってください。店を閉じると建替え可能になります。','Stocked shop: preserve the shelf, entrance and floor. Close the shop before remodeling.','おみせに しなものが あるよ。たな・いりぐち・ゆかを まもろう。しめたあとに たてかえられるよ。'])}</small>}
@@ -278,12 +297,12 @@ export function PlotBuilder({home,s,t,send}:{home:Garden;s:Adventure;t:Local;sen
  </div>}
  <div className="sa-yard-workspace" data-yard-workspace="">
  <div className="sa-yard-board-pane" data-yard-board-pane="">
- {side===9&&<div data-yard-large-view-tools="" className="sa-inline" style={{justifyContent:'space-between',padding:'5px 8px'}}>
+ {side===9&&walker===null&&<div data-yard-large-view-tools="" className="sa-inline" style={{justifyContent:'space-between',padding:'5px 8px'}}>
  <button type="button" data-yard-zoom="" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?t(['全体を見る','Fit whole yard','ぜんたいを みる']):t(['拡大して建てる','Zoom for building','おおきく して つくる'])}</button>
  <small>{zoom?t(['地図をスクロールして区画を選べます。','Pan the yard to select plots.','ちずを うごかして えらぼう。']):t(['81区画の全景 · 細かな操作は拡大','81-plot overview · Zoom for precise edits','81マスの ぜんけい。おおきくして えらぼう。'])}</small>
  </div>}
- <div ref={boardScroll} style={{overflow:'auto',maxHeight:zoom?'min(72dvh, 560px)':undefined}} data-yard-scroll="">
- <svg viewBox={`0 ${minY} ${center*2} ${bottom-minY}`} data-yard-view="" data-yard-night={String(night)} className="sa-yard-board-svg" style={{background:night?'#111b2b':undefined,display:'block',minWidth:zoom?(side===9?960:740):0,width:'100%',maxHeight:zoom?undefined:510}}>
+ <div ref={boardScroll} style={{overflow:walker!==null?'hidden':'auto',maxHeight:zoom&&walker===null?'min(72dvh, 560px)':undefined}} data-yard-scroll="">
+ <svg ref={walkMap} viewBox={walker!==null&&walkCamera?walkCamera:`0 ${minY} ${center*2} ${bottom-minY}`} data-yard-view="" data-yard-camera={walker!==null?"focus":"overview"} data-yard-night={String(night)} className="sa-yard-board-svg" style={{background:night?'#111b2b':undefined,display:'block',minWidth:zoom&&walker===null?(side===9?960:740):0,width:'100%',maxHeight:zoom||walker!==null?undefined:510}}>
  <QuarterMaterialDefs prefix={uid}/>
  {night&&<YardLightingDefs prefix={uid}/>}
  {slots.map(({i,x,y})=>{

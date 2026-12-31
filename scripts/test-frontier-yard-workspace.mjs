@@ -54,7 +54,14 @@ try{
  await mode.locator('[data-water-mode]').tap();await tile(24).tap();
  await p.locator('[data-water-radius="0"]').tap();await p.locator('[data-water-apply]').tap();await p.waitForFunction(()=>window.snapshot().garden.water[24]===1);
  await mode.getByRole('button',{name:'建築',exact:true}).tap();await tile(18).tap();
+ const beforeWalk=await snap();
  await p.getByRole('button',{name:'ここから試し歩き'}).tap();await p.locator('[data-yard-walk]').first().waitFor();
+ const perspective=p.locator('[data-yard-view]');
+ await p.locator('[data-yard-camera=focus]').waitFor();
+ const focusBefore=await perspective.getAttribute('viewBox');
+ const measure=()=>perspective.evaluate(map=>{const r=map.getBoundingClientRect(),h=map.querySelector('[data-yard-hero-face]').getBoundingClientRect();return {scale:map.getScreenCTM().a,visible:h.x>=r.x-1&&h.right<=r.right+1&&h.y>=r.y-1&&h.bottom<=r.bottom+1}});
+ assert((await measure()).visible,'walking focus keeps the hero visible');
+ assert((await measure()).scale>.45,'walking camera is not a tiny full-yard overview');
 
  const wb=await board.boundingBox(),pad=await p.locator('[data-field-pad=yard-walk]').boundingBox(),wt=await tools.boundingBox();
  assert(wb.width>=width*.94&&wb.y+wb.height<=pad.y,'full-width walking yard above controls');
@@ -65,12 +72,15 @@ try{
   const button=p.locator('[data-yard-walk="'+index+'"]');assert(await button.isEnabled(),'walk route '+index);
   assert(await button.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'walk button center accessible '+index);
   const ts=Date.now();await button.tap();await p.locator('[data-ground-cell="'+target+'"] > svg[data-yard-hero-face="'+facing+'"][viewBox="'+box+'"]').waitFor();durations.push(Date.now()-ts);
+  assert((await measure()).visible,'moving camera keeps hero visible');
+  if(index===-1)assert.notEqual(await perspective.getAttribute('viewBox'),focusBefore,'walking changes camera position');
  }
  if(width<900)await cpu.send('Emulation.setCPUThrottlingRate',{rate:1});await cpu.detach();console.log('Four-direction actual touch, CPU throttle',width,width<900?'4x':'1x',durations);
 
  if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.screenshot({path:process.env.SHOTS+'/yard-walking-'+width+'.png'});}
 
- await p.getByRole('button',{name:'建築に戻る'}).tap();await mode.waitFor();
+ assert.deepEqual(await snap(),beforeWalk,'camera and walking do not edit home or materials');
+ await p.getByRole('button',{name:'建築に戻る'}).tap();await mode.waitFor();await p.locator('[data-yard-camera=overview]').waitFor();
  assert.deepEqual(await p.evaluate(()=>window.saveCheck()),['saved',true]);
  if(process.env.SHOTS){mkdirSync(process.env.SHOTS,{recursive:true});await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:process.env.SHOTS+'/yard-workspace-'+width+'.png'});}
  assert.deepEqual(errors,[]);console.log('PASS building workspace position, real placement/cost, undo/redo, grading, water, walking/save',width,height,JSON.stringify(d));await p.close();

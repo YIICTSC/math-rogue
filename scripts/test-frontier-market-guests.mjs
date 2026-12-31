@@ -1,3 +1,4 @@
+import {selectInteriorActor} from './frontier-interior-camera-fixture.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
@@ -84,7 +85,7 @@ try{
   };
   await p.evaluate(([x,y,l])=>{window.reset(x,y,9);window.locale(l)},[x,y,language]);await openCity();await market();
   const actor=p.locator('[data-market-guest-actor="true"]');await actor.waitFor();await p.locator('svg.sa-interior-map image').evaluateAll(el=>Promise.all(el.map(img=>{const i=new Image();i.src=img.href.baseVal;return i.decode()})));const guest=await p.evaluate(()=>window.guest());assert.equal(await actor.getAttribute('data-interior-resident'),guest.guest.id);
-  if(shots)await p.screenshot({path:shots+'/guest-actor-'+width+'.jpg',type:'jpeg',quality:87});await actor.tap();const panel=p.locator('[data-market-guest]');await panel.waitFor();
+  if(shots)await p.screenshot({path:shots+'/guest-actor-'+width+'.jpg',type:'jpeg',quality:87});await selectInteriorActor(p,actor);const panel=p.locator('[data-market-guest]');await panel.waitFor();
   assert.equal(await panel.locator('[data-resident-identity]').getAttribute('data-resident-identity'),guest.guest.id);
   const original=await read();await panel.locator('[data-guest-talk]').tap();const talked=await read();assert.equal(talked.time,original.time+1);assert.equal(talked.contacts[guest.guest.id].talks,1);
   assert.equal(await panel.locator('[data-guest-talk]').isDisabled(),true);

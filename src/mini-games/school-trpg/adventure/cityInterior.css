@@ -153,3 +153,62 @@
   max-height:min(62%,calc(100% - 8px));
  }
 }
+
+/* A compact overview switch never displaces the room or movement controls. */
+.sa-city-interior>header [data-interior-camera-toggle]{flex:0 0 auto;min-height:32px;padding:3px 7px;white-space:nowrap}
+.sa-city-interior>header [data-interior-camera-toggle][aria-pressed="true"]{color:#ffe4a2;border-color:#d3b170}
+@media(max-width:480px){
+ .sa-city-interior>header{gap:3px}
+ .sa-city-interior>header strong{flex:1 1 0;overflow:hidden}
+ .sa-city-interior>header small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+ .sa-app .sa-city-interior>header [data-interior-camera-toggle],
+ .sa-app .sa-city-interior>header [data-interior-exit]{flex:0 0 auto;min-width:0;font-size:12px;padding:4px 6px;gap:3px;white-space:nowrap}
+}
+
+/* Portrait interiors use the whole viewport, just as the existing short
+   landscape walkable scene does. Scoped to an active interior: menus,
+   questions, outside towns and combat keep their existing layout. */
+@media(orientation:portrait){
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior){
+  --room-safe-top:max(4px,env(safe-area-inset-top));--room-safe-left:max(7px,env(safe-area-inset-left));--room-safe-right:max(7px,env(safe-area-inset-right));--room-safe-bottom:max(5px,env(safe-area-inset-bottom));
+  --room-status-height:62px;--room-nav-height:34px;--room-feed-height:31px;
+  --room-header-top:calc(var(--room-safe-top) + var(--room-status-height) + var(--room-nav-height) + var(--room-feed-height) + 6px);
+ }
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-main{position:absolute;inset:0;z-index:0;display:flex;width:100%;height:100%;padding:0;overflow:hidden;scrollbar-gutter:auto}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-status{
+  position:absolute;z-index:6;inset:var(--room-safe-top) var(--room-safe-right) auto var(--room-safe-left);
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(30px,1fr) auto;gap:2px 4px;
+  height:var(--room-status-height);min-height:0;padding:3px 5px;border:1px solid #a6bca66e;border-radius:8px;background:#142a2bf2;font-size:11px;line-height:1.1
+ }
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-status>button{grid-column:1;grid-row:1;min-height:30px;padding:2px 4px;font-size:11px;white-space:nowrap}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-status .sa-hero-status{grid-column:2;grid-row:1;min-width:0;gap:3px}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-status .sa-portrait{width:28px;height:28px;flex:none}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-status .sa-clock{grid-column:3;grid-row:1;font-size:9px;line-height:1.1}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-status .sa-clock small{font-size:8px}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-status .sa-health{grid-column:1/-1;grid-row:2;order:0;min-width:0;align-items:center;gap:5px}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-status .sa-health>span{display:flex;flex-wrap:nowrap;gap:3px;min-width:0;font-size:10px;line-height:1.1}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-status .sa-health svg{width:12px;height:12px}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-status .sa-health progress{height:5px;min-width:0;flex:1}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-nav{position:absolute;z-index:6;inset:calc(var(--room-safe-top) + var(--room-status-height) + 2px) var(--room-safe-right) auto var(--room-safe-left);width:auto;max-width:740px;height:var(--room-nav-height);padding:0;margin-inline:auto;gap:3px}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-nav button{display:flex;flex-direction:row;gap:2px;justify-content:center;min-height:32px;padding:2px 3px;font-size:10px;line-height:1.05;background:#193638ee}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-nav button svg{width:13px;height:13px;flex:none}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-feed{position:absolute;z-index:5;inset:calc(var(--room-header-top) - var(--room-feed-height) - 2px) var(--room-safe-right) auto var(--room-safe-left);height:var(--room-feed-height);padding:2px 4px;min-height:0;gap:3px;background:#172f30e8;border:1px solid #8fae9d66;border-radius:6px;font-size:10px;line-height:1.1}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior)>.sa-feed>button{min-height:28px;padding:2px 5px}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-main>.sa-plaza:has(.sa-city-interior){position:relative;width:100%;height:100%;min-height:0;max-width:none;padding:0!important;border:0;border-radius:0;gap:0;overflow:hidden!important}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-city-interior{position:relative;display:block;width:100%;height:100%;gap:0}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-interior-layout{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-interior-map{border:0;border-radius:0}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-city-interior>header{position:absolute;z-index:4;top:var(--room-header-top);left:var(--room-safe-left);right:var(--room-safe-right);display:flex;align-items:center;gap:3px;padding:2px 3px;margin:0;background:#142a2bdd;border:1px solid #9caea36e;border-radius:7px}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-city-interior>header strong{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.15}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-city-interior>header button{flex:0 0 auto;min-height:32px;padding:2px 5px;font-size:11px;white-space:nowrap}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-interior-pad{left:var(--room-safe-left);bottom:var(--room-safe-bottom)}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-interior-actions{right:var(--room-safe-right);bottom:var(--room-safe-bottom)}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-interior-actions:has([data-interior-service-panel],[data-interior-profile-panel]){max-height:min(38%,calc(100% - var(--room-header-top) - 120px))}
+}
+@media(orientation:portrait) and (max-width:359px){
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-interior-actions:has([data-interior-service-panel],[data-interior-profile-panel]){left:var(--room-safe-left);right:var(--room-safe-right);bottom:calc(var(--room-safe-bottom) + var(--interior-pad-height,91px) + 7px);max-height:min(24%,max(84px,calc(100% - var(--room-header-top) - var(--interior-pad-height,91px) - 135px)))}
+}
+@media(orientation:portrait){
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-main>.sa-field-status{position:absolute;z-index:4;top:calc(var(--room-header-top) + 39px);left:var(--room-safe-left);width:auto;max-width:calc(100% - var(--room-safe-left) - var(--room-safe-right));margin:0;pointer-events:none;font-size:10px}
+ .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-city-interior) .sa-main>.sa-save-error{position:absolute;z-index:10;top:var(--room-header-top);left:var(--room-safe-left);right:var(--room-safe-right);width:auto}
+}

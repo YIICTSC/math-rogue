@@ -1,3 +1,4 @@
+import {selectInteriorActor} from './frontier-interior-camera-fixture.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
@@ -127,7 +128,7 @@ try{
   await p.locator('[data-interior-profile]').tap();assert.equal(await p.locator('[data-interior-profile-panel] .sa-resident-picker').count(),0);await screen('conversation');
   if(market.v.patrons.length){
    const visitor=market.v.patrons[0],npc=p.locator('[data-interior-resident='+JSON.stringify(visitor.id)+']');
-   await npc.tap();await p.locator('[data-interior-select="'+visitor.role+'"][aria-pressed="true"]').waitFor();
+   await selectInteriorActor(p,npc);await p.locator('[data-interior-select="'+visitor.role+'"][aria-pressed="true"]').waitFor();
    const beforeVisitor=await read();await p.locator('[data-interior-talk]').tap();const afterVisitor=await read();
    assert(afterVisitor.trust[visitor.id]?.trust>(beforeVisitor.trust[visitor.id]?.trust??0));assert.equal(afterVisitor.time,beforeVisitor.time+1);
    await screen('patron');

@@ -10,7 +10,7 @@ import {flushSync} from 'react-dom';
 import {INDIVIDUAL_RESIDENT_ART,individualResidentArt} from './residentIndividualArt';
 import {fullBodyFrame} from './residentFullBody';
 import {QuarterResidentSvg} from './quarterActors';
-import {portraitInteriorViewBox,INTERIOR_VIEW_BOX} from './interiorCamera';
+import {portraitInteriorViewBox,focusedInteriorViewBox,INTERIOR_VIEW_BOX} from './interiorCamera';
 import {WorldMap} from './Town';
 import {cityLayout,cityRoute} from './cityLayout';
 import {cityVenueState,cityInteriorLayout,interiorFurnitureCells,cityPeople,interiorNeighbor,interiorRoute,INTERIOR_ENTRY,INTERIOR_WIDTH,INTERIOR_HEIGHT} from './cityVenueModel';
@@ -73,7 +73,16 @@ window.cameraModel=()=>{let count=0;const xy=i=>[290+40*(i%9-Math.floor(i/9)),92
    if(bounds[0]<-.01||bounds[1]>w+.01||bounds[2]<-.01||bounds[3]>safe-4)throw Error('unsafe model '+JSON.stringify({cell,selected,bounds,w,h,safe,view}));
   }count++;
  }
- if(INTERIOR_VIEW_BOX!=='5 0 660 430')throw Error('landscape changed');return count;};
+ if(INTERIOR_VIEW_BOX!=='5 0 660 430')throw Error('legacy overview changed');
+ for(const [w,h,header] of [[320,520,60],[390,760,50],[568,320,100],[844,390,110],[1200,760,0]])for(let cell=0;cell<63;cell++)for(const next of [undefined,...[0,1,2,3].map(d=>interiorNeighbor(cell,d)).filter(i=>i>=0&&i<63)]){
+  const [x,y]=xy(cell),q=next===undefined?undefined:xy(next),controls=[{left:6,top:h-95,right:110,bottom:h-6},{left:w*.60,top:h*.52,right:w-6,bottom:h-6}];
+  const [l,t,vw,vh]=focusedInteriorViewBox(w,h,{x,y},q&&{x:q[0],y:q[1]},controls,header).split(' ').map(Number);
+  if(Math.abs(vw/vh-w/h)>.0001)throw Error('nonuniform focused camera');
+  for(const [cx,cy,dl,dr,dt,db] of [[x,y,39,117,75,81],...(q?[[q[0],q[1],44,112,90,80]]:[])]){
+   const b={left:(cx-dl-l)*w/vw,right:(cx+dr-l)*w/vw,top:(cy-dt-t)*h/vh,bottom:(cy+db-t)*h/vh};
+   if(b.left<0||b.right>w||b.top<header||b.bottom>h||controls.some(r=>b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top))throw Error('unsafe focus '+JSON.stringify({cell,next,w,h,b}));
+  }count++;
+ }return count;};
 window.reset();
 `},bundle:true,write:false,jsx:'automatic',define:{'import.meta.env':'{"BASE_URL":"/"}'}});
 
@@ -121,30 +130,41 @@ try{
     if(above){assert(result.hud.bottom<=result.pad.y-4&&result.hud.w>=result.map.w*.88,'narrow detailed HUD above pad and wide enough to read')}
     else assert(result.hud.x>=result.pad.right-1,'ordinary HUD stays on right, not over pad');
     if(viewport.height>viewport.width){
-     assert(result.topGap>=-2&&result.topGap<=Math.max(55,result.map.h*.12),'portrait room starts naturally near top');
+     assert(result.scale>=result.map.w/660*1.02||result.hudScroll[0]<=200,'portrait focused view enlarges the room when space permits');
      assert(result.heroVisible&&!result.overlapHero,'portrait walking hero visible outside HUD');
      assert(result.actorVisible&&!result.overlapActor,'selected resident visible outside HUD');
      if(tag.startsWith('guest'))assert(result.guestActionsVisible,'main guest actions visible before long biographies');
      if(active)assert(result.scale>=result.map.w/660*1.02||result.hudScroll[0]<=200,'portrait interaction camera uses available width without unsafe zoom');
     }else if(viewport.height<=440){
-     assert(result.heroVisible&&!result.overlapHero,'short landscape hero visible outside controls');
+     assert(result.heroVisible&&!result.overlapHero,'short landscape hero visible outside controls');assert(result.scale>=.40,'short landscape room must not be a postage stamp');
      assert(result.actorVisible&&!result.overlapActor,'short landscape selected resident visible outside controls');
      if(tag.startsWith('guest'))assert(result.guestActionsVisible,'short landscape trade actions visible');
     }else{
      assert(result.heroVisible&&!result.overlapHero,'desktop hero visible outside controls');assert(result.actorVisible&&!result.overlapActor,'desktop selected resident visible outside controls');
-     if(tag==='entry'||tag==='step'||tag.startsWith('guest'))assert.equal(result.viewBox,'5 0 660 430','ordinary desktop camera unchanged');
+     assert.notEqual(result.viewBox,'5 0 660 430','desktop camera follows the active room');
     }
    }
    return result;
   };
   const action=async(locator)=>{await locator.scrollIntoViewIfNeeded();await settle();const rect=await locator.boundingBox();assert(rect&&rect.width>=28&&rect.height>=29,'usable action target');assert(await locator.evaluate(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit&&n.contains(hit)}),'action unobscured within scroll panel');await locator.tap()};
-  await openCity();const market=await enter('market');const initial=await read();await geometry(null,'entry');
+  await openCity();const market=await enter('market');const initial=await read();const focusStart=await geometry(null,'entry');
+  if(!baseline){
+   const switcher=p.locator('[data-interior-camera-toggle]');await switcher.tap();await p.locator('[data-interior-camera=overview]').waitFor();await settle();
+   const overview=await p.locator('.sa-interior-map').evaluate(m=>{const r=m.getBoundingClientRect(),b=m.querySelector('g[opacity]').getBoundingClientRect();return {scale:m.getScreenCTM().a,all:b.x>=r.x-2&&b.right<=r.right+2&&b.y>=r.y-2&&b.bottom<=r.bottom+2}});
+   assert(overview.all&&overview.scale<=focusStart.scale,'whole room overview remains visible and no larger than focus');assert.deepEqual(await read(),initial);
+   if(shots)await p.screenshot({path:shots+'/'+width+'-overview.jpg',type:'jpeg',quality:90});
+   await switcher.tap();await p.locator('[data-interior-camera=focus]').waitFor();assert.deepEqual(await read(),initial);
+  }
   // Real D-pad route, no direct position assignment.
   await p.locator('[data-interior-step="0"]').tap();await p.locator('[data-interior-position="49"]').waitFor();await geometry(null,'step');
   await p.locator('[data-interior-step="2"]').tap();await p.locator('[data-interior-position="58"]').waitFor();
   const guest=await p.evaluate(()=>window.guest());const actor=p.locator('[data-market-guest-actor="true"]');await actor.waitFor();
-  if(baseline)await actor.press('Enter');else await actor.tap();
-  const panel=p.locator('[data-market-guest]');await panel.waitFor();
+  if(baseline)await actor.press('Enter');else{
+   // Distant residents remain directly selectable with the overview, then
+   // return to the bigger camera for the exact same conversation and trade.
+   await p.locator('[data-interior-camera-toggle]').tap();await p.locator('[data-interior-camera=overview]').waitFor();await settle();await actor.tap();
+  }
+  const panel=p.locator('[data-market-guest]');await panel.waitFor();if(!baseline){await p.locator('[data-interior-camera-toggle]').tap();await p.locator('[data-interior-camera=focus]').waitFor();}
   for(let l=0;l<3;l++){await p.evaluate(v=>window.locale(v),l);await panel.locator('strong').filter({hasText:['親しさ','Trust','したしさ'][l]}).waitFor();await geometry(guest.guest.id,'guest-'+l)}
   await p.evaluate(l=>window.locale(l),language);
   if(!baseline&&width===390){const unchanged=await read();await p.setViewportSize({width:844,height:390});await p.waitForFunction(()=>document.querySelector('.sa-interior-map')?.getAttribute('viewBox')!=='5 0 660 430');await geometry(guest.guest.id,'rotated-landscape');await p.setViewportSize({width,height});await p.waitForFunction(()=>document.querySelector('.sa-interior-map')?.getAttribute('viewBox')!=='5 0 660 430');await geometry(guest.guest.id,'rotated-portrait');assert.deepEqual(await read(),unchanged,'rotation changes no game state');}
@@ -153,7 +173,7 @@ try{
   const buy=await p.evaluate(()=>window.guest());await action(panel.locator('[data-guest-trade]'));const traded=await read();assert.equal(traded.gold,talked.gold-buy.price);assert.equal(traded.goods[buy.guest.good],talked.goods[buy.guest.good]+1);assert.equal(traded.contacts[guest.guest.id].trades,1);
   const staff=p.locator('[data-interior-staff="true"]').first();const staffId=await staff.getAttribute('data-interior-resident');
   if(width>height&&height<=440){const before=await read();const open=await geometry(guest.guest.id,'before-fold');await p.locator('[data-interior-rail-toggle]').tap();await p.locator('[data-interior-rail-collapsed="true"]').waitFor();const folded=await geometry(guest.guest.id,'folded');assert(folded.scale>=open.scale,'folding cannot shrink board');assert.deepEqual(await read(),before);await p.locator('[data-interior-rail-toggle]').tap();await p.locator('[data-interior-rail-collapsed="false"]').waitFor();await geometry(guest.guest.id,'expanded');}
-  await staff.locator('text').first().tap();await p.locator('[data-interior-service]').waitFor();await action(p.locator('[data-interior-service]'));await p.locator('[data-interior-service-panel]').waitFor();
+  await p.locator('[data-interior-camera-toggle]').tap();await p.locator('[data-interior-camera=overview]').waitFor();await settle();await staff.locator('text').first().tap();await p.locator('[data-interior-service]').waitFor();await p.locator('[data-interior-camera-toggle]').tap();await p.locator('[data-interior-camera=focus]').waitFor();await action(p.locator('[data-interior-service]'));await p.locator('[data-interior-service-panel]').waitFor();
   for(let l=0;l<3;l++){await p.evaluate(v=>window.locale(v),l);await p.locator('[data-interior-service]').filter({hasText:['サービスを見る','View services','サービスを みる'][l]}).waitFor();const state=await geometry(staffId,'services-'+l);if(height>width&&width<=390)assert(state.hudScroll[1]>=state.hudScroll[0],'tall service details scroll inside HUD');}
   await p.evaluate(l=>window.locale(l),language);const before=await read();await action(p.locator('[data-good="grain"] button').first());const purchased=await read();assert.equal(purchased.goods.grain,before.goods.grain+1);assert(purchased.gold<before.gold);
   await p.locator('[data-interior-exit]').tap();await p.locator('[data-city-position="'+market.door+'"]').waitFor();assert.equal(await p.locator('[data-city-hero-face]').getAttribute('data-city-hero-face'),market.face);

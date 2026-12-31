@@ -1,3 +1,4 @@
+import {selectInteriorActor} from './frontier-interior-camera-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -241,7 +242,7 @@ try{
    const entry=p.locator('[data-city-enter][data-city-venue=market]');assert(await entry.isEnabled());await tap(entry);
    await p.locator('[data-city-interior=market]').waitFor();
    const guest=(await economy()).guest;assert(guest&&guest.canTalk&&guest.canTrade);const actor=p.locator('[data-market-guest-actor=true]');assert.equal(await actor.getAttribute('data-interior-resident'),guest.guest.id);
-   await tap(actor);const panel=p.locator('[data-market-guest]');await panel.waitFor();assert.equal(await panel.getAttribute('data-market-guest'),guest.guest.id);
+   await selectInteriorActor(p,actor,tap);const panel=p.locator('[data-market-guest]');await panel.waitFor();assert.equal(await panel.getAttribute('data-market-guest'),guest.guest.id);
    const talk=panel.locator('[data-guest-talk]'),buy=panel.locator('[data-guest-trade]'),before=await saved();await tap(talk);const talked=await saved();
    assert.equal(talked.time,before.time+1);assert.equal(talked.gold,before.gold);assert.deepEqual(talked.goods,before.goods);assert.equal(talked.guestContacts[guest.guest.id].talks,(before.guestContacts?.[guest.guest.id]?.talks??0)+1);assert(await talk.isDisabled());
    const quote=(await economy()).guest;await tap(buy);const purchased=await saved();assert.equal(purchased.gold,talked.gold-quote.price);assert.equal(purchased.goods[quote.guest.good],talked.goods[quote.guest.good]+1);assert.equal(purchased.guestContacts[guest.guest.id].trades,(talked.guestContacts[guest.guest.id]?.trades??0)+1);assert(await buy.isDisabled());

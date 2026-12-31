@@ -1,3 +1,4 @@
+import {selectInteriorActor} from './frontier-interior-camera-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -169,7 +170,7 @@ for(const [width,height,locale,days] of [[1200,850,'JAPANESE',7],[390,844,'JAPAN
  const shop=()=>p.locator('[data-home-shop-panel]');
  const lodge=()=>p.locator('[data-home-lodging-panel]');
  const approach=async id=>{const xy=(await p.locator('[data-city-position]').getAttribute('data-city-position')).split(',').map(Number),path=await p.evaluate(([s,x,y,id])=>window.path(s,x,y,id),[await save(),...xy,id]);assert(path?.length);await p.locator('[data-city-guide]').selectOption(id);for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],d=b.y<a.y?0:b.x>a.x?1:b.y>a.y?2:3;await click(p.locator('[data-city-step="'+d+'"]'));await p.locator('[data-city-position="'+b.x+','+b.y+'"]').waitFor()}};
- const merchant=async()=>{await nav('Explore');await p.locator('[data-city-field]').waitFor();await approach('market');await click(p.locator('[data-city-enter]'));await p.locator('[data-city-interior="market"]').waitFor();const actor=p.locator('[data-market-guest-actor="true"]');await click(actor);await cash('market',p.locator('[data-guest-talk]'),0,0);await shot('actual-market');await click(p.locator('[data-interior-exit]'));};
+ const merchant=async()=>{await nav('Explore');await p.locator('[data-city-field]').waitFor();await approach('market');await click(p.locator('[data-city-enter]'));await p.locator('[data-city-interior="market"]').waitFor();const actor=p.locator('[data-market-guest-actor="true"]');await selectInteriorActor(p,actor,click);await cash('market',p.locator('[data-guest-talk]'),0,0);await shot('actual-market');await click(p.locator('[data-interior-exit]'));};
  const property=async()=>{await nav('Explore');await p.locator('[data-city-field]').waitFor();await approach('player-home');await click(p.locator('[data-city-land-enter]'));await p.locator('[data-city-property="home"]').waitFor()};
  const shopCycle=async cancel=>{await visibleDetails(shop());const state=await save(),v=await p.evaluate(s=>window.shop(s),state);assert(v.canStock);await shop().locator('[data-shop-good]').selectOption(v.offer.featured);await shop().locator('[data-shop-quantity]').selectOption('2');await click(shop().locator('[data-shop-tier="value"]'));await cash('home-shop',shop().locator('[data-shop-stock-action]'),0,0);
   if(cancel){await cash('home-shop',shop().locator('[data-shop-cancel]'),0,0);return;}

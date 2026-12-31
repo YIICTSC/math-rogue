@@ -1,3 +1,4 @@
+import {selectInteriorActor} from './frontier-interior-camera-fixture.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
@@ -90,7 +91,7 @@ try{for(const [width,height,x,y,lit,lang] of [[320,568,0,0,false,0],[568,320,0,0
  await click(p.locator('[data-map-city]'));await p.locator('[data-city-position="0,0"]').waitFor();const market=await p.evaluate(()=>window.market());assert(market.open);
  const route=await p.evaluate(d=>window.route({x:0,y:0},d),market.door);
  for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dir=b.y<a.y?0:b.x>a.x?1:b.y>a.y?2:3;await p.keyboard.press(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'][dir]);await p.locator('[data-city-position="'+b.x+','+b.y+'"]').waitFor()}
- await click(p.locator('[data-city-enter]'));await p.locator('[data-city-interior="market"]').waitFor();const actor=p.locator('[data-market-guest-actor="true"]');await click(actor);await click(p.locator('[data-guest-talk]'));await p.waitForFunction(()=>Object.keys(window.read().contact??{}).length===1);await shot('market');
+ await click(p.locator('[data-city-enter]'));await p.locator('[data-city-interior="market"]').waitFor();const actor=p.locator('[data-market-guest-actor="true"]');await selectInteriorActor(p,actor,click);await click(p.locator('[data-guest-talk]'));await p.waitForFunction(()=>Object.keys(window.read().contact??{}).length===1);await shot('market');
  await p.evaluate(()=>window.toHome());const register=p.locator('[data-home-lodging-panel]');await click(register.locator('summary'));const btn=p.locator('[data-lodging-reserve]');assert(await btn.isEnabled());await btn.scrollIntoViewIfNeeded();await shot('ready');const before=await read();await click(btn);await p.waitForFunction(()=>window.read().stay?.length===1);const pending=await read();assert.equal(pending.ration,before.ration-1);assert.equal(pending.gold,before.gold);assert.equal(pending.market,undefined);
  await p.locator('[data-lodging-visitor]').waitFor();await p.locator('[data-lodging-visitor] image').evaluateAll(els=>Promise.all(els.map(el=>{const im=new Image();im.src=el.href.baseVal;return im.decode()})));assert.equal(await p.locator('[data-lodging-visitor]').getAttribute('data-lodging-visitor'),pending.stay[0].guest);
  const yard=p.locator('[data-yard-view]');await yard.scrollIntoViewIfNeeded();await shot('occupied-yard');const collect=p.locator('[data-lodging-collect]');assert(await collect.isDisabled());await register.scrollIntoViewIfNeeded();await shot('occupied');

@@ -88,6 +88,7 @@ try{
   assert(q.pad.x<=q.layout.x+17&&q.pad.bottom>=q.layout.bottom-20,stage+' bottom-left pad');
   assert(q.controls.every(b=>b.w>=29&&b.h>=29&&b.hit&&b.x>=0&&b.y>=0&&b.right<=q.screen[0]+1&&b.bottom<=q.screen[1]+1),stage+' control centers');
   if(kind==='city'||kind==='room'||kind==='trail'){assert(!q.heroOverlap,stage+' hero covered');if(kind==='room')assert(!q.actorOverlap,stage+' staff covered')}
+  if(kind==='room')assert(q.map.w>=q.screen[0]-2&&q.map.h>=q.screen[1]-2,stage+' interior occupies full screen in either orientation');
   if(kind==='room'&&q.detail&&q.screen[0]===320){assert(q.hud.w>=q.layout.w*.88&&q.hud.bottom<=q.pad.y-4,stage+' wide dock separation');assert(q.close?.hit&&q.close.h>=29,stage+' always reachable details close');assert.equal(q.scroll[0],q.scroll[1],stage+' HUD horizontal scroll')}
   await shot(stage);
   return q;

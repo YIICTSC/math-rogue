@@ -13,7 +13,7 @@ import {QuarterResidentSvg} from './quarterActors';
 import {CityProp} from './CityArchitecture';
 import {FieldPad} from './FieldPad';
 import {quarterHeroFacing,quarterHeroFrame,type QuarterHeroFacing} from './quarterHeroFacing';
-import {INTERIOR_VIEW_BOX,portraitInteriorViewBox,shortLandscapeInteriorViewBox} from './interiorCamera';
+import {INTERIOR_VIEW_BOX,focusedInteriorViewBox} from './interiorCamera';
 import {cityInteriorLayout,interiorFurnitureCells,interiorFurnitureSpan,cityVenueState,cityVenueTitle,cityVenueHours,cityFacilityName,interiorNeighbor,interiorDistance,interiorRoute,INTERIOR_ENTRY,INTERIOR_DESK,INTERIOR_WIDTH,INTERIOR_HEIGHT,type CityVenue} from './cityVenueModel';
 import type {Adventure} from './state';
 import type {Local,Send} from './ui';
@@ -31,42 +31,32 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutsi
  const canService=schedule.open&&!!selectedActor?.staff;
  const npcConversation=useResidentConversation(schedule.open?selectedActor?.resident.id:undefined,t);
  const mapRef=useRef<SVGSVGElement>(null),padRef=useRef<HTMLDivElement>(null),hudRef=useRef<HTMLElement>(null);
- const [camera,setCamera]=useState(INTERIOR_VIEW_BOX),[railCollapsed,collapseRail]=useState(false);
+ const [camera,setCamera]=useState(INTERIOR_VIEW_BOX),[railCollapsed,collapseRail]=useState(false),[overview,setOverview]=useState(false);
  const selectedCell=selectedActor?.cell;
  useLayoutEffect(()=>{
   const map=mapRef.current,pad=padRef.current,hud=hudRef.current;
   if(!map||!pad||!hud)return;
-  const portrait=window.matchMedia('(orientation: portrait)'),shortLandscape=window.matchMedia('(orientation: landscape) and (max-height:440px)');
+  const point=(cell:number)=>({x:interiorTileX(cell),y:92+20*(cell%INTERIOR_WIDTH+Math.floor(cell/INTERIOR_WIDTH))});
+  const header=map.closest('.sa-city-interior')?.querySelector('header');
+  const conditions=map.closest('.sa-main')?.querySelector<HTMLElement>('.sa-field-status');
   const update=()=>{
    const m=map.getBoundingClientRect(),d=pad.getBoundingClientRect();hud.style.setProperty('--interior-pad-height',d.height+'px');const u=hud.getBoundingClientRect();
-   if(shortLandscape.matches){
-    const header=map.closest('.sa-city-interior')?.querySelector('header');
-    const isOverlay=header&&getComputedStyle(header).position==='absolute';
-    const headerBottom=isOverlay?Math.max(0,header.getBoundingClientRect().bottom-m.top):0;
-    setCamera(shortLandscapeInteriorViewBox(map.clientWidth,map.clientHeight,u.left-m.left,d.top-m.top,d.right-m.left,headerBottom));return
-   }
-   if(!portrait.matches){
-    // Desktop keeps the original framing until an interaction actually
-    // covers the player or selected resident. Compare the baseline transform
-    // independent of the current viewBox so responsive measurements cannot
-    // alternate between covered and clear states.
-    const matrix=map.getScreenCTM(),scale=Math.min(map.clientWidth/660,map.clientHeight/430),ox=m.left+(map.clientWidth-scale*660)/2-5*scale,oy=m.top+(map.clientHeight-scale*430)/2;
-    const targets=selectedCell===undefined?[]:[map.querySelector('[data-interior-hero-face]'),map.querySelector(`[data-interior-cell="${selectedCell}"]`)];
-    const covered=matrix&&targets.some(target=>{if(!target)return false;const b=target.getBoundingClientRect();
-     const left=(b.left-matrix.e)/matrix.a*scale+ox,right=(b.right-matrix.e)/matrix.a*scale+ox,top=(b.top-matrix.f)/matrix.d*scale+oy,bottom=(b.bottom-matrix.f)/matrix.d*scale+oy;
-     return [d,u].some(r=>left<r.right+7&&right>r.left-7&&top<r.bottom+7&&bottom>r.top-7);
-    });
-    setCamera(covered?shortLandscapeInteriorViewBox(map.clientWidth,map.clientHeight,u.left-m.left,d.top-m.top,d.right-m.left):INTERIOR_VIEW_BOX);return;
-   }
-   // Both dynamic HUDs live in the two bottom corners. Measure their actual
-   // top edge (including wrapping, locale, and the currently open services).
-   const safeHeight=Math.min(d.top,u.top)-m.top;
-   setCamera(portraitInteriorViewBox(map.clientWidth,map.clientHeight,safeHeight,interiorTileX(position),selectedCell===undefined?undefined:interiorTileX(selectedCell)));
+   const local=(r:DOMRect)=>({left:r.left-m.left,top:r.top-m.top,right:r.right-m.left,bottom:r.bottom-m.top});
+   const headerBottom=header&&getComputedStyle(header).position==='absolute'?Math.max(0,header.getBoundingClientRect().bottom-m.top):0;
+   // Source sheets extend beyond their nested SVG clip in DOM bounds. Measure
+   // the actual hero/selected actor, and invert the current uniform camera so
+   // the result is stable across camera updates and different facing frames.
+   const matrix=map.getScreenCTM();
+   const targets=[map.querySelector('[data-interior-hero-face]'),selectedCell===undefined?null:map.querySelector(`[data-interior-cell="${selectedCell}"]`)];
+   const boxes=matrix&&matrix.a>0&&matrix.d>0?targets.flatMap(target=>{if(!target)return [];const b=target.getBoundingClientRect();return [{left:(b.left-matrix.e)/matrix.a,top:(b.top-matrix.f)/matrix.d,right:(b.right-matrix.e)/matrix.a,bottom:(b.bottom-matrix.f)/matrix.d}]}):[];
+   const bounds=boxes.length?{left:Math.min(...boxes.map(b=>b.left)),right:Math.max(...boxes.map(b=>b.right)),top:Math.min(...boxes.map(b=>b.top)),bottom:Math.max(...boxes.map(b=>b.bottom))}:undefined;
+   const blockers=[local(d),local(u)];if(conditions&&getComputedStyle(conditions).position==='absolute')blockers.push(local(conditions.getBoundingClientRect()));
+   setCamera(focusedInteriorViewBox(map.clientWidth,map.clientHeight,point(position),selectedCell===undefined?undefined:point(selectedCell),blockers,headerBottom,overview,bounds));
   };
-  update();const observer=new ResizeObserver(update);observer.observe(map);observer.observe(pad);observer.observe(hud);
-  portrait.addEventListener('change',update);shortLandscape.addEventListener('change',update);window.addEventListener('resize',update);
-  return ()=>{observer.disconnect();portrait.removeEventListener('change',update);shortLandscape.removeEventListener('change',update);window.removeEventListener('resize',update)};
- },[position,selectedCell,railCollapsed]);
+  update();const observer=new ResizeObserver(update);observer.observe(map);observer.observe(pad);observer.observe(hud);if(header)observer.observe(header);if(conditions)observer.observe(conditions);
+  window.addEventListener('resize',update);
+  return ()=>{observer.disconnect();window.removeEventListener('resize',update)};
+ },[position,face,selectedCell,railCollapsed,overview,s.time,s.frontier.rules.weather]);
  function step(d:number){
   follow([]);const next=interiorNeighbor(position,d);
   if(!layout.can(next))return;
@@ -116,10 +106,10 @@ export function CityInterior({s,t,send,id,direct,exit,services,profile,meetOutsi
  const guest=marketGuest(s),guestSelected=selectedActor?.resident.id===guest?.id&&!!guest;
  const talk=selectedActor?residentDialogue(s,selectedActor.resident)??RESIDENT_ROLES[selectedActor.resident.role].lines[0]:null;
  return <section className="sa-city-interior" data-interior-width={INTERIOR_WIDTH} data-interior-height={INTERIOR_HEIGHT} data-city-interior={id} data-interior-open={schedule.open} data-interior-position={position}>
-  <header><strong><span data-city-interior-place-name>{title}</span> <small>{functionName&&<span data-interior-service-name>{t(functionName)} · </span>}{cityVenueHours(s,id,t)} · {layout.actors.length} {t(['人','people','にん'])}</small></strong><button type="button" data-plaza-back="" data-interior-exit="" onClick={exit}><ArrowLeft size={16}/>{t(['市街へ戻る','Return outside','そとへ もどる'])}</button></header>
+  <header><strong title={title}><span data-city-interior-place-name>{title}</span> <small>{functionName&&<span data-interior-service-name>{t(functionName)} · </span>}{cityVenueHours(s,id,t)} · {layout.actors.length} {t(['人','people','にん'])}</small></strong><button type="button" data-interior-camera-toggle aria-pressed={overview} title={overview?t(['拡大して表示','Close view','おおきく みる']):t(['部屋全体を表示','Whole room','へやぜんたい'])} onClick={()=>setOverview(v=>!v)}>{overview?t(['拡大','Zoom','かくだい']):t(['全体','Room','ぜんたい'])}</button><button type="button" data-plaza-back="" data-interior-exit="" onClick={exit}><ArrowLeft size={16}/>{t(['市街へ戻る','Return outside','そとへ もどる'])}</button></header>
   <div className="sa-interior-layout">
    <div className="sa-interior-field">
-    <svg data-room={id} data-position={position} ref={mapRef} viewBox={camera} className="sa-interior-map" aria-label={title}>
+    <svg data-room={id} data-position={position} data-interior-camera={overview?'overview':'focus'} ref={mapRef} viewBox={camera} className="sa-interior-map" aria-label={title}>
      <QuarterMaterialDefs prefix={uid}/>
      <g opacity={.96}>
       {cells.map(i=><g key={i} transform={at(i)}>

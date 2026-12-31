@@ -1,3 +1,4 @@
+import {selectInteriorActor} from './frontier-interior-camera-fixture.mjs';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
@@ -132,7 +133,7 @@ try{
   const image=body.locator('image');if(personal)assert.equal(await image.getAttribute('href'),'/sprites/frontier-quarter/resident-individual/'+personal.file+'.webp');else assert((await image.getAttribute('href')).includes('/codex/webp/codex/'));
   const ordinary=p.locator('[data-interior-resident]:not([data-market-guest-actor="true"]) [data-resident-full-body]');assert(await ordinary.count()>0);const ordinaryArt=await ordinary.evaluateAll(nodes=>nodes.map(n=>[n.closest('[data-interior-resident]').getAttribute('data-interior-resident'),n.getAttribute('data-resident-full-body'),n.getAttribute('data-resident-individual')]));const registry=await p.evaluate(()=>window.individualRegistry());for(const [id,role,individualId] of ordinaryArt){assert.equal(individualId,registry.find(a=>a.id===id&&a.role===role)?.id??null);}
   const label=x+'_'+y+'_'+slot;
-  if(shots)await p.screenshot({path:shots+'/guest-actor-'+label+'-'+width+'.jpg',type:'jpeg',quality:87});await actor.tap();const panel=p.locator('[data-market-guest]');await panel.waitFor();
+  if(shots)await p.screenshot({path:shots+'/guest-actor-'+label+'-'+width+'.jpg',type:'jpeg',quality:87});await selectInteriorActor(p,actor);const panel=p.locator('[data-market-guest]');await panel.waitFor();
   assert.equal(await panel.locator('[data-resident-identity]').getAttribute('data-resident-identity'),guest.guest.id);
   const preview=panel.locator('[data-market-guest-preview]');assert.equal(await preview.count(),personal?1:0);if(personal){assert.equal(await preview.getAttribute('data-market-guest-preview'),guest.guest.id);assert.equal(await preview.locator('[data-resident-individual]').getAttribute('data-resident-individual'),personal.id);assert.equal(await preview.locator('image').getAttribute('href'),await image.getAttribute('href'));await preview.locator('image').evaluate(async n=>{const i=new Image();i.src=n.href.baseVal;await i.decode();if(i.naturalWidth!==512)throw Error('native preview');});}
   if(shots)await p.screenshot({path:shots+'/guest-profile-'+label+'-'+width+'.jpg',type:'jpeg',quality:87});
@@ -144,7 +145,7 @@ try{
   assert.deepEqual(await p.evaluate(()=>window.validContacts()),[true,false]);
   if(shots)await p.screenshot({path:shots+'/guest-'+label+'-'+width+'.jpg',type:'jpeg',quality:87});
   await p.locator('[data-interior-exit]').tap();await p.evaluate(()=>window.reopen());assert.deepEqual(await read(),traded);
-  await openCity();await market();const returnedActor=p.locator('[data-market-guest-actor="true"]');await returnedActor.waitFor();assert.equal(await returnedActor.getAttribute('data-interior-resident'),guest.guest.id);assert.equal(await returnedActor.locator('[data-resident-full-body]').getAttribute('data-resident-individual'),personal?.id??null);await returnedActor.tap();await panel.waitFor();assert.equal(await panel.locator('[data-market-guest-preview]').count(),personal?1:0);assert.equal(await panel.locator('[data-guest-talk]').isDisabled(),true);assert.equal(await panel.locator('[data-guest-trade]').isDisabled(),true);await p.locator('[data-interior-exit]').tap();
+  await openCity();await market();const returnedActor=p.locator('[data-market-guest-actor="true"]');await returnedActor.waitFor();assert.equal(await returnedActor.getAttribute('data-interior-resident'),guest.guest.id);assert.equal(await returnedActor.locator('[data-resident-full-body]').getAttribute('data-resident-individual'),personal?.id??null);await selectInteriorActor(p,returnedActor);await panel.waitFor();assert.equal(await panel.locator('[data-market-guest-preview]').count(),personal?1:0);assert.equal(await panel.locator('[data-guest-talk]').isDisabled(),true);assert.equal(await panel.locator('[data-guest-trade]').isDisabled(),true);await p.locator('[data-interior-exit]').tap();
   await p.evaluate(()=>window.waitDay());const returned=await p.evaluate(()=>window.guest());assert.equal(returned.guest.id,guest.guest.id);assert.equal(returned.trust,2);assert(returned.canTalk&&returned.canTrade);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);assert.deepEqual(errors,[]);await p.close();console.log('PASS individual market guest, native art or exact shared fallback, story, trade, saved contact and return',guest.guest.id,personal?'personal':'shared',width,height);
  }
