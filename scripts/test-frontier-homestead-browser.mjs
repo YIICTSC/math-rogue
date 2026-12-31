@@ -19,8 +19,8 @@ window.mount=(language='JAPANESE')=>createRoot(document.querySelector('main')).r
 window.kitchenPlan=s=>{const biome=townAt(s.location).biome,oven={academy:'bell-bento',grove:'herb-pie',coast:'tide-rice',alpine:'ridge-bread',ember:'cinder-skewer',sky:'moon-cakes'}[biome],cost={...mealRecipe(oven).cost};cost.grain=(cost.grain??0)+1;return {oven,cost,ovenCost:mealRecipe(oven).cost,biome};};
 window.map={HOMESTEAD_SITES,HOMESTEAD_RESOURCES,newFloor:cellAt(5,4,7),edgeId:(x,y,d,side)=>edgeId(cellAt(x,y,side),d,side)};
 window.dungeonPlan=(s,kind)=>{
- const d=s.delve,f=fieldFloor(s),record=s.floors[floorKey(s.location,d.floor)],closed=c=>!record.cleared.includes(c)&&['pack','guardian','trap','runes'].includes(f.features[c]);
- const paths=pathsFrom(d.cell,(n,from)=>f.open.has(n)&&(!closed(from)||from===d.cell)&&(!closed(n)||kind==='pack'&&f.features[n]==='pack'));
+ const d=s.delve,f=fieldFloor(s),record=s.floors[floorKey(s.location,d.floor)],closed=c=>!record.cleared.includes(c)&&['trap','runes'].includes(f.features[c]);
+ const paths=pathsFrom(d.cell,(n,from)=>f.open.has(n)&&(!closed(from)||from===d.cell)&&!closed(n));
  const candidates=[...paths.keys()].filter(c=>c!==d.cell&& (kind==='pack'?f.features[c]==='pack'&&!record.cleared.includes(c):c>=81));
  const goal=kind==='pack'?candidates[0]:candidates.find(c=>!record.seen.includes(c))??candidates[0];
  return {goal,route:goal===undefined?[]:pathTo(paths,d.cell,goal),layout:f.layout,signature:[...f.open].sort((a,b)=>a-b).join(','),feature:f.features[d.cell]};
@@ -59,6 +59,8 @@ for(const [width,height] of widths){
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(20000);
  p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,200));});
  if(!dungeonHarness)await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});if(existsSync(path))return r.fulfill({path});return r.fulfill({status:404,body:''});});
+ // Reproducible ordinary new-game seeds, with different legal worlds per viewport.
+ if(dungeonHarness)await p.addInitScript(id=>{crypto.randomUUID=()=>id},'8feb957a-c6f6-4b4b-87f2-1c47b85a794'+({1200:'2',390:'3',568:'4',844:'5'}[width]));
  await p.goto(harnessURL);if(!dungeonHarness){await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});}else await p.waitForFunction(()=>typeof window.mount==='function');
  const english=width===1200;const label=(en,ja)=>english?en:ja;const dungeonTest=process.env.HOMESTEAD_DUNGEON==='1',depthTest=process.env.HOMESTEAD_DEPTH==='1',poultryTest=process.env.HOMESTEAD_POULTRY==='1',gardenTest=process.env.HOMESTEAD_GARDEN==='1'||poultryTest,cookingTest=process.env.HOMESTEAD_COOKING==='1',storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
  await p.evaluate(lang=>window.mount(lang),english?'ENGLISH':'JAPANESE');

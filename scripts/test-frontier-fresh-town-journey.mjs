@@ -24,7 +24,7 @@ window.combatPath=s=>{
  const queue=[[d.cell]],seen=new Set([d.cell]);
  for(let i=0;i<queue.length;i++){const path=queue[i],cell=path.at(-1);
   if(floor.features[cell]==='pack'&&!cleared.includes(cell))return path.map((c,j)=>j?{cell:c,d:[0,1,2,3].find(n=>neighbor(path[j-1],n)===c),feature:floor.features[c]}:{cell:c});
-  for(let n=0;n<4;n++){const c=neighbor(cell,n);if(floor.open.has(c)&&!seen.has(c)){seen.add(c);queue.push([...path,c]);}}
+  for(let n=0;n<4;n++){const c=neighbor(cell,n);if(floor.open.has(c)&&!seen.has(c)&&(!['runes','trap'].includes(floor.features[c])||cleared.includes(c))){seen.add(c);queue.push([...path,c]);}}
  }
  return [];
 };

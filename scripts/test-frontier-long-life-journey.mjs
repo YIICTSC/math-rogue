@@ -33,9 +33,9 @@ import {startOneBlock,saveOneBlock,ONE_BLOCK_KEY} from './src/mini-games/school-
 const check=(n,m)=>{if(!n)throw Error(m)};
 function step(s,a){const n=play(s,a);check(n!==s,'fixture operation '+JSON.stringify(a));return n}
 function choose(s){
- const floor=fieldFloor(s),paths=new Map([[ENTRY_CELL,[]]]),queue=[ENTRY_CELL];
+ const floor=fieldFloor(s),version=s.floors[floorKey(s.location,s.delve.floor)]?.layoutVersion,paths=new Map([[ENTRY_CELL,[]]]),queue=[ENTRY_CELL];
  for(const cell of queue)for(let d=0;d<4;d++){const n=neighbor(cell,d);if(!floor.open.has(n)||floor.features[n]||paths.has(n))continue;const path=[...paths.get(cell),n];if(path.length<=5){paths.set(n,path);queue.push(n)}}
- const branchesAt=cell=>revisitBranches(s.location,s.delve.floor,cell,[...floor.open]).filter(q=>terrainAt(s,q.target,s.delve.floor)==='floor');
+ const branchesAt=cell=>revisitBranches(s.location,s.delve.floor,cell,[...floor.open],version).filter(q=>terrainAt(s,q.target,s.delve.floor)==='floor');
  const opts=[...paths].filter(([cell,path])=>path.length&&terrainAt(s,cell,s.delve.floor)==='floor'&&branchesAt(cell).length>=2).sort((a,b)=>a[1].length-b[1].length);
  if(!opts.length)return null;const [source,path]=opts[0],branches=branchesAt(source).slice(0,2);
  return {source,path,branches,prepare:[...path,...branches.flatMap(q=>[q.target,source])]};
@@ -56,7 +56,7 @@ window.seed=seasonal=>{
   const route=correspondenceDestinations(visited,source).find(q=>addressKey(q.target)===addressKey(target));if(!route)continue;s=visited;
   s=step(s,{type:'social',verb:'talk',id:source.id});s=step(s,{type:'social',verb:'gift',id:source.id});
   check(s.friends[source.id]?.trust>=3,'known resident trust');
-  const preview=step(s,{type:'enter'}),choice=choose(preview);check(choice,'fixture has real physical revisit branch');
+  const preview=step(s,{type:'enter',layoutVersion:2}),choice=choose(preview);check(choice,'fixture has real physical revisit branch');
   if(seasonal){s.time=390;s.lastMealAt=390;s.frontier.hydration=390;s.gold=120;}
   check(saveAdventure(s,null)==='saved','old format starting save');
   const island=startOneBlock(character,'long-life-independent-island');check(island&&saveOneBlock(island,null)==='saved','independent island save');
