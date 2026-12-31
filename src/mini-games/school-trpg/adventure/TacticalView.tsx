@@ -17,7 +17,7 @@ import {
   moveRange,
   partyAt,
   partyPositions,
-  tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT,
+  tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap,
 } from './fieldTactics';
 import { glancingSight, terrainAt } from './frontierWorld';
 import { maxHp, maxFocus, type Adventure, type CombatMove } from './state';
@@ -200,7 +200,7 @@ export function TacticalView({
   const [inspected,setInspected]=useState<number|null>(null);
   const forecastFoes=visibleFoeForecast(s,floor);
   const forecastMoves=[...new Set<CombatMove>(['strike','spark','study',...loadoutTechniques(s,true)])].filter(m=>moveRange(s,m)>0);
-  const mode=overlay==='none'||overlay==='inspect'||overlay==='threat'||forecastMoves.includes(overlay)?overlay:'strike';
+  const mode=overlay==='leap'?(grid.movement!==undefined&&borrowedCreature(battle)<0?'leap':'strike'):overlay==='none'||overlay==='inspect'||overlay==='threat'||forecastMoves.includes(overlay)?overlay:'strike';
   const seen = new Set(recordFor(s, d.floor).seen);
   const hero = d.cell;
   const from = actionPosition(s);
@@ -220,7 +220,7 @@ export function TacticalView({
   const surface=isSurface(d);
   const friendly=[hero,...Object.values(positions)];
   const visibleCells=visibleCombatCells(floor,cell=>surface||seen.has(cell)||canSee(cell)||actors.has(cell)||friendly.some(a=>glancingSight(floor,a,cell,2)));
-  const base=quarterCombatFrame([...actors,...[0,1,2,3].map(dir=>neighbor(from,dir)).filter(i=>floor.open.has(i))]);
+  const base=quarterCombatFrame([...actors,...[0,1,2,3].map(dir=>neighbor(from,dir)).filter(i=>floor.open.has(i)),...(mode==='leap'?[0,1,2,3].map(dir=>neighbor(neighbor(from,dir),dir)).filter(i=>tacticalLeap(s,i,floor)):[])]);
   const camera=useCombatCamera(base,from,grid.cells[target]);
   const frame=camera.frame;
   const blocked=surface&&s.surfaceTrip?surfaceGround(s.surfaceTrip).blocked:undefined;
@@ -228,18 +228,20 @@ export function TacticalView({
   const pointAnchor=(point:BattlePoint)=>quarterPercent(frame,pointCell(point),pointRise(s,point));
 
   useEffect(()=>setInspected(null),[battle.turn]);
-  const canStep=(dir:number)=>!busy&&!modalOpen&&canTacticalStep(s,neighbor(from,dir),floor);
+  const canStep=(dir:number)=>!busy&&!modalOpen&&(mode==='leap'?!!tacticalLeap(s,neighbor(neighbor(from,dir),dir),floor):canTacticalStep(s,neighbor(from,dir),floor));
   const moveStep=(dir:number)=>{
     if(!canStep(dir))return;
-    const cell=neighbor(from,dir);
-    if(mode==='inspect')setInspected(cell);else send({type:'tactical-step',cell});
+    const cell=mode==='leap'?neighbor(neighbor(from,dir),dir):neighbor(from,dir);
+    if(mode==='inspect'||mode==='leap')setInspected(cell);else send({type:'tactical-step',cell});
   };
 
   const costText=(cell:number)=>{
+    const leap=mode==='leap'?tacticalLeap(s,cell,floor):null;
+    if(leap)return t(['跳び越え：移動力','Leap: move points','とびこえ：いどう'])+' '+leap.cost+' · '+t(['集中2','Focus 2','しゅうちゅう2']);
     const cost=tacticalStepCost(s,cell);
     return cost===null?'':t(cost===2?['慎重な離脱：移動力2','Careful withdrawal: 2 move points','しんちょうに はなれる：いどう 2']:['移動力1','1 move point','いどう 1']);
   };
-  const pad=<FieldPad t={t} tag="tactical-move" move={moveStep} can={canStep} enabled={!modalOpen&&!busy} repeat={false} tip={grid.movement!==undefined?dir=>costText(neighbor(from,dir)):undefined}/>;
+  const pad=<FieldPad t={t} tag="tactical-move" move={moveStep} can={canStep} enabled={!modalOpen&&!busy} repeat={false} tip={grid.movement!==undefined?dir=>costText(mode==='leap'?neighbor(neighbor(from,dir),dir):neighbor(from,dir)):undefined}/>;
   return (
     <section
       className="sa-panel sa-tactical"
@@ -307,7 +309,8 @@ export function TacticalView({
               : -1;
           const shown = unit >= 0 ? unit : down;
           const borrowed = unit >= 0 && unit === linked;
-          const step = !busy && canTacticalStep(s, cell, floor);
+          const leap = mode==='leap'&&!busy?tacticalLeap(s,cell,floor):null;
+          const step = !busy && (mode==='leap'?!!leap:canTacticalStep(s, cell, floor));
           const terrain =
             open && (visible || seen.has(cell)) ? terrainAt(s, cell, d.floor, floor) : null;
           const forecast=step?tacticalCellForecast(s,floor,cell,forecastFoes):null;
@@ -362,7 +365,7 @@ export function TacticalView({
                 )}
               </span>
             ) : terrain ? (
-              step ? <span className="sa-quarter-step-mark" aria-hidden="true">{danger?(forecast!.ground.damage>0?'−'+forecast!.ground.damage:'!')+(tacticalStepCost(s,cell)===2?' · 2':''):(tacticalStepCost(s,cell)??'◆')}{mode==='threat'&&forecast?.threat?' · '+forecast.threat: ''}</span> : null
+              step ? <span className="sa-quarter-step-mark" aria-hidden="true">{danger?(forecast!.ground.damage>0?'−'+forecast!.ground.damage:'!')+(tacticalStepCost(s,cell)===2?' · 2':''):(leap?'↗ '+leap.cost:tacticalStepCost(s,cell)??'◆')}{mode==='threat'&&forecast?.threat?' · '+forecast.threat: ''}</span> : null
             ) : (
               ' '
             );
@@ -382,7 +385,7 @@ export function TacticalView({
           // A newly defeated actor can still animate even though its floor is
           // already walkable. Keep the visual and the diamond hit target separate.
           const corpseStep=step&&down>=0;
-          const selectStep=()=>{if(mode==='inspect')setInspected(cell);else send({ type: 'tactical-step', cell });};
+          const selectStep=()=>{if(mode==='inspect'||mode==='leap')setInspected(cell);else send({ type: 'tactical-step', cell });};
           return (
             <React.Fragment key={cell}>
             <button
@@ -403,7 +406,8 @@ export function TacticalView({
               data-borrowed={borrowed || undefined}
               data-fog={!terrain || undefined}
               data-step={step&&!corpseStep || undefined}
-              data-step-cost={step&&!corpseStep?tacticalStepCost(s,cell)??undefined:undefined}
+              data-tactical-leap={leap?.cell}
+              data-step-cost={step&&!corpseStep?(leap?.cost??tacticalStepCost(s,cell)??undefined):undefined}
               title={step&&!corpseStep?costText(cell)||undefined:undefined}
               data-step-risk={!corpseStep&&danger||undefined}
               data-step-preview={!corpseStep&&inspected===cell||undefined}
@@ -433,12 +437,12 @@ export function TacticalView({
               {mark}
               {unit>=0&&battle.enemies.length>1&&<span className="sa-quarter-foe-badge" aria-hidden="true">{unit+1}</span>}
             </button>
-            {corpseStep&&<button type="button" tabIndex={0} data-tile={cell} data-step data-corpse-step data-step-cost={tacticalStepCost(s,cell)??undefined} title={costText(cell)||undefined}
+            {corpseStep&&<button type="button" tabIndex={0} data-tile={cell} data-step data-corpse-step data-step-cost={leap?.cost??tacticalStepCost(s,cell)??undefined} data-tactical-leap={leap?.cell} title={costText(cell)||undefined}
               data-step-risk={danger||undefined} data-step-preview={inspected===cell||undefined}
               aria-label={label+' '+coords+(terrain?' · '+t(TERRAIN[terrain].name):'')+(forecast&&!forecast.linked?' · '+t(forecast.ground.effect)+(forecast.ground.damage?' HP −'+forecast.ground.damage:''):'')+(step&&costText(cell)?' · '+costText(cell):'')}
               style={{...quarterCombatStyle(frame,cell,false),zIndex:1100}}
               onClick={selectStep}>
-              <span className="sa-quarter-step-mark" aria-hidden="true">{danger?(forecast!.ground.damage>0?'−'+forecast!.ground.damage:'!')+(tacticalStepCost(s,cell)===2?' · 2':''):(tacticalStepCost(s,cell)??'◆')}{mode==='threat'&&forecast?.threat?' · '+forecast.threat:''}</span>
+              <span className="sa-quarter-step-mark" aria-hidden="true">{danger?(forecast!.ground.damage>0?'−'+forecast!.ground.damage:'!')+(tacticalStepCost(s,cell)===2?' · 2':''):(leap?'↗ '+leap.cost:tacticalStepCost(s,cell)??'◆')}{mode==='threat'&&forecast?.threat?' · '+forecast.threat:''}</span>
             </button>}
             </React.Fragment>
           );
@@ -446,7 +450,7 @@ export function TacticalView({
         {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion} />}
       </div>
       </div>
-      <div className="sa-quarter-combat-caption">{dockPad?createPortal(pad,portraitPadTarget!):pad}<div className="sa-quarter-tactical-info"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div></div>
+      <div className="sa-quarter-combat-caption">{dockPad?createPortal(pad,portraitPadTarget!):pad}<div className="sa-quarter-tactical-info"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} onLeap={cell=>{if(send({type:'tactical-leap',cell,revision:s.revision})){setInspected(null);setOverlay('strike');}}} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div></div>
     </section>
   );
 }

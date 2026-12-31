@@ -33,7 +33,7 @@ import { alertLevel, fieldCondition, fieldSkill } from './frontierState';
 import { fieldFloor, fieldHazard, plannedWalk, surveySite, terrainAt } from './frontierWorld';
 import {
   approachParty, borrowedCreature, canTacticalStep, coverBonus, enemyCanHit, enemyTerrainEffect, partyAt,
-  partyPositions, startTactics, tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT,
+  partyPositions, startTactics, tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap, LEAP_FOCUS,
 } from './fieldTactics';
 import { bestiaryRecord, relicPower } from './journeyState';
 import { guardianSignature } from './guardianSignatures';
@@ -1081,6 +1081,24 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
       if (!rescueCompanion(s, action.id, action.revision, events)) return false;
       finishTurn(s, d, d.encounter, events, false, action.id);
       return true;
+    }
+    if(action.type==='tactical-leap'){
+      if(action.revision!==s.revision)return false;
+      const floor=currentFloor(s), leap=tacticalLeap(s,action.cell,floor);
+      if(!leap)return false;
+      const battle=d.encounter,from=heroPoint(s);
+      s.focus-=LEAP_FOCUS;
+      battle.tactics!.movement!-=leap.cost;
+      // The destination is the only entered cell; the intermediate tile is
+      // never applied as a hazard or recorded as a visited feature.
+      d.previous=leap.middle;d.direction=leap.dir;d.cell=leap.cell;
+      battle.tactics!.aim=null;mapCell(s);
+      events?.push({art:'wind',from,to:heroPoint(s),outcome:'move'});
+      note(s,[`跳び越えた。移動力−${leap.cost}、集中−${LEAP_FOCUS}。`,`You leap over the intervening tile. Move −${leap.cost}, focus −${LEAP_FOCUS}.`,`とびこえた。いどう−${leap.cost}、しゅうちゅう−${LEAP_FOCUS}。`]);
+      const before=s.hp,hazard=fieldHazard(s,d.cell,d.floor,floor);
+      if(hazard)note(s,hazard,'risk');
+      if(s.hp<before){const point=heroPoint(s);events?.push({art:terrainAt(s,d.cell,d.floor,floor)==='wire'?'shock':'fire',from:point,to:point,outcome:'hit',hp:s.hp-before});}
+      finishDefeat(s);return true;
     }
     if (action.type === 'tactical-step' && canTacticalStep(s, action.cell)) {
       const battle = d.encounter;

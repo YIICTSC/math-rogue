@@ -112,6 +112,26 @@ export function canTacticalStep(s: Adventure, cell: number, floor = fieldFloor(s
   );
 }
 
+/** Leap a single traversable floor cell, without triggering its entry effect.
+ * Modern manual ruins only: no wall/occupied destination/uncleared lock bypass.
+ * Leaving immediate enemy reach still costs an extra movement point. */
+export const LEAP_FOCUS = 2;
+export function tacticalLeap(s:Adventure,cell:number,floor=fieldFloor(s)){
+ const d=s.delve,b=d?.encounter,g=b?.tactics;
+ if(!d||d.surface||!b||g?.movement===undefined||borrowedCreature(b)>=0||s.focus<LEAP_FOCUS||
+    !Number.isInteger(cell)||!floor.open.has(cell)||occupied(b,cell))return null;
+ const dir=[0,1,2,3].find(i=>neighbor(neighbor(d.cell,i),i)===cell);
+ if(dir===undefined)return null;
+ const middle=neighbor(d.cell,dir);
+ if(!floor.open.has(middle)||occupied(b,middle)||partyAt(b,partyPositions(s,b,floor),cell))return null;
+ const record=s.floors[floorKey(s.location,d.floor)];
+ const locked=(at:number)=>['runes','trap'].includes(floor.features[at]??'')&&!record?.cleared.includes(at);
+ if(locked(d.cell)||locked(middle))return null;
+ const cost=1+(tacticalStepCost(s,cell)??1);
+ if(g.movement<cost)return null;
+ return {middle,cell,dir,cost};
+}
+
 export function moveRange(s: Adventure, move: CombatMove) {
   const technique = techniqueFor(move);
   if (technique) return technique.range + Number(Boolean(technique.marksmanship && fieldSkill(s, 'marksman')));

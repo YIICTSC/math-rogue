@@ -325,6 +325,7 @@ export type Action =
   | import('./dungeonRevisit').DungeonRevisitAction
   | { type: 'auto-walk'; target?: number }
   | { type: 'tactical-step'; cell: number }
+  | { type: 'tactical-leap'; cell:number; revision:number }
   | { type: 'tactical-aim'; target: number }
   | { type: 'combat-discipline'; id: import('./combatDiscipline').DisciplineId; revision:number }
   | { type: 'party-support'; id:string; target:number; revision:number }

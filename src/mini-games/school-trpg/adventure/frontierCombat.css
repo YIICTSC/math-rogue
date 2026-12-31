@@ -1156,3 +1156,10 @@
  .sa-combat-practice div {display:flex;align-items:center;flex-wrap:wrap;gap:3px}
  .sa-combat-practice span{line-height:1.15}.sa-app .sa-combat-practice button {min-height:21px}
 }
+
+/* Explicit tactical leap confirmation is a full-size touch target. */
+.sa-app .sa-tactical-forecast-summary [data-confirm-tactical-leap]{min-height:34px;min-width:44px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;}
+.sa-tactical-forecast-summary [data-confirm-tactical-leap] small{font-size:9px;white-space:nowrap;}
+@media (orientation:landscape) and (max-height:400px){
+ .sa-app .sa-tactical-forecast-summary [data-confirm-tactical-leap]{order:-1;min-height:34px;min-width:98px;}
+}

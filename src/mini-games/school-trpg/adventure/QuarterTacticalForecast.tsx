@@ -1,8 +1,8 @@
 import React from 'react';
 import { COMBAT_MOVES, canCombatMove } from './delve';
-import { actionPosition, moveRange, tacticalSight, tacticalStepCost, type SightReason } from './fieldTactics';
+import { actionPosition, moveRange, tacticalSight, tacticalStepCost, tacticalLeap, LEAP_FOCUS, borrowedCreature, type SightReason } from './fieldTactics';
 import { tacticalCellForecast, tacticalTargetForecast, type FoeForecast } from './combatForecast';
-import { glancingSight } from './frontierWorld';
+import { glancingSight, terrainAt } from './frontierWorld';
 import { TERRAIN } from './frontierContent';
 import { project } from './quarter';
 import type { QuarterCombatFrame } from './quarterCombat';
@@ -10,7 +10,7 @@ import type { Adventure, CombatMove } from './state';
 import type { Floor } from './world';
 import type { Local } from './ui';
 
-export type TacticalOverlay='none'|'threat'|'inspect'|CombatMove;
+export type TacticalOverlay='none'|'threat'|'inspect'|'leap'|CombatMove;
 export const sightText:Record<SightReason,[string,string,string]>={
   clear:['射線内','In sight / range','しゃせんない'],
   range:['射程外','Out of range','しゃていがい'],
@@ -18,13 +18,14 @@ export const sightText:Record<SightReason,[string,string,string]>={
   blocked:['障害物で遮断','Line blocked','しゃせん なし'],
   unavailable:['対象を選択','Select a visible foe','みえる てきを えらぶ'],
 };
-export const isRangeOverlay=(mode:TacticalOverlay):mode is CombatMove=>!['none','threat','inspect'].includes(mode);
+export const isRangeOverlay=(mode:TacticalOverlay):mode is CombatMove=>!['none','threat','inspect','leap'].includes(mode);
 export function TacticalForecastControl({s,t,mode,choose,moves}:{s:Adventure;t:Local;mode:TacticalOverlay;choose:(m:TacticalOverlay)=>void;moves:CombatMove[]}){
  return <select className="sa-tactical-forecast-select" aria-label={t(['戦術情報','Tactical preview','せんじゅつ じょうほう'])}
    title={t(['範囲や足元の危険を確認','Preview range or terrain','はんいや あしもとを かくにん'])}
    data-tactical-preview-select value={mode} onChange={e=>choose(e.currentTarget.value as TacticalOverlay)}>
   <option value="none">{t(['表示なし','No overlay','ひょうじなし'])}</option>
   <option value="inspect">{t(['足元確認','Inspect steps','あしもと かくにん'])}</option>
+  {s.delve?.encounter?.tactics?.movement!==undefined&&borrowedCreature(s.delve.encounter)<0&&<option value="leap">{t(['跳び越え','Leap','とびこえ'])}</option>}
   <option value="threat">{t(['敵の射程','Foe reach','てきの しゃてい'])}</option>
   {moves.map(move=><option key={move} value={move}>{t(COMBAT_MOVES[move].name)} · {moveRange(s,move)}</option>)}
  </select>;
@@ -43,13 +44,14 @@ export function QuarterTacticalLayer({s,floor,mode,target,frame,cells,foes,inspe
    aria-hidden="true" data-preview-overlay={mode}>
   {visible.map(cell=>{
     const forecast=tacticalCellForecast(s,floor,cell,foes);
+    const leap=mode==='leap'&&!!tacticalLeap(s,cell,floor);
     const range=rangeMode&&cell!==from&&tacticalSight(s,mode,from,cell,floor)==='clear';
-    const threat=!rangeMode&&forecast.threat>0;
-    const picked=mode==='inspect'&&inspected===cell;
-    const stepRisk=forecast.step&&!forecast.linked&&(forecast.ground.damage>0||forecast.ground.fatigue);
-    if(!range&&!threat&&!stepRisk&&!picked)return null;
+    const threat=mode!=='leap'&&!rangeMode&&forecast.threat>0;
+    const picked=(mode==='inspect'||mode==='leap')&&inspected===cell;
+    const stepRisk=mode!=='leap'&&forecast.step&&!forecast.linked&&(forecast.ground.damage>0||forecast.ground.fatigue);
+    if(!range&&!threat&&!stepRisk&&!picked&&!leap)return null;
     const color=picked?'#f8e29b':stepRisk?'#ffac65':threat?'#f47b75':'#78dcc8';
-    return <path key={cell} data-preview-cell={cell} data-preview-range={range||undefined}
+    return <path key={cell} data-preview-cell={cell} data-preview-range={range||undefined} data-preview-leap={leap||undefined}
       data-preview-threat={threat?forecast.threat:undefined} data-preview-step-risk={stepRisk||undefined}
       d={diamond(cell)} fill={color} fillOpacity={picked?.22:threat?.16:.1} stroke={color} strokeOpacity={picked?1:.75}
       strokeWidth={picked?2.8:1.5} strokeDasharray={threat?'5 4':undefined}/>;
@@ -76,7 +78,7 @@ export function StepForecastText({s,floor,cell,foes,t}:{s:Adventure;floor:Floor;
    {' · '+t(['回避補正','Cover','かいひ'])+' +'+f.heroCover}
    {' · '+t(['見えている敵の射程','Visible foe reach','みえる てき'])+' '+f.threat}</>;
 }
-export function TacticalForecastSummary({s,floor,mode,target,foes,t,inspected,onStep,busy}:ForecastProps&{onStep:(cell:number)=>void;busy?:boolean}){
+export function TacticalForecastSummary({s,floor,mode,target,foes,t,inspected,onStep,onLeap,busy}:ForecastProps&{onStep:(cell:number)=>void;onLeap:(cell:number)=>void;busy?:boolean}){
  const d=s.delve!;
  const here=tacticalCellForecast(s,floor,d.cell,foes);
  const range=isRangeOverlay(mode);
@@ -85,7 +87,10 @@ export function TacticalForecastSummary({s,floor,mode,target,foes,t,inspected,on
  const moveReady=range&&status==='clear'&&canCombatMove(s,mode,target,floor);
  const candidate=inspected!==undefined&&inspected!==null?tacticalCellForecast(s,floor,inspected,foes):null;
  return <div className="sa-tactical-forecast-summary" data-combat-forecast data-cover={here.heroCover} data-threat={here.threat} role="status">
-  {mode==='inspect'&&candidate&&candidate.step?<><span><StepForecastText s={s} floor={floor} cell={candidate.cell} foes={foes} t={t}/></span>
+  {mode==='leap'?(()=>{
+    const landing=candidate&&tacticalLeap(s,candidate.cell,floor);
+    return landing?<><span>{t(['跳び越える地形','Cross over','とびこえる ちけい'])} {t(TERRAIN[terrainAt(s,landing.middle,d.floor,floor)].name)} → {t(['着地','Land','ちゃくち'])} · {t(['移動','Move','いどう'])} {landing.cost} · {t(['集中','Focus','しゅうちゅう'])} {LEAP_FOCUS} · {t(candidate.ground.effect)}{candidate.ground.damage?' HP −'+candidate.ground.damage:''}</span><button type="button" disabled={busy} data-confirm-tactical-leap={landing.cell} onClick={()=>onLeap(landing.cell)}><strong>{t(['跳ぶ','Leap here','とぶ'])}</strong><small>{t(['移動','Move','いどう'])} {landing.cost} · {t(['集中','Focus','しゅうちゅう'])} {LEAP_FOCUS}</small></button></>:<span>{t(['着地マスを選択（移動力2〜3・集中2）','Choose a landing tile (2–3 move, 2 focus)','ちゃくちマスを えらぶ（いどう2〜3・しゅうちゅう2）'])}</span>;
+  })():mode==='inspect'&&candidate&&candidate.step?<><span><StepForecastText s={s} floor={floor} cell={candidate.cell} foes={foes} t={t}/></span>
    <button type="button" disabled={busy} data-confirm-tactical-step={candidate.cell} onClick={()=>onStep(candidate.cell)}>{t(['このマスへ','Move here','ここへ いどう'])}</button></>:<>
     <span>{t(['回避補正','Cover','かいひ'])} +{here.heroCover} · {t(['見える敵の射程','Visible foe reach','みえる てき'])} {here.threat}</span>
     {mode==='inspect'&&<span>{t(['移動マスを選んで確認','Tap a step to inspect','いどうマスを えらぶ'])}</span>}
