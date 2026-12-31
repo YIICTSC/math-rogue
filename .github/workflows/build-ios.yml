@@ -60,6 +60,8 @@ jobs:
           npm install --global pnpm@11.19.0
           pnpm install --frozen-lockfile
           pnpm exec playwright install chromium
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          ffmpeg -version
 
       - name: Build and sync iOS web assets
         run: |

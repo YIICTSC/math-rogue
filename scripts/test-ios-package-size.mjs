@@ -3,9 +3,9 @@ import {mkdtemp,mkdir,writeFile,readFile,rm,stat} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {spawnSync} from 'node:child_process';
-import {optimizeIOSAssets, shouldPruneIOSAsset, IOS_WEB_BUDGET} from './cleanup-ios-web-assets.mjs';
+import {optimizeIOSAssets, shouldPruneIOSAsset, IOS_WEB_BUDGET, resolveIOSFfmpeg} from './cleanup-ios-web-assets.mjs';
 
-const ffmpeg=process.env.IOS_TEST_FFMPEG || (await import('ffmpeg-static')).default;
+const ffmpeg=await resolveIOSFfmpeg();
 const root=await mkdtemp(path.join(os.tmpdir(),'ios-size-test-'));
 const put=async(relative,data)=>{const file=path.join(root,relative);await mkdir(path.dirname(file),{recursive:true});await writeFile(file,data);return file;};
 const original=path.join(root,'original.mp3');

@@ -33,6 +33,7 @@ jobs:
       - run: npm install --global pnpm@11.19.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y ffmpeg)
       - name: Check optimization guard and format compatibility
         run: node scripts/test-ios-package-size.mjs
       - name: Build the real iOS web bundle and enforce byte limit

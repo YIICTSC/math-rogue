@@ -1,6 +1,6 @@
 import { readdir, stat, rm, rename } from 'node:fs/promises';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { isSourceAsset } from './source-asset-exclusions.mjs';
 
@@ -127,9 +127,18 @@ export async function optimizeIOSAssets({distDir, budget = IOS_WEB_BUDGET, ffmpe
   return { before:sum(before), removed, encoded, rate, savings, actual };
 }
 
+// pnpm deliberately disables ffmpeg-static's package postinstall in this repo.
+// Prefer a system binary (the workflows install it if absent), then a valid
+// optional static binary. Do not silently skip the size guard.
+export async function resolveIOSFfmpeg() {
+  for (const candidate of [process.env.IOS_TEST_FFMPEG,'ffmpeg',(await import('ffmpeg-static')).default]) {
+    if (candidate && spawnSync(candidate,['-version'],{stdio:'ignore'}).status===0) return candidate;
+  }
+  throw new Error('Install ffmpeg before building the offline iOS bundle.');
+}
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const root=process.cwd();
-  const ffmpeg = (await import('ffmpeg-static')).default;
+  const ffmpeg = await resolveIOSFfmpeg();
   await optimizeIOSAssets({distDir:path.join(root,'dist'),ffmpeg});
   // Eliminate stale copies left by an earlier local Capacitor build.
   await rm(path.join(root,'ios','App','App','public','web-audio'), {recursive:true,force:true});
