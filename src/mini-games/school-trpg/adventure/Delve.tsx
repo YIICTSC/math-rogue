@@ -1,4 +1,3 @@
-import {CombatPracticeGuide, practiceAction, type PracticeGoal} from './CombatPracticeGuide';
 import {learnedPreparations} from './combatDiscipline';
 import {beaconCoverage,beaconHere,beaconSite} from './dungeonBeacon';
 import {revisitOptions,revisitRecord,revisitSample} from './dungeonRevisit';
@@ -81,6 +80,7 @@ import {
   type Floor,
 } from './world';
 import { art, CompanionPortrait, FormationChoice, Portrait, type Local, type Send } from './ui';
+import {CombatPracticeGuide, practiceAction, type PracticeGoal} from './CombatPracticeGuide';
 
 const SYMBOLS: Record<Feature, string> = {
   pack: '!',
