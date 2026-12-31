@@ -1,3 +1,4 @@
+import {activateIslandNearby} from './fixtures/island-current-entry.mjs';
 import {walkToIslandFacility} from './fixtures/island-civic-walk.mjs';
 import {routeCivicHero,civicScreenshot,checkCivicView,disableCivicWebgl,armCivicStop} from './fixtures/island-civic-room-proof.mjs';
 import assert from 'node:assert/strict';
@@ -39,7 +40,8 @@ try{
    const fixture=await page.evaluate(async({key,time,hero,low})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
     const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',mode:'real',avatar:hero},time-4*86400000);
-    const w=e.getIslandForState(s),hall=w.entities.find(p=>p.id==='hall'),p=w.tiles.find(p=>e.canWalk(w,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
+    const w=e.getIslandForState(s),hall=w.entities.find(p=>p.id==='hall'),p={x:hall.x,z:hall.z+1};
+    if(!e.canWalk(w,p))throw Error('Physical workshop door is blocked');
     s.clockMinutes=Math.floor(time/60000);s.position={x:p.x,z:p.z};s.coins=44;s.energy=19;
     s.wardrobe={version:1,revision:1,owned:['petal'],wear:'petal'};
     s.orchard={version:1,maxDay:4,trees:{4:{fruit:'apple',planted:1,watered:2,lastWater:2,harvested:0}}};
@@ -76,7 +78,7 @@ try{
    const shot=(name)=>civicScreenshot(context,page,output,name+'-'+spec.lang);
    console.log('START',spec.lang);
    await resume();
-   await act(b(spec.work));
+   await activateIslandNearby(page,page.locator('[data-island-door-entry=hall]'),act);
    const work=page.locator('[data-island-interior=workshop]');
    await act(work.locator('[data-island-service=life]').filter({visible:true}));
    await act(work.locator('[data-island-open-orchard]'));

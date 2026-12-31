@@ -1,3 +1,4 @@
+import {activateIslandNearby} from './fixtures/island-current-entry.mjs';
 import {civicScreenshot} from './fixtures/island-civic-room-proof.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
@@ -69,7 +70,8 @@ try{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');
    const s=e.createIsland({seed:'ribbon-river',name:'潮風島',playerName:'ミナト',mode:'real'},now);
    const world=e.getIslandForState(s),hall=world.entities.find(e=>e.id==='hall');
-   const approach=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
+   const approach={x:hall.x,z:hall.z+1};
+   if(!e.canWalk(world,approach))throw Error('Physical workshop door is blocked');
    s.position={x:approach.x,z:approach.z};s.coins=22;s.energy=13;s.inventory.apple=4;
    localStorage.setItem(key,e.writeIslandSave(s));
    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
@@ -113,7 +115,7 @@ try{
   const orchard=page.locator('[data-island-interior=orchard]');
   await launch();const outdoor=await hold(field);await requireOutdoorAllocation(outdoor);
   for(let i=0;i<5;i++){
-   await activate(button('工作台を開く'));const guide=await hold(stage);
+   await activateIslandNearby(page,page.locator('[data-island-door-entry=hall]'),activate);const guide=await hold(stage);
    if(i===1){
     await activate(hall.locator('[data-island-service=life]').filter({visible:true}));
     await activate(hall.locator('[data-island-open-orchard]'));

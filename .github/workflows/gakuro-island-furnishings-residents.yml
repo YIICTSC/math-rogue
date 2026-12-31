@@ -51,7 +51,7 @@ jobs:
         run: echo "QA_OUTPUT=$RUNNER_TEMP/island-wave-five" >> "$GITHUB_ENV"
       - if: matrix.scope == 'logic'
         run: |
-          pnpm run typecheck
+          NODE_OPTIONS=--max-old-space-size=6144 pnpm run typecheck
           for suite in indoor-furniture home retail friendship resident-voice resident-mail resident-wave-two resident-progression resident-errands resident-daily-dialogue phase5-festivals; do
             node "scripts/test-gakuro-island-$suite.mjs"
           done

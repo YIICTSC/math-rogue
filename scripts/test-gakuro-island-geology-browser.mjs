@@ -1,10 +1,11 @@
+import {activateIslandNearby} from './fixtures/island-current-entry.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
-import {disableCivicWebgl,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
+import {armCivicStop,disableCivicWebgl,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
 await mkdir(output,{recursive:true});
@@ -37,7 +38,7 @@ try{
   const time=new Date(2026,11,5,11).valueOf(),payload=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
   try{
    await page.clock.setFixedTime(time);
-   await page.goto(url+'?lang='+spec.lang,{waitUntil:'domcontentloaded'});
+   await page.goto(url+'?lang='+spec.lang,{waitUntil:'domcontentloaded',timeout:60000});
    const fixture=await page.evaluate(async({key,time,lang})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts'),g=await import('/src/mini-games/gakuro-island/museumGeologyActions.ts');
     const s=e.createIsland({seed:'ribbon-river',name:'こはく島',playerName:'旅人',avatar:'magic-minato',mode:'real'},time);
@@ -79,27 +80,26 @@ try{
 
    };
    const cell=(x,z)=>page.locator('[data-geology-pos="'+x+','+z+'"]');
-   async function center(x,z){
-    await page.waitForFunction(({x,z})=>{
-     const xy=document.querySelector('[data-geology-pose]')?.getAttribute('data-geology-pose')?.split(',').map(Number);
-     return xy&&Math.abs(xy[0]-x)<.16&&Math.abs(xy[1]-z)<.16;
-    },{x,z},{timeout:10000});
-    await cell(x,z).waitFor();
-   }
    async function move(x,z,dx,dz,key){
-    if(spec.lang==='ja'){
-     await page.keyboard.down(key);try{await center(x,z);}finally{await page.keyboard.up(key);}
+    const touch=spec.lang!=='ja';
+    const stick=gallery.locator('[data-island-stick]');
+    if(touch)await stick.scrollIntoViewIfNeeded();
+    const stop=await armCivicStop(page,{attr:'data-geology-pose',x,z,dx,dz,key,tolerance:.16,touch,timeout:10000});
+    if(!touch){
+     await page.keyboard.down(key);try{await stop();}finally{await page.keyboard.up(key);}
     }else{
-     const stick=gallery.locator('[data-island-stick]');await stick.scrollIntoViewIfNeeded();
      const box=await stick.boundingBox(),sx=box.x+box.width/2,sy=box.y+box.height/2,cdp=await context.newCDPSession(page);
-     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1}]});
-     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx+dx*26,y:sy+dz*26,id:1}]});
-     try{await center(x,z);}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+     try{
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx+dx*26,y:sy+dz*26,id:1}]});
+      await stop();
+     }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
     }
+    await cell(x,z).waitFor();
    }
    const walk=async path=>{for(const [a,id]of path){await page.keyboard.press(a);await page.locator('[data-island-position="'+id+'"]').waitFor();}};
    await open();await walk(fixture.forward);
-   await act(page.locator('[data-geology-field=angular]'));
+   await activateIslandNearby(page,page.locator('[data-geology-field=angular]'),act);
    assert.equal((await payload()).geology.specimens.angular,'held');assert.equal((await payload()).energy,16);
    assert.equal(await page.locator('[data-geology-field=angular]').count(),0);
    await walk(fixture.reverse);await enterGallery();
