@@ -1,5 +1,5 @@
 import React from 'react';
-import { DISCIPLINES, DISCIPLINE_LEVELS, PREPARATIONS, WEAPON_INSIGHT, hasDiscipline, preparationReady, unchosenDisciplines, masteryCheckBonus, type DisciplineId } from './combatDiscipline';
+import { DISCIPLINES, DISCIPLINE_LEVELS, PREPARATIONS, WEAPON_INSIGHT, hasDiscipline, preparationReady, unchosenDisciplines, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, type DisciplineId } from './combatDiscipline';
 import { equipped, type Adventure } from './state';
 import { weaponRank } from './battleTechniques';
 import { WEAPONS } from './content';
@@ -11,7 +11,7 @@ export function DisciplineLearning({s,t,send}:{s:Adventure;t:Local;send?:Send}) 
   const engaged=!!s.delve?.encounter;
   return <section className="sa-discipline" data-combat-discipline>
     <header><h3>{t(['戦術技能','Combat disciplines','せんじゅつ ぎのう'])}</h3><strong data-discipline-pending={pending}>{pending} {t(['選択可能','choices open','つ えらべる'])}</strong></header>
-    <p>{t(['レベル2・4・6で各1つ選べます。習得後の変更はできません。手動戦闘向けの技能です。','Choose one at levels 2, 4 and 6. Choices are permanent and designed for manual combat.','レベル2・4・6で ひとつずつ えらべる。あとで かえられない。しゅどう せんとうの ぎのう。'])}</p>
+    <p>{t(['レベル2・4・6・8・10・12で各1つ選べます。習得後の変更はできません。手動戦闘向けの技能です。','Choose one at levels 2, 4, 6, 8, 10 and 12. Choices are permanent and designed for manual combat.','レベル2・4・6・8・10・12で ひとつずつ えらべる。あとで かえられない。しゅどう せんとうの ぎのう。'])}</p>
     {engaged&&pending>0&&<p>{t(['戦闘終了後に習得できます。','Learn after the encounter ends.','せんとうが おわったら おぼえられる。'])}</p>}
     {DISCIPLINE_LEVELS.map(level=><div key={level} className="sa-discipline-tier">
       <h4>Lv. {level}</h4>
@@ -49,6 +49,8 @@ export function BattlePreparationPanel({s,t,send,target,floor,busy,showLearning}
       {accuracy>0&&<span>{t(['武器攻撃判定','Weapon attack check','ぶきこうげき はんてい'])} +{accuracy}</span>}
       {insight&&<span>{t(WEAPON_INSIGHT[weapon])}</span>}
     </div>}
+    {hasDiscipline(s,'guardMeditation')&&<p data-discipline-passive="guardMeditation">{t(DISCIPLINES.guardMeditation.name)} · {t(['防御時 集中回復','Guard Focus recovery','ぼうぎょで しゅうちゅうかいふく'])} +{guardFocusBonus(s)}</p>}
+    {hasDiscipline(s,'criticalResolve')&&<p data-discipline-passive="criticalResolve">{t(DISCIPLINES.criticalResolve.name)} · {t(['攻撃判定','Attack check','こうげき はんてい'])} +{resolveCheckBonus(s)}</p>}
     {pending>0&&<button type="button" data-discipline-pending-link onClick={showLearning}>{t(['戦闘後に選べる技能','Skills to choose after battle','せんとうの あとに えらぶ ぎのう'])} · {pending}</button>}
   </section>;
 }
