@@ -19,7 +19,8 @@ concurrency:
 jobs:
   verify-living:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # Expanded full browser suite reached the former 50-minute ceiling after passing prior checks.
+    timeout-minutes: 75
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
