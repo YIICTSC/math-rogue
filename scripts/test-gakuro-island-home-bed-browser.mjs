@@ -40,7 +40,9 @@ try{
    const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
    const state=e.createIsland({mode:'real',name:'こもれび島',playerName:'ひなた',seed:'ribbon-river'});
    const world=e.getIsland(state.seed),hall=world.entities.find(x=>x.id==='hall');
-   state.position=mode==='normal'?world.tiles.find(x=>Math.abs(x.x-hall.x)+Math.abs(x.z-hall.z)<=1&&e.canWalk(world,x)):h.homeEntrance(state);
+   const approach={x:hall.x,z:hall.z+1};
+   if(!e.canWalk(world,approach))throw Error('Physical workshop door is blocked');
+   state.position=mode==='normal'?approach:h.homeEntrance(state);
    state.homeLevel=level;state.inventory.wood=4;state.inventory.stone=1;state.inventory.bed=1;state.energy=13;
    state.homeFurnishings=legacy;
    const record=JSON.parse(e.writeIslandSave(state));
