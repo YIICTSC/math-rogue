@@ -13,6 +13,10 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import SchoolTrpgEntry from './src/mini-games/school-trpg/SchoolTrpgEntry';
 import {GameMode} from './src/types';
+import {cityLayout,cityRoute} from './src/mini-games/school-trpg/adventure/cityLayout';
+import {cityVenueState} from './src/mini-games/school-trpg/adventure/cityVenueModel';
+window.marketOpen=s=>cityVenueState(s,'market').open;
+window.marketPath=(s,from)=>{const map=cityLayout(s.location);return cityRoute(map,from,map.sites.find(site=>site.id==='market').door)};
 window.mount=()=>createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode={new URLSearchParams(location.search).get("lang")??"ENGLISH"} onBack={()=>{}} problemMode={GameMode.ADDITION}/>);
 `},bundle:true,write:false,loader:{'.css':'css','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl','.woff':'dataurl','.woff2':'dataurl','.ttf':'dataurl'},outfile:'out.js',define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}',global:'globalThis'}});
 const js=outputFiles.find(x=>x.path.endsWith('.js')).text,css=outputFiles.find(x=>x.path.endsWith('.css'))?.text??'';
@@ -120,10 +124,31 @@ try {
   await click('Town life');await click('Meals');const meal=btn(/^Get a hot meal at the inn/);if(await meal.isEnabled())await meal.click({noWaitAfter:true});await click('Home');await click(/^Stay at the inn/);
   await click('Work');for(let n=0;n<5&&(await save()).gold<40;n++)await click(/^Work a shift/);
   await click('Market');for(const good of ['ore','herb'])if((await save()).goods[good]<1){const prior=await save();await page.locator('[data-good="'+good+'"]').getByRole('button',{name:/^Buy/}).click({noWaitAfter:true});await waitRevision(prior);}
+  // W127: flask purchases are a physical trading-post service, not a remote journal action.
+  const marketOpen=async()=>page.evaluate(s=>window.marketOpen(s),await save());
+  if(!await marketOpen()){
+    await click('Home');
+    for(let n=0;n<24&&!await marketOpen();n++){const before=await save();await page.locator('[data-town-wait-hour]').click();await waitRevision(before);assert.equal((await save()).time,before.time+1);}
+  }
+  assert(await marketOpen(),'broker open for the actual purchase');
   await click('Journal');await click('Field guide');await click('Camp and rules');
   const guide=page.locator('.sa-expkit');const select=guide.locator('select').first();const second=guide.locator('select').nth(1);
-  const fill=async(id,n)=>{await select.selectOption(id);for(let k=0;k<n;k++){let prior=await save();await click(/^Fill a flask/);await waitRevision(prior);assert.equal((await save()).frontier.liquids[id],prior.frontier.liquids[id]+1);}};
+  await select.selectOption('brine');const beforeGuide=await save();await click(/^Guide to flask supply/);
+  const city=page.locator('[data-city-position]');await city.waitFor();assert.equal(await page.locator('[data-city-guide]').inputValue(),'market');assert.deepEqual(await save(),beforeGuide,'guidance cannot buy reagent');
+  assert.equal(await page.locator('[data-city-enter][data-city-venue="market"]').count(),0,'no market service from the gate');
+  const [x,y]=(await city.getAttribute('data-city-position')).split(',').map(Number);
+  const path=await page.evaluate(([s,x,y])=>window.marketPath(s,{x,y}),[beforeGuide,x,y]);assert(path.length>1);
+  for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],d=b.y<a.y?0:b.x>a.x?1:b.y>a.y?2:3;await page.locator('[data-city-step="'+d+'"]').click();await page.locator('[data-city-position="'+b.x+','+b.y+'"]').waitFor();}
+  const door=await city.getAttribute('data-city-position');assert.deepEqual(await save(),beforeGuide);
+  await page.locator('[data-city-enter][data-city-venue="market"]').click();
+  const market=page.locator('[data-city-interior="market"]');await market.waitFor();assert.equal(await market.getAttribute('data-interior-position'),'58');
+  assert.equal(await page.locator('[data-interior-service]').count(),0,'no purchase from the room entrance');
+  await page.locator('[data-interior-guide]').click();await page.locator('[data-interior-service]').click();
+  const shop=page.locator('[data-city-liquid-shop]');await shop.locator('summary').click();await shot('formula-market');
+  const fill=async(id,n)=>{for(let k=0;k<n;k++){const prior=await save();const buy=shop.locator('[data-city-liquid="'+id+'"]');assert(await buy.isEnabled());await buy.click();await waitRevision(prior);const after=await save();assert.equal(after.frontier.liquids[id],prior.frontier.liquids[id]+1);assert.equal(after.gold,prior.gold-4);assert.equal(after.time,prior.time);}};
   await fill('brine',2);await fill('sap',1);await fill('chalk',1);
+  const bought=await save();await page.locator('[data-interior-exit]').click();await page.locator('[data-city-position="'+door+'"]').waitFor();assert.deepEqual(await save(),bought);
+  await click('Journal');await click('Field guide');await click('Camp and rules');
   await select.selectOption('sap');await second.selectOption('chalk');const preMix=await save();await click('Mix liquids');await waitRevision(preMix);const mixed=await save();assert.equal(mixed.frontier.liquids.resin,preMix.frontier.liquids.resin+2);assert.equal(mixed.frontier.liquids.sap,preMix.frontier.liquids.sap-1);assert.equal(mixed.frontier.liquids.chalk,preMix.frontier.liquids.chalk-1);await shot('formula-mix');
   const panel=page.locator('[data-spell-formulas]');await panel.locator('summary').click();const picture=panel.locator('[data-formula-research-art] image');assert((await picture.getAttribute('href')).endsWith('catalog/codex/cx-000072.webp'));await picture.evaluate(el=>{const img=new Image();img.src=el.href.baseVal;return img.decode()});await panel.locator('[data-formula="resinGlyph"]').scrollIntoViewIfNeeded();await shot('formula-cost');
   for(const [id,liquid,good] of [['brineGlyph','brine','ore'],['resinGlyph','resin','herb']]){
@@ -133,6 +158,14 @@ try {
   // Advance day and take another genuine surface encounter.
   await click('Town life');await click('Home');await click(/^Stay at the inn/);
   for(let i=0;i<3&&Math.floor((await save()).time/24)===Math.floor(victorious.time/24);i++)await click(/^Stay at the inn/);
+  // A closed shop may have required waiting until the next shift. Eat using
+  // existing provisions (or pay for a hot meal) before setting out, rather
+  // than entering the second battle with the accumulated hunger penalty.
+  await click('Meals');
+  const beforeMeal=await save(),packed=btn(/^Eat a packed meal/),hot=btn(/^Get a hot meal at the inn/);
+  if(await packed.isEnabled()){await packed.click();await waitRevision(beforeMeal);assert.equal((await save()).goods.ration,beforeMeal.goods.ration-1);}
+  else if(await hot.isEnabled()){await hot.click();await waitRevision(beforeMeal);assert((await save()).gold<beforeMeal.gold);}
+  assert((await save()).time-(await save()).lastMealAt<8,'fed before the second outing');
   await click('Map');await page.locator('[data-enter-trail]').click();await hunt.waitFor();const target2=await hunt.getAttribute('data-surface-hunt');await hunt.click();await page.locator('[data-trail="'+target2+'"]').waitFor();await hunt.click();
   await page.locator('.sa-delve[data-mode="tactical"]').waitFor();const encounter2=await save();assert(encounter2.delve?.encounter?.tactics);
   const used=new Set();let emptied=false,savedCast=false;

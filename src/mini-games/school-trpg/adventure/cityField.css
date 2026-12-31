@@ -54,8 +54,11 @@
 }
 @media (orientation:portrait) and (max-width:359px) {
  .sa-app .sa-city-field .sa-city-guide{max-height:none;overflow:visible;padding:4px;gap:3px}
- .sa-city-guide label{display:grid;gap:2px;font-size:11px}
- .sa-city-guide select{width:100%;min-height:30px;font-size:12px}
+ /* Use the same compact labelled selector as short landscape. The select's
+    accessible name is unchanged; its selected option remains visible. */
+ .sa-app .sa-city-field .sa-city-guide label{display:block;font-size:0;line-height:0}
+ .sa-city-guide select{width:100%;min-height:30px;font-size:12px;line-height:1.15;text-overflow:ellipsis}
+ .sa-city-guide .sa-city-near{display:grid;gap:2px}
  .sa-city-near,.sa-city-guide>small{font-size:11px;line-height:1.15}
  .sa-app .sa-city-guide button{min-height:30px;padding:3px;font-size:11px;line-height:1.15}
 }
