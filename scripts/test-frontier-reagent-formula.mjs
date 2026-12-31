@@ -10,7 +10,7 @@ import {validFrontier} from './frontierState';
 import {battleTiming} from './battleFeedback';
 import {battleSoundPlan} from './BattleEffects';
 const assert=(v,label)=>{if(!v)throw Error(label)};
-const fresh=()=>startAdventure({...defaultCharacter(),name:'Scholar',calling:'scholar'},'formula-model');
+const fresh=()=>startAdventure({...defaultCharacter(),name:'Scholar',calling:'scholar',fieldRules:{weather:false,tactical:false,safeWalk:true}},'formula-model');
 const act=(s,id)=>play(s,{type:'field',operation:{kind:'formula',id}});
 const valid=s=>validFrontier(s.frontier,s.time,()=>true,s.gear.map(g=>g.id),s.followers);
 let a=fresh();

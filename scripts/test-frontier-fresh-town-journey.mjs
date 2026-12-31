@@ -1,3 +1,4 @@
+import {chooseLegacyAutoCombat} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import postcss from 'postcss';
@@ -39,7 +40,7 @@ window.mount=(language='JAPANESE')=>createRoot(document.querySelector('main')).r
 window.checkModel=()=>{
  let checked=0;
  for(const calling of Object.keys(CALLINGS))for(const origin of Object.keys(ORIGINS))for(let seed=0;seed<3;seed++){
-   let s=startAdventure({...defaultCharacter(),name:'Model',calling,origin},'tutorial-'+seed,true);
+   let s=startAdventure({...defaultCharacter(),name:'Model',calling,origin,fieldRules:{weather:false,tactical:false,safeWalk:true}},'tutorial-'+seed,true);
    const go=a=>{const n=transition(s,a);if(n===s||!validTutorial(n))throw Error('Rejected '+JSON.stringify(a)+' '+JSON.stringify(s.tutorial));s=n;};
    const reject=a=>{if(transition(s,a)!==s)throw Error('Accepted '+JSON.stringify(a));};
    reject({type:'travel',direction:0});reject({type:'tutorial-act'});reject({type:'life',activity:'gather'});
@@ -94,6 +95,7 @@ try{
   await p.evaluate(lang=>window.mount(lang),language);
   await p.getByRole('button',{name:language==='ENGLISH'?'New character':'新しい主人公',exact:true}).click();
   await p.locator('form.sa-create input').first().fill('Journey proof');
+  await chooseLegacyAutoCombat(p);
   await p.locator('form.sa-create button[type=submit]').click();
   await stage(p,'walk');
   const map=await p.locator('.sa-tutorial-board').boundingBox(),pad=await p.locator('[data-field-pad=tutorial-move]').boundingBox();

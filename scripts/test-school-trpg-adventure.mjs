@@ -34,7 +34,14 @@ try {
   const { companionParameters, formParty } = await vite.ssrLoadModule(path + 'party.ts');
   const { adventureTransition: transition } = engine;
   const { defaultCharacter, startAdventure, PORTRAIT_IDS, nextRandom } = state;
-  const draft = { ...defaultCharacter(), name: 'Aoi', calling: 'envoy' };
+  const draft = { ...defaultCharacter(), name: 'Aoi', calling: 'envoy', fieldRules: frontier.legacyFieldRules() };
+  for(const runKind of ['classic','daily','weekly','wander']){
+    const s=startAdventure({...defaultCharacter(),name:'Manual default',runKind},'default-'+runKind);
+    assert.deepEqual(s.frontier.rules,{weather:false,tactical:true,safeWalk:true});
+    const explicit=frontier.decodeFieldRules('bell-101');
+    assert.deepEqual(startAdventure({...defaultCharacter(),name:'Explicit auto',runKind,fieldRules:explicit},'auto-'+runKind).frontier.rules,explicit);
+  }
+  assert.equal(frontier.encodeFieldRules(frontier.standardRules()),'bell-011');
   const newGame = () => startAdventure(draft, 'test-adventure');
   const play = (current, action) => {
     const next = transition(current, action);
@@ -1030,6 +1037,26 @@ try {
   assert.equal(swapped.delve.cell, lane[1]);
   assert.equal(swapped.delve.encounter.tactics.party[formation.followers[0]], lane[0]);
 
+  // The old versions predate manual combat. Preserve the historical
+  // automatic mode if they had no explicit setting, and honor supplied rules.
+  for(const version of [1,2,3,4])for(const explicit of [undefined,frontier.decodeFieldRules('bell-110')]){
+    const old=startAdventure({...defaultCharacter(),name:'Old default',fieldRules:explicit},'old-rules-'+version);
+    old.version=version;delete old.frontier;
+    if(version<=3)delete old.fieldwork;
+    if(version<=2)delete old.journey;
+    if(version===1){delete old.character.deathRule;delete old.lastMealAt;delete old.fallenAt;delete old.defeats;}
+    storage.set(originalStory.SCHOOL_ADVENTURE_SAVE_KEY,JSON.stringify({schema:'school-adventure',serial:1,checksum:world.hash(JSON.stringify([old])),slots:[old]}));
+    const upgraded=save.loadAdventures()[0];
+    assert.deepEqual(upgraded.frontier.rules,explicit??frontier.legacyFieldRules());
+    assert(save.deleteAdventure(upgraded.id));
+  }
+  for(const manual of [false,true]){
+    const prior=startAdventure({...defaultCharacter(),name:'Saved mode',fieldRules:{weather:true,tactical:manual,safeWalk:false}},'saved-mode');
+    assert.equal(save.saveAdventure(prior,null),'saved');
+    assert.deepEqual(save.loadAdventures(),[prior],'modern explicit battle mode survives reload');
+    assert(save.deleteAdventure(prior.id));
+  }
+
   const legacy = structuredClone(original);
   legacy.version = 1;
   delete legacy.journey;
@@ -1082,13 +1109,13 @@ try {
   delete previousJourney.frontier;
   storage.set(originalStory.SCHOOL_ADVENTURE_SAVE_KEY,
     JSON.stringify({ schema: 'school-adventure', serial: 1, checksum: world.hash(JSON.stringify([previousJourney])), slots: [previousJourney] }));
-  assert.deepEqual(save.loadAdventures(), [{ ...scholar, fieldwork: fieldwork.newFieldwork(), frontier: frontier.newFrontier(scholar.location, scholar.time) }]);
+  assert.deepEqual(save.loadAdventures(), [{ ...scholar, fieldwork: fieldwork.newFieldwork(), frontier: frontier.newFrontier(scholar.location, scholar.time, undefined, undefined, frontier.legacyFieldRules()) }]);
   assert(save.deleteAdventure(previousJourney.id));
   const previousFieldwork = { ...surveyor, version: 4 };
   delete previousFieldwork.frontier;
   storage.set(originalStory.SCHOOL_ADVENTURE_SAVE_KEY,
     JSON.stringify({ schema: 'school-adventure', serial: 1, checksum: world.hash(JSON.stringify([previousFieldwork])), slots: [previousFieldwork] }));
-  assert.deepEqual(save.loadAdventures(), [{ ...surveyor, frontier: frontier.newFrontier(surveyor.location, surveyor.time) }]);
+  assert.deepEqual(save.loadAdventures(), [{ ...surveyor, frontier: frontier.newFrontier(surveyor.location, surveyor.time, undefined, undefined, frontier.legacyFieldRules()) }]);
   assert(save.deleteAdventure(previousFieldwork.id));
   assert.equal(save.saveAdventure(surveyor, null), 'saved');
   assert.deepEqual(save.loadAdventures(), [surveyor], 'Reputation, circuit settings and archived fragments survive reload');

@@ -1,3 +1,4 @@
+import {BusinessAccountsPanel} from './BusinessAccountsPanel';
 import {cityFacilityKind} from './cityVenueModel';
 import {RegionalMaterialStock} from './RegionalMaterialStock';
 import {MATERIAL_NAMES,MATERIAL_GRADE,materialOrigin} from './regionalMaterials';
@@ -405,6 +406,7 @@ function TravelJournal({ s, send, t, notifications, showReportResident, showRepo
   return (
     <div className="sa-town-grid">
       <div className="sa-stack">
+        <BusinessAccountsPanel s={s} t={t} send={send}/>
         <section className="sa-panel">
           <h2>{t(['自分の目標', 'Personal goals', 'じぶんの もくひょう'])}</h2>
           <form

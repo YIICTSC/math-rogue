@@ -86,11 +86,14 @@ export type Frontier = {
   ending: 'signal' | 'shelter' | null;
 };
 
+// New journeys begin with explicit player-controlled turns.
 export const standardRules = (): FrontierRules => ({
   weather: false,
-  tactical: false,
+  tactical: true,
   safeWalk: true,
 });
+// Pre-frontier saves had automatic battles; migrating is not a new journey.
+export const legacyFieldRules = (): FrontierRules => ({ weather: false, tactical: false, safeWalk: true });
 export function newFrontier(
   place: Address,
   time: number,

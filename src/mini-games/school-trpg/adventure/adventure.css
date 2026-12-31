@@ -1949,3 +1949,21 @@
  .sa-app .sa-build-yard[data-yard-walking=true] .sa-yard-tools .sa-inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,70px),1fr));gap:3px}
  .sa-app .sa-build-yard[data-yard-walking=true] .sa-yard-tools button{font-size:11px;min-height:30px;padding:3px}
 }
+
+/* Prospective cash journal is confined to its own expandable panel. */
+.sa-business-accounts { min-width:0; overflow-wrap:anywhere; }
+.sa-business-accounts > summary { cursor:pointer; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:2px 0; }
+.sa-business-accounts[open] > summary { margin-bottom:10px; }
+.sa-business-accounts p { margin:8px 0; line-height:1.45; }
+.sa-business-accounts .sa-business-note { font-size:.9em; color:var(--sa-muted,#c3c8c1); }
+.sa-business-periods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-block:10px; }
+.sa-business-periods button { min-width:0; min-height:44px; padding:6px; overflow-wrap:anywhere; }
+.sa-business-periods button[aria-pressed=true] { background:#354e46; color:#fff6d1; border-color:#c5b06e; }
+.sa-business-filter { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-block:10px; }
+.sa-business-filter select { width:min(100%,260px); min-width:0; min-height:40px; }
+.sa-business-amounts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:6px 0; }
+.sa-business-amounts > div { min-width:0; padding:6px; border-radius:5px; background:#253b32; }
+.sa-business-amounts dt { font-size:.79em; color:#eeead9; overflow-wrap:anywhere; }
+.sa-business-amounts dd { margin:3px 0 0; font-size:.99em; font-weight:700; font-variant-numeric:tabular-nums; color:#fff2cc; overflow-wrap:anywhere; }
+.sa-business-row { min-width:0; padding:7px 0; border-top:1px solid #ffffff26; }
+.sa-business-accounts details > summary { cursor:pointer; padding:10px 0; }

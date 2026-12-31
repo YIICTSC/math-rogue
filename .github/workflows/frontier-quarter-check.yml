@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, voice]
+        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, voice]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -947,6 +947,14 @@ jobs:
             echo "::error::$failures regression command(s) failed in this shard"
             exit 1
           fi
+      - name: Run town-season-business continuous 28-day regression
+        if: matrix.suite == 'town-season-business'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export FRONTIER_WEBP_PROVEN_REUSE=1
+          node scripts/test-frontier-season-business-journey.mjs
+
       - name: Run town-play-style-journeys regression suite
         if: matrix.suite == 'town-play-style-journeys'
         shell: bash
@@ -975,6 +983,12 @@ jobs:
           echo "::endgroup::"
           echo "::group::MARKET_NOTEBOOK=1 node scripts/test-frontier-merchant-journey.mjs"
           check_regression env MARKET_NOTEBOOK=1 node scripts/test-frontier-merchant-journey.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-business-accounts-extra.mjs"
+          check_regression node scripts/test-frontier-business-accounts-extra.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-business-accounts.mjs"
+          check_regression node scripts/test-frontier-business-accounts.mjs
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-scholar-journey.mjs"
           check_regression node scripts/test-frontier-scholar-journey.mjs

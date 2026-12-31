@@ -1,3 +1,4 @@
+import {startBusiness,recordBusiness,pruneBusiness} from './businessAccounts';
 import {applyRegionalStory} from './regionalStories';
 import {heroVoiceFor,sameFrontierHeroVoice,validFrontierHeroVoice} from './heroVoiceSettings';
 import {applyOutpost} from './roadsideOutposts';
@@ -47,6 +48,11 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     if(state.fallenAt!==null||action.revision!==state.revision||!validFrontierHeroVoice(action.voice))return state;
     if(state.character.voice&&sameFrontierHeroVoice(heroVoiceFor(state.character),action.voice))return state;
     return {...state,revision:state.revision+1,character:{...state.character,voice:heroVoiceFor({portrait:state.character.portrait,voice:action.voice})}};
+  }
+  if(action.type==='business-start'){
+    const next=structuredClone(state);
+    if(!startBusiness(next,action))return state;
+    next.revision++;return next;
   }
   if(state.outpostVisit?.room!==undefined&&action.type!=='road-outpost'&&!(action.type==='regional-story'&&action.operation==='choose'))return state;
   if (state.fallenAt !== null || state.regionExpedition && !action.type.startsWith('region-')) return state;
@@ -224,6 +230,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
           : applyTownAction(next, action);
   }
   if (!changed||!lodgingAllowsEdit(state,next,action)||!shopAllowsEdit(state,next,action)) return state;
+  recordBusiness(state,next,action);
   if(finishDefeat(next)){delete next.regionExpedition;delete next.outpostVisit;}
   if(next.outpostVisit&&(addressKey(next.location)!==addressKey(next.outpostVisit.place)||next.delve||next.regionExpedition||next.surfaceTrip||next.landmarkTrail||next.ecologyTrail||next.travelerTrail||next.shelterTrail||next.riverTrail))delete next.outpostVisit;
   observeTutorial(state,next);
@@ -254,6 +261,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
     learned.map((tech) => tech.name[2] ?? tech.name[0]).join('、') + 'を おぼえた。',
   ], 'good');
   annotateJournal(state,next,priorJournal,action);
+  pruneBusiness(next);
   next.revision++;
   advanceYardHistory(state,next,action);
   return next;

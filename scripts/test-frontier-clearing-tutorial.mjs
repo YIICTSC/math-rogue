@@ -16,7 +16,7 @@ window.mount=(language='JAPANESE')=>createRoot(document.querySelector('main')).r
 window.checkModel=()=>{
  let checked=0;
  for(const calling of Object.keys(CALLINGS))for(const origin of Object.keys(ORIGINS))for(let seed=0;seed<3;seed++){
-   let s=startAdventure({...defaultCharacter(),name:'Model',calling,origin},'tutorial-'+seed,true);
+   let s=startAdventure({...defaultCharacter(),name:'Model',calling,origin,fieldRules:{weather:false,tactical:false,safeWalk:true}},'tutorial-'+seed,true);
    const go=a=>{const n=transition(s,a);if(n===s||!validTutorial(n))throw Error('Rejected '+JSON.stringify(a)+' '+JSON.stringify(s.tutorial));s=n;};
    const reject=a=>{if(transition(s,a)!==s)throw Error('Accepted '+JSON.stringify(a));};
    reject({type:'travel',direction:0});reject({type:'tutorial-act'});reject({type:'life',activity:'gather'});
@@ -56,7 +56,7 @@ const act=async(p,id)=>{
 };
 async function shot(p,name){if(screenshots)await p.screenshot({path:screenshots+'/tutorial-'+name+'.jpg',type:'jpeg',quality:85});}
 try{
- for(const [width,height] of [[568,320],[390,844],[844,390],[1200,850]]){
+ for(const [width,height,manual=true] of [[568,320],[390,844],[844,390],[1200,850],[1200,850,false]].filter(([w,h,m=true])=>!process.env.WIDTH||process.env.WIDTH.split(',').includes(String(w)+(m?'':'-auto')))){
   const p=await browser.newPage({viewport:{width,height},hasTouch:width<1200,isMobile:width<1200}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(15000);
   await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;
@@ -69,6 +69,11 @@ try{
   await p.evaluate(lang=>window.mount(lang),language);
   await p.getByRole('button',{name:language==='ENGLISH'?'New character':'新しい主人公',exact:true}).click();
   await p.locator('form.sa-create input').first().fill('Tutorial proof');
+  const localized=(en,ja)=>language==='ENGLISH'?en:ja;
+  await p.getByRole('button',{name:localized('Journey rules','旅の設定'),exact:true}).click();
+  const mode=p.getByRole('checkbox',{name:localized('Manual tactical combat','手動の戦術戦闘'),exact:true});
+  assert.equal(await mode.isChecked(),true,'new character default is manual combat');
+  if(!manual)await mode.uncheck();
   await p.locator('form.sa-create button[type=submit]').click();
   await stage(p,'walk');
   const map=await p.locator('.sa-tutorial-board').boundingBox(),pad=await p.locator('[data-field-pad=tutorial-move]').boundingBox();
@@ -88,7 +93,47 @@ try{
   await p.locator('[data-quarter-combat]').waitFor();
   const continueButton=p.getByRole('button',{name:language==='ENGLISH'?'Continue to battle':'戦闘を始める',exact:true});
   if(await continueButton.isVisible())await continueButton.click();
-  await shot(p,'real-battle-'+width);
+  await shot(p,'real-battle-'+width+(manual?'':'-auto'));
+  const initial=await slot(p);
+  assert.equal(initial.frontier.rules.tactical,manual);
+  assert.equal(!!initial.delve.encounter.tactics,manual);
+  if(manual){
+    await p.waitForTimeout(2100);
+    assert.deepEqual(await slot(p),initial,'manual battles cannot advance without input');
+    const guard=p.getByRole('button',{name:localized('Guard and counter','防御・反撃'),exact:true});
+    await guard.click();
+    await p.waitForTimeout(1200);
+    const advanced=await slot(p);
+    assert(advanced.revision>initial.revision,'manual action advances state');
+    assert(advanced.delve?.encounter?.tactics,'guard must preserve current manual battle');
+    await shot(p,'manual-after-action-'+width);
+    await p.locator('.sa-status > button').first().click();
+    await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();
+    await p.locator('[data-quarter-combat]').waitFor();
+    if(await continueButton.isVisible())await continueButton.click();
+    assert.deepEqual(await slot(p),advanced,'midbattle resume retains both position and manual mode');
+    const strike=p.getByRole('button',{name:localized('Strike','通常攻撃'),exact:true});
+    const spell=p.getByRole('button',{name:localized('Starlight','星灯の術'),exact:true});
+    for(let i=0;i<80;i++){
+      const battle=await slot(p);if(!battle.delve?.encounter)break;
+      const tactics=battle.delve.encounter.tactics;
+      const enemy=battle.delve.encounter.enemies.findIndex(x=>x.hp>0);
+      const foe=tactics.cells[enemy];
+      if(await strike.isEnabled())await strike.click();
+      else if(await spell.isEnabled())await spell.click();
+      else{
+        const tiles=await p.locator('.sa-tactical-grid [data-step="true"]:enabled').evaluateAll(items=>items.map(x=>({id:Number(x.dataset.tile),risk:!!x.dataset.stepRisk})));
+        const dist=(a,c)=>Math.abs(a%9-c%9)+Math.abs(Math.floor(a/9)-Math.floor(c/9));
+        tiles.sort((a,c)=>Number(a.risk)-Number(c.risk)||dist(a.id,foe)-dist(c.id,foe));
+        if(tiles.length&&dist(tiles[0].id,foe)<dist(battle.delve.cell,foe))await p.locator('.sa-tactical-grid [data-tile="'+tiles[0].id+'"]').click();
+        else await guard.click();
+      }
+      await p.waitForTimeout(1000);
+    }
+  }else{
+    await p.waitForTimeout(2100);
+    assert((await slot(p)).revision>initial.revision,'explicit automatic mode advances on its own');
+  }
   await stage(p,'build');
   const beforeBuild=await slot(p);await act(p,'build');await stage(p,'exit');
   assert.equal((await slot(p)).goods.timber,beforeBuild.goods.timber-1);
@@ -99,11 +144,22 @@ try{
   await p.locator('[data-town-view]').waitFor();
   await p.locator('[data-city-at-gate="0"]').waitFor();
   await shot(p,'first-town-gate-'+width);
-  const complete=await slot(p);assert.equal(complete.tutorial.stage,'complete');assert.equal(complete.surfaceTrip,undefined);
+  const complete=await slot(p);assert.equal(complete.frontier.rules.tactical,manual);assert.equal(complete.tutorial.stage,'complete');assert.equal(complete.surfaceTrip,undefined);
   await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();
   await p.locator('[data-town-view]').waitFor();
   await p.locator('[data-city-at-gate="0"]').waitFor();
   assert.equal(await p.locator('[data-tutorial-stage]').count(),0,'completed save must not reenter tutorial');
+  if(width===1200&&manual){
+    await p.locator('.sa-nav').getByRole('button',{name:'Journal',exact:true}).click();
+    await p.getByRole('button',{name:'Field guide',exact:true}).click();
+    await p.getByRole('button',{name:'Camp and rules',exact:true}).click();
+    const switcher=p.getByRole('checkbox',{name:'Manual tactical combat',exact:true});
+    assert.equal(await switcher.isChecked(),true);
+    await switcher.uncheck();
+    assert.equal((await slot(p)).frontier.rules.tactical,false);
+    await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();
+    assert.equal((await slot(p)).frontier.rules.tactical,false,'explicit auto toggle survives save resume');
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS actual new game wake, move, gather, resume, meal, combat, build, town and resume',width,height);await p.close();
  }

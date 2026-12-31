@@ -1,3 +1,4 @@
+import {validBusinessAccounts} from './businessAccounts';
 import {validMarketJournal} from './marketJournal';
 import {validBeacons} from './dungeonBeacon';
 import {validRevisits} from './dungeonRevisit';
@@ -70,7 +71,7 @@ import {validHens} from './livestock';
 import {validApiary} from './apiary';
 import {validFacilityLedger} from './facilityEconomy';
 import { ADDRESS_NAMES } from './frontierContent';
-import { newFrontier, twoHanded, validFrontier } from './frontierState';
+import { legacyFieldRules, newFrontier, twoHanded, validFieldRules, validFrontier } from './frontierState';
 import { newJourney, validJourney } from './journeyState';
 import { ADVENTURE_VERSION, DEATH_RULES, MAX_LIGHT, MAX_PARTY_SIZE, PORTRAIT_IDS, type Adventure } from './state';
 import { addressKey, dayAt, hash, SIDE, townAt, type Address } from './world';
@@ -158,6 +159,7 @@ function validSlot(slot: Adventure) {
     !Object.values(slot.gates).every(validAddress) ||
     !slot.knownTowns ||
     !slot.knownTowns[addressKey(slot.location)] ||
+    !validBusinessAccounts(slot) ||
     !validOutposts(slot,validAddress) ||
     !validRegionalStories(slot,validAddress) ||
     !validQualityMaterials(slot,validAddress) ||
@@ -350,16 +352,17 @@ function migrateSlot(entry: unknown): Adventure | null {
     original={...original,character};
   }
   const slot = original.goods && (['honey','egg','vegetable','berry'].some(good=>!Object.hasOwn(original.goods,good))) ? {...original,goods:{honey:0,egg:0,vegetable:0,berry:0,...original.goods}} : original;
-  if (entry.version === 4) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time) };
-  if (entry.version === 3) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time), fieldwork: newFieldwork() };
-  if (entry.version === 2) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time), journey: newJourney(), fieldwork: newFieldwork() };
+  const previousRules = validFieldRules(slot.character?.fieldRules) ? slot.character.fieldRules : legacyFieldRules();
+  if (entry.version === 4) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time, undefined, undefined, previousRules) };
+  if (entry.version === 3) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time, undefined, undefined, previousRules), fieldwork: newFieldwork() };
+  if (entry.version === 2) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time, undefined, undefined, previousRules), journey: newJourney(), fieldwork: newFieldwork() };
   if (entry.version !== 1) return slot;
   return {
     ...slot,
     version: ADVENTURE_VERSION,
     journey: newJourney(),
     fieldwork: newFieldwork(),
-    frontier: newFrontier(slot.location, slot.time),
+    frontier: newFrontier(slot.location, slot.time, undefined, undefined, previousRules),
     character: { ...slot.character, deathRule: 'return-town' },
     lastMealAt: slot.time,
     fallenAt: null,

@@ -1,3 +1,4 @@
+import {chooseLegacyAutoCombat} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -68,7 +69,7 @@ try{
  const move=async d=>click(p.locator('[data-tutorial-move="'+d+'"]'));
  const shot=async name=>{if(shots)await p.screenshot({path:shots+'/real-city-lesson-'+name+'.jpg',type:'jpeg',quality:85})};
  await p.goto(url,{waitUntil:'domcontentloaded'});await click('New character');await p.locator('form.sa-create input').first().fill('Mina the student');
- await click('Background');await click('Lantern Envoy');await click(p.locator('form.sa-create button[type=submit]'));await stage('walk');
+ await click('Background');await click('Lantern Envoy');await chooseLegacyAutoCombat(p);await click(p.locator('form.sa-create button[type=submit]'));await stage('walk');
  await move(0);await stage('gather');await act('gather');await stage('meal');await move(2);await act('meal');await stage('combat');await act('combat');await p.locator('[data-quarter-combat]').waitFor();if(await button('Continue to battle').isVisible())await click('Continue to battle');await stage('build');await act('build');await stage('exit');await move(2);await move(2);await act('exit');
  await p.locator('[data-city-at-gate="0"]').waitFor();const start=await save();assert.equal(start.tutorial.stage,'complete');console.log('city lesson tutorial complete',start.time,start.gold);
  await nav('Town life');await tab('Home');for(let i=0;i<9&&(await save()).time%24<16;i++)await click(p.locator('[data-town-wait-hour]'));

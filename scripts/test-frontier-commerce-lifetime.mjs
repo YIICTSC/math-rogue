@@ -1,3 +1,4 @@
+import {chooseLegacyAutoCombat} from './frontier-legacy-save-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync,createReadStream,statSync} from 'node:fs';
@@ -122,7 +123,7 @@ for(const [width,height] of [[1200,850],[390,844]].filter(([w])=>!process.env.WI
  const act=async id=>click(p.locator('[data-tutorial-act="'+id+'"]'));
  const move=async d=>click(p.locator('[data-tutorial-move="'+d+'"]'));
  await p.goto(url,{waitUntil:'domcontentloaded'});await click('New character');await p.locator('form.sa-create input').first().fill('Mina the merchant');
- await click('Background');await click('Lantern Envoy');await click(p.locator('form.sa-create button[type=submit]'));await stage('walk');
+ await click('Background');await click('Lantern Envoy');await chooseLegacyAutoCombat(p);await click(p.locator('form.sa-create button[type=submit]'));await stage('walk');
  const start=await save();assert.equal(start.revision,0);assert.equal(start.character.calling,'envoy');assert.equal(Object.keys(start.workshop).length,0);assert.equal(Object.keys(start.friends).length,0);assert.equal(start.counters.jobs,0);assert.equal(start.tutorial.stage,'walk');
  await shot('01-clearing');await move(0);await stage('gather');await act('gather');await stage('meal');await move(2);await act('meal');await stage('combat');await act('combat');await p.locator('[data-quarter-combat]').waitFor();if(await btn('Continue to battle').isVisible())await click('Continue to battle');await shot('02-training-battle');await stage('build');await act('build');await stage('exit');await move(2);await move(2);await act('exit');
  await p.locator('[data-city-at-gate="0"]').waitFor();const graduated=await save();assert.equal(graduated.tutorial.stage,'complete');assert(graduated.counters.combats+graduated.counters.pacified>0);assert.equal(Object.keys(graduated.workshop).length,0);await shot('03-town-gate');await snapshot('tutorial-complete');
