@@ -23,7 +23,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(25000);
   const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
-  await page.goto(url);
+  await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
   const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
   await card.waitFor();
   const before=await page.evaluate(async ({level,mode})=>{

@@ -1,3 +1,4 @@
+import {activateIslandNearby,verifyIslandPickerHeading} from './fixtures/island-current-entry.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -26,7 +27,7 @@ try{
  const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
  const chooseIsland=async()=>{
    await card.click();
-   await page.locator('[data-island-problem-entry]').getByRole('heading',{name:'モード選択'}).waitFor();
+   await verifyIslandPickerHeading(page);
    const entry=page.locator('[data-island-problem-entry]');
      await entry.getByRole('button',{name:'計算',exact:true}).click();
    await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click();
@@ -39,15 +40,15 @@ try{
    const {createIsland,getIsland,canWalk,writeIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
    const state=createIsland({seed:'ribbon-river',name:'こもれび島',playerName:'ひなた',mode:'real'});
    const world=getIsland(state.seed),hall=world.entities.find(e=>e.id==='hall');
-   const goal=[[0,1],[-1,0],[1,0],[0,-1]].map(([x,z])=>({x:hall.x+x,z:hall.z+z})).find(p=>canWalk(world,p));
-   if(!goal)throw Error('No workshop approach');
+   const goal={x:hall.x,z:hall.z+1};
+   if(!canWalk(world,goal))throw Error('No workshop approach');
    state.position=goal;state.inventory.tomato=1;state.inventory.carrot=1;state.inventory.tomisatoWatermelon=1;
    localStorage.setItem(ISLAND_SAVE_KEY,writeIslandSave(state));
    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
  });
  const loadGame=async()=>{await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();};
  const kitchen=page.getByRole('dialog',{name:'料理台'});
- const openKitchen=async()=>{await button('工作台を開く').click();await page.locator('[data-island-service=life]').click();await button('料理台を開く').click();await kitchen.waitFor();};
+ const openKitchen=async()=>{await activateIslandNearby(page,'工作台を開く',l=>l.click());await page.locator('[data-island-service=life]').click();await button('料理台を開く').click();await kitchen.waitFor();};
  const closeKitchen=async()=>{await kitchen.getByRole('button',{name:'外へ出る',exact:true}).click();await kitchen.waitFor({state:'detached'});};
  const selection=(id)=>kitchen.locator('[data-kitchen-preview='+id+']');
  const cook=(id)=>kitchen.locator('[data-farm-cook='+id+']');

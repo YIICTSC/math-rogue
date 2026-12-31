@@ -34,13 +34,34 @@ try{
  page.setDefaultTimeout(40000);
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const button=(name)=>page.getByRole('button',{name,exact:true});
+ const contextAction=async(target,method='tap')=>{
+   const hud=page.locator('[data-island-context-actions]');
+   const action=typeof target==='string'?hud.getByRole('button',{name:target,exact:true,includeHidden:true}):target;
+   await action.waitFor({state:'attached'}); // The nearby action must really exist.
+   if(!await action.isVisible()){
+     const more=hud.locator('details.island-hud-more');
+     assert.equal(await more.getAttribute('open'),null);
+     await more.locator('summary')[method]();
+     assert.equal(await more.getAttribute('open'),'');
+   }
+   await action.waitFor({state:'visible'});
+   await action[method]();
+ };
  await page.goto(url);
  let card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
  const kotoba=page.locator('button[data-mini-game-id=KOTOBA_LIFE]');
  const chooseIsland=async()=>{
    await card.click();
-   await page.locator('[data-island-problem-entry]').getByRole('heading',{name:'モード選択'}).waitFor();
    const entry=page.locator('[data-island-problem-entry]');
+   await entry.locator('.main-mode-selection-screen').waitFor();
+   const heading=entry.locator('.study-heading h2');
+   await heading.waitFor({state:'attached'});
+   assert.equal((await heading.textContent()).trim(),'モード選択');
+   // The shared picker hides only its decorative heading in short landscape.
+   // Verify the same actual picker and retain the visible heading check elsewhere.
+   const compact=await page.evaluate(()=>matchMedia('(orientation: landscape) and (max-height: 600px)').matches);
+   if(compact)assert.equal(await heading.isVisible(),false,'Short landscape intentionally folds the heading');
+   else await entry.getByRole('heading',{name:'モード選択',exact:true}).waitFor();
    await page.screenshot({path:join(output,'island-problem-choice.png')});
    await entry.getByRole('button',{name:'計算',exact:true}).click();
    await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click();
@@ -251,7 +272,9 @@ try{
  assert.equal(await page.evaluate(async()=>{const {ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');return JSON.parse(localStorage.getItem(ISLAND_SAVE_KEY)).state.name;}),'はるかぜ島');
  const walkTo=async target=>{
    const path=await page.evaluate(async target=>{
-     const {canWalk,getIsland,getIslandForState,getResidents,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
+     const {canWalk,canStepIslandSurface,getResidents,interact,readIslandSave,ISLAND_SAVE_KEY}=await import('/src/mini-games/gakuro-island/engine.ts');
+     const {getIslandTraversal}=await import('/src/mini-games/gakuro-island/islandBridgeTopology.ts');
+     const {nearbyIslandDoors}=await import('/src/mini-games/gakuro-island/islandDoorway.ts');
      const {nearbyInsect}=await import('/src/mini-games/gakuro-island/insects.ts');
      const {beginDive}=await import('/src/mini-games/gakuro-island/diving.ts');
      const {fossilSites}=await import('/src/mini-games/gakuro-island/fossils.ts');
@@ -259,20 +282,23 @@ try{
      const {enterHome,homeEntrance}=await import('/src/mini-games/gakuro-island/home.ts');
      const {fishingSpot}=await import('/src/mini-games/gakuro-island/fishing.ts');
      const save=readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY));
-     const map=target==='home-side'?getIslandForState(save):getIsland(save.seed);
+     const map=getIslandTraversal(save);
      const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
      const doorway=target==='home-side'?homeEntrance(save):null;
      const isDoor=(x,z)=>doorway?.x===x&&doorway.z===z;
+     const landmark=map.entities.find(e=>e.id===target);
+     const publicDoor=doorway?{key:'home',point:doorway}:landmark?{key:landmark.id,point:{x:landmark.x,z:landmark.z+1}}:null;
+     const atPublicDoor=p=>publicDoor&&nearbyIslandDoors([publicDoor],p,tile=>canWalk(map,tile)).length>0;
      const queue=[[x,z,[]]],seen=new Set([x+','+z]);
      for(const [px,pz,keys] of queue){
        const simulated={...save,position:{x:px,z:pz}};
        const result=interact(simulated);
-       if(target==='home-side'&&!isDoor(px,pz)&&enterHome(simulated))return keys;
+       if(target==='home-side'&&!isDoor(px,pz)&&enterHome(simulated)&&atPublicDoor(simulated.position))return keys;
        if(target==='resident'&&getResidents(simulated).some(e=>Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))return keys;
-       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='stone'&&result.state.inventory.stone>save.inventory.stone)||(target==='fossil'&&fossilSites(simulated).some(s=>s.available&&Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='farm'&&farmPlots(simulated).some(s=>Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='shop'&&map.entities.some(e=>e.id==='shop'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='hall'&&map.entities.some(e=>e.id==='hall'&&Math.abs(e.x-px)+Math.abs(e.z-pz)<=1))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated))||(target==='coast'&&beginDive(simulated)))return keys;
+       if((target==='wood'&&result.state.inventory.wood>save.inventory.wood)||(target==='stone'&&result.state.inventory.stone>save.inventory.stone)||(target==='fossil'&&fossilSites(simulated).some(s=>s.available&&Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||(target==='farm'&&farmPlots(simulated).some(s=>Math.abs(s.x-px)+Math.abs(s.z-pz)<=1))||((target==='shop'||target==='hall')&&atPublicDoor(simulated.position))||(target==='water'&&fishingSpot(simulated))||(target==='insect'&&nearbyInsect(simulated))||(target==='coast'&&beginDive(simulated)))return keys;
        for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
          const id=(px+dx)+','+(pz+dz);
-         if(!seen.has(id)&&!isDoor(px+dx,pz+dz)&&canWalk(map,{x:px+dx,z:pz+dz})){seen.add(id);queue.push([px+dx,pz+dz,[...keys,k]]);}
+         if(!seen.has(id)&&!isDoor(px+dx,pz+dz)&&canStepIslandSurface(save,{x:px,z:pz},{x:px+dx,z:pz+dz})){seen.add(id);queue.push([px+dx,pz+dz,[...keys,k]]);}
        }
      }
      return null;
@@ -285,18 +311,18 @@ try{
    }
  };
  await walkTo('wood');await button('しらべる').click();
- await walkTo('hall');await button('工作台を開く').click();
+ await walkTo('hall');await contextAction('工作台を開く','click');
  await page.locator('[data-island-service=craft]').click();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'つりざお'}).getByRole('button',{name:'作る'}).click();
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').click();
    await button('閉じる').click();
  await walkTo('water');
- await button('つりをする').click();
+ await contextAction('つりをする','click');
  await page.locator('[data-island-fishing=waiting]').waitFor();
  await button('ひきあげる').click();
  await page.getByText('早すぎた！ウキが沈むまで待とう。').waitFor();
  await page.setViewportSize({width:390,height:844});
- await button('つりをする').tap();
+ await contextAction('つりをする','tap');
  // Capture proof after the input instead of using up the real bite window.
  await page.locator('[data-island-fishing=bite]').waitFor();
  await page.keyboard.press('KeyE');
@@ -314,10 +340,10 @@ try{
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
    await button('閉じる').tap();
  await walkTo('insect');
- await button('虫をとる').tap();
+ await contextAction('虫をとる','tap');
  await page.getByText('案内所の工作台で虫とりあみを作ろう。').waitFor();
  await walkTo('wood');await button('しらべる').click();
- await walkTo('hall');await button('工作台を開く').click();
+ await walkTo('hall');await contextAction('工作台を開く','click');
  await page.locator('[data-island-service=craft]').click();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'虫とりあみ'}).getByRole('button',{name:'作る'}).click();
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').click();
@@ -325,7 +351,7 @@ try{
  await walkTo('insect');
  await page.waitForTimeout(700); // Let the camera settle at the bug before capturing the progress image.
  await page.screenshot({path:join(output,'bug-catching-phone.png')});
- await button('虫をとる').tap();
+ await contextAction('虫をとる','tap');
  await page.getByText(/つかまえた！/).waitFor();
  await button('アイランドノート').tap();await button('虫図鑑').tap();
  assert.equal(await page.locator('[data-island-bug-found=true]').count(),1);
@@ -350,7 +376,7 @@ try{
  await page.locator('[data-island-hero-ready="magic-akari"]').waitFor();
  await walkTo('coast');
  const shore=await pos();
- await button('海に入る').tap();
+ await contextAction('海に入る','tap');
  await page.locator('[data-island-dive=surface]').waitFor();
  assert.notEqual(await pos(),shore);
  const diveRoute=await page.evaluate(async shore=>{
@@ -376,7 +402,7 @@ try{
  await page.waitForTimeout(550);
  await button('海の幸をとる').tap();
  await page.getByText(/海の幸を見つけた！/).waitFor();
- await button('岸に戻る').tap();assert.equal(await pos(),shore,'Return to the starting coast');
+ await contextAction('岸に戻る','tap');assert.equal(await pos(),shore,'Return to the starting coast');
  await button('アイランドノート').tap();await button('海の幸図鑑').tap();
  assert.equal(await page.locator('[data-island-sea-found=true]').count(),1);
  await page.screenshot({path:join(output,'sea-guide-phone.png')});
@@ -385,12 +411,12 @@ try{
  await walkTo('fossil');
  await page.locator('[data-island-fossil-markers=glb]').waitFor();
  const missingToolEnergy=await energy();
- await button('ここを掘る').tap();
+ await contextAction('ここを掘る','tap');
  await page.getByText('工作台でシャベルを作ろう。').waitFor();
  assert.equal(await energy(),missingToolEnergy,'Missing tool does not spend energy');
  await walkTo('wood');await button('しらべる').tap();
  await walkTo('stone');await button('しらべる').tap();
- await walkTo('hall');await button('工作台を開く').tap();
+ await walkTo('hall');await contextAction('工作台を開く','tap');
  await page.locator('[data-island-service=craft]').tap();
  await page.getByRole('dialog',{name:'工作台'}).locator('li').filter({hasText:'シャベル'}).getByRole('button',{name:'作る'}).tap();
  await page.getByRole('dialog',{name:'工作台'}).getByText('シャベルができました。').waitFor();
@@ -400,13 +426,13 @@ try{
  await page.waitForTimeout(500);
  await page.screenshot({path:join(output,'fossil-dig-phone.png')});
  const beforeDig=await energy();
- await button('ここを掘る').tap();
+ await contextAction('ここを掘る','tap');
  await page.getByText(/未鑑定の化石を掘り出した/).waitFor();
  assert.equal(await energy(),beforeDig-1);
  const afterDig=await energy();
  await page.keyboard.press('KeyG');
  assert.equal(await energy(),afterDig,'An extra attempt at the same position does not spend energy');
- await walkTo('hall');await button('工作台を開く').tap();
+ await walkTo('hall');await contextAction('工作台を開く','tap');
  await page.locator('[data-island-service=fossils]').tap();
  await page.getByRole('button',{name:/^化石の鑑定/}).tap();
  const appraisal=page.getByRole('dialog',{name:'化石の鑑定'});
@@ -432,7 +458,7 @@ try{
    await button('閉じる').tap();
  await walkToIslandFacility(page,'facility-museum');
  const outside=await pos();
- await page.locator('[data-island-facility-entry=facility-museum]').tap();
+ await contextAction(page.locator('[data-island-facility-entry=facility-museum]'));
  const museum=page.getByRole('dialog',{name:'島の博物館'});
  await museum.locator('[data-museum-renderer=webgl] canvas').waitFor();
  await museum.locator('[data-museum-count="0"]').waitFor();
@@ -470,7 +496,7 @@ try{
  assert.equal(await pos(),outside);
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
- await page.locator('[data-island-facility-entry=facility-museum]').tap();
+ await contextAction(page.locator('[data-island-facility-entry=facility-museum]'));
  await museum.locator('[data-museum-count="1"]').waitFor();
  const habitats=[['魚の水族館','fish'],['昆虫展示室','insect'],['海の幸展示室','sea']];
  for(const [label,habitat] of habitats){
@@ -486,23 +512,12 @@ try{
    await info.waitFor();
    await currentRoom.getByRole('button',{name:'展示室に戻る',exact:true}).tap();
    await currentRoom.locator('[data-museum-fixtures=glb][data-island-museum-models="1"]').waitFor();
-   const directions=await page.evaluate(async data=>{
-     const {MUSEUM_ENTRY,museumStep,museumDistance}=await import('/src/mini-games/gakuro-island/museumLayout.ts');
-     const {MUSEUM_ROOM_STATIONS}=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
-     const stations=MUSEUM_ROOM_STATIONS[data.habitat], target=stations.find(s=>s.ids.includes(data.id));
-     const queue=[[MUSEUM_ENTRY,[]]],seen=new Set();
-     for(const [p,history] of queue){
-       if(museumDistance(target,p)<=1.64)return history;
-       if(history.length>=10)continue;
-       for(const [x,z,key] of [[1,0,'ArrowRight'],[0,1,'ArrowDown'],[-1,0,'ArrowLeft'],[0,-1,'ArrowUp']]){
-         const next=museumStep(p,x,z,stations),coord=next.x.toFixed(3)+','+next.z.toFixed(3);
-         if(!seen.has(coord)){seen.add(coord);queue.push([next,[...history,key]]);}
-       }
-     }
-     return null;
-   },{habitat,id});
-   assert(directions?.length);
-   for(const key of directions)await page.keyboard.press(key);
+   // Use the real room's entry, navigable floor and observation side. Short
+   // key taps were derived from a legacy room and did not verify movement.
+   const fromHabitat=await currentRoom.getAttribute('data-museum-position');
+   const {steps:habitatSteps}=await walkMuseumAisle(page,currentRoom,{room:habitat,exhibit:id,donated:[id],requireMove:true});
+   assert(habitatSteps.length>0,'The donated specimen is reached by walking in '+habitat);
+   assert.notEqual(await currentRoom.getAttribute('data-museum-position'),fromHabitat,'Physical movement reaches the exhibit in '+habitat);
    const inspect=currentRoom.getByRole('button',{name:'展示を調べる',exact:true});
    await inspect.waitFor();
    await page.screenshot({path:join(output,'museum-'+habitat+'-phone.png')});
@@ -515,7 +530,7 @@ try{
  await museum.getByRole('button',{name:'島へ出る',exact:true}).tap();
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
- await page.locator('[data-island-facility-entry=facility-museum]').tap();
+ await contextAction(page.locator('[data-island-facility-entry=facility-museum]'));
  for(const [label,habitat] of habitats){
    await museum.getByRole('button',{name:label,exact:true}).tap();
    await museum.locator('[data-museum-room="'+habitat+'"] [data-museum-count="1"]').waitFor();
@@ -524,7 +539,7 @@ try{
  await museum.getByRole('button',{name:'島へ出る',exact:true}).tap();
  await walkTo('wood');await button('しらべる').tap();
  await walkTo('stone');await button('しらべる').tap();
- await walkTo('hall');await button('工作台を開く').tap();
+ await walkTo('hall');await contextAction('工作台を開く','tap');
  const farmWorkshop=page.getByRole('dialog',{name:'工作台'});
  const starter=farmWorkshop.getByRole('button',{name:'はじめての種をもらう',exact:true});
  await page.locator('[data-island-service=life]').tap();
@@ -537,7 +552,7 @@ try{
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
    await button('閉じる').tap();
  await walkTo('farm');await page.screenshot({path:join(output,'farm-ground-phone.png')});
- await button('畑をみる').tap();
+ await contextAction('畑をみる','tap');
  const plot=page.getByRole('dialog',{name:'島の畑'});
  const farmEnergy=await energy();
  await plot.locator('[data-farm-sow=tomisatoWatermelon]').tap();
@@ -562,7 +577,7 @@ try{
  await page.screenshot({path:join(output,'farm-inventory-phone.png')});
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
    await button('閉じる').tap();
- await walkTo('hall');await button('工作台を開く').tap();
+ await walkTo('hall');await contextAction('工作台を開く','tap');
  await page.locator('[data-island-service=life]').tap();
  await farmWorkshop.getByRole('button',{name:'料理台を開く',exact:true}).tap();
  const kitchen=page.getByRole('dialog',{name:'料理台'});
@@ -577,7 +592,7 @@ try{
  const talkButton=page.locator('[data-island-talk]'),person=await talkButton.getAttribute('data-island-talk');
  assert(person);
  const beforeTalk=await energy();
- await talkButton.tap();
+ await contextAction(talkButton);
  const friendDialog=page.getByRole('dialog',{name:'住民と話す'});
  await sceneFrame('conversation').waitFor();
  await page.locator('[data-island-conversation-zoom]').waitFor();
@@ -586,7 +601,7 @@ try{
  await friendDialog.locator('[data-resident-friendship="1"]').waitFor();
  assert.equal(await energy(),beforeTalk,'Talking does not spend energy');
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
-   await button('閉じる').tap();await talkButton.tap();
+   await button('閉じる').tap();await contextAction(talkButton);
  assert.equal(await bond.getAttribute('data-resident-friendship'),'1','A second same-day conversation never increases friendship');
  await bond.locator('[data-resident-command=gift]').tap();
  const gift=bond.locator('[data-resident-gift=watermelonSorbet]');
@@ -618,7 +633,7 @@ try{
  await study.getByRole('button',{name:'島へ戻る'}).tap();await study.waitFor({state:'detached'});
  await walkTo('wood');await button('しらべる').tap();
  await walkTo('stone');await button('しらべる').tap();
- await walkTo('hall');await button('工作台を開く').tap();
+ await walkTo('hall');await contextAction('工作台を開く','tap');
  await page.locator('[data-island-service=craft]').tap();
  await farmWorkshop.locator('[data-island-recipe=lantern]').getByRole('button',{name:'作る',exact:true}).tap();
  await farmWorkshop.getByText('ランタンができました。').waitFor();
@@ -665,9 +680,10 @@ try{
   return x+','+z;
  });
  assert.notEqual(outdoor,homeDoor,'The explicit entry button is tested without stepping into the automatic doorway');
- await openTent.tap();
+ await contextAction(openTent);
  const home=page.getByRole('dialog',{name:'マイテント'});
  await home.locator('[data-island-home-renderer=webgl] canvas').waitFor();
+ assert.equal(await pos(),homeDoor,'Explicit entry anchors the outside tile to the physical door');
  const beforeFurniture=await energy();
  const indoorWalk=home.locator('[data-home-mode=walk]');
  await indoorWalk.waitFor();
@@ -694,16 +710,16 @@ try{
  await home.locator('[data-island-home-placed="1"]').waitFor();
  await home.locator('[data-home-action=rotate]').tap();await home.getByText('家具の向きを変えました。').waitFor();assert.equal(await energy(),beforeFurniture-2);
  await page.screenshot({path:join(output,'tent-furnished-phone.png')});
- await home.getByRole('button',{name:'島へ出る',exact:true}).tap();assert.equal(await pos(),outdoor);
+ await home.getByRole('button',{name:'島へ出る',exact:true}).tap();assert.equal(await pos(),homeDoor,'Indoor exit and reload retain the physical outside doorway');
  await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
- assert.equal(await pos(),outdoor);await openTent.tap();
+ assert.equal(await pos(),homeDoor,'Indoor exit and reload retain the physical outside doorway');await contextAction(openTent);
  await home.getByRole('button',{name:'ビルド',exact:true}).tap();
  await home.locator('[data-home-tile="1,2"][data-home-tile-kind=lantern]').tap();
  await home.locator('[data-home-action=remove]').tap();
  await home.getByText('家具を持ち物に戻しました。').waitFor();assert.equal(await energy(),beforeFurniture-3);
  await home.getByRole('button',{name:'島へ出る',exact:true}).tap();
- assert.equal(await pos(),outdoor);
+ assert.equal(await pos(),homeDoor,'Indoor exit and reload retain the physical outside doorway');
  await button('島のタイトルへ').click();
  await button('ミニゲームへ戻る').click();
  await card.waitFor();

@@ -186,7 +186,17 @@ try{
 
  await openPage(night);await choose();await field.waitFor();
  assert.equal(await near.getAttribute('data-island-lantern-toggle'),'on');
- await page.getByText(/22:00/).waitFor();
+ // The compact HUD moved the actual island clock into the notebook.
+ // Reveal it through its public controls; assert the same 22:00 night.
+ await button('アイランドノート').click();
+ const notebook=page.getByRole('dialog',{name:'持ち物'});
+ const now=notebook.locator('[data-island-notebook-now]');
+ await now.locator('summary').click();
+ await now.getByText(/22:00/).waitFor();
+ assert.equal(await now.getAttribute('open'),'');
+ assert.equal(await page.evaluate(()=>new Date().getHours()),22);
+ await notebook.getByRole('button',{name:'閉じる',exact:true}).click();
+ await notebook.waitFor({state:'hidden'});
  assert.equal(row(await assertSave(17,4,6),fixture.lamp).lit,true);
  if(!twoD)await scene.locator('[data-island-outdoor-ready*="outdoor-bench"][data-island-outdoor-ready*="outdoor-lantern"]').waitFor();
  await snap('night-on');

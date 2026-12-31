@@ -1,3 +1,4 @@
+import {activateIslandNearby} from './fixtures/island-current-entry.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -40,7 +41,8 @@ try{
   const e=await import('/src/mini-games/gakuro-island/engine.ts');
   const state=e.createIsland({mode:'real',name:'こもれび島',playerName:'ひなた',seed:'ribbon-river'});
   const world=e.getIsland(state.seed),hall=world.entities.find(x=>x.id==='hall');
-  state.position=[[0,1],[1,0],[-1,0],[0,-1]].map(([x,z])=>({x:hall.x+x,z:hall.z+z})).find(q=>e.canWalk(world,q));
+  state.position={x:hall.x,z:hall.z+1};
+  if(!e.canWalk(world,state.position))throw Error('Physical workshop door is blocked');
   state.inventory.wood=8;state.inventory.stone=5;state.inventory.lantern=1;state.coins=160;
   state.homeFurnishings=[{item:'lantern',x:1,z:2,rotation:0}];
   localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
@@ -51,7 +53,7 @@ try{
  const save=()=>page.evaluate(async()=>{const e=await import('/src/mini-games/gakuro-island/engine.ts');return e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY));});
  const start=async()=>{await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();};
  await start();assert.equal(await fieldPosition(),outside);
- await button('工作台を開く').tap();
+ await activateIslandNearby(page,'工作台を開く',l=>l.tap());
  const shop=page.getByRole('dialog',{name:'工作台'}),request=shop.locator('[data-house-request]'),yes=shop.locator('[data-house-confirm]');
  await shop.locator('[data-island-service=home]').tap();
  await request.tap();await yes.waitFor();await shop.getByRole('button',{name:'やめる',exact:true}).tap();assert.equal(await yes.count(),0);
@@ -71,22 +73,26 @@ try{
  const walkHome=async()=>{
   const keys=await page.evaluate(async()=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
-   const s=e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY)),map=e.getIsland(s.seed);
+   const s=e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY));
+   const {getIslandTraversal}=await import('/src/mini-games/gakuro-island/islandBridgeTopology.ts');
+   const {nearbyIslandDoors}=await import('/src/mini-games/gakuro-island/islandDoorway.ts');
+   const map=getIslandTraversal(s),door=h.homeEntrance(s);
    const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
    const todo=[[{x,z},[]]],seen=new Set([x+','+z]);
    for(const [p,keys] of todo){
-    if(h.enterHome({...s,position:p}))return keys;
+    if(h.enterHome({...s,position:p})&&nearbyIslandDoors([{key:'home',point:door}],p,q=>e.canWalk(map,q)).length)return {keys,door};
     for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
-     const q={x:p.x+dx,z:p.z+dz},id=q.x+','+q.z;if(!seen.has(id)&&e.canWalk(map,q)){seen.add(id);todo.push([q,[...keys,k]]);}
+     const q={x:p.x+dx,z:p.z+dz},id=q.x+','+q.z;if(!seen.has(id)&&e.canStepIslandSurface(s,p,q)){seen.add(id);todo.push([q,[...keys,k]]);}
     }
    }
   });
-  assert(keys);for(const k of keys)await page.keyboard.press(k);
+  assert(keys);for(const k of keys.keys){const before=await fieldPosition();await page.keyboard.press(k);assert.notEqual(await fieldPosition(),before,'Physical walk to the cottage');}return keys.door.x+','+keys.door.z;
  };
- await walkHome();const homeOutside=await fieldPosition();
- await button('マイハウスに入る').tap();
+ const homeOutside=await walkHome();
+ await activateIslandNearby(page,'マイハウスに入る',l=>l.tap());
  const house=page.getByRole('dialog',{name:'マイハウス'});
  await house.locator('[data-island-home-renderer=webgl] canvas').waitFor();
+ assert.equal(await fieldPosition(),homeOutside,'Manual entry anchors to the physical front door');
  await house.getByRole('button',{name:'ビルド',exact:true}).tap();
  assert.equal(await house.locator('[data-home-tile]').count(),81);
  await house.locator('[data-island-home-position="3,8"]').waitFor();
@@ -97,7 +103,7 @@ try{
  await house.getByRole('button',{name:'島へ出る',exact:true}).tap();
  assert.equal(await fieldPosition(),homeOutside);
  await button('島のタイトルへ').click();await page.reload();await start();
- assert.equal(await fieldPosition(),homeOutside);await button('マイハウスに入る').tap();
+ assert.equal(await fieldPosition(),homeOutside);await activateIslandNearby(page,'マイハウスに入る',l=>l.tap());
  await house.getByRole('button',{name:'ビルド',exact:true}).tap();
  await house.locator('[data-home-tile="1,2"][data-home-tile-kind=lantern]').waitFor();
  await house.locator('[data-home-tile="8,8"][data-home-tile-kind=lantern]').waitFor();

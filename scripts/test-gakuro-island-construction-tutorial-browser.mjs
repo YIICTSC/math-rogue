@@ -1,3 +1,4 @@
+import {activateIslandNearby} from './fixtures/island-current-entry.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -42,7 +43,8 @@ try{
     const resident=e.getResidents(state).find(r=>r.id==='mameta');
     const loc=world.tiles.find(p=>Math.abs(p.x-resident.x)+Math.abs(p.z-resident.z)<=1&&e.canWalk(world,p));
     state.position={x:loc.x,z:loc.z};
-    const hallTile=world.tiles.find(p=>Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1&&e.canWalk(world,p));
+    const hallTile={x:hall.x,z:hall.z+1};
+    if(!e.canWalk(world,hallTile))throw Error('Physical workshop door is blocked');
     localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
     const accepted=actions.acceptConstructionTutorial(state,'mameta',1);
@@ -72,8 +74,8 @@ try{
    assert(await page.locator('[data-open-island-paths]').isDisabled());
    await page.keyboard.press('Escape');
    const resident=page.locator('[data-island-talk=mameta]');
-   await resident.waitFor();assert.equal(await resident.getAttribute('data-resident-building-request'),'true');
-   await act(resident);await act(page.locator('[data-resident-command=request]'));
+   await resident.waitFor({state:'attached'});assert.equal(await resident.getAttribute('data-resident-building-request'),'true');
+   await activateIslandNearby(page,resident,act);await act(page.locator('[data-resident-command=request]'));
    await page.locator('[data-construction-lesson=offered][data-construction-requester=mameta]').waitFor();
    await page.screenshot({path:join(out,'resident-request-'+q.lang+'.png')});
    await act(page.locator('[data-construction-lesson-accept]'));
@@ -81,7 +83,10 @@ try{
    assert.deepEqual((await read()).constructionTutorial,{version:1,completed:0,accepted:true});
    await page.keyboard.press('Escape');
    await walkToIslandFacility(page,null,{target:data.hallTile});
-   await act(page.getByRole('button',{name:q.hall,exact:true}));
+   const workshop=page.locator('[data-island-door-entry=hall]');
+   await workshop.waitFor({state:'attached'});assert.equal((await workshop.textContent()).trim(),q.hall);
+   await activateIslandNearby(page,workshop,act);
+   assert.equal(await page.locator('[data-island-position]').getAttribute('data-island-position'),data.hallTile.x+','+data.hallTile.z);
    const services=page.locator('[data-island-service=construction]');
    if(await services.count())await act(services);
    await act(page.locator('[data-open-island-construction]'));
