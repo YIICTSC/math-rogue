@@ -117,8 +117,15 @@ try{
     return Number.isFinite(value)&&(less?value<=cut:value>=cut);
    },{axis,cut,less});
    const walkPlant=async(key,axis,cut,less)=>{
-    await page.keyboard.down(key);
-    try{await plantAxis(axis,cut,less);}finally{await page.keyboard.up(key);}
+    // Use bounded real key pulses and read the released-key position. A held
+    // key may be cleared while the room resumes after closing an inspection.
+    // Reissuing the input also prevents overshoot on slow software-GPU runners.
+    for(let i=0;i<80;i++){
+     const value=(await roomPoint())[axis];
+     if(less?value<=cut:value>=cut)return;
+     await page.keyboard.press(key,{delay:Math.min(150,Math.max(40,Math.round(Math.abs(cut-value)*220)))});
+    }
+    assert.fail('could not walk '+key+' to '+cut+' from '+(await roomPoint()).join(','));
    };
    // A held key can advance several frames after the position poll on a busy WebGL runner.
    // Align from the released-key position with short inputs before crossing the narrow doorway.
@@ -290,6 +297,14 @@ try{
      }
      await a(room.getByRole('button',{name:/展示室に戻る|Back to the gallery|てんじしつに もどる/}));
      assert.deepEqual(await roomPoint(),exhibitPoint);
+     // Leave the tomato exhibit by its open eastern aisle, then cross the
+     // center at z=3 rather than blindly through the pedestal at (4,1).
+     // This is a physical walk in both renderers; the original overshoot and
+     // doorway alignment checks are still exercised below.
+     await walkPlant('ArrowRight',0,2.6,false);
+     await walkPlant('ArrowDown',1,3.2,false);
+     const [,aisleZ]=await roomPoint();
+     assert(aisleZ>=3.2&&aisleZ<4,'cross the clear central aisle');
      if(!fallback){
       await walkPlant('ArrowRight',0,5.2,false);
       assert((await roomPoint())[0]>=5.2,'WebGL test must exercise correcting an eastward overshoot');
