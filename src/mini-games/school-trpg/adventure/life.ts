@@ -801,15 +801,16 @@ export const knowsMeal = (s: Adventure, id: MealId) =>
   (!!s.journey.tasting?.[id] || id==='honey-tea'||id==='egg-soup'||id==='garden-root-stew'||id==='garden-berry-porridge'||townAt(s.location).biome === mealRecipe(id).biome || regionalMastery(s, mealRecipe(id).biome) > 0);
 
 export const mealPortions=(s:Adventure,id:MealId)=>Math.min(20-(s.journey.meals[id]??0),1+Number(hasImprovement(s,'kitchen'))+Number(hasImprovement(s,'smokehouse'))+Number(lifePracticeMastered(s,'cook')));
-function cookDish(s: Adventure, id: MealId) {
+export const homesteadMealPortions=(s:Adventure,id:MealId)=>Math.min(20-(s.journey.meals[id]??0),1+Number(lifePracticeMastered(s,'cook')));
+export function cookDish(s: Adventure, id: MealId, homestead=false) {
   const count = s.journey.meals[id] ?? 0;
-  if (!knowsMeal(s, id) || count >= 20 || !spendGoods(s, mealRecipe(id).cost)) return false;
+  if (!knowsMeal(s, id) || count >= 20 || !spendGoods(s, homestead?{...mealRecipe(id).cost,timber:1}:mealRecipe(id).cost)) return false;
   const recipe = mealRecipe(id);
-  const practiceDay=dayAt(s.time), portions=mealPortions(s,id);
+  const practiceDay=dayAt(s.time), portions=homestead?homesteadMealPortions(s,id):mealPortions(s,id);
   s.journey.meals[id] = count + portions;
   s.counters.crafted++;
   advance(s, 1);
-  note(s, [recipe.name[0] + 'を' + portions + '食作った。', 'Prepared ' + portions + ' portions of ' + recipe.name[1] + '.'], 'good');
+  note(s, homestead?[recipe.name[0]+'を'+portions+'食作った。','Prepared '+portions+' portions of '+recipe.name[1]+'.',(recipe.name[2]??recipe.name[0])+'を '+portions+'しょく つくった。']:[recipe.name[0] + 'を' + portions + '食作った。', 'Prepared ' + portions + ' portions of ' + recipe.name[1] + '.'], 'good');
   recordLifePractice(s,'cook',practiceDay);
   return true;
 }
@@ -833,15 +834,29 @@ function fileTasting(s:Adventure,id:MealId,revision:number){
  note(s,[mealRecipe(id).name[0]+'の試食会が成功。いつでも作れるようになった。', 'Tasting accepted: '+mealRecipe(id).name[1]+'. You can cook it anywhere.', 'ししょくかい せいこう。どこでも つくれるよ。'],'good');return true;
 }
 
-export function eatDish(s: Adventure, id: MealId) {
+export function eatDish(s: Adventure, id: MealId, atTable=false) {
   if (!Object.hasOwn(MEALS, id) || !(s.journey.meals[id] > 0) || !canEat(s)) return false;
   const recipe = mealRecipe(id);
   s.journey.meals[id]--;
   if (!s.journey.tasted.includes(id)) s.journey.tasted.push(id);
   s.journey.meal = { id, until: s.time + recipe.hours };
-  eatMeal(s, false);
-  note(s, [recipe.name[0] + 'を食べた。' + recipe.benefit[0] + '。', 'Ate ' + recipe.name[1] + '. ' + recipe.benefit[1] + '.'], 'good');
+  eatMeal(s, false, atTable);
+  note(s, atTable?[recipe.name[0]+'を食べた。'+recipe.benefit[0]+'。','Ate '+recipe.name[1]+'. '+recipe.benefit[1]+'.',(recipe.name[2]??recipe.name[0])+'を たべた。'+(recipe.benefit[2]??recipe.benefit[0])+'。']:[recipe.name[0] + 'を食べた。' + recipe.benefit[0] + '。', 'Ate ' + recipe.name[1] + '. ' + recipe.benefit[1] + '.'], 'good');
   return true;
+}
+
+/** A local gathered meal is packed for later travel, not eaten on cooking. */
+export function packHomesteadMeal(s:Adventure){
+ const h=s.homestead;
+ if(!h||!h.mushrooms||!s.goods.berry||!s.goods.timber||!Number.isSafeInteger(s.goods.ration+1))return false;
+ h.mushrooms--;s.goods.berry--;s.goods.timber--;s.goods.ration++;s.counters.crafted++;
+ const day=dayAt(s.time);advance(s,1);
+ note(s,['野の食材で持ち歩ける弁当を1食作った。','Packed one meadow meal for the road.','のの しょくざいで おべんとうを 1しょく つくった。'],'good');
+ recordLifePractice(s,'cook',day);return true;
+}
+export function eatHomesteadRation(s:Adventure){
+ if(!s.goods.ration||!canEat(s))return false;
+ s.goods.ration--;eatMeal(s,false,true);return true;
 }
 
 export function useSupply(s: Adventure, good: Extract<Action, { type: 'use' }>['good']) {

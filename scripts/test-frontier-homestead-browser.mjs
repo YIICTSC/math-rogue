@@ -9,8 +9,11 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import SchoolTrpgEntry from './src/mini-games/school-trpg/SchoolTrpgEntry';
 import {cellAt} from '${dir}/plot';
+import {townAt} from '${dir}/world';
+import {mealRecipe} from '${dir}/provisions';
 import {homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY} from '${dir}/homestead';
 window.mount=(language='JAPANESE')=>createRoot(document.querySelector('main')).render(<SchoolTrpgEntry languageMode={language} onBack={()=>{}} problemMode="ADD_1DIGIT"/>);
+window.kitchenPlan=s=>{const biome=townAt(s.location).biome,oven={academy:'bell-bento',grove:'herb-pie',coast:'tide-rice',alpine:'ridge-bread',ember:'cinder-skewer',sky:'moon-cakes'}[biome],cost={...mealRecipe(oven).cost};cost.grain=(cost.grain??0)+1;return {oven,cost,ovenCost:mealRecipe(oven).cost,biome};};
 window.map={HOMESTEAD_SITES,HOMESTEAD_RESOURCES,newFloor:cellAt(5,4,7)};
 window.path=(h,target,dist=1)=>{const queue=[[h.cell,[]]],seen=new Set([h.cell]);const distance=(a,b)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
  while(queue.length){const [cell,dirs]=queue.shift();if(distance(cell,target)<=dist)return dirs;
@@ -32,11 +35,11 @@ for(const [width,height] of widths){
  p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,200));});
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});if(existsSync(path))return r.fulfill({path});return r.fulfill({status:404,body:''});});
  await p.goto('http://localhost/');await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
- const english=width===1200;const label=(en,ja)=>english?en:ja;const storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
+ const english=width===1200;const label=(en,ja)=>english?en:ja;const cookingTest=process.env.HOMESTEAD_COOKING==='1',storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
  await p.evaluate(lang=>window.mount(lang),english?'ENGLISH':'JAPANESE');
  await p.getByRole('button',{name:label('New character','新しい主人公'),exact:true}).click();
  await p.locator('form.sa-create input').first().fill('Homestead proof');
- if(advanced){await p.getByRole('button',{name:label('Background','来歴'),exact:true}).click();await p.locator('.sa-create-fields select').first().selectOption('hills');await p.getByRole('button',{name:label('Gearwright','歯車の工匠'),exact:true}).click();}
+ if(advanced||cookingTest){await p.getByRole('button',{name:label('Background','来歴'),exact:true}).click();await p.locator('.sa-create-fields select').first().selectOption(cookingTest?'harbor':'hills');await p.getByRole('button',{name:label('Gearwright','歯車の工匠'),exact:true}).click();}
  await p.getByRole('button',{name:label('Journey rules','旅の設定'),exact:true}).click();
  assert(await p.locator('[data-homestead-tutorial-toggle]').isChecked(),'fresh detailed tutorial is default');
  const manual=p.getByRole('checkbox',{name:label('Manual tactical combat','手動の戦術戦闘'),exact:true});assert(await manual.isChecked(),'manual combat still default');if(width!==1200)await manual.uncheck();
@@ -80,6 +83,21 @@ for(const [width,height] of widths){
  await stage('deed');await shot(p,'house-'+width);await p.locator('[data-homestead-overview]').click();await shot(p,'meadow-'+width);await p.locator('[data-homestead-overview]').click();
  await route(sites.post);await op('deed');await stage('tax');await shot(p,'deed-'+width);await op('tax');await stage('exit');
  await route(sites.road,0);await op('exit');await p.locator('[data-city-at-gate="0"]').waitFor();await shot(p,'town-'+width);
+ let cookingPlan;
+ if(cookingTest){
+  cookingPlan=await p.evaluate(s=>window.kitchenPlan(s),await slot(p));
+  // Actual town market purchases supply the oven; no fixture or inventory injection.
+  await p.getByRole('button',{name:label('Town life','暮らし'),exact:true}).click();
+  await p.getByRole('button',{name:label('Market','市場'),exact:true}).click();
+  for(const [good,needed] of Object.entries(cookingPlan.cost))while((await slot(p)).goods[good]<needed){
+   const row=p.locator('[data-good="'+good+'"]'),buy=row.getByRole('button',{name:/^(Buy|買う)/});
+   const before=await slot(p),price=Number((await buy.innerText()).match(/(\d+) G/)[1]);await buy.click();
+   await p.waitForFunction(r=>JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0].revision>r,before.revision);
+   const after=await slot(p);assert.equal(after.goods[good],before.goods[good]+1);assert.equal(after.gold,before.gold-price);
+  }
+  await p.getByRole('button',{name:label('Explore','探索'),exact:true}).click();
+  await p.locator('[data-city-at-gate="0"]').waitFor();
+ }
  await p.locator('[data-city-homestead]').click();await stage('complete');assert((await slot(p)).homestead.active);
  await route(sites.post);
  // The first estate enlargement uses genuinely gathered timber; no save mutation.
@@ -117,6 +135,61 @@ for(const [width,height] of widths){
   const bounds=await p.locator('[data-homestead-build-panel]').boundingBox();assert(bounds.x>=0&&bounds.x+bounds.width<=width+1);if(safe){const hud=await p.locator('.sa-homestead-panel').boundingBox();assert(hud.x>=safe.left-1&&hud.x+hud.width<=width-safe.right+1&&hud.y+hud.height<=height-safe.bottom+1,'builder safe-area clearance');}
   await route(sites.road,0);await op('exit');await p.locator('[data-city-homestead]').click();await stage('complete');
   assert.equal((await slot(p)).goods.ore,oreBefore-3);assert.deepEqual((await slot(p)).homestead.yard.plot[newFloor],[0,34]);
+ }
+
+ if(cookingTest){
+  // Fresh play has already bought the food, gathered wood and paid for expansion.
+  if(await p.locator('[data-homestead-build-panel]').count())await p.locator('[data-homestead-build]').click();
+  for(const r of resources.filter(r=>r.kind==='wood')){
+   if((await slot(p)).goods.timber>=16)break;
+   await route(r.cell);const harvest=p.locator('[data-homestead-harvest="'+r.id+'"]');if(await harvest.count()&&await harvest.isEnabled())await harvest.click();
+  }
+  assert((await slot(p)).goods.timber>=12,'enough genuinely gathered timber');
+  for(const r of resources.filter(r=>r.kind==='fruit')){if((await slot(p)).goods.berry>=2)break;await route(r.cell);const gather=p.locator('[data-homestead-harvest="'+r.id+'"]');if(await gather.count()&&await gather.isEnabled())await gather.click();}
+  assert((await slot(p)).goods.berry>=2,'genuinely gathered berries for two recipes');
+  const pot=6*15+4,oven=4*15+6,table=5*15+5,tableEnd=5*15+6;
+  const target=p.locator('[data-homestead-build-panel] label select').first(),choice=p.locator('[data-homestead-furniture-choice]'),facing=p.locator('[data-homestead-facing]');
+  const openBuild=async()=>{const b=p.locator('[data-homestead-build]');if(!await p.locator('[data-homestead-build-panel]').count())await b.click();};
+  for(const tile of [pot,oven,table,tableEnd]){await route(tile,0);await openBuild();await target.selectOption(String(tile));await op('lay-floor');}
+  for(const [cell,id,stand] of [[pot,10000192,6*15+3],[oven,10000112,4*15+7],[table,10000188,4*15+5]]){
+   await route(stand,0);await openBuild();await target.selectOption(String(cell));await choice.selectOption(String(id));await facing.selectOption('0');await op('place-furniture');
+   assert(await p.locator('[data-homestead-furniture="'+id+'"]').count());
+  }
+  await p.locator('[data-homestead-build]').click();
+  const selectMeal=p.locator('[data-homestead-meal-choice]'),closeKitchen=()=>p.locator('[data-homestead-kitchen-close]').click();
+  const openKitchen=async(cell,id)=>{await p.locator('[data-homestead-kitchen-open="'+cell+'"]').click();await selectMeal.selectOption(id);};
+  const focus=async name=>{
+   const panel=p.locator('[data-homestead-kitchen-panel]'),control=p.locator('[data-homestead-op='+name+']');await control.scrollIntoViewIfNeeded();
+   const h=await p.locator('.sa-homestead-panel').boundingBox(),b=await control.boundingBox(),close=await p.locator('[data-homestead-kitchen-close]').boundingBox(),selection=await selectMeal.boundingBox();
+   assert(b.x>=h.x-1&&b.x+b.width<=h.x+h.width+1&&b.y+b.height<=h.y+h.height+1,'action within focused HUD');
+   if(safe)assert(h.x>=safe.left-1&&h.x+h.width<=width-safe.right+1&&h.y+h.height<=height-safe.bottom+1,'kitchen safe area');
+   if(width===568){assert(close.y>=h.y-1&&close.y+close.height<=h.y+h.height+1);assert(selection.y>=h.y-1&&selection.y+selection.height<=h.y+h.height+1);}
+   assert.equal(await panel.count(),1);
+  };
+  await route(6*15+3,0);
+  if(width===1200)await p.locator('[data-homestead-kitchen-object="'+pot+'"]').click();else await p.locator('[data-homestead-kitchen-open="'+pot+'"]').click();
+  await selectMeal.selectOption('meadow-ration');await focus('prepare-meal');await shot(p,'kitchen-pack-'+width);
+  let before=await slot(p);await op('prepare-meal');let after=await slot(p);
+  assert.equal(after.goods.ration,before.goods.ration+1);assert.equal(after.goods.berry,before.goods.berry-1);assert.equal(after.homestead.mushrooms,before.homestead.mushrooms-1);assert.equal(after.goods.timber,before.goods.timber-1);assert.equal(after.lastMealAt,before.lastMealAt);assert.equal(after.time,before.time+1);
+  assert(await p.locator('[data-homestead-op=prepare-meal]').isDisabled());
+  await selectMeal.selectOption('garden-berry-porridge');await focus('prepare-meal');await shot(p,'kitchen-pot-'+width);before=await slot(p);await op('prepare-meal');after=await slot(p);
+  assert.equal(after.journey.meals['garden-berry-porridge'],1);assert.equal(after.goods.berry,before.goods.berry-1);assert.equal(after.goods.grain,before.goods.grain-1);assert.equal(after.goods.timber,before.goods.timber-1);
+  await route(4*15+7,0);assert.equal(await p.locator('[data-homestead-kitchen-panel]').count(),0);
+  await openKitchen(oven,cookingPlan.oven);await focus('prepare-meal');await shot(p,'kitchen-oven-'+width);before=await slot(p);await op('prepare-meal');after=await slot(p);
+  assert.equal(after.journey.meals[cookingPlan.oven],1);for(const [good,n] of Object.entries(cookingPlan.ovenCost))assert.equal(after.goods[good],before.goods[good]-n);assert.equal(after.goods.timber,before.goods.timber-1);
+  assert.equal(after.time,before.time+1);assert.equal(after.lastMealAt,before.lastMealAt);const canBakeAgain=after.goods.timber>=1&&Object.entries(cookingPlan.ovenCost).every(([good,n])=>after.goods[good]>=n);assert.equal(await p.locator('[data-homestead-op=prepare-meal]').isEnabled(),canBakeAgain);
+  await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual(await slot(p),after);
+  await route(6*15+6,0);await openKitchen(tableEnd,'garden-berry-porridge');await focus('table-meal');await shot(p,'kitchen-table-'+width);before=await slot(p);await op('table-meal');after=await slot(p);
+  assert.equal(after.journey.meals['garden-berry-porridge'],0);assert.equal(after.journey.meal.id,'garden-berry-porridge');assert.equal(after.journey.meal.until,before.time+16);assert.equal(after.lastMealAt,before.time);assert.equal(after.time,before.time);assert.equal(after.gold,before.gold);
+  assert.equal(after.journey.meals[cookingPlan.oven],1);await closeKitchen();await route(sites.road,0);
+  assert.equal(await p.locator('[data-homestead-kitchen-open]').count(),0);await op('exit');await p.locator('[data-city-homestead]').click();await stage('complete');
+  assert.deepEqual((await slot(p)).journey.meals,after.journey.meals);assert.deepEqual((await slot(p)).journey.meal,after.journey.meal);
+  const kitchenSaved=await slot(p);
+  await p.locator('.sa-status > button').first().click();await p.reload({waitUntil:'domcontentloaded',timeout:30000});await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});await p.evaluate(()=>window.mount('HIRAGANA'));
+  await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual(await slot(p),kitchenSaved);
+  await route(6*15+6,0);await openKitchen(tableEnd,cookingPlan.oven);assert((await p.locator('[data-homestead-kitchen-panel]').innerText()).includes('たべる'));
+  await focus('table-meal');await shot(p,'kitchen-kana-'+width);
+  assert.deepEqual(errors,[]);console.log('W136 actual kitchen',width,height,'operations',accepted,'real market, pot packing and regional cook, oven, dining table second footprint, active meal effect, save/town/kana, safe area PASS');await p.close();continue;
  }
 
  // W135: actual furniture placed on the W134 expanded stone and brick

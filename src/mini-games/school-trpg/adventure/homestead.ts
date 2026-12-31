@@ -4,6 +4,8 @@ import {GOOD_IDS,type Good} from './content';
 import {PANTRY_PROPS} from './pantry';
 import {dailySurface} from './outdoor';
 import {enterSurface} from './delve.ts';
+import {MEALS,MEAL_IDS,mealRecipe,type MealId} from './provisions';
+import {canEat,cookDish,eatDish,eatHomesteadRation,homesteadMealPortions,knowsMeal,packHomesteadMeal} from './life';
 import {cellAt,cellXY,footprint,propFor,shapeOf,structurePiece,resourceOf,costOf,fits,owner,furnitureMovePreview,moveFurniture,canStand,canWalk,wallAt,editPlot,editEdgeWall,buildWallPerimeter,yardRooms,expandYard,yardSide,yardNeighbor,edgeGeometry,validPlot,validWalls,validTerrain,validWater,validRoomSettings,type YardSide,type EdgeDirection} from './plot';
 
 /** The starting meadow is a real walkable field independent from town plots. */
@@ -25,15 +27,15 @@ export const HOMESTEAD_RESOURCES=[
  {id:'mushroom-ridge',cell:fieldCell(13,10),kind:'mushroom'},
 ] as const;
 export type HomesteadResource=typeof HOMESTEAD_RESOURCES[number];
-export type HomesteadOp='enter'|'step'|'harvest'|'camp'|'cook'|'bedroll'|'rest'|'combat'|'floor'|'walls'|'door'|'furnish'|'deed'|'tax'|'exit'|'water'|'sell-timber'|'expand'|'lay-floor'|'lay-bed'|'wall-place'|'wall-door'|'wall-toggle'|'wall-remove'|'remove-piece'|'place-piece'|'rotate-piece'|'storage-deposit'|'storage-withdraw';
-export type HomesteadAction={type:'homestead';revision:number;operation:HomesteadOp;direction?:number;resource?:string;cell?:number;edge?:EdgeDirection;target?:YardSide;quote?:number;piece?:number;material?:number;expected?:number;good?:HomesteadStorageGood;amount?:number};
+export type HomesteadOp='enter'|'step'|'harvest'|'camp'|'cook'|'bedroll'|'rest'|'combat'|'floor'|'walls'|'door'|'furnish'|'deed'|'tax'|'exit'|'water'|'sell-timber'|'expand'|'lay-floor'|'lay-bed'|'wall-place'|'wall-door'|'wall-toggle'|'wall-remove'|'remove-piece'|'place-piece'|'rotate-piece'|'storage-deposit'|'storage-withdraw'|'prepare-meal'|'table-meal';
+export type HomesteadAction={type:'homestead';revision:number;operation:HomesteadOp;direction?:number;resource?:string;cell?:number;edge?:EdgeDirection;target?:YardSide;quote?:number;piece?:number;material?:number;expected?:number;good?:HomesteadStorageGood;amount?:number;meal?:HomesteadMealId};
 const point=(n:unknown):n is number=>Number.isSafeInteger(n)&&Number(n)>=0&&Number(n)<HOMESTEAD_SIDE**2;
 const whole=(n:unknown,max=Number.MAX_SAFE_INTEGER):n is number=>Number.isSafeInteger(n)&&Number(n)>=0&&Number(n)<=max;
 const distance=(a:number,b:number)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
 const close=(a:number,b:number)=>distance(a,b)<=1;
 const edges:EdgeDirection[]=[-5,1,5,-1];
 const BED=10000184;
-export const HOMESTEAD_FURNITURE=[32,10000004,10000036,10000032,10000128,10000184,10000196,10000216,10000188] as const;
+export const HOMESTEAD_FURNITURE=[32,10000004,10000036,10000032,10000128,10000184,10000196,10000216,10000188,10000112,10000192] as const;
 export const HOMESTEAD_MATERIALS=[0,1,2] as const;
 const homesteadPiece=(piece:number)=>HOMESTEAD_MATERIALS.some(m=>structurePiece(m,0)===piece)||HOMESTEAD_FURNITURE.some(id=>piece>=id&&piece<id+4&&Number.isInteger(piece));
 const isRoad=(c:number)=>{const p=fieldXY(c);return p.y===3&&p.x>=5};
@@ -125,6 +127,57 @@ function validHomesteadStorage(h:Homestead){
 export function homesteadStoredAt(h:Homestead,cell:number){
  const local=homeCell(h,cell),anchor=owner(h.yard.plot,local);
  return anchor<0?0:storedCount(h.storage?.[toField(anchor)]);
+}
+
+// Use the same regional food ledger and effects as town recipes. Pot and oven
+// have distinct recipe families; the dining table consumes actual carried food.
+export type HomesteadMealId=MealId|'meadow-ration'|'ration';
+const OVEN=10000112,POT=10000192,TABLE=10000188;
+const OVEN_MEALS:readonly MealId[]=['bell-bento','herb-pie','tide-rice','ridge-bread','cinder-skewer','moon-cakes'];
+const POT_MEALS=MEAL_IDS.filter(id=>!OVEN_MEALS.includes(id));
+export function homesteadKitchenView(s:Adventure,cell:number){
+ const h=s.homestead;if(!h?.active||h.stage!=='complete'||!homesteadHere(s)||s.hp<=0||!point(cell)||distance(h.cell,cell)!==1)return null;
+ const local=homeCell(h,cell),anchor=owner(h.yard.plot,local);if(anchor<0)return null;
+ const piece=h.yard.plot?.[anchor]?.at(-1),prop=piece===undefined?undefined:propFor(piece);if(piece===undefined||!prop)return null;
+ const kind=prop.id===POT?'pot':prop.id===OVEN?'oven':prop.id===TABLE?'table':null;if(!kind)return null;
+ const from=fieldXY(cell),to=fieldXY(h.cell);
+ const direction=(to.x>from.x?1:to.x<from.x?-1:to.y>from.y?5:-5) as EdgeDirection;
+ const wall=wallAt(h.yard.walls,local,direction,yardSide(h.yard.plot));
+ if(wall&&(wall.kind!=='door'||!wall.open))return null;
+ const meals:readonly HomesteadMealId[]=kind==='pot'?['meadow-ration',...POT_MEALS]:kind==='oven'?OVEN_MEALS:['ration',...MEAL_IDS];
+ return {cell,anchor:toField(anchor),piece,prop,kind,meals};
+}
+export function homesteadNearbyKitchen(s:Adventure){
+ const h=s.homestead;if(!h)return [];
+ const p=fieldXY(h.cell),seen=new Set<number>();
+ return [[0,-1],[1,0],[0,1],[-1,0]].flatMap(([dx,dy])=>{
+  const x=p.x+dx,y=p.y+dy;if(x<0||x>=HOMESTEAD_SIDE||y<0||y>=HOMESTEAD_SIDE)return [];
+  const v=homesteadKitchenView(s,fieldCell(x,y));if(!v||seen.has(v.anchor))return [];seen.add(v.anchor);return [v];
+ });
+}
+export function homesteadMealCount(s:Adventure,id:HomesteadMealId){
+ return id==='ration'||id==='meadow-ration'?s.goods.ration:s.journey.meals[id]??0;
+}
+export function homesteadMealCost(id:HomesteadMealId):HomesteadStock{
+ return id==='ration'?{}:id==='meadow-ration'?{berry:1,mushroom:1,timber:1}:Object.hasOwn(MEALS,id)?{...mealRecipe(id).cost,timber:1}:{};
+}
+export function homesteadMealKnown(s:Adventure,id:HomesteadMealId){
+ return id==='ration'||id==='meadow-ration'||Object.hasOwn(MEALS,id)&&knowsMeal(s,id);
+}
+export function homesteadMealYield(s:Adventure,id:HomesteadMealId){
+ return id==='ration'?0:id==='meadow-ration'?1:Object.hasOwn(MEALS,id)?homesteadMealPortions(s,id):0;
+}
+export function homesteadCanMeal(s:Adventure,cell:number,piece:number,id:HomesteadMealId,eat:boolean){
+ const v=homesteadKitchenView(s,cell);if(!v||v.piece!==piece||!v.meals.includes(id)||eat!==(v.kind==='table'))return false;
+ if(eat)return homesteadMealCount(s,id)>0&&canEat(s);
+ return homesteadMealKnown(s,id)&&homesteadMealYield(s,id)>0&&(id!=='meadow-ration'||Number.isSafeInteger(s.goods.ration+1))&&
+  Object.entries(homesteadMealCost(id)).every(([g,n])=>homesteadCarried(s,g as HomesteadStorageGood)>=n!);
+}
+function doHomesteadMeal(s:Adventure,a:HomesteadAction){
+ const id=a.meal,cell=a.cell,piece=a.expected,eat=a.operation==='table-meal';
+ if(id===undefined||cell===undefined||piece===undefined||!homesteadCanMeal(s,cell,piece,id,eat))return false;
+ if(eat)return id==='ration'?eatHomesteadRation(s):id!=='meadow-ration'&&eatDish(s,id,true);
+ return id==='meadow-ration'?packHomesteadMeal(s):id!=='ration'&&cookDish(s,id,true);
 }
 
 const reservedCells=new Set<number>([HOMESTEAD_SITES.camp,HOMESTEAD_SITES.bedroll,HOMESTEAD_SITES.post,HOMESTEAD_SITES.road,HOMESTEAD_SITES.spring,...HOMESTEAD_RESOURCES.map(r=>r.cell)]);
@@ -292,6 +345,7 @@ export function applyHomestead(s:Adventure,a:HomesteadAction){
  if(a.operation==='exit'&&(phase==='exit'||free)&&h.cell===HOMESTEAD_SITES.road){h.active=false;h.stage='complete';prompt(s,'自宅を残し、街道を通って町へ向かった。','Your home remains as you follow the road to town.','いえを のこし、まちへ むかった。');return true;}
  if(!free)return false;
  if(a.operation==='storage-deposit'||a.operation==='storage-withdraw')return transferStorage(s,h,a);
+ if(a.operation==='prepare-meal'||a.operation==='table-meal')return doHomesteadMeal(s,a);
  if(a.operation==='expand'&&readySite(h,'post')){
   const q=homesteadExpansion(h);
   if(!q||homesteadTaxDue(s)>0||a.target!==q.side||a.quote!==q.gold||s.gold<q.gold||s.goods.timber<q.timber||!expandYard(h.yard,q.side as Exclude<YardSide,5>))return false;

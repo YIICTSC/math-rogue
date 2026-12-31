@@ -3,14 +3,15 @@ import {build} from 'esbuild';
 const dir='./src/mini-games/school-trpg/adventure';
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:`
 import {CALLINGS,ORIGINS} from '${dir}/content';
-import {startAdventure,defaultCharacter,advance} from '${dir}/state';
+import {startAdventure,defaultCharacter,advance,maxHp,maxFocus} from '${dir}/state';
 import {adventureTransition as go} from '${dir}/engine';
-import {validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS} from '${dir}/homestead';
+import {validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,homesteadKitchenView,homesteadNearbyKitchen,homesteadMealCost,homesteadMealYield,homesteadMealKnown,homesteadCanMeal} from '${dir}/homestead';
+import {MEAL_IDS,mealRecipe,mealEffect} from '${dir}/provisions';
 import {loadAdventures,saveAdventure} from '${dir}/save';
 import {yardSide,yardRooms,cellAt,structurePiece,owner,edgeId} from '${dir}/plot';
-export {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId};
+export {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,maxHp,maxFocus,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,homesteadKitchenView,homesteadNearbyKitchen,homesteadMealCost,homesteadMealYield,homesteadMealKnown,homesteadCanMeal,MEAL_IDS,mealRecipe,mealEffect,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId};
 `},bundle:true,write:false,platform:'node',resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],format:'esm',loader:{'.css':'empty','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl'},define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}'}});
-const {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
+const {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,maxHp,maxFocus,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,homesteadKitchenView,homesteadNearbyKitchen,homesteadMealCost,homesteadMealYield,homesteadMealKnown,homesteadCanMeal,MEAL_IDS,mealRecipe,mealEffect,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
 const distance=(a,b)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
 let s=startAdventure({...defaultCharacter(),name:'Hana',fieldRules:{weather:false,tactical:false,safeWalk:true}},'homestead','homestead');
 let operations=0;const storage=new Map();globalThis.window={localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};assert.equal(saveAdventure(s,null),'saved');
@@ -87,10 +88,10 @@ const wrong=structuredClone(s);wrong.homestead.yard.plot[cellAt(6,3,15)]=[4];ass
 walk(fieldCell(11,3),0);act('exit');act('enter');assert.deepEqual(s.homestead.yard.plot[cellAt(10,10,15)],[4]);
 console.log('W134 advanced material/furniture footprints, costs, orientation, collision, reserved road, travel, exact save: PASS');
 
-// Enumerate the exposed nine items with fixed expected costs and two-cell widths
+// Enumerate the W134 and W136 exposed items with fixed expected costs and two-cell widths
 // independently of the shared orientation helper.
 walk(fieldCell(10,9),0);
-const furniture=[[32,2,1],[10000004,2,1],[10000036,3,2],[10000032,2,1],[10000128,2,1],[10000184,3,2],[10000196,2,1],[10000216,2,1],[10000188,3,2]];
+const furniture=[[32,2,1],[10000004,2,1],[10000036,3,2],[10000032,2,1],[10000128,2,1],[10000184,3,2],[10000196,2,1],[10000216,2,1],[10000188,3,2],[10000112,2,1],[10000192,2,1]];
 let placements=0;
 for(const [id,cost,span] of furniture)for(let facing=0;facing<4;facing++){
  const timber=s.goods.timber;act('place-piece',{cell:first,piece:id+facing});assert.equal(s.goods.timber,timber-cost);
@@ -102,7 +103,7 @@ for(const [id,cost,span] of furniture)for(let facing=0;facing<4;facing++){
 const invalidStock=structuredClone(s);invalidStock.goods.timber=0;
 assert.equal(go(invalidStock,{type:'homestead',operation:'place-piece',cell:first,piece:10000188,revision:invalidStock.revision}),invalidStock);
 reject('place-piece',{cell:fieldCell(0,0),piece:0});
-console.log('W134 catalog independent 9 × 4 placements, all cost and collision / reclaim receipts:',placements);
+console.log('W134/W136 catalog independent 11 × 4 placements, all cost and collision / reclaim receipts:',placements);
 
 // Corrupted newly introduced fields cannot pass the homestead save validator.
 const invalidFurniture=structuredClone(s);
@@ -184,3 +185,59 @@ for(const target of [7,9]){
 }
 walk(fieldCell(5,0),0);assert.equal(homesteadStorageView(s,early).stock.timber,3);transfer(false,early,chest+1,'timber',3);act('remove-piece',{cell:early});assert(!s.homestead.storage);
 console.log('W135 stored goods keep the original field cell across 5→7→9 and exact save reloads PASS');
+
+// W136: independently fund the post-tutorial model to isolate transactions.
+// The fresh browser proves acquisition legitimately, without state editing.
+s=structuredClone(graduated);storage.clear();s.goods.timber=100;s.gold=1000;assert.equal(saveAdventure(s,null),'saved');
+walk(HOMESTEAD_SITES.post);const kitchenExpansion=homesteadExpansion(s.homestead);act('expand',{target:kitchenExpansion.side,quote:kitchenExpansion.gold});
+const potId=10000192,ovenId=10000112,tableId=10000188,pot=fieldCell(4,6),oven=fieldCell(6,4),table=fieldCell(5,5),tableEnd=fieldCell(6,5);
+for(const [c,id] of [[pot,potId],[oven,ovenId],[table,tableId],[tableEnd,null]]){walk(c,0);act('lay-floor',{cell:c});}
+for(const [c,id,stand] of [[pot,potId,fieldCell(3,6)],[oven,ovenId,fieldCell(7,4)],[table,tableId,fieldCell(5,4)]]){walk(stand,0);act('place-piece',{cell:c,piece:id});}
+const prep=(cell,expected,meal)=>act('prepare-meal',{cell,expected,meal});
+const badPrep=(cell,expected,meal,extra={})=>reject('prepare-meal',{cell,expected,meal,...extra});
+const dinner=(cell,expected,meal)=>act('table-meal',{cell,expected,meal});
+const badDinner=(cell,expected,meal)=>reject('table-meal',{cell,expected,meal});
+walk(fieldCell(3,6),0);assert.equal(homesteadKitchenView(s,pot).kind,'pot');
+assert.equal(homesteadKitchenView(s,oven),null);badPrep(oven,ovenId,'ridge-bread');badPrep(pot,potId,'herb-pie');badPrep(pot,potId,'unknown');badPrep(pot,potId+1,'meadow-ration');badPrep(pot,potId,'meadow-ration',{revision:s.revision-1});badDinner(pot,potId,'ration');
+const raw=structuredClone(s);raw.homestead.mushrooms=0;assert.equal(go(raw,{type:'homestead',operation:'prepare-meal',cell:pot,expected:potId,meal:'meadow-ration',revision:raw.revision}),raw);
+const overflow=structuredClone(s);overflow.goods.ration=Number.MAX_SAFE_INTEGER;assert.equal(go(overflow,{type:'homestead',operation:'prepare-meal',cell:pot,expected:potId,meal:'meadow-ration',revision:overflow.revision}),overflow);
+const packed=structuredClone(s);assert(homesteadCanMeal(s,pot,potId,'meadow-ration',false));prep(pot,potId,'meadow-ration');
+assert.equal(s.goods.ration,packed.goods.ration+1);assert.equal(s.goods.timber,packed.goods.timber-1);assert.equal(s.goods.berry,packed.goods.berry-1);assert.equal(s.homestead.mushrooms,packed.homestead.mushrooms-1);assert.equal(s.time,packed.time+1);assert.equal(s.lastMealAt,packed.lastMealAt);assert.equal(s.gold,packed.gold);assert.equal(s.counters.crafted,packed.counters.crafted+1);badPrep(pot,potId,'meadow-ration');
+act('wall-place',{cell:pot,edge:-1,material:0});assert.equal(homesteadKitchenView(s,pot),null);badPrep(pot,potId,'meadow-ration');act('wall-door',{cell:pot,edge:-1});assert.equal(homesteadKitchenView(s,pot),null);act('wall-toggle',{cell:pot,edge:-1});assert(homesteadKitchenView(s,pot));act('wall-remove',{cell:pot,edge:-1});
+// Every recipe belongs to exactly one real station. Portable dishes retain
+// the existing regional recipe IDs, knowledge gate, cap and timed effects.
+const potMeals=homesteadKitchenView(s,pot).meals.filter(id=>id!=='meadow-ration');walk(fieldCell(7,4),0);const ovenMeals=homesteadKitchenView(s,oven).meals;
+act('wall-place',{cell:oven,edge:1,material:0});assert.equal(homesteadKitchenView(s,oven),null);badPrep(oven,ovenId,'bell-bento');act('wall-remove',{cell:oven,edge:1});assert(homesteadKitchenView(s,oven));
+assert.equal(new Set([...potMeals,...ovenMeals]).size,MEAL_IDS.length);assert.deepEqual([...potMeals,...ovenMeals].sort(),[...MEAL_IDS].sort());
+let testedRecipes=0,lockedRecipes=0;
+const towns={academy:[0,0],grove:[-1,0],coast:[1,0],alpine:[0,-1],ember:[0,1],sky:[1,-1]};
+for(const [c,id,recipes,stand] of [[pot,potId,potMeals,fieldCell(3,6)],[oven,ovenId,ovenMeals,fieldCell(7,4)]]){
+ walk(stand,0);
+ for(const meal of recipes){const cost=homesteadMealCost(meal);assert.deepEqual(cost,{...mealRecipe(meal).cost,timber:1});
+  const sample=structuredClone(s);for(const g of Object.keys(cost))sample.goods[g]=100;
+  if(!homesteadMealKnown(sample,meal)){assert.equal(go(sample,{type:'homestead',operation:'prepare-meal',revision:sample.revision,cell:c,expected:id,meal}),sample);lockedRecipes++;
+   // Prepared legal regional location, not a live save mutation: exercise each
+   // recipe in its native biome and prove a locked recipe cannot be made elsewhere.
+   const [x,y]=towns[mealRecipe(meal).biome];sample.location={world:'bellreach',x,y};sample.homeGate={...sample.location};
+  }assert(homesteadMealKnown(sample,meal));testedRecipes++;
+  const expected=homesteadMealYield(sample,meal),n=go(sample,{type:'homestead',operation:'prepare-meal',revision:sample.revision,cell:c,expected:id,meal});assert.notEqual(n,sample);assert.equal(n.journey.meals[meal],expected);
+  for(const [g,amount] of Object.entries(cost))assert.equal(n.goods[g],sample.goods[g]-amount);
+  assert.equal(n.time,sample.time+1);assert.equal(n.lastMealAt,sample.lastMealAt);assert.equal(n.counters.crafted,sample.counters.crafted+1);assert.equal(n.gold,sample.gold);assert(validHomestead(n));
+  const full=structuredClone(sample);full.journey.meals[meal]=20;assert.equal(go(full,{type:'homestead',operation:'prepare-meal',revision:full.revision,cell:c,expected:id,meal}),full);
+ }
+}
+assert.equal(testedRecipes,16);assert(lockedRecipes>0);
+walk(fieldCell(3,6),0);s.goods.berry=3;s.goods.grain=3;s.goods.timber=100;
+// Garden berry porridge is learned without regional travel.
+const porridge='garden-berry-porridge',portionCount=homesteadMealYield(s,porridge);
+prep(pot,potId,porridge);assert.equal(s.journey.meals[porridge],portionCount);
+walk(fieldCell(6,6),0);assert.equal(homesteadKitchenView(s,tableEnd).anchor,table);assert.equal(homesteadKitchenView(s,table),null);
+act('wall-place',{cell:tableEnd,edge:5,material:0});assert.equal(homesteadKitchenView(s,tableEnd),null);badDinner(tableEnd,tableId,porridge);act('wall-remove',{cell:tableEnd,edge:5});assert(homesteadKitchenView(s,tableEnd));
+badDinner(table,tableId,porridge);badDinner(tableEnd,tableId+1,porridge);badPrep(tableEnd,tableId,porridge);
+s.fatigue=3;s.hp=2;s.focus=1;const beforeDinner=structuredClone(s);dinner(tableEnd,tableId,porridge);
+assert.equal(s.journey.meals[porridge],portionCount-1);assert.equal(s.lastMealAt,beforeDinner.time);assert.equal(s.time,beforeDinner.time);assert.equal(s.journey.meal.id,porridge);assert.equal(s.journey.meal.until,beforeDinner.time+16);assert.equal(mealEffect(s,'recovery'),2);assert.equal(s.hp,9);assert.equal(s.focus,5);assert.equal(s.fatigue,0);
+const mealLedger=structuredClone(s.journey.meals),effect=structuredClone(s.journey.meal);walk(HOMESTEAD_SITES.road,0);act('exit');badDinner(tableEnd,tableId,porridge);act('enter');assert.deepEqual(s.journey.meals,mealLedger);assert.deepEqual(s.journey.meal,effect);
+walk(fieldCell(6,6),0);assert.equal(homesteadNearbyKitchen(s).filter(v=>v.kind==='table').length,1);
+const foodCount=s.goods.ration;s.fatigue=2;dinner(tableEnd,tableId,'ration');assert.equal(s.goods.ration,foodCount-1);assert.equal(s.fatigue,0);
+const fed=structuredClone(s);fed.hp=maxHp(fed);fed.focus=maxFocus(fed);fed.fatigue=0;fed.lastMealAt=fed.time;assert.equal(go(fed,{type:'homestead',operation:'table-meal',cell:tableEnd,expected:tableId,meal:'ration',revision:fed.revision}),fed);
+console.log('W136 pot/oven recipe partition, resource/fuel receipts, knowledge/cap gates, closed walls, stale/reach restrictions, table footprint/effects, travel/save: PASS');

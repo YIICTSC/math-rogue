@@ -78,3 +78,38 @@
     landscape views; avoid partially clipped duplicate launch buttons. */
  .sa-homestead-storage-open [data-homestead-storage-open]{display:none}
 }
+
+/* A real local kitchen uses the same panel area as storage. */
+.sa-homestead .sa-homestead-kitchen-open{max-height:48dvh}
+.sa-homestead-kitchen-open>.sa-homestead-stock,.sa-homestead-kitchen-open>p,
+.sa-homestead-kitchen-open>.sa-homestead-actions>:not([data-homestead-kitchen-panel]):not([data-homestead-kitchen-open]){display:none!important}
+.sa-homestead-actions [data-homestead-kitchen-panel]{display:grid;gap:5px;box-sizing:border-box;order:-1}
+.sa-homestead-actions [data-homestead-kitchen-panel] header{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.sa-homestead-actions [data-homestead-kitchen-panel] header>div{display:grid;min-width:0;overflow-wrap:anywhere}
+.sa-homestead-actions [data-homestead-kitchen-panel] header>button{width:36px;flex:0 0 36px;min-height:32px;min-width:0;margin:0}
+.sa-homestead-actions [data-homestead-kitchen-panel] label select{max-width:75%;min-width:0;flex:0 1 auto}
+.sa-homestead-actions [data-homestead-kitchen-panel] small{display:block;color:#d4e1ca;line-height:1.3;overflow-wrap:anywhere}
+.sa-homestead-meal-detail{display:flex;align-items:center;min-width:0;gap:6px}
+.sa-homestead-meal-detail img{width:52px;height:52px;object-fit:contain;border-radius:4px;flex:none}
+.sa-homestead-meal-detail>div{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.sa-homestead-meal-cost{display:flex;flex-wrap:wrap;gap:3px}
+.sa-homestead-meal-cost span{border:1px solid #769984;border-radius:4px;padding:3px 4px;background:#25433d}
+.sa-homestead-meal-cost span[data-sufficient=false]{color:#fed0bd;border-color:#b07d65}
+.sa-homestead-actions [data-homestead-kitchen-panel]>.sa-primary{white-space:normal;overflow-wrap:anywhere;min-height:34px;margin:0}
+@media(orientation:landscape) and (max-height:420px){
+ .sa-homestead .sa-homestead-kitchen-open{max-height:54dvh}
+ .sa-homestead-actions [data-homestead-kitchen-panel]{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px}
+ .sa-homestead-actions [data-homestead-kitchen-panel] header{grid-column:1/-1}
+ .sa-homestead-actions [data-homestead-kitchen-panel] header small{display:none}
+ .sa-homestead-actions [data-homestead-kitchen-panel] header>button{min-height:27px;width:30px;flex-basis:30px;padding:1px}
+ .sa-homestead-actions [data-homestead-kitchen-panel] label{grid-column:1}
+ .sa-homestead-actions [data-homestead-kitchen-panel] label select{height:30px;min-height:0;padding:2px;font-size:11px}
+ .sa-homestead-meal-detail{grid-column:1;grid-row:3/5}
+ .sa-homestead-meal-detail img{width:30px;height:30px}
+ .sa-homestead-meal-cost{grid-column:2;grid-row:2/4;align-content:start}
+ .sa-homestead-actions [data-homestead-kitchen-panel]>.sa-primary{grid-column:2;grid-row:4;min-height:30px;font-size:10px;padding:2px}
+ .sa-homestead-actions [data-homestead-kitchen-panel]>small{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:340px){
+ .sa-homestead-kitchen-open [data-homestead-kitchen-open]{display:none}
+}
