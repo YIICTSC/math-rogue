@@ -143,3 +143,25 @@
  .sa-homestead-garden-actions{grid-column:2;align-content:start}
 }
 @media(orientation:landscape) and (max-height:340px){.sa-homestead-garden-open [data-homestead-garden-open]{display:none}}
+
+
+.sa-homestead .sa-homestead-hen-open{max-height:48dvh}
+.sa-homestead-hen-open>.sa-homestead-stock,.sa-homestead-hen-open>p,
+.sa-homestead-hen-open>.sa-homestead-actions>:not([data-homestead-hen-panel]):not([data-homestead-hen-open]){display:none!important}
+.sa-homestead-actions [data-homestead-hen-panel]{display:grid;gap:4px;box-sizing:border-box;order:-1}
+.sa-homestead-actions [data-homestead-hen-panel] header{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.sa-homestead-actions [data-homestead-hen-panel] header>div{display:grid;min-width:0}
+.sa-homestead-actions [data-homestead-hen-panel] header>button{width:36px;flex:0 0 36px;min-height:32px;min-width:0;margin:0}
+.sa-homestead-hen-info,.sa-homestead-hen-actions{display:grid;gap:3px;min-width:0}
+.sa-homestead-hen-birds{display:flex;align-items:center;gap:2px}
+.sa-homestead-hen-info progress{width:100%;height:7px;accent-color:#e0c27d}
+.sa-homestead-actions [data-homestead-hen-panel] .sa-primary{white-space:normal;overflow-wrap:anywhere;min-height:34px;margin:0}
+@media(orientation:landscape) and (max-height:340px){
+ .sa-homestead .sa-homestead-hen-open{max-height:52dvh}
+ .sa-homestead-actions [data-homestead-hen-panel]{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px}
+ .sa-homestead-actions [data-homestead-hen-panel] header{grid-column:1/-1}
+ .sa-homestead-actions [data-homestead-hen-panel] header>button{min-height:29px;width:30px;flex-basis:30px;padding:1px}
+ .sa-homestead-hen-birds>svg{width:30px;height:30px}
+ .sa-homestead-hen-actions{align-content:start}
+ .sa-homestead-hen-open [data-homestead-hen-open]{display:none}
+}

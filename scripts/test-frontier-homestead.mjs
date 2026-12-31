@@ -5,13 +5,13 @@ const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',con
 import {CALLINGS,ORIGINS} from '${dir}/content';
 import {startAdventure,defaultCharacter,advance,maxHp,maxFocus} from '${dir}/state';
 import {adventureTransition as go} from '${dir}/engine';
-import {validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,homesteadKitchenView,homesteadNearbyKitchen,homesteadMealCost,homesteadMealYield,homesteadMealKnown,homesteadCanMeal} from '${dir}/homestead';
+import {validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,homesteadKitchenView,homesteadNearbyKitchen,homesteadMealCost,homesteadMealYield,homesteadMealKnown,homesteadCanMeal,homesteadHenView,homesteadHenFacilities,homesteadHenActors,homesteadHenFixtureLocked} from '${dir}/homestead';
 import {MEAL_IDS,mealRecipe,mealEffect} from '${dir}/provisions';
 import {loadAdventures,saveAdventure} from '${dir}/save';
 import {yardSide,yardRooms,cellAt,structurePiece,owner,edgeId} from '${dir}/plot';
-export {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,maxHp,maxFocus,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,homesteadKitchenView,homesteadNearbyKitchen,homesteadMealCost,homesteadMealYield,homesteadMealKnown,homesteadCanMeal,MEAL_IDS,mealRecipe,mealEffect,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId};
+export {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,maxHp,maxFocus,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,homesteadKitchenView,homesteadNearbyKitchen,homesteadMealCost,homesteadMealYield,homesteadMealKnown,homesteadCanMeal,homesteadHenView,homesteadHenFacilities,homesteadHenActors,homesteadHenFixtureLocked,MEAL_IDS,mealRecipe,mealEffect,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId};
 `},bundle:true,write:false,platform:'node',resolveExtensions:['.ts','.tsx','.js','.jsx','.json'],format:'esm',loader:{'.css':'empty','.svg':'dataurl','.png':'dataurl','.webp':'dataurl','.ogg':'dataurl','.mp3':'dataurl'},define:{'import.meta.env':'{"BASE_URL":"/","MODE":"test","DEV":false,"PROD":true}'}});
-const {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,maxHp,maxFocus,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,homesteadKitchenView,homesteadNearbyKitchen,homesteadMealCost,homesteadMealYield,homesteadMealKnown,homesteadCanMeal,MEAL_IDS,mealRecipe,mealEffect,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
+const {CALLINGS,ORIGINS,loadAdventures,saveAdventure,startAdventure,defaultCharacter,go,advance,maxHp,maxFocus,validHomestead,homesteadStep,HOMESTEAD_SITES,HOMESTEAD_RESOURCES,fieldXY,fieldCell,homesteadExpansion,homesteadTaxDue,homesteadStorageView,homesteadNearbyStorage,homesteadCarried,HOMESTEAD_STORAGE_GOODS,homesteadKitchenView,homesteadNearbyKitchen,homesteadMealCost,homesteadMealYield,homesteadMealKnown,homesteadCanMeal,homesteadHenView,homesteadHenFacilities,homesteadHenActors,homesteadHenFixtureLocked,MEAL_IDS,mealRecipe,mealEffect,yardSide,yardRooms,cellAt,structurePiece,owner,edgeId}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
 const distance=(a,b)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
 let s=startAdventure({...defaultCharacter(),name:'Hana',fieldRules:{weather:false,tactical:false,safeWalk:true}},'homestead','homestead');
 let operations=0;const storage=new Map();globalThis.window={localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};assert.equal(saveAdventure(s,null),'saved');
@@ -91,7 +91,7 @@ console.log('W134 advanced material/furniture footprints, costs, orientation, co
 // Enumerate the W134 and W136 exposed items with fixed expected costs and two-cell widths
 // independently of the shared orientation helper.
 walk(fieldCell(10,9),0);
-const furniture=[[32,2,1],[10000004,2,1],[10000036,3,2],[10000032,2,1],[10000128,2,1],[10000184,3,2],[10000196,2,1],[10000216,2,1],[10000188,3,2],[10000112,2,1],[10000192,2,1]];
+const furniture=[[32,2,1],[10000004,2,1],[10000036,3,2],[10000032,2,1],[10000128,2,1],[10000184,3,2],[10000196,2,1],[10000216,2,1],[10000188,3,2],[10000112,2,1],[10000192,2,1],[10000152,2,1],[10000148,3,2]];
 let placements=0;
 for(const [id,cost,span] of furniture)for(let facing=0;facing<4;facing++){
  const timber=s.goods.timber;act('place-piece',{cell:first,piece:id+facing});assert.equal(s.goods.timber,timber-cost);
@@ -103,7 +103,7 @@ for(const [id,cost,span] of furniture)for(let facing=0;facing<4;facing++){
 const invalidStock=structuredClone(s);invalidStock.goods.timber=0;
 assert.equal(go(invalidStock,{type:'homestead',operation:'place-piece',cell:first,piece:10000188,revision:invalidStock.revision}),invalidStock);
 reject('place-piece',{cell:fieldCell(0,0),piece:0});
-console.log('W134/W136 catalog independent 11 × 4 placements, all cost and collision / reclaim receipts:',placements);
+console.log('W134/W136/W138 catalog independent 13 × 4 placements, all cost and collision / reclaim receipts:',placements);
 
 // Corrupted newly introduced fields cannot pass the homestead save validator.
 const invalidFurniture=structuredClone(s);
@@ -281,3 +281,50 @@ let seasonsProven=0;for(const [kind,hours,base] of [['grain',24,3],['herb',18,2]
  const raw=structuredClone(sample),old=sample.goods[kind];step('garden-water',{plantedAt:begin});assert.equal(sample.homestead.gardenWater,undefined);sample.time=sample.homestead.garden[plant].crop.ready;sample.lastMealAt=sample.time;sample.frontier.hydration=sample.time;step('garden-harvest',{plantedAt:begin});assert.equal(sample.goods[kind],old+base+1+Number(season===2));
  raw.time=raw.homestead.garden[plant].crop.ready;raw.lastMealAt=raw.time;raw.frontier.hydration=raw.time;assert.equal(go(raw,{type:'homestead',operation:'garden-water',revision:raw.revision,cell:plant,plantedAt:begin}),raw);const n=go(raw,{type:'homestead',operation:'garden-harvest',revision:raw.revision,cell:plant,plantedAt:begin});assert.equal(n.goods[kind],old+base+Number(season===2));seasonsProven++;
 }console.log('W137 4 crops × 4 seasons exact unwatered/watered yields and durations:',seasonsProven);
+
+// W138 real flock at the homestead, using existing poultry timings.
+s=structuredClone(graduated);storage.clear();s.gold=100;s.goods.timber=100;s.goods.grain=20;assert.equal(saveAdventure(s,null),'saved');
+walk(HOMESTEAD_SITES.post);let poultryExpand=homesteadExpansion(s.homestead);act('expand',{target:poultryExpand.side,quote:poultryExpand.gold});
+const nest=fieldCell(5,5),nest2=fieldCell(6,5),feed=fieldCell(5,4),feed2=fieldCell(6,4),feedId=10000148,nestId=10000152;
+for(const cell of [nest,nest2,feed,feed2]){walk(cell,0);act('lay-floor',{cell});}
+walk(fieldCell(4,4),0);act('place-piece',{cell:feed,piece:feedId});
+assert.equal(homesteadHenFacilities(s.homestead).capacity,0);reject('hen-adopt',{cell:feed,expected:feedId});
+walk(fieldCell(4,5),0);act('place-piece',{cell:nest,piece:nestId});
+walk(fieldCell(6,6),0);act('place-piece',{cell:nest2,piece:nestId+2});assert.equal(homesteadHenFacilities(s.homestead).capacity,2);
+walk(fieldCell(4,4),0);const oldGold=s.gold,oldTime=s.time,oldTown=structuredClone(s.workshop);
+act('hen-adopt',{cell:feed,expected:feedId});assert.equal(s.gold,oldGold-8);assert.equal(s.time,oldTime+1);assert.equal(s.homestead.hens.count,1);
+reject('remove-piece',{cell:feed});reject('hen-adopt',{cell:feed,expected:feedId+1});
+walk(fieldCell(7,4),0);assert.equal(homesteadHenView(s,feed2).anchor,feed);act('hen-adopt',{cell:feed2,expected:feedId});assert.equal(s.homestead.hens.count,2);reject('hen-adopt',{cell:feed2,expected:feedId});reject('remove-piece',{cell:feed2});
+act('wall-place',{cell:feed2,edge:1,material:0});reject('hen-feed',{cell:feed2,expected:feedId});act('wall-door',{cell:feed2,edge:1});reject('hen-feed',{cell:feed2,expected:feedId});act('wall-toggle',{cell:feed2,edge:1});
+const hensBefore=structuredClone(s),grain=s.goods.grain;act('hen-feed',{cell:feed2,expected:feedId});
+const begin=s.homestead.hens.cared,ready=s.homestead.hens.cycle.ready;assert.equal(s.goods.grain,grain-2);assert.equal(s.time,begin+1);assert.equal(s.homestead.hens.cycle.eggs,3);assert.equal(s.homestead.hens.comfort,3);reject('hen-feed',{cell:feed2,expected:feedId});
+assert.equal(homesteadHenActors(s.homestead).length,2);
+act('wall-remove',{cell:feed2,edge:1});walk(fieldCell(4,5),0);reject('remove-piece',{cell:nest});reject('hen-collect',{cell:nest,expected:nestId,henCycle:begin});reject('hen-feed',{cell:nest,expected:nestId});assert(homesteadHenFixtureLocked(s.homestead,nest));
+const fedFlock=structuredClone(s),badFlock=[h=>{h.hens.count=3},h=>{h.hens.comfort=0},h=>{h.hens.cared=s.time},h=>{h.hens.cycle.ready++},h=>{h.hens.cycle.eggs=99},h=>{h.hens.foo=1},h=>{h.hens.cycle.foo=1},h=>{h.yard.plot[cellAt(5,4,7)]=[0]},h=>{h.yard.plot[cellAt(5,5,7)]=[0]},h=>{h.hens=null}];
+for(const corrupt of badFlock){const invalid=structuredClone(fedFlock);corrupt(invalid.homestead);assert(!validHomestead(invalid));}
+walk(HOMESTEAD_SITES.road,0);act('exit');reject('hen-collect',{cell:nest,expected:nestId,henCycle:begin});s.time=ready;s.lastMealAt=s.time;s.frontier.hydration=s.time;act('enter');assert.deepEqual(s.workshop,oldTown);
+walk(fieldCell(6,6),0);act('wall-place',{cell:nest2,edge:5,material:0});reject('hen-collect',{cell:nest2,expected:nestId+2,henCycle:begin});act('wall-remove',{cell:nest2,edge:5});
+walk(fieldCell(4,5),0);const eggs=s.goods.egg;reject('hen-collect',{cell:nest,expected:nestId,henCycle:begin-1});act('hen-collect',{cell:nest,expected:nestId,henCycle:begin});assert.equal(s.goods.egg,eggs+3);reject('hen-collect',{cell:nest,expected:nestId,henCycle:begin});assert(!s.homestead.hens.cycle);
+for(let season=0;season<4;season++){
+ let sample=structuredClone(hensBefore);sample.time=72+168*season;sample.lastMealAt=sample.time;sample.frontier.hydration=sample.time;sample.homestead.hens.cared=sample.time-1;
+ const now=sample.time,n=go(sample,{type:'homestead',revision:sample.revision,operation:'hen-feed',cell:feed2,expected:feedId});assert.notEqual(n,sample);assert.equal(n.homestead.hens.cycle.ready,now+[18,22,16,30][season]);assert.equal(n.homestead.hens.cycle.eggs,3);assert(validHomestead(n));
+}
+console.log('W138 actual nest and two-cell feed trough, 8G purchase, 1 grain per hen, 2 capacity, 4 seasonal cycles, 10 malformed saves, walls, occupied removal, stale and duplicate eggs, town/save isolation PASS');
+// Starter estate never supports >1 hen, even with two physically built nests.
+const starterPoultry=structuredClone(graduated);starterPoultry.homestead.yard.plot[cellAt(0,4,5)]=[0,feedId];
+starterPoultry.homestead.yard.plot[cellAt(1,4,5)]=[0];
+starterPoultry.homestead.yard.plot[cellAt(0,3,5)]=[0,nestId];
+starterPoultry.homestead.yard.plot[cellAt(1,3,5)]=[0,nestId];
+assert.equal(homesteadHenFacilities(starterPoultry.homestead).capacity,1);
+const noGrain=structuredClone(hensBefore);noGrain.goods.grain=1;assert.equal(go(noGrain,{type:'homestead',revision:noGrain.revision,operation:'hen-feed',cell:feed2,expected:feedId}),noGrain);
+const staleHen=structuredClone(hensBefore);assert.equal(go(staleHen,{type:'homestead',revision:staleHen.revision-1,operation:'hen-feed',cell:feed2,expected:feedId}),staleHen);
+const fullEggs=structuredClone(fedFlock);fullEggs.time=fullEggs.homestead.hens.cycle.ready;fullEggs.goods.egg=Number.MAX_SAFE_INTEGER;assert.equal(go(fullEggs,{type:'homestead',revision:fullEggs.revision,operation:'hen-collect',cell:nest,expected:nestId,henCycle:begin}),fullEggs);
+console.log('W138 first-estate cap, insufficient grain, stale revision and safe integer overflow PASS');
+// Reuse the actual egg receipt produced above, not a fabricated egg balance.
+const soupPot=fieldCell(1,5),eggChest=fieldCell(1,6);
+for(const c of [soupPot,eggChest]){walk(c,0);act('lay-floor',{cell:c});}
+walk(fieldCell(0,5),0);act('place-piece',{cell:soupPot,piece:potId});
+walk(fieldCell(0,6),0);act('place-piece',{cell:eggChest,piece:chest});
+walk(fieldCell(0,5),0);s.goods.herb=Math.max(1,s.goods.herb);const soupEgg=s.goods.egg;act('prepare-meal',{cell:soupPot,expected:potId,meal:'egg-soup'});assert.equal(s.goods.egg,soupEgg-1);assert.equal(s.journey.meals['egg-soup'],1);
+walk(fieldCell(0,6),0);const storedEgg=s.goods.egg;act('storage-deposit',{cell:eggChest,expected:chest,good:'egg',amount:1});assert.equal(s.goods.egg,storedEgg-1);assert.equal(s.homestead.storage[eggChest].egg,1);act('storage-withdraw',{cell:eggChest,expected:chest,good:'egg',amount:1});assert.equal(s.goods.egg,storedEgg);assert(!s.homestead.storage?.[eggChest]);
+console.log('W138 real produced eggs cooked in actual pot and conserved in actual storage, each saved and restored PASS');

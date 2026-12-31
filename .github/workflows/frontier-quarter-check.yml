@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, town-estate, homestead, homestead-cooking, homestead-garden, voice]
+        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, town-estate, homestead, homestead-cooking, homestead-garden, homestead-poultry, voice]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -1058,6 +1058,16 @@ jobs:
           HOMESTEAD_GARDEN=1 WIDTH=1200 node scripts/test-frontier-homestead-browser.mjs
           for width in 390 568; do
             HOMESTEAD_GARDEN=1 HOMESTEAD_SAFE=1 WIDTH="$width" node scripts/test-frontier-homestead-browser.mjs
+          done
+
+      - name: Run local homestead poultry and egg proof
+        if: matrix.suite == 'homestead-poultry'
+        shell: bash
+        run: |
+          set -euo pipefail
+          HOMESTEAD_POULTRY=1 WIDTH=1200 node scripts/test-frontier-homestead-browser.mjs
+          for width in 390 568; do
+            HOMESTEAD_POULTRY=1 HOMESTEAD_SAFE=1 WIDTH="$width" node scripts/test-frontier-homestead-browser.mjs
           done
 
       - name: Run Frontier character voice regression suite

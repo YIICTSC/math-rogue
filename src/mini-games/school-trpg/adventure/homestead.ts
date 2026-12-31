@@ -5,6 +5,8 @@ import {PANTRY_PROPS} from './pantry';
 import {dailySurface} from './outdoor';
 import {enterSurface} from './delve.ts';
 import {CROP_TYPES,CROP_SPEC,cropHours,cropStage,cropYield,validCrops,type Crop,type CropKind} from './crops';
+import {NEST_PROP,FEED_PROP,HEN_PRICE,henFacilities,henComfort,henPlan,validHens,type Hens} from './livestock';
+import {yardHens} from './yardHens';
 import {MEALS,MEAL_IDS,mealRecipe,type MealId} from './provisions';
 import {canEat,cookDish,eatDish,eatHomesteadRation,homesteadMealPortions,knowsMeal,packHomesteadMeal} from './life';
 import {cellAt,cellXY,footprint,propFor,shapeOf,structurePiece,resourceOf,costOf,fits,owner,furnitureMovePreview,moveFurniture,canStand,canWalk,wallAt,editPlot,editEdgeWall,buildWallPerimeter,yardRooms,expandYard,yardSide,yardNeighbor,edgeGeometry,validPlot,validWalls,validTerrain,validWater,validRoomSettings,type YardSide,type EdgeDirection} from './plot';
@@ -13,7 +15,7 @@ import {cellAt,cellXY,footprint,propFor,shapeOf,structurePiece,resourceOf,costOf
 export const HOMESTEAD_SIDE=15;
 export const HOMESTEAD_STAGES=['walk','gather','camp','cook','bedroll','rest','combat','floor','walls','door','furnish','deed','tax','exit','complete'] as const;
 export type HomesteadStage=typeof HOMESTEAD_STAGES[number];
-export type Homestead={stage:HomesteadStage;active:boolean;cell:number;direction:number;yard:Garden;regrowth:Record<string,number>;mushrooms:number;woodGathered:number;fruitGathered:number;mushroomGathered:number;campfire:boolean;bedroll:boolean;deedDay?:number;taxNextDay?:number;taxPaid:number;storage?:HomesteadStorage;garden?:HomesteadGarden;gardenWater?:number};
+export type Homestead={stage:HomesteadStage;active:boolean;cell:number;direction:number;yard:Garden;regrowth:Record<string,number>;mushrooms:number;woodGathered:number;fruitGathered:number;mushroomGathered:number;campfire:boolean;bedroll:boolean;deedDay?:number;taxNextDay?:number;taxPaid:number;storage?:HomesteadStorage;garden?:HomesteadGarden;gardenWater?:number;hens?:Hens};
 export const fieldCell=(x:number,y:number)=>y*HOMESTEAD_SIDE+x;
 export const fieldXY=(cell:number)=>({x:cell%HOMESTEAD_SIDE,y:Math.floor(cell/HOMESTEAD_SIDE)});
 export const HOMESTEAD_SITES={camp:fieldCell(3,3),bedroll:fieldCell(3,4),foe:fieldCell(6,6),build:fieldCell(2,3),post:fieldCell(4,1),road:fieldCell(11,3),spring:fieldCell(4,4)};
@@ -28,15 +30,15 @@ export const HOMESTEAD_RESOURCES=[
  {id:'mushroom-ridge',cell:fieldCell(13,10),kind:'mushroom'},
 ] as const;
 export type HomesteadResource=typeof HOMESTEAD_RESOURCES[number];
-export type HomesteadOp='enter'|'step'|'harvest'|'camp'|'cook'|'bedroll'|'rest'|'combat'|'floor'|'walls'|'door'|'furnish'|'deed'|'tax'|'exit'|'water'|'sell-timber'|'expand'|'lay-floor'|'lay-bed'|'wall-place'|'wall-door'|'wall-toggle'|'wall-remove'|'remove-piece'|'place-piece'|'rotate-piece'|'storage-deposit'|'storage-withdraw'|'prepare-meal'|'table-meal'|'garden-build'|'garden-remove'|'garden-fill'|'garden-sow'|'garden-water'|'garden-harvest';
-export type HomesteadAction={type:'homestead';revision:number;operation:HomesteadOp;direction?:number;resource?:string;cell?:number;edge?:EdgeDirection;target?:YardSide;quote?:number;piece?:number;material?:number;expected?:number;good?:HomesteadStorageGood;amount?:number;meal?:HomesteadMealId;crop?:CropKind;plantedAt?:number};
+export type HomesteadOp='enter'|'step'|'harvest'|'camp'|'cook'|'bedroll'|'rest'|'combat'|'floor'|'walls'|'door'|'furnish'|'deed'|'tax'|'exit'|'water'|'sell-timber'|'expand'|'lay-floor'|'lay-bed'|'wall-place'|'wall-door'|'wall-toggle'|'wall-remove'|'remove-piece'|'place-piece'|'rotate-piece'|'storage-deposit'|'storage-withdraw'|'prepare-meal'|'table-meal'|'garden-build'|'garden-remove'|'garden-fill'|'garden-sow'|'garden-water'|'garden-harvest'|'hen-adopt'|'hen-feed'|'hen-collect';
+export type HomesteadAction={type:'homestead';revision:number;operation:HomesteadOp;direction?:number;resource?:string;cell?:number;edge?:EdgeDirection;target?:YardSide;quote?:number;piece?:number;material?:number;expected?:number;good?:HomesteadStorageGood;amount?:number;meal?:HomesteadMealId;crop?:CropKind;plantedAt?:number;henCycle?:number};
 const point=(n:unknown):n is number=>Number.isSafeInteger(n)&&Number(n)>=0&&Number(n)<HOMESTEAD_SIDE**2;
 const whole=(n:unknown,max=Number.MAX_SAFE_INTEGER):n is number=>Number.isSafeInteger(n)&&Number(n)>=0&&Number(n)<=max;
 const distance=(a:number,b:number)=>{const p=fieldXY(a),q=fieldXY(b);return Math.abs(p.x-q.x)+Math.abs(p.y-q.y)};
 const close=(a:number,b:number)=>distance(a,b)<=1;
 const edges:EdgeDirection[]=[-5,1,5,-1];
 const BED=10000184;
-export const HOMESTEAD_FURNITURE=[32,10000004,10000036,10000032,10000128,10000184,10000196,10000216,10000188,10000112,10000192] as const;
+export const HOMESTEAD_FURNITURE=[32,10000004,10000036,10000032,10000128,10000184,10000196,10000216,10000188,10000112,10000192,NEST_PROP,FEED_PROP] as const;
 export const HOMESTEAD_MATERIALS=[0,1,2] as const;
 const homesteadPiece=(piece:number)=>HOMESTEAD_MATERIALS.some(m=>structurePiece(m,0)===piece)||HOMESTEAD_FURNITURE.some(id=>piece>=id&&piece<id+4&&Number.isInteger(piece));
 const isRoad=(c:number)=>{const p=fieldXY(c);return p.y===3&&p.x>=5};
@@ -266,6 +268,64 @@ function applyHomesteadGarden(s:Adventure,h:Homestead,a:HomesteadAction){
  }
  return false;
 }
+// The meadow has its own flock; never put it in the town's Garden save.
+export function homesteadHenFacilities(h:Homestead){
+ return henFacilities({...h.yard,level:yardSide(h.yard.plot)>=7?2:1});
+}
+export function homesteadHenActors(h:Homestead){
+ const side=yardSide(h.yard.plot),blocked=Array.from({length:side**2},(_,i)=>i).filter(i=>protectedCell(toField(i))||!!homesteadGardenAt(h,toField(i))||toField(i)===h.cell);
+ return yardHens({...h.yard,level:side>=7?2:1,hens:h.hens},blocked).map(v=>({...v,cell:toField(v.cell)}));
+}
+export function homesteadHenFixtureLocked(h:Homestead,cell:number){
+ if(!h.hens)return false;
+ const local=homeCell(h,cell),anchor=owner(h.yard.plot,local);
+ const id=propFor(h.yard.plot?.[anchor]?.at(-1)??-1)?.id;
+ // Keep all poultry fixtures until a future explicit flock relocation system.
+ return id===NEST_PROP||id===FEED_PROP;
+}
+export function homesteadHenView(s:Adventure,cell:number){
+ const h=s.homestead;if(!h||!gardenAvailable(s)||!gardenReach(h,cell))return null;
+ const local=homeCell(h,cell),anchor=owner(h.yard.plot,local),piece=h.yard.plot?.[anchor]?.at(-1);
+ const id=piece===undefined?undefined:propFor(piece)?.id;
+ if(piece===undefined||id!==NEST_PROP&&id!==FEED_PROP)return null;
+ const facilities=homesteadHenFacilities(h),hens=h.hens,plan=hens?henPlan(hens,s.time):null;
+ return {cell,anchor:toField(anchor),piece,kind:id===FEED_PROP?'feed':'nest',facilities,hens,plan,comfort:hens?henComfort(hens,s.time):0,remaining:hens?.cycle?Math.max(0,hens.cycle.ready-s.time):0};
+}
+export function homesteadNearbyHens(s:Adventure){
+ const h=s.homestead;if(!h)return [];
+ const p=fieldXY(h.cell),seen=new Set<number>();
+ return [[0,-1],[1,0],[0,1],[-1,0]].flatMap(([dx,dy])=>{
+  const x=p.x+dx,y=p.y+dy;if(x<0||x>=HOMESTEAD_SIDE||y<0||y>=HOMESTEAD_SIDE)return [];
+  const v=homesteadHenView(s,fieldCell(x,y));if(!v||seen.has(v.anchor))return [];seen.add(v.anchor);return [v];
+ });
+}
+export function homesteadCanHen(s:Adventure,cell:number,piece:number,operation:HomesteadOp,cycle?:number){
+ const v=homesteadHenView(s,cell);if(!v||v.piece!==piece||!v.facilities.capacity)return false;
+ const h=v.hens;
+ if(operation==='hen-adopt')return v.kind==='feed'&&!h?.cycle&&(h?.count??0)<v.facilities.capacity&&s.gold>=HEN_PRICE;
+ if(operation==='hen-feed')return v.kind==='feed'&&!!h&&!h.cycle&&s.goods.grain>=h.count;
+ return operation==='hen-collect'&&v.kind==='nest'&&!!h?.cycle&&h.cared===cycle&&v.remaining===0&&Number.isSafeInteger(s.goods.egg+h.cycle.eggs);
+}
+function applyHomesteadHen(s:Adventure,h:Homestead,a:HomesteadAction){
+ if(!point(a.cell)||a.expected===undefined||!homesteadCanHen(s,a.cell,a.expected,a.operation,a.henCycle))return false;
+ if(a.operation==='hen-adopt'){
+  s.gold-=HEN_PRICE;h.hens={count:(h.hens?.count??0)+1,comfort:h.hens?henComfort(h.hens,s.time):2,cared:s.time};advance(s,1);
+  prompt(s,'拠点に鶏を迎えた。−'+HEN_PRICE+' G','A hen joins your homestead. −'+HEN_PRICE+' G','きょてんに にわとりを むかえた。');return true;
+ }
+ const hens=h.hens!;
+ if(a.operation==='hen-feed'){
+  const plan=henPlan(hens,s.time);s.goods.grain-=hens.count;hens.cared=s.time;hens.comfort=plan.comfort;hens.cycle={ready:s.time+plan.hours,eggs:plan.eggs};advance(s,1);
+  prompt(s,'穀物を与え、巣を整えた。','Fed the hens and tidied their nests.','こくもつを あげて すを ととのえた。');return true;
+ }
+ const eggs=hens.cycle!.eggs;delete hens.cycle;s.goods.egg+=eggs;advance(s,1);
+ prompt(s,'卵を'+eggs+'個集めた。','Collected '+eggs+' eggs.','たまごを '+eggs+'こ あつめた。');return true;
+}
+function validHomesteadHens(s:Adventure,h:Homestead){
+ if(h.hens===undefined)return true;
+ return h.stage==='complete'&&validHens(h.hens,s.time)&&h.hens.count<=homesteadHenFacilities(h).capacity&&
+  Object.keys(h.hens).every(k=>['count','comfort','cared','cycle'].includes(k))&&(!h.hens.cycle||Object.keys(h.hens.cycle).length===2);
+}
+
 function validHomesteadGarden(s:Adventure,h:Homestead){
  if(h.gardenWater!==undefined&&(h.stage!=='complete'||!whole(h.gardenWater,HOMESTEAD_WATER_CAPACITY)||h.gardenWater===0))return false;
  if(h.garden===undefined)return true;
@@ -356,7 +416,7 @@ export function validHomestead(s:Adventure){
   const g=edgeGeometry(Number(id),yardSide(h.yard.plot));
   if(wall.material!==0&&g&&[g.front,g.back].some(i=>i!==null&&protectedCell(toField(i))))return false;
  }
- if(!validHomesteadStorage(h)||!validHomesteadGarden(s,h))return false;
+ if(!validHomesteadStorage(h)||!validHomesteadGarden(s,h)||!validHomesteadHens(s,h))return false;
  const c=homeCell(h,h.cell);if(c>=0&&!canStand(h.yard.plot,c,h.yard.water))return false;
  return true;
 }
@@ -446,6 +506,7 @@ export function applyHomestead(s:Adventure,a:HomesteadAction){
  if(!free)return false;
  if(a.operation==='storage-deposit'||a.operation==='storage-withdraw')return transferStorage(s,h,a);
  if(a.operation==='prepare-meal'||a.operation==='table-meal')return doHomesteadMeal(s,a);
+ if(['hen-adopt','hen-feed','hen-collect'].includes(a.operation))return applyHomesteadHen(s,h,a);
  if(['garden-build','garden-remove','garden-fill','garden-sow','garden-water','garden-harvest'].includes(a.operation))return applyHomesteadGarden(s,h,a);
  if(a.operation==='expand'&&readySite(h,'post')){
   const q=homesteadExpansion(h);
@@ -464,7 +525,7 @@ export function applyHomestead(s:Adventure,a:HomesteadAction){
  }
  if(a.operation==='lay-floor'&&!stack.length)return editPlot(yard,s.goods,c,0);
  if(a.operation==='lay-bed'&&!own&&stack.length===1&&stack[0]===0&&!footprint(c,BED,yardSide(yard.plot)).some(i=>toField(i)===h.cell))return editPlot(yard,s.goods,c,BED);
- if(a.operation==='remove-piece')return !homesteadStoredAt(h,a.cell)&&editPlot(yard,s.goods,c,null);
+ if(a.operation==='remove-piece')return !homesteadHenFixtureLocked(h,a.cell)&&!homesteadStoredAt(h,a.cell)&&editPlot(yard,s.goods,c,null);
  if(a.edge===undefined||!edges.includes(a.edge))return false;
  if(a.operation==='wall-place'&&(a.material===undefined||HOMESTEAD_MATERIALS.some(m=>m===a.material)))return editEdgeWall(yard,s.goods,c,a.edge,'place',a.material??0);
  if(a.operation==='wall-door')return editEdgeWall(yard,s.goods,c,a.edge,'door');

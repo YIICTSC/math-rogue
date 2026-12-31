@@ -35,7 +35,7 @@ for(const [width,height] of widths){
  p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log(m.text().slice(0,200));});
  await p.route('**/*',r=>{const path='public'+new URL(r.request().url()).pathname;if(path==='public/')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><main></main>'});if(existsSync(path))return r.fulfill({path});return r.fulfill({status:404,body:''});});
  await p.goto('http://localhost/');await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});
- const english=width===1200;const label=(en,ja)=>english?en:ja;const gardenTest=process.env.HOMESTEAD_GARDEN==='1',cookingTest=process.env.HOMESTEAD_COOKING==='1',storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
+ const english=width===1200;const label=(en,ja)=>english?en:ja;const poultryTest=process.env.HOMESTEAD_POULTRY==='1',gardenTest=process.env.HOMESTEAD_GARDEN==='1'||poultryTest,cookingTest=process.env.HOMESTEAD_COOKING==='1',storageTest=process.env.HOMESTEAD_STORAGE==='1',advanced=process.env.HOMESTEAD_ADVANCED==='1'||storageTest;
  await p.evaluate(lang=>window.mount(lang),english?'ENGLISH':'JAPANESE');
  await p.getByRole('button',{name:label('New character','新しい主人公'),exact:true}).click();
  await p.locator('form.sa-create input').first().fill('Homestead proof');
@@ -89,7 +89,7 @@ for(const [width,height] of widths){
   // Actual town market purchases supply the oven; no fixture or inventory injection.
   await p.getByRole('button',{name:label('Town life','暮らし'),exact:true}).click();
   await p.getByRole('button',{name:label('Market','市場'),exact:true}).click();
-  for(const [good,needed] of Object.entries(gardenTest?{seed:2}:cookingPlan.cost))while((await slot(p)).goods[good]<needed){
+  for(const [good,needed] of Object.entries(poultryTest?{seed:2,herb:1}:gardenTest?{seed:2}:cookingPlan.cost))while((await slot(p)).goods[good]<needed){
    const row=p.locator('[data-good="'+good+'"]'),buy=row.getByRole('button',{name:/^(Buy|買う)/});
    const before=await slot(p),price=Number((await buy.innerText()).match(/(\d+) G/)[1]);await buy.click();
    await p.waitForFunction(r=>JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0].revision>r,before.revision);
@@ -154,6 +154,36 @@ for(const [width,height] of widths){
   await route(6*15+3,0);await p.locator('[data-homestead-storage-open="'+chest+'"]').click();await p.locator('[data-homestead-storage-good]').selectOption('grain');const carry=await slot(p);await op('storage-deposit');assert.equal((await slot(p)).goods.grain,carry.goods.grain-1);assert.equal((await slot(p)).homestead.storage[chest].grain,1);await p.locator('[data-homestead-storage-close]').click();
   console.log('W137',width,'stored harvest; returning to clear empty bed');
   await route(6*15+7,0);await build();await target.selectOption(String(berryBed));const wood=await slot(p);await op('garden-remove');assert.equal((await slot(p)).goods.timber,wood.goods.timber+1);assert.equal((await slot(p)).homestead.garden[berryBed],undefined);await shutBuild();
+  if(poultryTest){
+   // Furnish a real independent poultry yard while retaining the working field.
+   const feed=5*15+1,feedEnd=5*15+2,nest=6*15+1,nest2=6*15+2,henPanel=p.locator('[data-homestead-hen-panel]');
+   await route(sites.post);
+   for(const r of resources.filter(r=>r.kind==='wood')){if((await slot(p)).goods.timber>=18)break;await route(r.cell);const b=p.locator('[data-homestead-harvest="'+r.id+'"]');if(await b.count()&&await b.isEnabled())await b.click();}
+   while((await slot(p)).gold<16){await route(sites.post);assert((await slot(p)).goods.timber>=3);await op('sell-timber');}
+   for(const r of resources.filter(r=>r.kind==='wood')){if((await slot(p)).goods.timber>=12)break;await route(r.cell);const b=p.locator('[data-homestead-harvest="'+r.id+'"]');if(await b.count()&&await b.isEnabled())await b.click();}
+   for(const cell of [feed,feedEnd,nest,nest2]){await route(cell,0);await build();await target.selectOption(String(cell));await op('lay-floor');}
+   for(const [cell,id,stand] of [[feed,10000148,4*15+1],[nest,10000152,6*15],[nest2,10000152,6*15+3]]){await route(stand,0);await build();await target.selectOption(String(cell));await choice.selectOption(String(id));await facing.selectOption('0');await op('place-furniture');}
+   await shutBuild();
+   const openHen=async cell=>{if(await henPanel.count())await p.locator('[data-homestead-hen-close]').click();await p.locator('[data-homestead-hen-open="'+cell+'"]').click();};
+   const closeHen=()=>p.locator('[data-homestead-hen-close]').click();
+   const henFocus=async name=>{const button=p.locator('[data-homestead-op='+name+']');await button.scrollIntoViewIfNeeded();const box=await button.boundingBox(),hud=await p.locator('.sa-homestead-panel').boundingBox();assert(box.x>=hud.x-1&&box.x+box.width<=hud.x+hud.width+1&&box.y>=hud.y-1&&box.y+box.height<=hud.y+hud.height+1,'poultry action visible');if(safe)assert(hud.x>=safe.left-1&&hud.x+hud.width<=width-safe.right+1&&hud.y+hud.height<=height-safe.bottom+1,'poultry HUD safe area');};
+   await route(4*15+1,0);await openHen(feed);
+   const purchase=await slot(p);await henFocus('hen-adopt');await op('hen-adopt');assert.equal((await slot(p)).gold,purchase.gold-8);assert.equal((await slot(p)).homestead.hens.count,1);
+   await closeHen();await route(4*15+2,0);await openHen(feedEnd);
+   await op('hen-adopt');assert.equal((await slot(p)).homestead.hens.count,2);assert(await p.locator('[data-homestead-op=hen-adopt]').isDisabled());assert.equal(await p.locator('[data-yard-hen]').count(),2);
+   const grain=await slot(p);assert(grain.goods.grain>=2);await henFocus('hen-feed');await shot(p,'poultry-flock-'+width);await op('hen-feed');const fed=await slot(p);assert.equal(fed.goods.grain,grain.goods.grain-2);assert.equal(fed.homestead.hens.cycle.eggs,3);assert(await p.locator('[data-homestead-op=hen-feed]').isDisabled());await shot(p,'poultry-fed-'+width);await closeHen();
+   await route(6*15,0);await build();await target.selectOption(String(nest));assert(await p.locator('[data-homestead-op=remove-piece]').isDisabled());await shutBuild();
+   await openHen(nest);assert(await p.locator('[data-homestead-op=hen-collect]').isDisabled());await closeHen();
+   await leave();for(let i=0;i<8&&(await slot(p)).time<fed.homestead.hens.cycle.ready;i++)await waitEight();await returnHome();
+   assert.deepEqual((await slot(p)).homestead.hens,fed.homestead.hens);assert.deepEqual((await slot(p)).workshop,fed.workshop);
+   const beforeReload=await slot(p);await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual(await slot(p),beforeReload);
+   await route(6*15,0);await openHen(nest);await henFocus('hen-collect');await shot(p,'poultry-eggs-'+width);const egg=await slot(p);await op('hen-collect');assert.equal((await slot(p)).goods.egg,egg.goods.egg+3);assert(!(await slot(p)).homestead.hens.cycle);assert(await p.locator('[data-homestead-op=hen-collect]').isDisabled());await closeHen();
+   await route(5*15+5,0);await p.locator('[data-homestead-kitchen-open="'+pot+'"]').click();await p.locator('[data-homestead-meal-choice]').selectOption('egg-soup');const soup=await slot(p);await op('prepare-meal');assert.equal((await slot(p)).goods.egg,soup.goods.egg-1);assert.equal((await slot(p)).goods.herb,soup.goods.herb-1);assert.equal((await slot(p)).journey.meals['egg-soup'],1);await shot(p,'poultry-soup-'+width);await p.locator('[data-homestead-kitchen-close]').click();
+   console.log('W138',width,'soup cooked, storing egg');await route(6*15+3,0);await p.locator('[data-homestead-storage-open="'+chest+'"]').click();await p.locator('[data-homestead-storage-good]').selectOption('egg');await op('storage-deposit');assert.equal((await slot(p)).homestead.storage[chest].egg,1);await p.locator('[data-homestead-storage-close]').click();
+   console.log('W138',width,'egg stored, real reload');const exact=await slot(p);await p.locator('.sa-status > button').first().click();await p.reload({waitUntil:'domcontentloaded',timeout:30000});await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});await p.evaluate(()=>window.mount('HIRAGANA'));await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual(await slot(p),exact);
+   console.log('W138',width,'kana exact reload, returning to feed');await route(4*15+1,0);await openHen(feed);assert((await henPanel.innerText()).includes('えさだい'));await henFocus('hen-feed');await shot(p,'poultry-kana-'+width);
+   assert.deepEqual(errors,[]);console.log('W138 actual poultry',width,height,'operations',accepted,'actual 2 hens, feed, town maturity, exact restore, eggs, soup, storage, kana and safe area PASS');await p.close();continue;
+  }
   console.log('W137',width,'empty bed reclaimed, reloading title and kana');
   const saved=await slot(p);await p.locator('.sa-status > button').first().click();await p.reload({waitUntil:'domcontentloaded',timeout:30000});await p.addStyleTag({content:css});await p.addScriptTag({content:javascript});await p.evaluate(()=>window.mount('HIRAGANA'));await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual(await slot(p),saved);
   await route(5*15+5,0);await open(bed);assert((await panel.innerText()).includes('はたけ'));await cropChoice.selectOption('vegetable');await focus('garden-sow');await shot(p,'garden-kana-'+width);
@@ -315,4 +345,4 @@ for(const [width,height] of widths){
  }
  assert.deepEqual(errors,[]);console.log('Actual homestead',width,height,'PASS',accepted,'operations, 2 reloads and permanent 7×7 deed');await p.close();
 }
-}finally{await browser.close();}
+}catch(error){console.error(error);throw error;}finally{await browser.close();}

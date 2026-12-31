@@ -13,6 +13,9 @@ import {art,type Local,type Send} from './ui';
 import {mealArt,mealRecipe} from './provisions';
 import {CropStageArt} from './CropStageArt';
 import {CROP_TYPES,CROP_SPEC,cropHours,cropStage,type CropKind} from './crops';
+import {HEN_PRICE} from './livestock';
+import {HenYardActor,HenPortrait} from './HenVisual';
+import {homesteadNearbyHens,homesteadCanHen,homesteadHenActors,homesteadHenFixtureLocked} from './homestead';
 import './homesteadField.css';
 
 type Copy={name:Text;help:Text;site?:keyof typeof HOMESTEAD_SITES;op?:HomesteadOp;action?:Text};
@@ -59,17 +62,20 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
  const [material,setMaterial]=useState(0),[furniture,setFurniture]=useState(32),[facing,setFacing]=useState(0);
  const [overview,setOverview]=useState(false),[build,setBuild]=useState(false),[selected,setSelected]=useState<number|null>(null),[edge,setEdge]=useState<EdgeDirection>(5);
  const [kitchenCell,setKitchenCell]=useState<number|null>(null),[mealChoice,setMealChoice]=useState<HomesteadMealId>('meadow-ration');
+ const [henCell,setHenCell]=useState<number|null>(null);
+ const henOptions=free?homesteadNearbyHens(s):[],hen=henOptions.find(v=>v.cell===henCell),birds=homesteadHenActors(h);
+ const openHen=(cell:number)=>{if(!henOptions.some(v=>v.cell===cell))return;setBuild(false);setStorageCell(null);setKitchenCell(null);setGardenCell(null);setHenCell(henCell===cell?null:cell);};
  const [gardenCell,setGardenCell]=useState<number|null>(null),[cropChoice,setCropChoice]=useState<CropKind>('grain');
  const gardenOptions=free?homesteadNearbyGarden(s):[],garden=gardenOptions.find(v=>v.cell===gardenCell);
- const openGarden=(cell:number)=>{if(!gardenOptions.some(v=>v.cell===cell))return;setBuild(false);setStorageCell(null);setKitchenCell(null);setGardenCell(gardenCell===cell?null:cell);};
+ const openGarden=(cell:number)=>{if(!gardenOptions.some(v=>v.cell===cell))return;setBuild(false);setStorageCell(null);setKitchenCell(null);setHenCell(null);setGardenCell(gardenCell===cell?null:cell);};
  const [storageCell,setStorageCell]=useState<number|null>(null),[storageGood,setStorageGood]=useState<HomesteadStorageGood>('timber'),[storageAmount,setStorageAmount]=useState(1);
  const storageOptions=free?homesteadNearbyStorage(s):[],cabinet=storageOptions.find(v=>v.cell===storageCell);
  const kitchens=free?homesteadNearbyKitchen(s):[],kitchen=kitchens.find(v=>v.cell===kitchenCell);
  const menu=kitchen?.meals.filter(id=>kitchen.kind!=='table'||id==='ration'||homesteadMealCount(s,id)>0)??[];
  const meal=menu.includes(mealChoice)?mealChoice:menu[0]??'ration',mealImage=mealArtPath(meal);
- const openKitchen=(cell:number)=>{const v=kitchens.find(x=>x.cell===cell);if(!v)return;setBuild(false);setStorageCell(null);setGardenCell(null);setKitchenCell(kitchenCell===cell?null:cell);setMealChoice(v.meals.find(id=>homesteadCanMeal(s,v.cell,v.piece,id,v.kind==='table'))??v.meals[0]);};
+ const openKitchen=(cell:number)=>{const v=kitchens.find(x=>x.cell===cell);if(!v)return;setBuild(false);setStorageCell(null);setGardenCell(null);setHenCell(null);setKitchenCell(kitchenCell===cell?null:cell);setMealChoice(v.meals.find(id=>homesteadCanMeal(s,v.cell,v.piece,id,v.kind==='table'))??v.meals[0]);};
  const good=cabinet?.allowed.includes(storageGood)?storageGood:cabinet?.allowed[0]??'timber';
- const openStorage=(cell:number)=>{const v=storageOptions.find(x=>x.cell===cell);if(!v)return;setBuild(false);setKitchenCell(null);setGardenCell(null);setStorageCell(storageCell===cell?null:cell);setStorageGood(v.allowed.find(g=>(v.stock[g]??0)>0)??v.allowed.find(g=>homesteadCarried(s,g)>0)??v.allowed[0]);setStorageAmount(1)};
+ const openStorage=(cell:number)=>{const v=storageOptions.find(x=>x.cell===cell);if(!v)return;setBuild(false);setKitchenCell(null);setGardenCell(null);setHenCell(null);setStorageCell(storageCell===cell?null:cell);setStorageGood(v.allowed.find(g=>(v.stock[g]??0)>0)??v.allowed.find(g=>homesteadCarried(s,g)>0)??v.allowed[0]);setStorageAmount(1)};
  const target=copy.site?HOMESTEAD_SITES[copy.site]:undefined,nearby=phase==='walk'||phase==='combat'?[]:homesteadNearby(s),hero=pos(h.cell);
  const [x,y]=[hero.x,hero.y];const uid='homestead-'+useId().replace(/[^a-z0-9]/gi,'');
  const buildCells=Array.from({length:HOMESTEAD_SIDE**2},(_,c)=>c).filter(c=>adjacent(c,h.cell));
@@ -78,13 +84,13 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
  const price=(n:number)=>costOf(n)+' '+t(supplyText[resourceOf(n)]);
  const op=(operation:HomesteadOp,opts:Partial<HomesteadAction>={})=>send({type:'homestead',operation,revision:s.revision,...opts});
  const panelRef=useRef<HTMLDivElement>(null);
- useEffect(()=>{if(panelRef.current)panelRef.current.scrollTop=0},[cabinet?.cell,kitchen?.cell,garden?.cell]);
+ useEffect(()=>{if(panelRef.current)panelRef.current.scrollTop=0},[cabinet?.cell,kitchen?.cell,garden?.cell,hen?.cell]);
  const boardRef=useRef<HTMLDivElement>(null),[board,setBoard]=useState({width:660,height:420});
  useEffect(()=>{const element=boardRef.current;if(!element)return;const measure=()=>{const r=element.getBoundingClientRect();if(r.width&&r.height)setBoard(old=>old.width===r.width&&old.height===r.height?old:{width:r.width,height:r.height})};measure();const observer=new ResizeObserver(measure);observer.observe(element);return()=>observer.disconnect()},[]);
  const portrait=board.height>board.width,w=portrait?Math.min(400,Math.max(330,board.width*.88)):Math.min(720,Math.max(350,board.width/.92)),height=Math.max(260,w*board.height/board.width);
  // Short landscape has a focused HUD on the lower half; keep the selected
  // plot in the visible upper band without changing normal walking cameras.
- const gardenFocus=garden&&!portrait&&board.height<=260?pos(garden.cell):null;
+ const gardenFocus=(garden||hen)&&!portrait&&board.height<=260?pos(garden?.cell??hen!.anchor):null;
  const cameraX=gardenFocus?.x??x,cameraY=gardenFocus?.y??y;
  const top=Math.max(-60,cameraY-height*(gardenFocus ? .25 : portrait ? .42 : .47));
  const view=overview?'-640 -110 1280 730':`${cameraX-w/2} ${top} ${w} ${height}`;
@@ -108,7 +114,7 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
        {owned&&<g pointerEvents="none"><path d={diamond} fill="#e9d8a018" stroke="#e6cb83" strokeOpacity=".28" strokeWidth=".9"/><path d={[v.x===0?'M-40 0 0-20':'',v.y===0?'M0-20 40 0':'',v.x===side-1?'M40 0 0 20':'',v.y===side-1?'M0 20-40 0':''].join(' ')} fill="none" stroke="#e4d39a" strokeWidth="2" strokeDasharray="6 3"/></g>}
        {floor!==undefined&&<QuarterConstructedPiece prefix={uid} material={quarterFinishes[materialOf(floor)]} shape={0}/>}
        {rooms.some(r=>r.cells.includes(local)&&r.roofHeight!==null)&&<path transform="translate(0 -5)" d={diamond} fill="#e8d7ad18" stroke="#d5a66d" strokeOpacity=".45"/>}
-       {(target===c||free&&build&&selectedCell===c||cabinet?.cell===c||kitchen?.anchor===c||garden?.cell===c)&&<path d={diamond} fill="#fff1a82e" stroke="#fef19f" strokeWidth="2.5" strokeDasharray="5 2"/>}
+       {(target===c||free&&build&&selectedCell===c||cabinet?.cell===c||kitchen?.anchor===c||garden?.cell===c||hen?.anchor===c)&&<path d={diamond} fill="#fff1a82e" stroke="#fef19f" strokeWidth="2.5" strokeDasharray="5 2"/>}
       </g>})}
     {show.map(c=>{const p=pos(c),v=fieldXY(c),local=cellAt(v.x,v.y,side),resource=HOMESTEAD_RESOURCES.find(r=>r.cell===c),site=(Object.keys(HOMESTEAD_SITES) as (keyof typeof HOMESTEAD_SITES)[]).find(k=>HOMESTEAD_SITES[k]===c);
       const relevant=resource&&(phase==='gather'&&fieldDistance(h.cell,c)<=3||free&&adjacent(h.cell,c)&&homesteadReady(s,resource)),siteVisible=site&&!(site==='foe'&&phase!=='combat');
@@ -128,9 +134,11 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
        {bed?.crop&&<g pointerEvents="none" data-homestead-crop={bed.crop.kind} data-homestead-crop-cell={c} data-homestead-crop-stage={cropStage(bed.crop,s.time)}><CropStageArt kind={bed.crop.kind} stage={cropStage(bed.crop,s.time)} x={-28} y={cropFootY[cropStage(bed.crop,s.time)]} size={56}/>{cropStage(bed.crop,s.time)===2&&<g transform="translate(0 -45)"><circle r="7" fill="#f3d88a" stroke="#39522c"/><path d="M-3 0 -1 3 4 -3" stroke="#3a5026" strokeWidth="1.5" fill="none"/></g>}</g>}
        {prop&&item!==undefined&&(()=>{const [w,h]=spanOf(item),nearStore=storageOptions.find(v=>v.cell===c),nearKitchen=kitchens.find(v=>v.anchor===c);return <g data-homestead-furniture={item}><CityProp id={prop.id} dir={item-prop.id} size={prop.size} offsetX={20*(w-h)} offsetY={10*(w+h-2)-5}/>{nearStore&&!build&&<g pointerEvents="none" transform="translate(0 -63)"><rect x="-23" width="46" y="-10" height="14" rx="5" fill="#173b34e6" stroke="#d3bc77" strokeWidth=".6"/><text textAnchor="middle" y="0" fontSize="9" fill="#ffe9a7" fontWeight="700">{nearStore.count}/{nearStore.capacity}</text></g>}{nearKitchen&&!build&&<g pointerEvents="none" transform="translate(0 -63)"><rect x="-27" width="54" y="-10" height="14" rx="5" fill="#173b34e6" stroke="#d3bc77" strokeWidth=".6"/><text textAnchor="middle" y="0" fontSize="9" fill="#ffe9a7" fontWeight="700">{t(nearKitchen.kind==='table'?['食事','Eat','たべる']:['料理','Cook','りょうり'])}</text></g>}</g>})()}
        {((resource&&relevant&&homesteadReady(s,resource))||siteVisible&&(target===c||site==='spring'&&adjacent(h.cell,c)||free&&(site==='post'||site==='road'||adjacent(h.cell,c)&&(site==='camp'||site==='bedroll'))))&&<g pointerEvents="none"><rect x="-45" y={resource?.kind==='wood'?-114:-46} width="90" height="15" rx="4" fill="#173b34db"/><text textAnchor="middle" y={resource?.kind==='wood'?-103:-35} fill="#f8edc1" fontSize="11" fontWeight="700">{resource?t(resourceName[resource.kind]):t(siteNames[site!])}</text></g>}
+       {birds.filter(b=>b.cell===c).map(b=><HenYardActor key={b.cell} hen={b}/>)}
        {c===h.cell&&<g><ellipse rx="18" ry="9" fill="#fbe6a5" stroke="#394e37" strokeWidth="1.6"/><svg data-homestead-hero x="-40" y="-78" width="80" height="80" viewBox={quarterHeroFrame(quarterHeroFacing(h.direction))} overflow="hidden"><image width={2} height={2} href={assetUrl('sprites/frontier-quarter/'+s.character.portrait+'.webp')}/></svg></g>}
       </g>})}
     {overview&&rooms.map((r,i)=>r.roofHeight!==null&&<g key={i} opacity=".94" pointerEvents="none">{r.cells.map(c=>{const v=cellXY(c),p=pos(fieldCell(v.x,v.y));return <g key={c} transform={`translate(${p.x} ${p.y-r.roofHeight!})`}><QuarterRoofTile prefix={uid} material={quarterFinishes[r.material]} bank={([-1,-5,1,5] as EdgeDirection[]).map(d=>!r.cells.includes(yardNeighbor(c,d,side)))}/></g>})}</g>)}
+    {!overview&&henOptions.map(v=>{const p=pos(v.anchor);return <rect key={v.anchor} data-homestead-hen-object={v.cell} x={p.x-12} y={p.y-46} width="36" height="34" fill="transparent" pointerEvents="all" style={{cursor:'pointer'}} onClick={()=>build?select(v.cell):openHen(v.cell)}/>})}
     {!overview&&gardenOptions.map(v=>{const p=pos(v.cell);return <path key={v.cell} data-homestead-garden-object={v.cell} d={diamond} transform={`translate(${p.x} ${p.y})`} fill="transparent" pointerEvents="all" style={{cursor:'pointer'}} onClick={()=>build?select(v.cell):openGarden(v.cell)}/>})}
     {!overview&&storageOptions.map(v=>{const p=pos(v.cell);return <rect key={v.cell} data-homestead-storage-object={v.cell} x={p.x-12} y={p.y-46} width="36" height="34" fill="transparent" pointerEvents="all" style={{cursor:'pointer'}} onClick={()=>build?select(v.cell):openStorage(v.cell)}/>})}
     {!overview&&kitchens.map(v=>{const p=pos(v.anchor);return <rect key={v.anchor} data-homestead-kitchen-object={v.cell} x={p.x-12} y={p.y-46} width="36" height="34" fill="transparent" pointerEvents="all" style={{cursor:'pointer'}} onClick={()=>build?select(v.cell):openKitchen(v.cell)}/>})}
@@ -139,8 +147,8 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
    <div className="sa-homestead-top"><div className="sa-homestead-label"><b>{t(copy.name)}</b><small>{free?t(['開拓地','Homestead','かいたくち']):`${HOMESTEAD_STAGES.indexOf(phase)+1}/14`} · {h.deedDay?t(['所有地','Owned','しょゆうち']):t(['仮区画','Provisional plot','かりくかく'])} {side}×{side} · {dayAt(s.time)}d {hourAt(s.time)}:00</small></div><button type="button" data-homestead-overview aria-pressed={overview} onClick={()=>setOverview(!overview)}>{overview?t(['追従','Follow','ついじゅう']):t(['全景','Overview','ぜんけい'])}</button></div>
   </div>
   <div className="sa-tutorial-hud sa-homestead-hud">
-   <FieldPad t={t} tag="homestead-move" can={d=>homesteadStep(h,d)>=0} move={direction=>{setSelected(null);setStorageCell(null);setKitchenCell(null);setGardenCell(null);op('step',{direction})}}/>
-   <div ref={panelRef} className={'sa-tutorial-instruction sa-homestead-panel'+(cabinet?' sa-homestead-storage-open':kitchen?' sa-homestead-kitchen-open':garden?' sa-homestead-garden-open':'')}>
+   <FieldPad t={t} tag="homestead-move" can={d=>homesteadStep(h,d)>=0} move={direction=>{setSelected(null);setStorageCell(null);setKitchenCell(null);setGardenCell(null);setHenCell(null);op('step',{direction})}}/>
+   <div ref={panelRef} className={'sa-tutorial-instruction sa-homestead-panel'+(cabinet?' sa-homestead-storage-open':kitchen?' sa-homestead-kitchen-open':garden?' sa-homestead-garden-open':hen?' sa-homestead-hen-open':'')}>
     <div className="sa-homestead-stock"><span>{t(['木材','Timber','もくざい'])} {s.goods.timber}</span>{free&&<span>{t(['鉱石','Ore','こうせき'])} {s.goods.ore}</span>}<span>{t(['木苺','Berries','きいちご'])} {s.goods.berry}</span><span>{t(['キノコ','Mushrooms','きのこ'])} {h.mushrooms}</span><span>{s.gold} G</span></div>
     <p role="status">{t(copy.help)} {targetDist!==null&&targetDist>1&&<b data-homestead-distance>{fieldXY(target!).x},{fieldXY(target!).y} · {targetDist}{t(['歩',' steps','ほ'])}</b>}{phase==='gather'&&<b data-homestead-gather-progress> {t(['採集','Gathered','あつめた'])}: {Math.min(20,h.woodGathered)}/20 · {Math.min(2,h.fruitGathered)}/2 · {Math.min(2,h.mushroomGathered)}/2</b>}</p>
     <div className="sa-homestead-actions">
@@ -152,9 +160,16 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
      {free&&<>{near('camp')&&basic('cook',['野営の料理（木苺1・キノコ1・木材1）','Camp meal (1 berry, mushroom and timber)','たきびで りょうり'],!s.goods.berry||!h.mushrooms||!s.goods.timber)}
       {homesteadBedNearby(h)&&basic('rest',['近くの寝床で休む','Rest at nearby bed','ねどこで やすむ'])}
       {near('road')&&basic('exit',['町へ戻る','Return to town','まちへ もどる'],h.cell!==HOMESTEAD_SITES.road)}
-      <button type="button" data-homestead-build aria-expanded={build} onClick={()=>{setBuild(!build);setStorageCell(null);setKitchenCell(null);setGardenCell(null);setSelected(h.cell)}}>{t(['自由建築','Free building','じゆう けんちく'])}</button>
+      <button type="button" data-homestead-build aria-expanded={build} onClick={()=>{setBuild(!build);setStorageCell(null);setKitchenCell(null);setGardenCell(null);setHenCell(null);setSelected(h.cell)}}>{t(['自由建築','Free building','じゆう けんちく'])}</button>
       {storageOptions.map(v=><button type="button" key={v.cell} data-homestead-storage-open={v.cell} aria-expanded={cabinet?.cell===v.cell} onClick={()=>openStorage(v.cell)}>{t(v.prop.name)} · {t(['保管','Storage','ほかん'])} {v.count}/{v.capacity}</button>)}
       {kitchens.map(v=><button type="button" key={v.anchor} data-homestead-kitchen-open={v.cell} aria-expanded={kitchen?.cell===v.cell} onClick={()=>openKitchen(v.cell)}>{t(v.prop.name)} · {t(v.kind==='table'?['食事','Eat','たべる']:['料理','Cook','りょうり'])}</button>)}
+      {henOptions.map(v=><button key={v.anchor} type="button" data-homestead-hen-open={v.cell} aria-expanded={hen?.cell===v.cell} onClick={()=>openHen(v.cell)}>{t(v.kind==='feed'?['養鶏・エサ台','Poultry · Feed trough','ようけい・えさだい']:['養鶏・巣箱','Poultry · Nest box','ようけい・すばこ'])} {v.hens?.count??0}/{v.facilities.capacity}{v.hens?.cycle&&v.remaining===0?' ✓':''}</button>)}
+      {hen&&<section data-homestead-hen-panel={hen.cell} aria-label={t(['拠点の養鶏','Homestead poultry','きょてんの ようけい'])}>
+       <header><div><strong>{t(hen.kind==='feed'?['エサ台','Feed trough','えさだい']:['巣箱','Nest box','すばこ'])} · {hen.hens?.count??0}/{hen.facilities.capacity}</strong><small>{t(['穀物','Grain','こくもつ'])} {s.goods.grain} · {t(['卵','Eggs','たまご'])} {s.goods.egg} · {s.gold} G</small></div><button type="button" data-homestead-hen-close onClick={()=>setHenCell(null)} aria-label={t(['閉じる','Close','とじる'])}>×</button></header>
+       <div className="sa-homestead-hen-info">{hen.hens&&<div className="sa-homestead-hen-birds">{Array.from({length:hen.hens.count},(_,i)=><HenPortrait key={i} i={i}/>)}<span>{t(['快適度','Comfort','かいてきど'])} {hen.comfort}/3</span></div>}
+       {!hen.facilities.capacity?<small>{t(['巣箱とエサ台が両方必要です。','Build both a nest box and feed trough.','すばこと えさだいの りょうほうが いるよ。'])}</small>:hen.hens?.cycle?<><b data-homestead-hen-remaining>{hen.remaining?t(['卵まで','Until eggs','たまごまで'])+' '+hen.remaining+'h':t(['卵が集められます！','Eggs are ready!','たまごが とれるよ！'])} · +{hen.hens.cycle.eggs}</b><progress max={hen.hens.cycle.ready-hen.hens.cared} value={hen.hens.cycle.ready-hen.hens.cared-hen.remaining}/></>:hen.plan?<small>{t(['次の給餌から','Next feed','つぎの えさから'])} {hen.plan.hours}h · +{hen.plan.eggs} {t(['卵','eggs','たまご'])}</small>:<small>{t(['エサ台から鶏を迎えよう。','Adopt hens at the feed trough.','えさだいで にわとりを むかえよう。'])}</small>}</div>
+       <div className="sa-homestead-hen-actions">{hen.kind==='feed'?<>{basic('hen-adopt',['鶏を迎える · '+HEN_PRICE+' G','Adopt hen · '+HEN_PRICE+' G','にわとりを むかえる · '+HEN_PRICE+' G'],!homesteadCanHen(s,hen.cell,hen.piece,'hen-adopt'),{cell:hen.cell,expected:hen.piece})}{basic('hen-feed',['給餌 · 穀物'+(hen.hens?.count??0)+' · 1h','Feed · '+(hen.hens?.count??0)+' grain · 1h','えさを あげる · '+(hen.hens?.count??0)+' · 1h'],!homesteadCanHen(s,hen.cell,hen.piece,'hen-feed'),{cell:hen.cell,expected:hen.piece})}</>:basic('hen-collect',['卵を集める +'+(hen.hens?.cycle?.eggs??0)+' · 1h','Collect eggs +'+(hen.hens?.cycle?.eggs??0)+' · 1h','たまごを とる +'+(hen.hens?.cycle?.eggs??0)+' · 1h'],!homesteadCanHen(s,hen.cell,hen.piece,'hen-collect',hen.hens?.cared),{cell:hen.cell,expected:hen.piece,henCycle:hen.hens?.cared})}</div>
+      </section>}
       {gardenOptions.map(v=><button type="button" key={v.cell} data-homestead-garden-open={v.cell} aria-expanded={garden?.cell===v.cell} onClick={()=>openGarden(v.cell)}>{t(['畑','Garden bed','はたけ'])} {fieldXY(v.cell).x},{fieldXY(v.cell).y} · {v.crop?t(CROP_SPEC[v.crop.kind].name):t(['空き','Empty','あき'])}{v.crop&&v.remaining===0?' ✓':''}</button>)}
       {garden&&<section data-homestead-garden-panel={garden.cell} aria-label={t(['拠点の畑','Homestead garden','きょてんの はたけ'])}>
        <header><div><strong>{t(['畑','Garden bed','はたけ'])} {fieldXY(garden.cell).x},{fieldXY(garden.cell).y}</strong><small>{t(['種','Seeds','たね'])} {s.goods.seed} · {t(['水','Water','みず'])} {h.gardenWater??0}/{HOMESTEAD_WATER_CAPACITY}</small></div><button type="button" data-homestead-garden-close onClick={()=>setGardenCell(null)} aria-label={t(['閉じる','Close','とじる'])}>×</button></header>
@@ -204,7 +219,7 @@ export function HomesteadField({s,t,send}:{s:Adventure;t:Local;send:Send}){
        <label>{t(['家具の向き','Furniture facing','かぐの むき'])}<select data-homestead-facing value={facing} onChange={e=>setFacing(Number(e.target.value))}>{['↘','↙','↖','↗'].map((d,i)=><option key={i} value={i}>{d}</option>)}</select></label>
        <button type="button" data-homestead-op="place-furniture" className="sa-primary" disabled={!homesteadPlacement(s,selectedCell,furniturePiece)} onClick={()=>op('place-piece',{cell:selectedCell,piece:furniturePiece})}>{t(['家具を置く','Place furniture','かぐを おく'])} · {price(furniturePiece)}</button>
        {installed!==undefined&&propFor(installed)&&basic('rotate-piece',['選んだ家具を回転','Rotate selected furniture','かぐを かいてん'],!homesteadRotation(s,selectedCell,facing,installed),{cell:selectedCell,expected:installed,direction:facing})}
-       {basic('remove-piece',['上の部材を撤去','Remove top piece','うえの ぶざいを とる'],selectedPlot<0||!!homesteadStoredAt(h,selectedCell)||!canReclaimPlot(h.yard,s.goods,selectedPlot),{cell:selectedCell})}
+       {homesteadHenFixtureLocked(h,selectedCell)&&<small data-homestead-hen-protected>{t(['鶏がいる設備は撤去できません。','Occupied poultry fixtures cannot be removed.','にわとりが いる かぐは とれないよ。'])}</small>}{basic('remove-piece',['上の部材を撤去','Remove top piece','うえの ぶざいを とる'],selectedPlot<0||homesteadHenFixtureLocked(h,selectedCell)||!!homesteadStoredAt(h,selectedCell)||!canReclaimPlot(h.yard,s.goods,selectedPlot),{cell:selectedCell})}
        {homesteadStoredAt(h,selectedCell)>0&&<small data-homestead-filled-furniture>{t(['保管した品物を全て取り出してから撤去できます。','Empty this furnishing before removing it.','あずけた しなものを ぜんぶ とりだしてから とれるよ。'])}</small>}
        <label>{t(['壁の方向','Wall direction','かべの むき'])}<select value={edge} onChange={e=>setEdge(Number(e.target.value) as EdgeDirection)}>{[-5,1,5,-1].map((d,i)=><option key={d} value={d}>{['↑','→','↓','←'][i]}</option>)}</select></label>
        {<button type="button" data-homestead-op="wall-place" className="sa-primary" disabled={restricted('wall-place')||selectedPlot<0||!canEditEdgeWall(h.yard,s.goods,selectedPlot,edge,'place',material)} onClick={()=>op('wall-place',{cell:selectedCell,edge,material})}>{t(['壁を建てる','Build wall','かべを たてる'])} · {price(wallPiece)}</button>}
