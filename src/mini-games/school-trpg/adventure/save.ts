@@ -5,6 +5,7 @@ import {validRevisits} from './dungeonRevisit';
 import {heroVoiceFor,validFrontierHeroVoice} from './heroVoiceSettings';
 import {validQualityMaterials} from './regionalMaterials';
 import {validRegionalStories} from './regionalStories';
+import {validRegionalExchanges} from './regionalExchange';
 import {validCompanionRecord,validCompanionTravel,companionTrailResume} from './companionTravel';
 import {validResidentCorrespondence} from './residentCorrespondence';
 import {validOutposts} from './roadsideOutposts';
@@ -162,6 +163,7 @@ function validSlot(slot: Adventure) {
     !validBusinessAccounts(slot) ||
     !validOutposts(slot,validAddress) ||
     !validRegionalStories(slot,validAddress) ||
+    !validRegionalExchanges(slot,validAddress) ||
     !validQualityMaterials(slot,validAddress) ||
     !validFestivalHistory(slot.festivalHistory,slot.knownTowns,slot.time) ||
     !validFacilityLedger(slot.facilityLedger,slot.knownTowns,slot.lifePractice) ||

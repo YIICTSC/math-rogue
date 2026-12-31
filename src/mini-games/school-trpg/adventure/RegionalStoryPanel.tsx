@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {BookOpen} from 'lucide-react';
+import {RegionalExchangeDesk,RegionalExchangeJournal} from './RegionalExchangePanel';
 import {BIOME_IDS,GOODS,type Biome,type Text} from './content';
 import {dayAt,townAt,type Address} from './world';
 import {OUTPOSTS} from './roadsideOutposts';
@@ -47,6 +48,7 @@ export function RegionalStoryDesk({s,t,send,id,cell,resident}:{s:Adventure;t:Loc
    {r&&!local&&<p>{t(['記録は元の町に残っています。手帳で確認しましょう。','This story is tied to its original town. Consult your journal.','きろくは もとの まちに ある。てちょうを みよう。'])}</p>}
    {action&&<button type="button" data-story-reader-action={action} disabled={!regionalStoryAvailable(s,action,resident,id,cell)} onClick={act} style={{minHeight:44}}>{action==='start'?t(['昔の話を聞く','Hear the local story','むかしの はなしを きく']):t(['後日談を聞く','Hear the afterword','あとの はなしを きく'])} · 1h</button>}
   </StoryDialog>}
+  <RegionalExchangeDesk s={s} t={t} send={send} venue={id} cell={cell} resident={resident}/>
  </>;
 }
 
@@ -71,6 +73,7 @@ export function RegionalStoryJournal({s,t,guideMap}:{s:Adventure;t:Local;guideMa
   <h2><BookOpen size={18}/> {t(heading)}</h2>
   <p>{t(['各地方の町で学び手を訪ねると、街道の古い物証と後日談につながる話が聞けます。別の町に移動しても記録は残ります。','Visit the reader in each region for a story leading to evidence at a roadside workshop and a later afterword. Your record follows you to other towns.','ちほうの まちで まなびてに あうと、かいどうの しるしと あとの はなしに つながる。べつの まちでも きろくは のこるよ。'])}</p>
   {BIOME_IDS.map(b=>{const r=s.fieldwork.regionalStories?.[b];return r?<section key={b} className="sa-memory" data-story-journal-record={b}><StoryRecord r={r} t={t}/>{guideMap&&r.finishedAt===undefined&&<button type="button" data-story-guide={b} onClick={()=>guideMap(r.place)}>{t(['町への道順を確認','View route to the town','まちへの みちを みる'])}</button>}</section>:null})}
+  <RegionalExchangeJournal s={s} t={t} guideMap={guideMap}/>
   {!Object.keys(s.fieldwork.regionalStories??{}).length&&<small>{t(['まだ記録はありません。学び手の施設で話を聞きましょう。','No stories recorded yet. Speak to the reader in their workplace.','まだ きろくは ないよ。まなびての いる ばしょで はなそう。'])}</small>}
  </section>;
 }

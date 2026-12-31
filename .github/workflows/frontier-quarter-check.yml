@@ -883,6 +883,12 @@ jobs:
           echo "::group::node scripts/test-frontier-regional-stories.mjs"
           check_regression node scripts/test-frontier-regional-stories.mjs
           echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-regional-exchange.mjs"
+          check_regression node scripts/test-frontier-regional-exchange.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-regional-exchange-browser.mjs"
+          check_regression node scripts/test-frontier-regional-exchange-browser.mjs
+          echo "::endgroup::"
           if (( failures > 0 )); then
             echo "::error::$failures regression command(s) failed in this shard"
             exit 1

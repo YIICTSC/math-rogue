@@ -32,6 +32,7 @@ export type Fieldwork = {
   outposts?: Partial<Record<Biome, import('./roadsideOutposts').OutpostBatch>>;
   qualityMaterials?: Partial<Record<Biome, import("./regionalMaterials").MaterialRecord>>;
   regionalStories?: Partial<Record<Biome, import('./regionalStories').RegionalStory>>;
+  regionalExchanges?: Record<string, import('./regionalExchange').RegionalExchange>;
   shelters?: Partial<Record<Biome, import('./shelter').ShelterRecord>>;
 };
 

@@ -36,6 +36,7 @@ import { STAT_IDS } from './content';
 import { applyExpeditionAction, observeExpedition } from './expeditions';
 import { mediateFactions, pledgeHelp } from './factions';
 import { applyField } from './frontierActions';
+import {applyRegionalExchange} from './regionalExchange';
 import { FORMATIONS } from './journeyState';
 import { fileHistory, traceHistory } from './ruinSystems';
 import { finishDefeat, note, type Action, type Adventure } from './state';
@@ -66,6 +67,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   switch (action.type) {
     case 'road-outpost': changed=applyOutpost(next,action);break;
     case 'regional-story': changed=applyRegionalStory(next,action);break;
+    case 'regional-exchange': changed=applyRegionalExchange(next,action);break;
     case 'calling-apprentice': changed=enrollApprenticeship(next,action.revision);break;
     case 'tutorial-step':
     case 'tutorial-act': changed=applyTutorial(next,action);break;

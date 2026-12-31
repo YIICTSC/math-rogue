@@ -90,15 +90,15 @@ export function regionalReaderVenue(s:Adventure):CityVenue|undefined{
 function localTown(s:Adventure){
  return s.hp>0&&s.fallenAt===null&&!s.delve&&!s.regionExpedition&&!s.journey.expedition&&!s.surfaceTrip&&!s.landmarkTrail&&!s.ecologyTrail&&!s.travelerTrail&&!s.riverTrail&&!s.shelterTrail;
 }
-function canConsult(s:Adventure,a:Extract<RegionalStoryAction,{operation:'start'|'finish'}>){
- if(!localTown(s)||s.outpostVisit||a.resident!==storyReader(s.location).id||!isCityVenue(a.venue)||a.venue!==regionalReaderVenue(s)||!Number.isInteger(a.cell))return false;
- const layout=cityInteriorLayout(s,a.venue);
- const actor=layout.actors.find(n=>n.staff&&n.resident.id===a.resident);
- return !!actor&&layout.can(a.cell)&&interiorDistance(actor.cell,a.cell)===1&&interiorRoute(layout,INTERIOR_ENTRY,a.cell).length>0;
+export function regionalStoryDeskAvailable(s:Adventure,resident:string,venue:CityVenue,cell:number){
+ if(!localTown(s)||s.outpostVisit||resident!==storyReader(s.location).id||!isCityVenue(venue)||venue!==regionalReaderVenue(s)||!Number.isInteger(cell))return false;
+ const layout=cityInteriorLayout(s,venue);
+ const actor=layout.actors.find(n=>n.staff&&n.resident.id===resident);
+ return !!actor&&layout.can(cell)&&interiorDistance(actor.cell,cell)===1&&interiorRoute(layout,INTERIOR_ENTRY,cell).length>0;
 }
 export function regionalStoryAvailable(s:Adventure,operation:'start'|'finish',resident:string,venue:CityVenue,cell:number){
  const r=regionalStory(s);
- return canConsult(s,{type:'regional-story',operation,revision:s.revision,resident,venue,cell})&&(operation==='start'?!r:!!r&&storyLocal(s,r)&&storyReady(s,r));
+ return regionalStoryDeskAvailable(s,resident,venue,cell)&&(operation==='start'?!r:!!r&&storyLocal(s,r)&&storyReady(s,r));
 }
 export function canChooseRegionalStory(s:Adventure){
  const r=regionalStory(s),v=s.outpostVisit,q=outpostStatus(s);

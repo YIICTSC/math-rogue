@@ -395,6 +395,7 @@ export type Action =
   | { type: 'surface-encounter'; cell: number; event: boolean }
   | { type: 'leave-surface' }
   | import('./regionalStories').RegionalStoryAction
+  | import('./regionalExchange').RegionalExchangeAction
   | import('./landmarks').LandmarkAction
   | { type: 'leave-landmark' }
   | import('./ecology').EcologyAction
