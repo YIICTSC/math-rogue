@@ -58,7 +58,21 @@ try{
    await act(btn(selector,spec.math));await act(btn(selector,spec.unit).first());await act(btn(selector,spec.start));await act(btn(page,spec.resume));
    if(spec.quality==='2d')await page.locator('[data-island-renderer="2d"]').waitFor();
    if(spec.quality==='missing')await page.locator('[data-island-renderer="webgl"]').waitFor();
-   await act(btn(page,spec.tend));
+   // Context actions are now grouped behind a native disclosure when the
+   // farm competes with other nearby actions. Use the visible control rather
+   // than invoking a hidden action. Keeping the button attached also proves
+   // proximity: this is not a remote farm-open fallback.
+   const hud=page.locator('[data-island-context-actions]');
+   const tend=hud.getByRole('button',{name:spec.tend,exact:true,includeHidden:true});
+   await tend.waitFor({state:'attached'});
+   if(!await tend.isVisible()){
+    const more=hud.locator('details.island-hud-more');
+    assert.equal(await more.getAttribute('open'),null);
+    await act(more.locator('summary'));
+    assert.equal(await more.getAttribute('open'),'');
+   }
+   await tend.waitFor({state:'visible'});
+   await act(tend);
    const panel=page.locator('[data-island-farm-panel]'), guide=panel.locator('[data-island-tomato-growth]');
    await panel.and(page.locator('[data-farm-stage=empty]')).waitFor();assert.equal(await guide.count(),0);
    const seed404=spec.quality==='missing'?page.waitForResponse(r=>r.status()===404&&new URL(r.url()).pathname.endsWith('/farm-crop-planted.glb')):Promise.resolve();

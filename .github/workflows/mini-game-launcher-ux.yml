@@ -42,6 +42,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
       - run: node scripts/test-recent-mini-game.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Test the real launcher and title with anonymous browsers

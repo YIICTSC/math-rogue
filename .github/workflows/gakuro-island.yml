@@ -153,6 +153,8 @@ jobs:
       - run: ISLAND_RAMP_2D=1 node scripts/test-gakuro-island-highland-ramp-browser.mjs
       - run: node scripts/test-gakuro-island-seasonal-pickups.mjs
       - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
       - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs
   verify-outdoor-furniture:
     runs-on: ubuntu-latest
@@ -199,9 +201,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Validate types and model coverage
+      - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - name: Validate model coverage
         run: |
-          pnpm run typecheck
           node scripts/test-gakuro-island-shipped-glb.mjs
           node scripts/test-gakuro-island-item-models.mjs
       - run: pnpm exec playwright install --with-deps chromium
