@@ -1144,3 +1144,15 @@
 @media (orientation: landscape) and (max-height: 450px) {
   .sa-app [data-party-support] { padding-inline: 8px; min-width: 0; }
 }
+
+/* W146: the opt-in practice strip stays inside the command dock. */
+.sa-combat-advanced {border:1px solid #688e8c55;border-radius:8px;padding:8px;margin-top:8px;color:var(--sa-text)}
+.sa-combat-advanced summary {cursor:pointer;font-weight:700;color:#d8e8bf;min-height:30px}
+.sa-combat-practice {display:flex;align-items:start;gap:4px;min-width:0;padding:4px 6px;border:1px solid #a8ccb46b;border-radius:6px;background:#203b38;color:#f3edc9;font-size:11px;line-height:1.2}
+.sa-combat-practice div {display:grid;gap:2px;min-width:0;flex:1;overflow-wrap:anywhere}
+.sa-app .sa-combat-practice button {min-width:24px;min-height:24px;padding:2px 5px;font-size:16px;line-height:1}
+@media (orientation:landscape) and (max-height:540px){
+ .sa-combat-practice {position:fixed;z-index:4;inset:auto calc(env(safe-area-inset-right) + 47px) calc(env(safe-area-inset-bottom) + 2px) calc(env(safe-area-inset-left) + 4px);font-size:10px;padding:2px 4px}
+ .sa-combat-practice div {display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+ .sa-combat-practice span{line-height:1.15}.sa-app .sa-combat-practice button {min-height:21px}
+}

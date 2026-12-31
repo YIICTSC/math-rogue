@@ -1,3 +1,4 @@
+import {CombatPracticeGuide, practiceAction, type PracticeGoal} from './CombatPracticeGuide';
 import {learnedPreparations} from './combatDiscipline';
 import {beaconCoverage,beaconHere,beaconSite} from './dungeonBeacon';
 import {revisitOptions,revisitRecord,revisitSample} from './dungeonRevisit';
@@ -453,7 +454,7 @@ export default function DelveView({
   state: s,
   cue,
   onCampViewChange,
-  send,
+  send: sendAction,
   t,
   showStats,
   modalOpen,
@@ -493,6 +494,16 @@ export default function DelveView({
   const [sheet, setSheet] = useState<'actions' | 'map' | 'supplies' | 'techniques' | 'tutorial' | null>(null);
   const [introSeen, setIntroSeen] = useState(readCombatIntro);
   const combatOpen = !!battle;
+  const [practice,setPractice]=useState<PracticeGoal[]|null>(null);
+  useEffect(()=>{if(!combatOpen)setPractice(null)},[combatOpen]);
+  const send:Send=practice===null?sendAction:(action)=>{
+    const accepted=sendAction(action);
+    if(accepted&&practice!==null){
+      const goal=practiceAction(action);
+      if(goal)setPractice(previous=>previous&&!previous.includes(goal)?[...previous,goal]:previous);
+    }
+    return accepted;
+  };
   const ending = Boolean(cue?.ending);
   const campView = sheet === 'supplies' && !combatOpen && !ending;
   useEffect(() => {
@@ -732,6 +743,7 @@ export default function DelveView({
       >
         {battle ? (
           <>
+            {manual&&practice!==null&&<CombatPracticeGuide s={s} t={t} floor={floor} target={target} goals={practice} close={()=>setPractice(null)}/>}
             <TacticalTarget s={s} t={t} target={target} floor={floor} send={send} busy={animating} />
             <GuardianTell s={s} t={t} target={target}/>
             <CombatProtection s={s} t={t}/>
@@ -792,7 +804,10 @@ export default function DelveView({
       </section>
 
       {tutorial && (
-        <BattleTutorial manual={manual} t={t} close={() => {
+        <BattleTutorial manual={manual} t={t} start={()=>{
+          setPractice([]);rememberCombatIntro();setIntroSeen(true);setSheet(null);
+        }} close={() => {
+          setPractice(null);
           rememberCombatIntro();
           setIntroSeen(true);
           setSheet(null);
