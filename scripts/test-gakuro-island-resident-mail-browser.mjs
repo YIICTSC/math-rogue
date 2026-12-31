@@ -1,3 +1,4 @@
+import {activateIslandNearby} from './fixtures/island-current-entry.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -84,11 +85,11 @@ try{
   for(const [p,keys] of todo){
    if(m.mailboxAvailable({...state,position:p}))return keys;
    for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
-    const q={x:p.x+dx,z:p.z+dz},id=q.x+','+q.z;if(!seen.has(id)&&e.canWalk(world,q)){seen.add(id);todo.push([q,[...keys,k]]);}
+    const q={x:p.x+dx,z:p.z+dz},id=q.x+','+q.z;if(!seen.has(id)&&e.canStepIslandSurface(state,p,q)){seen.add(id);todo.push([q,[...keys,k]]);}
    }
   }
- });assert(path);for(const key of path)await page.keyboard.press(key);
- await entry.tap();
+ });assert(path);for(const key of path){const before=await field.getAttribute('data-island-position');await page.keyboard.press(key);assert.notEqual(await field.getAttribute('data-island-position'),before,'Real postal approach step');}
+ await activateIslandNearby(page,entry,l=>l.tap());
  const mailbox=page.getByRole('dialog',{name:'郵便ポスト'});
  const previousResidentIds=['komugi','yuzuha','mameta','shion','shizuku','natsume','kokage','azuki'];
  const expectedRecipients=await page.evaluate(async()=>{
@@ -116,7 +117,7 @@ try{
  await button('島のタイトルへ').click();
  await date(lastOffset+1);
  await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();
- await entry.tap();await selectRecipient();
+ await activateIslandNearby(page,entry,l=>l.tap());await selectRecipient();
  await mailbox.locator('[data-mail-status=unread]').waitFor();
  assert.equal(await mailbox.locator('[data-mail-send]').isEnabled(),true);
  await mailbox.locator('[data-mail-open]').tap();
@@ -125,7 +126,7 @@ try{
  await page.screenshot({path:join(output,'postal-reply-phone.png')});
  await button('閉じる').tap();await button('島のタイトルへ').click();
  await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();
- await entry.tap();await selectRecipient();await mailbox.locator('[data-mail-status=read]').waitFor();
+ await activateIslandNearby(page,entry,l=>l.tap());await selectRecipient();await mailbox.locator('[data-mail-status=read]').waitFor();
  assert.equal(await mailbox.locator('[data-mail-status=unread]').count(),0);
  assert.deepEqual(errors,[]);
  console.log('PASS real Island progression: six starters, trusted active days, ignored ten idle days and clock rollback, two arrivals, complete 22-person mailbox, and reply/save/reload');

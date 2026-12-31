@@ -1,3 +1,4 @@
+import {activateIslandNearby} from './fixtures/island-current-entry.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -76,16 +77,16 @@ try{
      if(nearby&&(!target||nearby.id===target))return keys;
     }
     for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
-     const q={x:p.x+dx,z:p.z+dz},id=q.x+','+q.z;if(!seen.has(id)&&e.canWalk(world,q)){seen.add(id);todo.push([q,[...keys,k]]);}
+     const q={x:p.x+dx,z:p.z+dz},id=q.x+','+q.z;if(!seen.has(id)&&e.canStepIslandSurface(raw,p,q)){seen.add(id);todo.push([q,[...keys,k]]);}
     }
    }
   },{kind,target});
   assert(steps,kind+' '+(target??'any')+' is reachable');
-  for(const key of steps)await page.keyboard.press(key);
+  for(const key of steps){const before=await field.getAttribute('data-island-position');await page.keyboard.press(key);assert.notEqual(await field.getAttribute('data-island-position'),before,'Real approach step');}
  };
  await walk('resident');
  const talk=page.locator('[data-island-talk]'),id=await talk.getAttribute('data-island-talk');
- await talk.tap();await page.locator('[data-resident-command=request]').tap();
+ await activateIslandNearby(page,talk,l=>l.tap());await page.locator('[data-resident-command=request]').tap();
  const resident=page.getByRole('dialog',{name:'住民と話す'});
  const section=resident.locator('[data-resident-errand]');
  if(contextual)assert.equal(await section.getAttribute('data-resident-errand-activity'),'blossomWelcome');
@@ -100,7 +101,8 @@ try{
  await button('閉じる').tap();await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
  for(let i=0;i<quantity;i++){await walk('item',item);await button('しらべる').tap();}
- await walk('resident',id);await talk.tap();
+ await walk('resident',id);await activateIslandNearby(page,talk,l=>l.tap());
+ await resident.locator('[data-resident-command=request]').tap();
  await resident.locator('[data-resident-errand=accepted]').waitFor();
  if(contextual)assert.equal(await section.getAttribute('data-resident-errand-activity'),'blossomWelcome');
  const costEnergy=await energy(),before=Number(await resident.locator('[data-resident-friendship]').getAttribute('data-resident-friendship'));
@@ -109,7 +111,8 @@ try{
  assert.equal(await energy(),costEnergy-1,'Delivery costs one energy');
  assert.equal(Number(await resident.locator('[data-resident-friendship]').getAttribute('data-resident-friendship')),before+2);
  await page.screenshot({path:join(output,'resident-errand-completed.png')});
- await button('閉じる').tap();await talk.tap();
+ await button('閉じる').tap();await activateIslandNearby(page,talk,l=>l.tap());
+ await resident.locator('[data-resident-command=request]').tap();
  await resident.locator('[data-resident-errand=completed]').waitFor();
  assert.equal(await section.locator('[data-resident-errand-action=deliver]').count(),0,'An errand cannot pay twice');
  assert.deepEqual(errors,[]);
