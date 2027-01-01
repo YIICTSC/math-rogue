@@ -38,7 +38,7 @@ window.seed=mode=>{
    const b=fight.delve.encounter,f=fieldFloor(fight);
    check(b.tactics.elevation===true,'new encounter elevation');
    const levels=new Set([...f.open].map(c=>heightAt(b,c)));check(levels.size>=2,'height variety');
-   if(!surface){
+   {
     for(const from of f.open)for(let dir=0;dir<4;dir++){
       const cell=neighbor(from,dir),diff=heightAt(b,cell)-heightAt(b,from);
       if(!f.open.has(cell)||!diff||terrainAt(fight,cell,fight.delve.floor,f)!=='floor'||f.features[from]||f.features[cell]||b.tactics.cells.includes(cell)||b.tactics.cells.includes(from))continue;

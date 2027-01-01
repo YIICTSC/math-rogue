@@ -19,7 +19,7 @@ export type Tactics = {
   aim: number | null;
   party?: Record<string, number>;
   linked?: { foe: number; until: number };
-  /** Present only in new expanded-floor encounters; absent means classic movement. */
+  /** Present only in new expanded-floor or field encounters; absent means classic movement. */
   movement?: number;
   elevation?: true;
 };
@@ -117,12 +117,12 @@ export function canTacticalStep(s: Adventure, cell: number, floor = fieldFloor(s
 }
 
 /** Leap a single traversable floor cell, without triggering its entry effect.
- * Modern manual ruins only: no wall/occupied destination/uncleared lock bypass.
+ * Modern manual encounters only: no wall/occupied destination/uncleared lock bypass.
  * Leaving immediate enemy reach still costs an extra movement point. */
 export const LEAP_FOCUS = 2;
 export function tacticalLeap(s:Adventure,cell:number,floor=fieldFloor(s)){
  const d=s.delve,b=d?.encounter,g=b?.tactics;
- if(!d||d.surface||!b||g?.movement===undefined||borrowedCreature(b)>=0||s.focus<LEAP_FOCUS||
+ if(!d||!b||g?.movement===undefined||borrowedCreature(b)>=0||s.focus<LEAP_FOCUS||
     !Number.isInteger(cell)||!floor.open.has(cell)||occupied(b,cell))return null;
  const dir=[0,1,2,3].find(i=>neighbor(neighbor(d.cell,i),i)===cell);
  if(dir===undefined)return null;

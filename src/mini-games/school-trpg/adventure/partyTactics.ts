@@ -68,7 +68,7 @@ export function commandPartySupport(s:Adventure,id:string,target:number,revision
 /** Shift a chosen companion one safe adjacent tile instead of that ally's
  * automatic action. Never consumes the hero's move or main action. */
 export function partyReposition(s:Adventure,id:string,destination:number,floor:Floor){
-  if(!partyTacticsActive(s)||s.delve?.surface||!Number.isInteger(destination))return false;
+  if(!partyTacticsActive(s)||!Number.isInteger(destination))return false;
   const d=s.delve!,b=d.encounter!,ally=b.allies?.find(a=>a.id===id);
   const positions=b.tactics!.party,origin=positions?.[id];
   if(!ally||ally.hp<=0||!s.friends[id]||origin===undefined||!positions||

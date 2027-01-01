@@ -111,7 +111,10 @@ window.verify=()=>{
  const step=[...fieldFloor(tactical).open].find(cell=>canTacticalStep(tactical,cell));
  check(step!==undefined,'manual field tactical step available');
  const moved=play(tactical,{type:'tactical-step',cell:step});
- check(moved.delve.cell===step&&moved.surfaceTrip.cell===manualTrip.cell&&moved.delve.encounter.turn===2,'manual moves do not corrupt trail origin');
+ check(moved.delve.cell===step&&moved.surfaceTrip.cell===manualTrip.cell&&moved.delve.encounter.turn===1&&moved.time===tactical.time&&moved.delve.encounter.tactics.movement<3,'manual moves do not corrupt trail origin or advance turn');
+ const classic=structuredClone(tactical);delete classic.delve.encounter.tactics.movement;
+ const classicMoved=play(classic,{type:'tactical-step',cell:step});
+ check(classicMoved.delve.encounter.turn===2&&classicMoved.delve.encounter.tactics.movement===undefined,'old active field uses classic turns');
  check(saveAdventure(moved,null)==='saved','manual fight save');
  const manual=loadAdventures().find(s=>s.id==='manual-surface');
  check(manual?.delve.cell===step&&manual.surfaceTrip.cell===manualTrip.cell&&manual.delve.encounter.tactics.cells.length===2,'manual fight reload');

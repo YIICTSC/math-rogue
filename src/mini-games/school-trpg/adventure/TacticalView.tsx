@@ -269,7 +269,7 @@ export function TacticalView({
       </div>
       <QuarterCombatControls camera={camera} s={s} t={t} target={target}
         select={i=>{select(i);camera.lookAt();}} canTarget={i=>i!==linked&&canSee(grid.cells[i])}
-        extra={<><TacticalForecastControl s={s} t={t} moves={forecastMoves} mode={mode} choose={m=>{setOverlay(m);setInspected(null);}}/>{grid.movement!==undefined&&linked<0&&<b className="sa-move-budget" data-move-budget={grid.movement} title={t(['主行動までに移動できる。敵の間合いを離れると2消費。攻撃・防御などで手番終了。','Move before your main action. Leaving enemy reach costs 2. Attack or guard to end your turn.','こうどうの まえに いどう。てきから はなれると 2。こうげき・ぼうぎょで てばん おわり。'])}> {t(['移動','Move','いどう'])} {grid.movement}/{TACTICAL_MOVEMENT}</b>}</>}/>
+        extra={<><TacticalForecastControl s={s} t={t} moves={forecastMoves} mode={mode} choose={m=>{setOverlay(m);setInspected(null);}}/>{grid.movement!==undefined&&linked<0&&<b className="sa-move-budget" data-move-budget={grid.movement} title={t(['主行動までに移動できる。敵の間合いを離れたり、上り坂では追加消費。攻撃・防御などで手番終了。','Move before your main action. Leaving enemy reach or climbing costs extra. Attack or guard to end your turn.','こうどうの まえに いどう。てきから はなれる、たかい ばしょへ のぼると さらに つかう。こうげき・ぼうぎょで てばん おわり。'])}> {t(['移動','Move','いどう'])} {grid.movement}/{TACTICAL_MOVEMENT}</b>}</>}/>
 
       {linked >= 0 && (
         <p className="sa-gold">

@@ -296,8 +296,8 @@ function startEncounter(s: Adventure, guardian: boolean, bound: boolean, surface
     if(d.surface&&s.surfaceTrip)d.encounter.tactics.cells=surfaceFoeIndices(s.surfaceTrip);
     d.encounter.tactics.party=partyPositions(s,d.encounter);
     // Previously saved encounters have no budget, and the original tutorial,
-    // legacy floors and surface encounters retain classic movement.
-    if(!d.surface && currentRecord(s).layoutVersion===2)d.encounter.tactics.movement=TACTICAL_MOVEMENT;
+    // legacy floors retain classic movement. New field encounters share the budget.
+    if(d.surface || currentRecord(s).layoutVersion===2)d.encounter.tactics.movement=TACTICAL_MOVEMENT;
     if(d.surface||currentRecord(s).layoutVersion===2)d.encounter.tactics.elevation=true;
   }
   note(

@@ -75,9 +75,9 @@ export function BattleTutorial({
               {t(
                 manual
                   ? [
-                      '敵をタップして狙い、隣の通路へ移動します。技には射程と射線があります。新しい広域遺跡では移動力3（敵から離れると2消費）を主行動の前に使えます。旧遺跡・野外では移動も1手です。',
-                      'Tap a creature to target it; tap an adjacent passage to move. Techniques require range and sight. In new expanded ruins, use 3 move points before acting; leaving enemy reach costs 2. In classic ruins and fields, movement takes a turn.',
-                      'てきを タッチして ねらいます。わざは とどく きょりで つかいます。あたらしい いせきは こうどうの まえに いどう3。てきから はなれると2。ふるい いせきと のはらでは いどうも1ターン。',
+                      '敵をタップして狙い、隣の通路へ移動します。技には射程と射線があります。新しい広域遺跡・野外戦では移動力3を主行動の前に使えます。敵から離れる時や上り坂は追加消費。旧戦闘では移動も1手です。',
+                      'Tap a creature to target it; tap an adjacent passage to move. Techniques require range and sight. In new expanded ruins and fields, use 3 move points before acting; leaving enemy reach or climbing costs extra. In classic encounters, movement takes a turn.',
+                      'てきを タッチして ねらいます。わざは とどく きょりで つかいます。あたらしい いせきと のはらは こうどうの まえに いどう3。てきから はなれる、たかい ばしょへ のぼると さらに つかいます。ふるい せんとうでは いどうも1ターン。',
                     ]
                   : [
                       '相手を選ぶと、主人公と仲間が自動で戦います。「一時停止」や「戦闘の技」で手を選ぶ時間を取れます。',
@@ -134,7 +134,7 @@ export function BattleTutorial({
       {manual && <details className="sa-combat-advanced">
         <summary>{t(['応用：戦術をもっと学ぶ','Advanced tactics','おうよう：せんじゅつ'])}</summary>
         <ol className="sa-combat-lesson">
-          <li><Crosshair size={20}/><div><strong>{t(['射程と射線','Range and line of sight','しゃていと しゃせん'])}</strong><p>{t(['敵までの距離が技の射程以内でも壁で遮られると届きません。盤面の予測を読み、届く位置へ移動してから主行動を選びます。広域遺跡では戦術情報の「跳び越え」で中間マスの危険地形を避けられます（移動力2〜3・集中2）。','Walls block attacks even within range. Read the board forecast; find a clear position before committing your main action. In expanded ruins, Leap in the tactical preview skips the intervening tile (2–3 move, 2 focus).','とどく きょりでも かべがあると あたりません。よそくを みて いどうし、こうどうを えらびます。ひろい いせきでは、「とびこえ」で あいだの キケンを よけられます（いどう2〜3・しゅうちゅう2）。'])}</p></div></li>
+          <li><Crosshair size={20}/><div><strong>{t(['射程と射線','Range and line of sight','しゃていと しゃせん'])}</strong><p>{t(['敵までの距離が技の射程以内でも壁で遮られると届きません。盤面の予測を読み、届く位置へ移動してから主行動を選びます。広域遺跡・野外では戦術情報の「跳び越え」で中間マスの危険地形を避けられます（移動力2〜3・集中2）。','Walls block attacks even within range. Read the board forecast; find a clear position before committing your main action. In expanded ruins and fields, Leap in the tactical preview skips the intervening tile (2–3 move, 2 focus).','とどく きょりでも かべがあると あたりません。よそくを みて いどうし、こうどうを えらびます。ひろい いせきと のはらでは、「とびこえ」で あいだの キケンを よけられます（いどう2〜3・しゅうちゅう2）。'])}</p></div></li>
           <li><Sparkles size={20}/><div><strong>{t(['集中・戦術補助・熟練','Focus, preparations and mastery','しゅうちゅう・ほじょ・じゅくれん'])}</strong><p>{t(['戦闘の技で必要集中と習得条件を確認。防御で集中を回復し、習得済みの補助を各手番に1回、主行動の前に使えます。レベル2から選択技能、武器を使うと熟練が成長します。','Check Focus and unlock requirements in Combat techniques. Guard recovers Focus; unlocked preparations can be used once before your main action. Choose skills from level 2 and grow mastery by using weapons.','わざの しゅうちゅうと じょうけんを みよう。ぼうぎょで かいふく。おぼえた ほじょは 1てばんに1かい。レベル2から わざを えらび、ぶきで じゅくれんを あげよう。'])}</p></div></li>
           <li><Shield size={20}/><div><strong>{t(['仲間への指示と地形','Companion orders and terrain','なかまの しじと ちけい'])}</strong><p>{t(['広域戦闘で戦闘メニューから仲間に指示。集中2、1手番に1回、仲間の自動行動と引き換えに回復・護衛・目印や安全な隣接マスへの移動を選べます。火や水・帯電床の予測を見て、安全な位置で戦いましょう。▲は高さ。押し出し技や「崩し」で崖・谷・海・川へ落とせます。深い谷・海は戦闘不能。防御で敵の押し落としを防ぎます。','In expanded battles, give one order per turn in Battle options for 2 Focus, replacing that ally’s automatic action: heal, cover, mark or reposition to a safe adjacent tile. Inspect fire, water and electrified ground before moving. ▲ shows elevation. Push moves or Break can knock foes off ledges or into water. Ravines and deep sea knock out. Guard prevents enemy pushes.','ひろい せんとうでは メニューで なかまに しじ。しゅうちゅう2で 1てばんに1かい、かいふく・ごえい・めじるし・あんぜんな マスへ いどう。ひや みず、でんきの ゆかに きをつけよう。▲は たかさ。くずしや おしだしで がけ・たに・うみ・かわへ おとせる。ふかい たに・うみは せんとうふのう。ぼうぎょで ふせげる。'])}</p></div></li>
         </ol>
