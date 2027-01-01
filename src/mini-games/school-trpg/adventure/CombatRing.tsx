@@ -1,3 +1,4 @@
+import {partyTonic,TONIC_GOODS} from './partyTactics';
 import {heightAt,FALL_NAMES,BLOCKED_SHOVE_NAMES} from './battleElevation';
 import React,{useState,type CSSProperties,type KeyboardEvent} from 'react';
 import {Sword,Shield,Sparkles,Search,WandSparkles,Backpack,Users,Footprints,ChevronRight,Crosshair} from 'lucide-react';
@@ -100,6 +101,7 @@ export function CombatRing({s,t,floor,target,send,busy,open}:{s:Adventure;t:Loca
     {foe?.hp>0&&[ 'strike','spark','study'].includes(command.id)&&<div className="sa-ring-target"><Crosshair size={16}/><span>{t(foe.epithets??FOES[foe.template].name)}{range>0?' · '+distanceToTarget(s,target):''}</span><b>HP {foe.hp}/{foe.max}</b><span className="sa-ring-hp" aria-hidden="true"><i style={{width:Math.max(0,Math.min(100,100*foe.hp/foe.max))+'%'}}/></span></div>}
     {grid.elevation&&(command.id==='movement'||command.id==='techniques')&&<p data-ring-elevation-preview>{t(['高さ','Elevation','たかさ'])} {heightAt(battle,s.delve!.cell)}{command.id==='techniques'&&fall?' · '+t(['押し出し先','Push destination','おしだしさき'])+'：'+t(FALL_NAMES[fall.kind])+' '+(fall.fatal?'KO':'−'+fall.damage):command.id==='techniques'&&shove?.blocked?' · '+t(BLOCKED_SHOVE_NAMES[shove.blocked]):''}</p>}
     {draw?.ready&&draw.cell!==undefined&&<p data-ring-draw-preview>{t(['槍の引き寄せ','Spear draw','やりの ひきよせ'])} → {cellPoint(draw.cell).x+1},{cellPoint(draw.cell).y+1} · {t(['集中','Focus','しゅうちゅう'])} {draw.cost}</p>}
+    {command.id==='party'&&battle.allies?.some(a=>TONIC_GOODS.some(g=>partyTonic(s,a.id,g,floor)?.ready))&&<p data-ring-tonic-preview>{t(['回復薬を渡せる仲間がいる・主行動','An ally can receive tonic · Main action','かいふくやくを わたせる なかまが いる・しゅこうどう'])}</p>}
     {seal?.ready&&seal.intent&&<p data-ring-spell-preview>{t(['術式封じ','Spell seal','じゅつしきふうじ'])} · {t(SEAL_INTENT_NAMES[seal.intent])} · {t(['集中','Focus','しゅうちゅう'])} {seal.cost}</p>}
     <p>{t(technique?.hint??('hint' in command?command.hint:command.label))}</p>
     {!ready&&<p className="sa-ring-warning" role="status">{t(reason&&reason!=='clear'?sightText[reason]:['今は使えません。集中・射程・手番を確認。','Unavailable. Check focus, reach and turn.','いまは つかえません。しゅうちゅうや きょりを かくにん。'])}</p>}

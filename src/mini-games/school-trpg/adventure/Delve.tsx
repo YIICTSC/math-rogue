@@ -52,6 +52,7 @@ import { actionPosition, borrowedCreature } from './fieldTactics';
 import { canEat } from './life';
 import { formParty } from './party';
 import { partySupport, partyTacticsActive, partyRepositionChoices } from './partyTactics';
+import {partyTonic,TONIC_GOODS} from './partyTactics';
 import {partyProtect} from './delve';
 import { CompanionRescuePanel } from './CompanionRescuePanel';
 import { MEAL_IDS, mealRecipe } from './provisions';
@@ -894,6 +895,10 @@ export default function DelveView({
                   <strong>{t(s.friends[ally.id].resident.name)} · {t(choice.name)}</strong>
                   <small>{t(choice.description)}{choice.kind==='mark'&&battle.enemies[target]?' · '+t(battle.enemies[target].epithets??FOES[battle.enemies[target].template].name):''} · {t(['射程','Range','しゃてい'])} {choice.range} · {t(['集中','Focus','しゅうちゅう'])} {choice.cost}</small>
                   <button type="button" data-party-command={ally.id} disabled={!choice.ready||animating} onClick={()=>{send({type:'party-support',id:ally.id,target,revision:s.revision});setSheet(null)}}>{t(choice.ready?choice.name:choice.reason)}</button>
+                  {ally.hp>0&&<details data-party-tonic-options={ally.id}><summary>{t(['回復薬を渡す','Give tonic','かいふくやくを わたす'])}</summary>
+                    <small>{t(['射程2・主行動。生存仲間を回復し、通常の戦闘が続く。','Range 2 · Main action. Heal a living ally; normal combat continues.','しゃてい2・しゅこうどう。なかまを かいふくし、せんとうが つづく。'])}</small>
+                    {TONIC_GOODS.map(good=>{const plan=partyTonic(s,ally.id,good,floor);return plan&&<button key={good} type="button" data-party-tonic={ally.id} data-tonic-good={good} data-tonic-heal={plan.amount} disabled={!plan.ready||animating} onClick={()=>{if(send({type:'party-tonic',id:ally.id,good,revision:s.revision}))setSheet(null)}}>{t(plan.name)} ×{plan.count} · {plan.ready?'HP +'+plan.amount:t(plan.reason)}</button>})}
+                  </details>}
                   {protect&&<details data-party-protect-options={ally.id}><summary>{t(['身代わり護衛・集中2','Interpose · Focus 2','みがわり ごえい・しゅうちゅう2'])}</summary>
                     <small>{t(['主行動とこの仲間の自動行動を使う。同じ高さの隣接仲間への最初の届く攻撃を主人公が受け、防御力+2。敵が仲間を狙う場合のみ。','Spend the main action and this ally’s automatic action. Intercept the first attack reaching both the adjacent, same-height ally and hero, with +2 protection. Only if the enemy targets that ally.','しゅこうどうと なかまの じどうこうどうを つかう。おなじ たかさの となりの なかまを かばい、ぼうぎょ+2。なかまが ねらわれた ときだけ。'])}</small>
                     <small data-protect-forecast={protect.attackers.length}>{t(['予告攻撃の候補','Potential attackers','こうげきの こうほ'])} {protect.attackers.map(i=>t(battle.enemies[i].epithets??FOES[battle.enemies[i].template].name)).join(' / ')||'—'}</small>

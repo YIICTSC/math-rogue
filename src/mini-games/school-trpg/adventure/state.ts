@@ -333,6 +333,7 @@ export type Action =
   | { type: 'tactical-cool'; cell:number; revision:number }
   | { type: 'tactical-aim'; target: number }
   | { type: 'combat-discipline'; id: import('./combatDiscipline').DisciplineId; revision:number }
+  | { type: 'party-tonic'; id:string; good:'tonic'|'strongTonic'; revision:number }
   | { type: 'party-support'; id:string; target:number; revision:number }
   | { type: 'party-reposition'; id:string; cell:number; revision:number }
   | { type: 'spear-draw'; target:number; revision:number }

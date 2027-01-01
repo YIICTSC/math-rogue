@@ -1364,3 +1364,7 @@
 .sa-draw-path .sa-draw-destination[data-draw-hazard=true]{border-color:#ff995e;background:#633522;color:#ffd1a7}
 .sa-draw-path b{position:absolute;left:-.75rem;color:#ffe7ab;font-size:.95rem;top:.05rem;text-shadow:0 0 4px #161a1e}
 @media(max-height:420px) and (orientation:landscape){.sa-techniques [data-spear-draw-options]{padding:.4rem;gap:.25rem}.sa-techniques [data-spear-draw-options] .sa-hint{font-size:.76rem;line-height:1.25}}
+
+/* W162: separate the explanation from the item controls, including compact phones. */
+.sa-app [data-party-tonic-options] > small { display: block; margin-block: 3px 5px; }
+.sa-app [data-party-tonic-options] > button { min-height: 36px; margin: 0 4px 4px 0; white-space: normal; max-width: 100%; }

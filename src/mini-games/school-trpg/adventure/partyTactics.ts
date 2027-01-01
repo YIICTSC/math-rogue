@@ -1,5 +1,5 @@
 import { heightAt } from './battleElevation';
-import { COMPANION_ROLES, type Text } from './content';
+import { COMPANION_ROLES, GOODS, type Text } from './content';
 import { maxHp, note, type Adventure } from './state';
 import { borrowedCreature, occupied, partyAt } from './fieldTactics';
 import { glancingSight, neighbors, terrainAt } from './frontierWorld';
@@ -14,6 +14,34 @@ const NAMES={
   mark:['追撃の合図','Follow-up signal','ついげきの あいず'],
 } as const satisfies Record<string,Text>;
 type Kind=keyof typeof NAMES;
+export const TONIC_GOODS=['tonic','strongTonic'] as const;
+type TonicGood=typeof TONIC_GOODS[number];
+/** Forecast the direct healing before the ally and opponent's normal actions. */
+export function partyTonic(s:Adventure,id:string,good:TonicGood,floor:Floor){
+  if(!partyTacticsActive(s)||!TONIC_GOODS.includes(good))return undefined;
+  const d=s.delve!,b=d.encounter!,ally=b.allies?.find(a=>a.id===id),friend=s.friends[id];
+  if(!ally||!friend||!s.followers.includes(id))return undefined;
+  const cell=b.tactics!.party?.[id],range=2;
+  const amount=ally.hp>0?Math.min(ally.max-ally.hp,(good==='tonic'?14:24)+s.level):0;
+  const inReach=cell!==undefined&&cell!==d.cell&&floor.open.has(cell)&&floor.open.has(d.cell)&&!occupied(b,cell)&&glancingSight(floor,d.cell,cell,range);
+  const ready=Boolean(s.hp>0&&amount>0&&s.goods[good]>0&&inReach);
+  const reason:Text=ally.hp<=0?['戦闘不能・救助が必要','Knocked out; rescue required','せんとうふのう・きゅうじょが ひつよう']:
+    amount<=0?['体力満タン','Already at full HP','たいりょく まんたん']:
+    !s.goods[good]?['回復薬がない','No tonic in inventory','かいふくやくが ない']:
+    !inReach?['射程外・射線なし','Out of range or sight','とどかない ばしょ']:['使用可能','Ready','しようできる'];
+  return {ready,reason,amount,range,cell,good,count:s.goods[good],name:good==='tonic'?['回復薬','Tonic','かいふくやく'] as Text:GOODS[good].name};
+}
+export function commandPartyTonic(s:Adventure,id:string,good:TonicGood,revision:number,floor:Floor,events?:BattleEvent[]){
+  if(revision!==s.revision)return false;
+  const plan=partyTonic(s,id,good,floor);
+  if(!plan?.ready)return false;
+  const b=s.delve!.encounter!,ally=b.allies!.find(a=>a.id===id)!,name=s.friends[id].resident.name;
+  s.goods[good]--;ally.hp+=plan.amount;b.tactics!.aim=null;
+  events?.push({art:'heal',from:heroPoint(s),to:partyPoint(b,id),outcome:'power',hp:plan.amount});
+  note(s,[name[0]+'に回復薬を渡した。HP+'+plan.amount+'。', 'Gave tonic to '+name[1]+'. HP +'+plan.amount+'.',(name[2]??name[0])+'に かいふくやくを わたした。HP+'+plan.amount+'。'],'good');
+  return true;
+}
+
 export const partyTacticsActive=(s:Adventure)=>Boolean(s.delve?.encounter?.tactics?.movement!==undefined&&borrowedCreature(s.delve.encounter)<0);
 export function partySupport(s:Adventure,id:string,target:number,floor?:Floor){
   if(!partyTacticsActive(s))return undefined;

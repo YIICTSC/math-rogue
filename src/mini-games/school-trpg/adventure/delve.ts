@@ -25,6 +25,7 @@ import { forgeGear } from './inventory';
 import { servicedWeaponDamage, servicedCoatDamage, servicedFocusCost } from './gearService';
 import { eatDish, useSupply } from './life';
 import { companionParameters, companionTurn, formParty, targetOfEnemy, interceptHeroAttack } from './party';
+import { commandPartyTonic } from './partyTactics';
 import { rescueCompanion } from './companionRescue';
 import { finishCallingPractice, recordCallingPractice } from './callingPractice';
 import { expeditionThreat } from './expeditions';
@@ -1159,6 +1160,10 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     return true;
   }
   if (d.encounter) {
+    if(action.type==='party-tonic'){
+      if(!commandPartyTonic(s,action.id,action.good,action.revision,currentFloor(s),events))return false;
+      finishTurn(s,d,d.encounter,events);return true;
+    }
     if(action.type==='spear-draw'){
       if(action.revision!==s.revision)return false;
       const plan=spearDraw(s,action.target,currentFloor(s));
