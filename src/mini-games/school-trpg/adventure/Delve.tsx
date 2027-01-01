@@ -2,6 +2,8 @@ import {learnedPreparations} from './combatDiscipline';
 import {beaconCoverage,beaconHere,beaconSite} from './dungeonBeacon';
 import {revisitOptions,revisitRecord,revisitSample} from './dungeonRevisit';
 import {DungeonItinerary} from './ItineraryPanel';
+import {DungeonSupplyPanel} from './DungeonSupplyPanel';
+import {supplyHere} from './dungeonSupply';
 import {itineraryGoals} from './dungeonItinerary';
 import {useFieldKeys} from './FieldPad';
 import {FoeIntelPanel} from './FoeIntelView';
@@ -171,7 +173,7 @@ function LabyrinthMap({ s, floor, t, layout, itinerary }: { s: Adventure; floor:
           const here = i === d.cell;
           const route=record.revisit;
           const routeArrow=route&&i===route.source?arrows[[0,1,2,3].find(dir=>neighbor(i,dir)===route.target)??0]:route&&i===route.target?(route.claimedAt!==undefined?'✓':route.mode==='rest'?'＋':'◇'):'';
-          const fixture = i === record.beacon ? '☀' : i === layout.device ? '⚙' : i === layout.inscription ? '◈' : '';
+          const fixture = i === record.beacon ? '☀' : i === record.supplyCache?.cell ? '▣' : i === layout.device ? '⚙' : i === layout.inscription ? '◈' : '';
           const shortcut = powered && i === layout.shortcut;
           return (
             <span
@@ -214,6 +216,7 @@ function LabyrinthMap({ s, floor, t, layout, itinerary }: { s: Adventure; floor:
         {t(['入口', 'Entrance'])} ↑ · {t(['守護者', 'Guardian'])} ♜ · {t(['階段', 'Stairs'])} ↓
       </small>
       {record.revisit&&<small style={{display:'block',color:'#96f4d2',marginTop:3}} data-revisit-map={record.revisit.claimedAt!==undefined?'claimed':'planned'}>{t(['再訪調査路','Revisit route','さいほう ちょうさろ'])} · {record.revisit.mode==='rest'?t(['休息','Rest','きゅうそく']):t(['採取','Sample','さいしゅ'])} {record.revisit.claimedAt!==undefined?'✓':'→'} · {t(['矢印から印のマスへ','Arrow to marked tile','やじるしから しるしの マスへ'])}</small>}
+      {record.supplyCache&&<small data-supply-map>▣ {t(['補給箱','Supply cache','ほきゅうばこ'])}</small>}
       {record.beacon!==undefined&&<small data-beacon-map>{'☀ '+t(['探索灯標','Route lantern','たんさく とうひょう'])}</small>}
       {mapped.has(layout.device) || mapped.has(layout.inscription) ? <small className="sa-map-fixture-key">⚙ {t(['仕掛け', 'Mechanism', 'しかけ'])} · ◈ {t(['刻印', 'Inscription', 'こくいん'])}</small> : null}
     </div>
@@ -481,9 +484,10 @@ export default function DelveView({
   const carved = s.frontier.alterations[`${address}/${d.floor}`]?.dug.length ?? 0;
   const floor = useMemo(() => fieldFloor(s), [address, d.floor, setting, carved, surface, s.surfaceTrip?.cell,s.floors[floorKey(s.location,d.floor)]?.layoutVersion]);
   const layout = useMemo(() => ruinLayoutFor(s,d.floor), [address, d.floor, s.floors[floorKey(s.location,d.floor)]?.layoutVersion]);
-  const landmarksAt = (i:number): 'device'|'inscription'|'shortcut'|'beacon'|undefined => {
+  const landmarksAt = (i:number): 'device'|'inscription'|'shortcut'|'beacon'|'supply'|undefined => {
     if (surface) return undefined;
     if (i === beaconHere(s)) return 'beacon';
+    if (i === supplyHere(s)?.cell) return 'supply';
     if (i === layout.device) return 'device';
     if (i === layout.inscription) return 'inscription';
     if (setting === 'channel' && i === layout.shortcut) return 'shortcut';
@@ -795,6 +799,8 @@ export default function DelveView({
                     : ['刻印を見る', 'Examine inscription', 'こくいんを みる'],
                 )}
               </button>
+            ) : !surface&&supplyHere(s)?.cell===d.cell ? (
+              <button type="button" className="sa-primary" data-supply-open onClick={()=>setSheet('actions')}>{t(['補給箱を開く','Open supply cache','ほきゅうばこを あける'])}</button>
             ) : explore?.preferred ? (
               <button
                 className="sa-primary"
@@ -988,6 +994,7 @@ export default function DelveView({
                   </div>
                 </section>
               )}
+              {!surface&&<DungeonSupplyPanel s={s} t={t} send={send}/>}
               {!surface&&<section className="sa-find" data-dungeon-beacon={beacon===undefined?'empty':'placed'}>
                 <h3>☀ {t(['探索灯標','Route lantern','たんさく とうひょう'])}</h3>
                 <p className="sa-hint">{t(['この階に1基。周囲の通路へ入ると灯りの消耗−1。敵・罠・時間・消耗以外の危険はそのまま。','One per floor. Entering nearby passages spends one less lamp light; enemies, traps, time and other hazards remain.','このかいに 1こ。まわりの みちで あかりの へり −1。てき・わな・じかん・ほかの きけんは そのまま。'])}</p>

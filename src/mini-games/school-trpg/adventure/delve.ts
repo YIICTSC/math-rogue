@@ -1,5 +1,6 @@
 import { carveBattlePassage } from './frontierWorld';
 import { itineraryPath } from './dungeonItinerary';
+import { applyDungeonSupply } from './dungeonSupply';
 import { fallHazard, pushDestination, FALL_NAMES, heightAt } from './battleElevation';
 import { commandPartySupport, commandPartyReposition } from './partyTactics';
 import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
@@ -1336,6 +1337,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     return action.type === 'combat' && combat(s, action, events);
   }
   if (action.type==='place-dungeon-beacon') return placeBeacon(s,action);
+  if (action.type==='dungeon-supply') return applyDungeonSupply(s,action);
   if (action.type==='plan-dungeon-revisit') return planRevisit(s,action);
   if (action.type === 'auto-walk' || action.type === 'dungeon-itinerary') {
     if(action.type==='dungeon-itinerary'&&action.revision!==s.revision)return false;

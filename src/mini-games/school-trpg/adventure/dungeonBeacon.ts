@@ -23,7 +23,7 @@ export function beaconCoverage(s:Adventure) {
 export function beaconDiscount(s:Adventure, target:number) {return Number(beaconCoverage(s).includes(target));}
 export function beaconSite(s:Adventure) {
   const d=s.delve;
-  if(!d||d.surface||d.encounter||beaconHere(s)!==undefined)return [];
+  if(!d||d.surface||d.encounter||beaconHere(s)!==undefined||s.floors[floorKey(s.location,d.floor)]?.supplyCache?.cell===d.cell)return [];
   const cells=beaconCells(s.location,d.floor,d.cell,s.floors[floorKey(s.location,d.floor)]?.layoutVersion);
   return cells.includes(d.cell)&&cells.length>=2&&s.floors[floorKey(s.location,d.floor)]?.seen.includes(d.cell)?cells:[];
 }

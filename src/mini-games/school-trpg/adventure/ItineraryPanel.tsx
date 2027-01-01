@@ -6,7 +6,7 @@ import type {Adventure} from './state';
 import type {Local,Send} from './ui';
 
 export function DungeonItinerary({s,t,send,goals,route,choose}:{s:Adventure;t:Local;send:Send;goals:ReturnType<typeof itineraryGoals>;route:ReturnType<typeof itineraryGoals>[number];choose:(goal:number)=>void}){
- const title=(q:typeof route)=>q.goal===ENTRY_CELL?t(['入口','Entrance','いりぐち']):q.feature?t([FEATURES[q.feature][0],FEATURES[q.feature][1],readings[q.feature]]):'';
+ const title=(q:typeof route)=>q.goal===ENTRY_CELL?t(['入口','Entrance','いりぐち']):q.supply?t(['補給箱','Supply cache','ほきゅうばこ']):q.feature?t([FEATURES[q.feature][0],FEATURES[q.feature][1],readings[q.feature]]):'';
  const point=(cell:number)=>{const p=cellPoint(cell);return (p.x+1)+','+(p.y+1)};
  return <section className="sa-find" style={{gridColumn:'1/-1',minWidth:0}} data-dungeon-itinerary>
   <h3><Compass size={17}/> {t(['遠征の行先','Expedition itinerary','えんせいの いきさき'])}</h3>

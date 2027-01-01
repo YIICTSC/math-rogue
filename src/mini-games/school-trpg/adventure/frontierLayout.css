@@ -1647,3 +1647,21 @@
   margin:auto;box-sizing:border-box;
 }
 .sa-app [data-dungeon-itinerary] button {min-height:40px;}
+
+/* W165 portable expedition cache; scope safe-area changes to its sheet. */
+.sa-app .sa-screen-dialog:has([data-dungeon-supply]) {
+ position:fixed;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+ width:min(620px,calc(100% - max(8px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right))));
+ max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));margin:auto;box-sizing:border-box;
+}
+.sa-dungeon-supply{display:grid;gap:7px;min-width:0}
+.sa-dungeon-supply h3{display:flex;align-items:center;gap:7px;margin:0}
+.sa-dungeon-supply h3 small{margin-inline-start:auto;color:#a7ffe5}
+.sa-dungeon-supply p{margin:0}
+.sa-supply-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.sa-supply-grid button{min-width:0;min-height:44px;white-space:normal;display:grid;justify-items:center;gap:2px}
+.sa-supply-grid button[aria-pressed=true]{border-color:#8bf1cf;background:#2b6670}
+.sa-supply-grid button small{font-size:.75rem;overflow-wrap:anywhere}
+.sa-supply-quantity{display:flex;align-items:center;justify-content:center;gap:18px}
+.sa-supply-quantity button{min-width:44px;min-height:40px}
+.sa-supply-transfers button{display:flex;align-items:center;justify-content:center}
