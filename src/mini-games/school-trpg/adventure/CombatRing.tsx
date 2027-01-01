@@ -1,0 +1,78 @@
+import React,{useState,type CSSProperties,type KeyboardEvent} from 'react';
+import {Sword,Shield,Sparkles,Search,WandSparkles,Backpack,Users,Footprints,ChevronRight,Crosshair} from 'lucide-react';
+import {FOES,type Text} from './content';
+import {COMBAT_MOVES,canCombatMove} from './delve';
+import {moveRange,distanceToTarget} from './fieldTactics';
+import {tacticalTargetForecast} from './combatForecast';
+import {sightText} from './QuarterTacticalForecast';
+import type {Adventure,CombatMove} from './state';
+import type {Floor} from './world';
+import type {Local,Send} from './ui';
+
+const commands=[
+ {id:'strike',icon:Sword,label:['攻撃','Attack','こうげき'],tone:'attack'},
+ {id:'spark',icon:Sparkles,label:['星灯','Spell','ほしあかり'],tone:'magic'},
+ {id:'techniques',icon:WandSparkles,label:['術技','Skills','わざ'],tone:'magic',hint:['武器の技・戦術補助を選ぶ','Browse weapon techniques and preparations','ぶきの わざ・ほじょを えらぶ']},
+ {id:'supplies',icon:Backpack,label:['道具','Items','どうぐ'],tone:'aid',hint:['持ち物と能力で対処する','Open supplies and powers','どうぐと のうりょくを みる']},
+ {id:'guard',icon:Shield,label:['防御','Guard','ぼうぎょ'],tone:'guard'},
+ {id:'party',icon:Users,label:['仲間','Party','なかま'],tone:'aid',hint:['仲間への指示・戦術・交渉など','Orders, formation and encounter options','なかまの しじ・せんじゅつを みる']},
+ {id:'movement',icon:Footprints,label:['移動','Move','いどう'],tone:'guard',hint:['盤面と十字キーで移動先を選ぶ','Return to the board to pick a destination','ばんめんで いどうさきを えらぶ']},
+ {id:'study',icon:Search,label:['観察','Study','かんさつ'],tone:'aid'},
+] as const;
+type RingId=typeof commands[number]['id'];
+type Destination='techniques'|'supplies'|'actions'|null;
+const isMove=(id:RingId):id is Extract<CombatMove,RingId>=>id==='strike'||id==='spark'||id==='guard'||id==='study';
+export const RING_TITLE:Text=['リングコマンド','Command ring','リング コマンド'];
+
+export function CombatRing({s,t,floor,target,send,busy,open}:{s:Adventure;t:Local;floor:Floor;target:number;send:Send;busy:boolean;open:(destination:Destination)=>void}){
+ const [selected,setSelected]=useState<number>(0);
+ const command=commands[selected],battle=s.delve!.encounter!,grid=battle.tactics!;
+ const foe=battle.enemies[target],move=isMove(command.id)?command.id:null;
+ const technique=move?COMBAT_MOVES[move]:null;
+ const ready=!busy&&(!move||canCombatMove(s,move,target,floor));
+ const range=move==='strike'||move==='spark'?moveRange(s,move):0;
+ const reason=move&&range&&!ready?tacticalTargetForecast(s,floor,move,target):null;
+ const choose=(e:KeyboardEvent<HTMLButtonElement>,index:number)=>{
+  const step=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;
+  if(!step&&e.key!=='Home'&&e.key!=='End')return;
+  e.preventDefault();e.stopPropagation();
+  const next=e.key==='Home'?0:e.key==='End'?commands.length-1:(index+step+commands.length)%commands.length;
+  setSelected(next);(e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[data-ring-choice]')[next])?.focus();
+ };
+ const confirm=()=>{
+  if(!ready)return;
+  if(move){if(send({type:'combat',move,target}))open(null);return;}
+  open(command.id==='party'?'actions':command.id==='movement'?null:command.id as Destination);
+ };
+ return <div className="sa-combat-ring" data-ring-selection={command.id}>
+  <div className="sa-ring-wheel" role="group" aria-label={t(RING_TITLE)}>
+    <div className="sa-ring-center" aria-live="polite">
+      <command.icon size={31} aria-hidden="true"/>
+      <strong>{t(command.label)}</strong>
+      <small>{t(ready?['選択中','Selected','せんたくちゅう']:['使用不可','Unavailable','つかえない'])}</small>
+    </div>
+    {commands.map((item,i)=>{
+      const angle=i*Math.PI/4-Math.PI/2;
+      const available=!busy&&(!isMove(item.id)||canCombatMove(s,item.id,target,floor));
+      return <button key={item.id} type="button" data-ring-choice={item.id} data-ring-ready={available}
+        data-ring-tone={item.tone} aria-pressed={i===selected} aria-label={t(item.label)}
+        style={{'--ring-x':50+37*Math.cos(angle)+'%','--ring-y':50+37*Math.sin(angle)+'%'} as CSSProperties}
+        onClick={()=>setSelected(i)} onKeyDown={e=>choose(e,i)}><item.icon size={22} aria-hidden="true"/><span>{t(item.label)}</span></button>;
+    })}
+  </div>
+  <section className="sa-ring-details">
+    <div className="sa-ring-kicker">{t(['戦術選択','TACTICAL ORDER','せんじゅつ'])} · {t(['手番','Turn','てばん'])} {battle.turn}</div>
+    <h3>{t(technique?.name??command.label)}</h3>
+    <div className="sa-ring-meters">
+      <span><Sparkles size={15}/>{t(['集中','Focus','しゅうちゅう'])} <b>{s.focus}{technique?.cost?' − '+technique.cost:''}</b></span>
+      {grid.movement!==undefined&&<span><Footprints size={15}/>{t(['移動力','Move','いどうりょく'])} <b>{grid.movement}</b></span>}
+      {range>0&&<span><Crosshair size={15}/>{t(['射程','Range','しゃてい'])} <b>{range}</b></span>}
+    </div>
+    {foe?.hp>0&&[ 'strike','spark','study'].includes(command.id)&&<div className="sa-ring-target"><Crosshair size={16}/><span>{t(foe.epithets??FOES[foe.template].name)}{range>0?' · '+distanceToTarget(s,target):''}</span><b>HP {foe.hp}/{foe.max}</b><span className="sa-ring-hp" aria-hidden="true"><i style={{width:Math.max(0,Math.min(100,100*foe.hp/foe.max))+'%'}}/></span></div>}
+    <p>{t(technique?.hint??('hint' in command?command.hint:command.label))}</p>
+    {!ready&&<p className="sa-ring-warning" role="status">{t(reason&&reason!=='clear'?sightText[reason]:['今は使えません。集中・射程・手番を確認。','Unavailable. Check focus, reach and turn.','いまは つかえません。しゅうちゅうや きょりを かくにん。'])}</p>}
+    <button type="button" className="sa-primary sa-ring-confirm" data-ring-confirm={command.id} disabled={!ready} onClick={confirm}>
+      {t(move?['実行する','Execute','じっこう']:command.id==='movement'?['盤面へ','To board','ばんめんへ']:['開く','Open','ひらく'])}<ChevronRight size={18}/></button>
+  </section>
+ </div>;
+}

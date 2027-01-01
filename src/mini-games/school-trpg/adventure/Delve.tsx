@@ -23,6 +23,7 @@ import {
   Flame,
   Map,
   RotateCcw,
+  CircleDot,
   RotateCw,
   Swords,
 } from 'lucide-react';
@@ -57,6 +58,7 @@ import { ruinCondition } from './ruinConditions';
 import { MECHANISMS, circuitAt, historyTitle, ruinLayout, ruinLayoutFor } from './ruinSystems';
 import { AutomaticQuarterBattle, TacticalMoves, TacticalTarget, TacticalView } from './TacticalView';
 import ScreenDialog from './ScreenDialog';
+import {CombatRing,RING_TITLE} from './CombatRing';
 import DungeonCorridor from './DungeonCorridor';
 import { encounterImage, stairsImage, stairsName } from './encounterArt';
 import {
@@ -491,7 +493,7 @@ export default function DelveView({
   const [quarter,setQuarter] = useState(true);
   const [picked, setPicked] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [sheet, setSheet] = useState<'actions' | 'map' | 'supplies' | 'techniques' | 'tutorial' | null>(null);
+  const [sheet, setSheet] = useState<'actions' | 'map' | 'supplies' | 'techniques' | 'tutorial' | 'ring' | null>(null);
   const [introSeen, setIntroSeen] = useState(readCombatIntro);
   const combatOpen = !!battle;
   const [practice,setPractice]=useState<PracticeGoal[]|null>(null);
@@ -574,6 +576,8 @@ export default function DelveView({
   const mapLabel = t(['見取り図', 'Automap', 'みとりず']);
   const kitLabel = t(['道具と能力', 'Supplies and powers', 'どうぐと のうりょく']);
   const techniquesLabel = t(TECHNIQUES_TITLE);
+  const quickTechniqueLabel = manual ? t(['術技','Skills','わざ']) : techniquesLabel;
+  const quickActionLabel = manual ? t(['戦闘メニュー','Options','メニュー']) : actionLabel;
   const groundTitle =
     fixture === 'device'
       ? MECHANISMS[town.biome].name
@@ -750,7 +754,8 @@ export default function DelveView({
             {!manual&&<small className="sa-command-mode">{paused?t(['停止中：技を選択','Paused: choose an action','ていしちゅう：わざを えらぶ']):t(['自動戦闘中：一時停止で操作','Auto combat: pause for direct control','じどうせんとう：いちじていしで そうさ'])}</small>}
             {manual&&<div className="sa-tactical-portrait-pad" ref={setPortraitPadTarget}/>}
             <TacticalMoves s={s} t={t} target={target} floor={floor} send={send} busy={animating||(!manual&&(!paused||blocked))} />
-            <div className="sa-delve-quick">
+            <div className="sa-delve-quick" data-ring-enabled={manual||undefined}>
+              {manual&&<button type="button" className="sa-ring-trigger" data-ring-trigger aria-label={t(RING_TITLE)} title={t(RING_TITLE)} disabled={blocked} onClick={()=>setSheet('ring')}><CircleDot size={22}/><span>{t(['リング','Ring','リング'])}</span></button>}
               {!manual && (
                 <button
                   type="button"
@@ -764,10 +769,10 @@ export default function DelveView({
               )}
               <button type="button" aria-label={techniquesLabel} onClick={() => setSheet('techniques')} title={battle?.tactics&&learnedPreparations(s).length>0?t(['戦闘の技・戦術補助','Combat techniques and preparations','せんとうの わざ・せんじゅつ ほじょ']):undefined}>
                 <Swords size={16} />
-                {battle?.tactics&&learnedPreparations(s).length>0?<span>{techniquesLabel}<small data-preparation-hud={battle.preparedTurn!==battle.turn?'ready':'spent'} aria-hidden="true">{t(['補助','Prep','ほじょ'])} {battle.preparedTurn!==battle.turn?'1/1':'0/1'}</small></span>:techniquesLabel}
+                {battle?.tactics&&learnedPreparations(s).length>0?<span>{quickTechniqueLabel}<small data-preparation-hud={battle.preparedTurn!==battle.turn?'ready':'spent'} aria-hidden="true">{t(['補助','Prep','ほじょ'])} {battle.preparedTurn!==battle.turn?'1/1':'0/1'}</small></span>:quickTechniqueLabel}
               </button>
               <button type="button" aria-label={actionLabel} className="sa-command-options" onClick={() => setSheet('actions')}>
-                <List size={16} /><span>{actionLabel}<small data-command-formation={s.journey.formation} title={t(['戦闘の方針','Combat formation','せんとうの ほうしん'])}>{t(FORMATIONS[s.journey.formation].name)}</small></span>
+                <List size={16} /><span>{quickActionLabel}<small data-command-formation={s.journey.formation} title={t(['戦闘の方針','Combat formation','せんとうの ほうしん'])}>{t(FORMATIONS[s.journey.formation].name)}</small></span>
               </button>
             </div>
           </>
@@ -815,11 +820,13 @@ export default function DelveView({
       )}
       {sheet && sheet !== 'tutorial' && !tutorial && !ending && (
         <ScreenDialog
-          title={sheet === 'map' ? mapLabel : sheet === 'supplies' ? kitLabel : sheet === 'techniques' ? techniquesLabel : actionLabel}
+          title={sheet === 'ring' ? t(RING_TITLE) : sheet === 'map' ? mapLabel : sheet === 'supplies' ? kitLabel : sheet === 'techniques' ? techniquesLabel : actionLabel}
           t={t}
           close={() => setSheet(null)}
         >
-          {sheet === 'map' ? (
+          {sheet === 'ring' && manual ? (
+            <CombatRing s={s} t={t} floor={floor} target={target} send={send} busy={animating} open={setSheet}/>
+          ) : sheet === 'map' ? (
             <div className="sa-delve-map-detail">
               <button type="button" style={{gridColumn:'1/-1'}} onClick={()=>{setQuarter(true);setSheet(null)}}>
                 {t(['斜め視点で探索','Explore in isometric view','ななめから たんさく'])}

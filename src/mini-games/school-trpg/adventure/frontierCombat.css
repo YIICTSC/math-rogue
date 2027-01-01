@@ -1166,3 +1166,62 @@
 
 .sa-app [data-party-reposition-buttons] button {min-width:44px;min-height:34px;}
 .sa-app details[data-party-reposition-options] summary {cursor:pointer;min-height:28px;padding-block:4px;}
+
+/* W149 – the wheel is transient, and the existing rapid commands remain usable. */
+.sa-app .sa-delve[data-mode=tactical] [data-ring-enabled] {
+  grid-template-columns:minmax(42px,.65fr) repeat(2,minmax(0,1fr));align-items:stretch;
+}
+.sa-app .sa-delve .sa-ring-trigger {
+  background:linear-gradient(155deg,#6c5630,#2e3429);border-color:#ecd497;color:#fff2c1;
+  display:flex; flex-direction:column;gap:1px;min-width:0;padding:2px 3px;font-weight:800;
+}
+.sa-app .sa-delve .sa-ring-trigger svg{display:block;flex-shrink:0}
+.sa-app .sa-delve .sa-ring-trigger span{font-size:10px;line-height:1.05;white-space:nowrap}
+.sa-app .sa-screen-dialog:has(.sa-combat-ring) {
+  position:fixed; inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  width:min(610px,calc(100% - max(8px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right))));
+  max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+  margin:auto;box-sizing:border-box;border-color:#c1a36a;background:#162722f5;
+}
+.sa-app .sa-screen-dialog:has(.sa-combat-ring)::backdrop {background:#07171390;backdrop-filter:none}
+.sa-combat-ring {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:center;min-width:0;color:#f8ecd1}
+.sa-ring-wheel {position:relative;width:100%;aspect-ratio:1;max-width:330px;justify-self:center;isolation:isolate;}
+.sa-ring-wheel::before,.sa-ring-wheel::after {content:'';position:absolute;inset:12%;border:1px solid #c3a877a0;border-radius:50%;background:radial-gradient(circle,#8da48a10 35%,#d5b57215 36%,#0d211ea0 68%);z-index:-1}
+.sa-ring-wheel::after {inset:25%;border:1px dashed #8da48a80;background:none;}
+.sa-ring-center {position:absolute;inset:32%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#ffe6a5;pointer-events:none}
+.sa-ring-center strong{font-size:clamp(12px,2vw,19px);line-height:1.1}.sa-ring-center small{font-size:9px}
+.sa-app .sa-ring-wheel > button {position:absolute;left:var(--ring-x);top:var(--ring-y);transform:translate(-50%,-50%);width:25%;height:25%;min-width:0;min-height:0;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:2px;background:linear-gradient(145deg,#3c5548,#172d27);border:1px solid #8ca198;box-shadow:0 3px 9px #0007;color:#f6e9ce;line-height:1.05;font-weight:650}
+.sa-app .sa-ring-wheel > button[data-ring-tone=attack]{color:#ffcfad;border-color:#d2a582}
+.sa-app .sa-ring-wheel > button[data-ring-tone=magic]{color:#d8dbff;border-color:#9eacd6}
+.sa-app .sa-ring-wheel > button[data-ring-tone=aid]{color:#aef0d1;border-color:#87baae}
+.sa-app .sa-ring-wheel > button[data-ring-ready=false]{opacity:.55}
+.sa-app .sa-ring-wheel > button[aria-pressed=true]{opacity:1;border:2px solid #ffe4a0;box-shadow:0 0 0 3px #ccae6266,0 4px 12px #0009;background:linear-gradient(145deg,#6d6543,#293a2e);}
+.sa-app .sa-ring-wheel > button:focus-visible{outline:2px solid white;outline-offset:3px}
+.sa-ring-wheel button span {font-size:clamp(9px,1.6vw,12px);white-space:nowrap}
+.sa-ring-details {min-width:0;display:grid;gap:8px;padding:10px;border:1px solid #718d804f;background:#20382f;border-radius:12px}
+.sa-ring-kicker{font-size:10px;color:#d0b780;letter-spacing:.08em}.sa-ring-details h3{margin:0;font-size:18px;color:#ffeac0;line-height:1.15}
+.sa-ring-meters {display:flex;flex-wrap:wrap;gap:4px}
+.sa-ring-meters span,.sa-ring-target {display:flex;align-items:center;gap:4px;background:#132721;border:1px solid #829b8055;border-radius:5px;padding:3px 5px;font-size:11px;}
+.sa-ring-target span {flex:1;min-width:0;overflow-wrap:anywhere}.sa-ring-target b{white-space:nowrap}
+.sa-ring-details p{margin:0;font-size:12px;line-height:1.35}.sa-ring-details .sa-ring-warning{color:#ffcb9f}
+.sa-app .sa-ring-confirm {display:flex;justify-content:center;align-items:center;gap:8px;min-height:40px}
+@media (orientation:portrait) {
+ .sa-combat-ring {grid-template-columns:1fr;gap:6px}
+ .sa-ring-wheel {width:min(100%,300px)}
+ .sa-ring-details {gap:5px}
+}
+@media (orientation:landscape) and (max-height:400px) {
+ .sa-app .sa-screen-dialog:has(.sa-combat-ring) .sa-screen-dialog-frame>header{padding:3px 8px}
+ .sa-app .sa-screen-dialog:has(.sa-combat-ring) .sa-screen-dialog-body{padding:4px 6px}
+ .sa-combat-ring {grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px}
+ .sa-ring-wheel{width:min(100%,calc(100dvh - 80px))}
+ .sa-ring-wheel > button > svg{width:17px;height:17px}
+ .sa-ring-details {padding:6px;gap:4px}
+ .sa-ring-details h3{font-size:14px}.sa-ring-details p{font-size:10px}
+ .sa-app .sa-ring-confirm{min-height:34px}
+ .sa-app .sa-delve .sa-ring-trigger svg{width:15px;height:15px}
+}
+.sa-ring-target {flex-wrap:wrap}
+.sa-ring-target .sa-ring-hp {flex:1 0 100%;height:4px;padding:0;border:0;background:#0d1916;overflow:hidden}
+.sa-ring-hp i {height:100%;display:block;background:#e3b17b;border-radius:3px;}
+.sa-app .sa-ring-wheel > button:focus {outline:2px solid #f7de9a;outline-offset:2px;}
