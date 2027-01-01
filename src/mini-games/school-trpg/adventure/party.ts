@@ -1,3 +1,4 @@
+import {fallHazard} from './battleElevation';
 import {TRAVEL_MEMORY_HP} from './companionTravel';
 import { COMPANION_ROLES, FOES, type ResidentRole } from './content';
 import {
@@ -103,7 +104,8 @@ function advanceCompanion(
   const hero = s.delve!.cell;
   const from = partyPoint(battle, ally.id);
   const start = positions[ally.id];
-  const walkable = (cell: number) =>
+  const walkable = (cell: number,from:number) =>
+    !fallHazard(s,battle,floor,from,cell) &&
     floor.open.has(cell) &&
     cell !== hero &&
     !occupied(battle, cell) &&
@@ -137,7 +139,7 @@ function escortTurn(s:Adventure,battle:Encounter,ally:Ally,floor:Floor|null,even
     const hero=s.delve!.cell, positions=battle.tactics!.party??=partyPositions(s,battle,floor);
     const start=positions[ally.id];
     if(start===undefined||!neighbors(hero).includes(start)){
-      const passable=(cell:number)=>floor.open.has(cell)&&cell!==hero&&!occupied(battle,cell)&&!partyAt(battle,positions,cell)&&!['fire','heat','wire'].includes(terrainAt(s,cell,s.delve!.floor,floor));
+      const passable=(cell:number,from?:number)=>(from===undefined||!fallHazard(s,battle,floor,from,cell))&&floor.open.has(cell)&&cell!==hero&&!occupied(battle,cell)&&!partyAt(battle,positions,cell)&&!['fire','heat','wire'].includes(terrainAt(s,cell,s.delve!.floor,floor));
       const reached=pathsFrom(start??hero,passable,start===undefined?1:Infinity);
       const destination=[...reached.keys()].find(cell=>cell!==start&&neighbors(hero).includes(cell)&&passable(cell));
       if(destination!==undefined){

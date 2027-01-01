@@ -1,8 +1,9 @@
+import {heightAt,FALL_NAMES,BLOCKED_SHOVE_NAMES} from './battleElevation';
 import React,{useState,type CSSProperties,type KeyboardEvent} from 'react';
 import {Sword,Shield,Sparkles,Search,WandSparkles,Backpack,Users,Footprints,ChevronRight,Crosshair} from 'lucide-react';
 import {FOES,type Text} from './content';
 import {COMBAT_MOVES,canCombatMove} from './delve';
-import {moveRange,distanceToTarget} from './fieldTactics';
+import {moveRange,distanceToTarget,heavyShoveForecast} from './fieldTactics';
 import {tacticalTargetForecast} from './combatForecast';
 import {sightText} from './QuarterTacticalForecast';
 import type {Adventure,CombatMove} from './state';
@@ -29,6 +30,8 @@ export function CombatRing({s,t,floor,target,send,busy,open}:{s:Adventure;t:Loca
  const command=commands[selected],battle=s.delve!.encounter!,grid=battle.tactics!;
  const foe=battle.enemies[target],move=isMove(command.id)?command.id:null;
  const technique=move?COMBAT_MOVES[move]:null;
+ const shove=grid.elevation&&foe?.hp>0?heavyShoveForecast(s,battle,target,floor):null;
+ const fall=shove?.fall;
  const ready=!busy&&(!move||canCombatMove(s,move,target,floor));
  const range=move==='strike'||move==='spark'?moveRange(s,move):0;
  const reason=move&&range&&!ready?tacticalTargetForecast(s,floor,move,target):null;
@@ -69,6 +72,7 @@ export function CombatRing({s,t,floor,target,send,busy,open}:{s:Adventure;t:Loca
       {range>0&&<span><Crosshair size={15}/>{t(['射程','Range','しゃてい'])} <b>{range}</b></span>}
     </div>
     {foe?.hp>0&&[ 'strike','spark','study'].includes(command.id)&&<div className="sa-ring-target"><Crosshair size={16}/><span>{t(foe.epithets??FOES[foe.template].name)}{range>0?' · '+distanceToTarget(s,target):''}</span><b>HP {foe.hp}/{foe.max}</b><span className="sa-ring-hp" aria-hidden="true"><i style={{width:Math.max(0,Math.min(100,100*foe.hp/foe.max))+'%'}}/></span></div>}
+    {grid.elevation&&(command.id==='movement'||command.id==='techniques')&&<p data-ring-elevation-preview>{t(['高さ','Elevation','たかさ'])} {heightAt(battle,s.delve!.cell)}{command.id==='techniques'&&fall?' · '+t(['押し出し先','Push destination','おしだしさき'])+'：'+t(FALL_NAMES[fall.kind])+' '+(fall.fatal?'KO':'−'+fall.damage):command.id==='techniques'&&shove?.blocked?' · '+t(BLOCKED_SHOVE_NAMES[shove.blocked]):''}</p>}
     <p>{t(technique?.hint??('hint' in command?command.hint:command.label))}</p>
     {!ready&&<p className="sa-ring-warning" role="status">{t(reason&&reason!=='clear'?sightText[reason]:['今は使えません。集中・射程・手番を確認。','Unavailable. Check focus, reach and turn.','いまは つかえません。しゅうちゅうや きょりを かくにん。'])}</p>}
     <button type="button" className="sa-primary sa-ring-confirm" data-ring-confirm={command.id} disabled={!ready} onClick={confirm}>

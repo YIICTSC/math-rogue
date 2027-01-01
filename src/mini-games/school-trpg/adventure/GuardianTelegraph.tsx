@@ -1,3 +1,4 @@
+import {heightAt} from './battleElevation';
 import {useEffect,useState} from 'react';
 import React from 'react';
 import { Shield, Sparkles } from 'lucide-react';
@@ -53,7 +54,7 @@ export function GuardianDangerLayer({s,floor,cells,frame,busy}:{s:Adventure;floo
  return <svg className="sa-guardian-ground-warning" viewBox={[frame.left,frame.top,frame.width,frame.height].join(' ')}
   preserveAspectRatio="none" aria-hidden="true" data-guardian-warning>
   {visible.filter(cell=>threats.some(v=>enemyCanHit(b,v.i,v.intent,cell,floor))).map(cell=>{
-    const {x,y}=project(cell);
+    const p=project(cell),x=p.x,y=p.y-heightAt(b,cell)*12;
     return <path key={cell} data-guardian-danger-cell={cell} d={`M${x-42} ${y}L${x} ${y-21}L${x+42} ${y}L${x} ${y+21}z`}
       stroke="#ffbb7e" strokeWidth={2.5} strokeDasharray="6 3" fill="#d77946" fillOpacity={.15}/>;
   })}

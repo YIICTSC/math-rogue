@@ -1,3 +1,4 @@
+import {heightAt} from './battleElevation';
 import React from 'react';
 import { COMBAT_MOVES, canCombatMove } from './delve';
 import { actionPosition, moveRange, tacticalSight, tacticalStepCost, tacticalLeap, LEAP_FOCUS, borrowedCreature, type SightReason } from './fieldTactics';
@@ -39,7 +40,8 @@ export function QuarterTacticalLayer({s,floor,mode,target,frame,cells,foes,inspe
  const status=rangeMode?tacticalTargetForecast(s,floor,mode,target):null;
  const selected=foes.find(f=>f.index===target);
  const visible=cells.filter(cell=>glancingSight(floor,from,cell,6));
- const diamond=(cell:number)=>{const {x,y}=project(cell);return `M${x-44} ${y}L${x} ${y-22}L${x+44} ${y}L${x} ${y+22}z`;};
+ const raised=(cell:number)=>{const p=project(cell);return {...p,y:p.y-heightAt(s.delve?.encounter,cell)*12};};
+ const diamond=(cell:number)=>{const {x,y}=raised(cell);return `M${x-44} ${y}L${x} ${y-22}L${x+44} ${y}L${x} ${y+22}z`;};
  return <><svg className="sa-quarter-tactical-layer" viewBox={[frame.left,frame.top,frame.width,frame.height].join(' ')} preserveAspectRatio="none"
    aria-hidden="true" data-preview-overlay={mode}>
   {visible.map(cell=>{
@@ -58,7 +60,7 @@ export function QuarterTacticalLayer({s,floor,mode,target,frame,cells,foes,inspe
   })}
   </svg>
   {rangeMode&&selected&&status&&(()=>{
-    const a=project(from),p=project(selected.cell);
+    const a=raised(from),p=raised(selected.cell);
     const clear=status==='clear';
     return <svg className="sa-quarter-tactical-ray" viewBox={[frame.left,frame.top,frame.width,frame.height].join(' ')} preserveAspectRatio="none" aria-hidden="true" data-preview-ray={status} data-preview-origin={from} data-preview-target={selected.cell}>
       <path d={`M${a.x} ${a.y-12}L${p.x} ${p.y-12}`} stroke={clear?'#9af6d8':'#f9a584'} strokeWidth={3}

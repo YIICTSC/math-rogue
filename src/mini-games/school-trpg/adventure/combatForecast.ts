@@ -1,3 +1,4 @@
+import {fallHazard,FALL_NAMES} from './battleElevation';
 import type { Intent } from './content';
 import { foeIntent } from './delve';
 import { actionPosition, borrowedCreature, canTacticalStep, coverAt, enemyCanHit, enemyReach, enemyTerrainEffect, tacticalSight, type SightReason } from './fieldTactics';
@@ -27,7 +28,8 @@ export function visibleFoeForecast(s:Adventure,floor:Floor): FoeForecast[]{
 export function tacticalCellForecast(s:Adventure,floor:Floor,cell:number,foes=visibleFoeForecast(s,floor)){
   const d=s.delve!,b=d.encounter!,linked=borrowedCreature(b);
   const terrain=terrainAt(s,cell,d.floor,floor);
-  const ground=groundForecast(s,cell,d.floor,terrain);
+  const raw=groundForecast(s,cell,d.floor,terrain), fall=linked<0?fallHazard(s,b,floor,d.cell,cell):null;
+  const ground=fall?{...raw,damage:raw.damage+fall.damage,effect:FALL_NAMES[fall.kind]}:raw;
   const step=canTacticalStep(s,cell,floor);
   // Shadow Steering moves the borrowed creature; the hero remains in place
   // and the original engine does not apply hero terrain-entry damage.

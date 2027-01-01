@@ -1,3 +1,4 @@
+import { fallHazard, pushDestination, FALL_NAMES, heightAt } from './battleElevation';
 import { commandPartySupport, commandPartyReposition } from './partyTactics';
 import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
 import {beaconDiscount,placeBeacon} from './dungeonBeacon';
@@ -17,7 +18,7 @@ import {
   type Weapon,
 } from './content';
 import { foePoint, heroPoint, hurtFoe, partyPoint, type BattleArt, type BattleEvent } from './battleFeedback';
-import { actingPoint, applyManeuvers } from './battleManeuvers';
+import { actingPoint, applyManeuvers, push } from './battleManeuvers';
 import { TECHNIQUES, techniqueFor, techniqueReady, trainWeapon, type TechniqueId } from './battleTechniques';
 import { forgeGear } from './inventory';
 import { servicedWeaponDamage, servicedCoatDamage, servicedFocusCost } from './gearService';
@@ -32,7 +33,7 @@ import type { BodyZone } from './frontierContent';
 import { alertLevel, fieldCondition, fieldSkill } from './frontierState';
 import { fieldFloor, fieldHazard, plannedWalk, surveySite, terrainAt } from './frontierWorld';
 import {
-  approachParty, borrowedCreature, canTacticalStep, coverBonus, enemyCanHit, enemyTerrainEffect, partyAt,
+  approachParty, occupied, borrowedCreature, canTacticalStep, coverBonus, enemyCanHit, enemyTerrainEffect, partyAt,
   partyPositions, startTactics, tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap, LEAP_FOCUS,
 } from './fieldTactics';
 import { bestiaryRecord, relicPower } from './journeyState';
@@ -104,10 +105,11 @@ const CORE_MOVES = {
     cost: 0,
   },
   heavy: {
-    name: ['崩しの一撃', 'Break guard'],
+    name: ['崩しの一撃', 'Break guard','くずしの いちげき'],
     hint: [
-      '守りを崩す大技。連携を消費して威力を上げる。',
-      'Crack a guard and spend your combo for bonus damage.',
+      '守りを崩す大技。連携を消費して威力を上げる。高低差のある戦場では敵を危険な地形へ押し出せる。',
+      'Crack a guard and spend your combo for bonus damage. In elevated battlefields, shove foes into dangerous terrain.',
+      'まもりを くずす おおわざ。れんけいで いりょくアップ。たかさが ある せんじょうでは きけんな ちけいへ おしだす。',
     ],
     cost: 2,
   },
@@ -296,6 +298,7 @@ function startEncounter(s: Adventure, guardian: boolean, bound: boolean, surface
     // Previously saved encounters have no budget, and the original tutorial,
     // legacy floors and surface encounters retain classic movement.
     if(!d.surface && currentRecord(s).layoutVersion===2)d.encounter.tactics.movement=TACTICAL_MOVEMENT;
+    if(d.surface||currentRecord(s).layoutVersion===2)d.encounter.tactics.elevation=true;
   }
   note(
     s,
@@ -689,7 +692,11 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
       if(signature?.waitOutside){markCounter();continue;}
       approachParty(s, battle, index, floor);
       const to = foePoint(battle, index);
-      if (to.cell !== from.cell) events?.push({ art: 'wind', from, to, outcome: 'move' });
+      if (to.cell !== from.cell) {
+        events?.push({ art: 'wind', from, to, outcome: 'move' });
+        const fall=fallHazard(s,battle,floor,from.cell!,to.cell!);
+        if(fall)hurtFoe(battle,index,fall.damage,'collision',from,events);
+      }
       continue;
     }
     if (floor && !ally && nextRandom(s, 20) + Math.floor(enemy.power / 3) < 2 + coverBonus(s, floor)) {
@@ -737,6 +744,23 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     } else {
       takeHit(s, damage);
       damageTaken += lost;
+      // A clearly telegraphed unguarded heavy blow can force the hero over a
+      // marked edge. Flat ground keeps its original behavior.
+      if(s.hp>0&&lost>0&&!guarded&&floor&&battle.tactics?.elevation&&intent==='heavy'&&from.cell!==undefined&&
+         [0,1,2,3].some(dir=>neighbor(from.cell!,dir)===d.cell)){
+        const dest=pushDestination(from.cell,d.cell),fall=fallHazard(s,battle,floor,d.cell,dest,true);
+        if(fall&&!occupied(battle,dest)&&!partyAt(battle,partyPositions(s,battle,floor),dest)){
+          const origin=heroPoint(s),before=s.hp,n=FALL_NAMES[fall.kind];
+          if(fall.land){d.previous=d.cell;d.cell=dest;mapCell(s);}
+          events?.push({art:'collision',from:origin,to:{...origin,cell:dest},outcome:'push'});
+          takeHit(s,fall.fatal?s.hp:fall.damage);
+          damageTaken+=before-s.hp;
+          events?.push({art:'collision',from:origin,to:heroPoint(s),outcome:'hit',hp:s.hp-before});
+          note(s,[n[0]+(fall.fatal?'へ押し落とされ戦闘不能。':'への落下で '+(before-s.hp)+' ダメージ。'),
+            n[1]+(fall.fatal?': knocked out by a fall.':': pushed off for '+(before-s.hp)+' damage.'),
+            n[2]+(fall.fatal?'へ おとされ せんとうふのう。':'に おちて '+(before-s.hp)+' ダメージ。')],'risk');
+        }
+      }
       if(s.hp>0&&guarded&&intent==='heavy'&&lost>0)recordCounter(s,battle,'brace',index);
       if (floor && !guarded && damage >= 4 && (intent === 'heavy' || intent === 'hex')) {
         const zone: BodyZone = intent === 'hex' ? 'head' : (battle.turn + index) % 2 ? 'grip' : 'feet';
@@ -981,6 +1005,9 @@ function combat(s: Adventure, action: Extract<Action, { type: 'combat' }>, event
     if (!technique || technique.attack) hit = attack(s, battle, index, move, events);
     if (technique && (hit > 0 || !technique.attack || move === 'vanguardBash'))
       applyManeuvers(s, battle, index, move as TechniqueId, hit, Boolean(heavyWindup), floor, events);
+    if(move==='heavy'&&hit>0&&battle.enemies[index].hp>0&&floor&&battle.tactics?.elevation&&
+      fallHazard(s,battle,floor,battle.tactics.cells[index],pushDestination(s.delve!.cell,battle.tactics.cells[index]),true))
+      push(s,battle,index,1,floor,events);
   }
   if (hit > 0 && fieldCondition(s, 'chorus') && battle.enemies[action.target]?.hp > 0)
     hurtFoe(battle, action.target, 2 + (s.frontier.gifts.chorus ?? 1), 'wind', actingPoint(s, battle), events);
@@ -1096,7 +1123,8 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
       battle.tactics!.aim=null;mapCell(s);
       events?.push({art:'wind',from,to:heroPoint(s),outcome:'move'});
       note(s,[`跳び越えた。移動力−${leap.cost}、集中−${LEAP_FOCUS}。`,`You leap over the intervening tile. Move −${leap.cost}, focus −${LEAP_FOCUS}.`,`とびこえた。いどう−${leap.cost}、しゅうちゅう−${LEAP_FOCUS}。`]);
-      const before=s.hp,hazard=fieldHazard(s,d.cell,d.floor,floor);
+      const before=s.hp,fall=fallHazard(s,battle,floor,from.cell!,d.cell),hazard=fieldHazard(s,d.cell,d.floor,floor);
+      if(fall){takeHit(s,fall.damage);note(s,[FALL_NAMES[fall.kind][0]+'から着地：'+fall.damage+' ダメージ。',FALL_NAMES[fall.kind][1]+': landing damage '+fall.damage+'.',FALL_NAMES[fall.kind][2]+'から おりて '+fall.damage+' ダメージ。'],'risk');}
       if(hazard)note(s,hazard,'risk');
       if(s.hp<before){const point=heroPoint(s);events?.push({art:terrainAt(s,d.cell,d.floor,floor)==='wire'?'shock':'fire',from:point,to:point,outcome:'hit',hp:s.hp-before});}
       finishDefeat(s);return true;
@@ -1128,7 +1156,9 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
       d.encounter.tactics!.aim = null;
       mapCell(s);
       const before = s.hp;
+      const fall=fallHazard(s,battle,floor,d.previous!,d.cell);
       const hazard = fieldHazard(s, d.cell, d.floor, floor);
+      if(fall){takeHit(s,fall.damage);note(s,[FALL_NAMES[fall.kind][0]+'から落下：'+fall.damage+' ダメージ。',FALL_NAMES[fall.kind][1]+': fall damage '+fall.damage+'.',FALL_NAMES[fall.kind][2]+'から おちて '+fall.damage+' ダメージ。'],'risk');}
       if (hazard) note(s, hazard, 'risk');
       if (s.hp < before) {
         const point = heroPoint(s);
@@ -1137,7 +1167,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
       }
       if (cost!==null) {
         battle.tactics!.movement! -= cost;
-        if(cost===2)note(s,['敵の間合いを慎重に離れた。移動力−2。','You carefully withdraw from enemy reach. Movement −2.','てきの まあいから はなれた。いどうりょく−2。']);
+        if(heightAt(battle,d.cell)>heightAt(battle,d.previous!))note(s,['高い足場へ移動。移動力−'+cost+'。','Climb to higher ground. Movement −'+cost+'.','たかい ばしょへ いどう。いどうりょく−'+cost+'。']);else if(cost===2)note(s,['敵の間合いを慎重に離れた。移動力−2。','You carefully withdraw from enemy reach. Movement −2.','てきの まあいから はなれた。いどうりょく−2。']);
         finishDefeat(s);
       }else if (!finishDefeat(s)) finishTurn(s, d, d.encounter, events);
       return true;

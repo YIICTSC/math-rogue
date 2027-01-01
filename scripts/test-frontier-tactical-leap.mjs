@@ -16,6 +16,7 @@ import {recordFor,canCombatMove,delveDestination} from './${dir}/delve';
 import {fieldFloor,pathTo,pathsFrom} from './${dir}/frontierWorld';
 import {neighbor,floorKey,ENTRY_CELL} from './${dir}/world';
 import {canTacticalStep,tacticalStepCost,tacticalLeap,LEAP_FOCUS} from './${dir}/fieldTactics';
+import {heightAt} from './${dir}/battleElevation';
 import {preparationReady} from './${dir}/combatDiscipline';
 import {audioService} from './src/services/audioService';
 let root=createRoot(document.querySelector('main'));
@@ -29,6 +30,7 @@ function plan(initial){
  if(fight===initial||fight.delve?.encounter?.enemies.length!==1||fight.delve.encounter.tactics?.movement!==3)return null;
  for(const dir of [0,1,2,3]){
    const mid=neighbor(fight.delve.cell,dir),cell=neighbor(mid,dir),leap=tacticalLeap(fight,cell);
+   if(heightAt(fight.delve.encounter,mid)!==heightAt(fight.delve.encounter,cell)||heightAt(fight.delve.encounter,mid)!==heightAt(fight.delve.encounter,fight.delve.cell))continue;
    if(!leap||leap.cost!==2||fieldFloor(fight).features[mid]||fieldFloor(fight).features[cell])continue;
    const next=act(fight,{type:'tactical-leap',cell});
    if(next===fight||next.hp!==fight.hp||next.fatigue!==fight.fatigue||next.delve.encounter?.tactics.movement!==1)continue;

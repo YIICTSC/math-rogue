@@ -369,6 +369,7 @@ function validSlot(slot: Adventure) {
         (e.tactics === undefined || (e.tactics && Array.isArray(e.tactics.cells) && e.tactics.cells.length === e.enemies.length &&
           e.tactics.cells.every(validCell) &&
           (e.tactics.movement===undefined || (!d.surface && slot.floors[floorKey(slot.location,d.floor)]?.layoutVersion===2 && integer(e.tactics.movement,0,3))) &&
+          (e.tactics.elevation===undefined||(e.tactics.elevation===true&&(d.surface||modern))) &&
           (e.tactics.aim === null || integer(e.tactics.aim, 0, e.enemies.length - 1)) &&
           (e.tactics.linked === undefined || (e.tactics.linked && integer(e.tactics.linked.foe, 0, e.enemies.length - 1) && integer(e.tactics.linked.until))))) &&
         e.enemies.every(

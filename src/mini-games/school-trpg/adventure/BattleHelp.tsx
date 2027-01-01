@@ -1,3 +1,4 @@
+import {FALL_NAMES,BLOCKED_SHOVE_NAMES} from './battleElevation';
 import {BattlePreparationPanel} from './CombatDisciplinePanel';
 import {formulaReady,SPELL_FORMULAS} from './spellFormula';
 import {LIQUIDS} from './frontierContent';
@@ -8,7 +9,7 @@ import { COMBAT_MOVES, canCombatMove } from './delve';
 import { loadoutTechniques, techniqueFor, type TechniqueId } from './battleTechniques';
 import { techniqueImage } from './CharacterParameters';
 import { CallingPracticePanel } from './CallingPracticePanel';
-import { moveRange, tacticalTarget } from './fieldTactics';
+import { moveRange, tacticalTarget, heavyShoveForecast, shoveForecast } from './fieldTactics';
 import ScreenDialog from './ScreenDialog';
 import { equipped, type Adventure, type CombatMove } from './state';
 import type { Local, Send } from './ui';
@@ -135,7 +136,7 @@ export function BattleTutorial({
         <ol className="sa-combat-lesson">
           <li><Crosshair size={20}/><div><strong>{t(['射程と射線','Range and line of sight','しゃていと しゃせん'])}</strong><p>{t(['敵までの距離が技の射程以内でも壁で遮られると届きません。盤面の予測を読み、届く位置へ移動してから主行動を選びます。広域遺跡では戦術情報の「跳び越え」で中間マスの危険地形を避けられます（移動力2〜3・集中2）。','Walls block attacks even within range. Read the board forecast; find a clear position before committing your main action. In expanded ruins, Leap in the tactical preview skips the intervening tile (2–3 move, 2 focus).','とどく きょりでも かべがあると あたりません。よそくを みて いどうし、こうどうを えらびます。ひろい いせきでは、「とびこえ」で あいだの キケンを よけられます（いどう2〜3・しゅうちゅう2）。'])}</p></div></li>
           <li><Sparkles size={20}/><div><strong>{t(['集中・戦術補助・熟練','Focus, preparations and mastery','しゅうちゅう・ほじょ・じゅくれん'])}</strong><p>{t(['戦闘の技で必要集中と習得条件を確認。防御で集中を回復し、習得済みの補助を各手番に1回、主行動の前に使えます。レベル2から選択技能、武器を使うと熟練が成長します。','Check Focus and unlock requirements in Combat techniques. Guard recovers Focus; unlocked preparations can be used once before your main action. Choose skills from level 2 and grow mastery by using weapons.','わざの しゅうちゅうと じょうけんを みよう。ぼうぎょで かいふく。おぼえた ほじょは 1てばんに1かい。レベル2から わざを えらび、ぶきで じゅくれんを あげよう。'])}</p></div></li>
-          <li><Shield size={20}/><div><strong>{t(['仲間への指示と地形','Companion orders and terrain','なかまの しじと ちけい'])}</strong><p>{t(['広域戦闘で戦闘メニューから仲間に指示。集中2、1手番に1回、仲間の自動行動と引き換えに回復・護衛・目印や安全な隣接マスへの移動を選べます。火や水・帯電床の予測を見て、安全な位置で戦いましょう。','In expanded battles, give one order per turn in Battle options for 2 Focus, replacing that ally’s automatic action: heal, cover, mark or reposition to a safe adjacent tile. Inspect fire, water and electrified ground before moving.','ひろい せんとうでは メニューで なかまに しじ。しゅうちゅう2で 1てばんに1かい、かいふく・ごえい・めじるし・あんぜんな マスへ いどう。ひや みず、でんきの ゆかに きをつけよう。'])}</p></div></li>
+          <li><Shield size={20}/><div><strong>{t(['仲間への指示と地形','Companion orders and terrain','なかまの しじと ちけい'])}</strong><p>{t(['広域戦闘で戦闘メニューから仲間に指示。集中2、1手番に1回、仲間の自動行動と引き換えに回復・護衛・目印や安全な隣接マスへの移動を選べます。火や水・帯電床の予測を見て、安全な位置で戦いましょう。▲は高さ。押し出し技や「崩し」で崖・谷・海・川へ落とせます。深い谷・海は戦闘不能。防御で敵の押し落としを防ぎます。','In expanded battles, give one order per turn in Battle options for 2 Focus, replacing that ally’s automatic action: heal, cover, mark or reposition to a safe adjacent tile. Inspect fire, water and electrified ground before moving. ▲ shows elevation. Push moves or Break can knock foes off ledges or into water. Ravines and deep sea knock out. Guard prevents enemy pushes.','ひろい せんとうでは メニューで なかまに しじ。しゅうちゅう2で 1てばんに1かい、かいふく・ごえい・めじるし・あんぜんな マスへ いどう。ひや みず、でんきの ゆかに きをつけよう。▲は たかさ。くずしや おしだしで がけ・たに・うみ・かわへ おとせる。ふかい たに・うみは せんとうふのう。ぼうぎょで ふせげる。'])}</p></div></li>
         </ol>
       </details>}
       <button type="button" className="sa-primary sa-battle-continue" onClick={manual?start:close}>
@@ -221,6 +222,10 @@ export function BattleTechniqueMenu({
               const special = techniqueFor(move);
               const range = floor && move !== 'guard' ? moveRange(s, move) : 0;
               const enabled = canCombatMove(s, move, target, floor);
+              const b=s.delve?.encounter;
+              const shove=floor&&b?.tactics?.elevation&&foe?.hp>0?(move==='heavy'?heavyShoveForecast(s,b,target,floor):
+                special?.effects.some(e=>e==='push'||e==='drive')?shoveForecast(s,b,target,special.effects.includes('drive')?2:1,floor):null):null;
+              const fall=shove?.fall;
               const reason = enabled
                 ? null
                 : s.focus < technique.cost
@@ -246,6 +251,8 @@ export function BattleTechniqueMenu({
                   <div>
                     <h4>{t(technique.name)}</h4>
                     <p>{t(technique.hint)}</p>
+                    {fall&&<p data-technique-fall={fall.kind}>{t(['押し出すと','On shove','おしだすと'])} {t(FALL_NAMES[fall.kind])} · {fall.fatal?'KO':'HP −'+fall.damage}</p>}
+                    {shove?.blocked&&<p data-technique-shove-block={shove.blocked}>{t(['押し出すと','On shove','おしだすと'])} {t(BLOCKED_SHOVE_NAMES[shove.blocked])}</p>}
                     {special?.unlock?.kind==='formula'&&<p data-formula-reagent={special.unlock.id}>{t(LIQUIDS[SPELL_FORMULAS[special.unlock.id].liquid].name)} 1 · {t(['所持','Stock','しょじ'])} {s.frontier.liquids[SPELL_FORMULAS[special.unlock.id].liquid]}</p>}
                     {special?.calling===s.character.calling&&<CallingPracticePanel s={s} t={t} compact />}
                     <small>

@@ -1,3 +1,4 @@
+import { fallHazard, heightAt, safeSlope, pushDestination, type Fall } from './battleElevation';
 import { type Intent } from './content';
 import type { Terrain } from './frontierContent';
 import { techniqueFor } from './battleTechniques';
@@ -20,6 +21,7 @@ export type Tactics = {
   linked?: { foe: number; until: number };
   /** Present only in new expanded-floor encounters; absent means classic movement. */
   movement?: number;
+  elevation?: true;
 };
 
 export const borrowedCreature = (battle: Encounter) => {
@@ -83,9 +85,10 @@ export const TACTICAL_MOVEMENT = 3;
 export function tacticalStepCost(s: Adventure, cell: number): number | null {
   const d=s.delve, battle=d?.encounter, grid=battle?.tactics;
   if (!d || !battle || grid?.movement===undefined || borrowedCreature(battle)>=0) return null;
-  if (battle.guard) return 1;
+  const slope=Math.max(0,heightAt(battle,cell)-heightAt(battle,d.cell));
+  if (battle.guard) return Math.min(3,1+slope);
   return battle.enemies.some((foe,i)=>foe.hp>0&&!foe.stagger &&
-    neighbors(d.cell).includes(grid.cells[i]) && !neighbors(cell).includes(grid.cells[i])) ? 2 : 1;
+    neighbors(d.cell).includes(grid.cells[i]) && !neighbors(cell).includes(grid.cells[i])) ? Math.min(3,2+slope) : Math.min(3,1+slope);
 }
 
 export function canTacticalStep(s: Adventure, cell: number, floor = fieldFloor(s)) {
@@ -100,7 +103,8 @@ export function canTacticalStep(s: Adventure, cell: number, floor = fieldFloor(s
     occupied(battle, cell)
   )
     return false;
-  if (borrowedCreature(battle) >= 0) return cell !== d.cell;
+  if (borrowedCreature(battle) >= 0) return cell !== d.cell && safeSlope(battle,actionPosition(s),cell);
+  if(partyAt(battle,partyPositions(s,battle,floor),cell)&&heightAt(battle,d.cell)!==heightAt(battle,cell))return false;
   const cost=tacticalStepCost(s,cell);
   if(cost!==null && battle.tactics.movement! <cost)return false;
   const feature = floor.features[d.cell];
@@ -128,7 +132,7 @@ export function tacticalLeap(s:Adventure,cell:number,floor=fieldFloor(s)){
  const locked=(at:number)=>['runes','trap'].includes(floor.features[at]??'')&&!record?.cleared.includes(at);
  if(locked(d.cell)||locked(middle))return null;
  const cost=1+(tacticalStepCost(s,cell)??1);
- if(g.movement<cost)return null;
+ if(g.movement<cost||heightAt(b,cell)-heightAt(b,d.cell)>1)return null;
  return {middle,cell,dir,cost};
 }
 
@@ -188,13 +192,13 @@ export function approachParty(
   const party = new Set([d.cell, ...Object.values(positions).filter((cell) => partyAt(battle, positions, cell))]);
   const reached = pathsFrom(
     point,
-    (cell, from) => floor.open.has(cell) && !party.has(from) && !occupied(battle, cell, index),
+    (cell, from) => floor.open.has(cell)  && !party.has(from) && !occupied(battle, cell, index),
   );
   const target = [...reached.keys()].find((cell) => party.has(cell));
   if (target === undefined) return;
   const path = pathTo(reached, point, target);
   if(path.length<=1)return;
-  const danger=(cell:number)=>enemyTerrainEffect(terrainAt(s,cell,d.floor,floor),battle.turn+1).damage;
+  const danger=(cell:number)=> (fallHazard(s,battle,floor,point,cell)?.damage??0)+enemyTerrainEffect(terrainAt(s,cell,d.floor,floor),battle.turn+1).damage;
   let next=path[0];
   // Keep the existing shortest path and target selection. Only when the
   // default first step is damaging, choose a safer equally short route;
@@ -209,31 +213,51 @@ export function approachParty(
   battle.tactics.cells[index]=next;
 }
 
-export function shoveFoe(s: Adventure, battle: Encounter, index: number, tiles: number, floor: Floor) {
+/** Pure forecast used by both the action and its UI; actor positions are never
+ * mutated during a preview. The same obstacle order and multi-tile stop rules
+ * are authoritative for both. */
+export function shoveForecast(s: Adventure, battle: Encounter, index: number, tiles: number, floor: Floor) {
   const board = battle.tactics!;
-  const actor = cellPoint(actionPosition(s));
   const origin = board.cells[index];
-  const foe = cellPoint(origin);
-  const dx = foe.x - actor.x, dy = foe.y - actor.y;
-  const direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+  const first=pushDestination(actionPosition(s),origin);
+  const direction=[0,1,2,3].find(dir=>neighbor(origin,dir)===first)??0;
   let cell = origin;
   let collision: 'wall' | number | null = null;
+  let fall:Fall|null=null;
+  let blocked:'wall'|'ally'|'foe'|null=null;
   for (let step = 0; step < tiles; step++) {
     const next = neighbor(cell, direction);
-    if (!floor.open.has(next) || next === s.delve!.cell) {
+    const hazard=fallHazard(s,battle,floor,cell,next,true);
+    if(hazard&&!hazard.land){fall=hazard;break;}
+    if (!floor.open.has(next) || next === s.delve!.cell || heightAt(battle,next)>heightAt(battle,cell)+1) {
       collision = 'wall';
+      blocked='wall';
       break;
     }
-    if (partyAt(battle, partyPositions(s, battle, floor), next)) break;
+    if (partyAt(battle, partyPositions(s, battle, floor), next)) {blocked='ally';break;}
     const blockingFoe = board.cells.findIndex((point, other) => point === next && other !== index && battle.enemies[other].hp > 0);
     if (blockingFoe >= 0) {
+      blocked='foe';
       if (blockingFoe !== borrowedCreature(battle)) collision = blockingFoe;
       break;
     }
     cell = next;
+    if(hazard){fall=hazard;break;}
   }
-  board.cells[index] = cell;
-  return { origin, cell, collision };
+  return { origin, cell, collision, fall, blocked };
+}
+export function shoveFoe(s: Adventure, battle: Encounter, index: number, tiles: number, floor: Floor) {
+  const forecast=shoveForecast(s,battle,index,tiles,floor);
+  battle.tactics!.cells[index]=forecast.cell;
+  return forecast;
+}
+
+/** Basic Break only gains a shove when the original hazard gate is active. */
+export function heavyShoveForecast(s:Adventure,battle:Encounter,index:number,floor:Floor){
+  if(!battle.tactics?.elevation||!s.delve||!(battle.enemies[index]?.hp>0))return null;
+  const origin=battle.tactics.cells[index];
+  if(!fallHazard(s,battle,floor,origin,pushDestination(s.delve.cell,origin),true))return null;
+  return shoveForecast(s,battle,index,1,floor);
 }
 
 export function coverBonus(s: Adventure, floor: Floor) {

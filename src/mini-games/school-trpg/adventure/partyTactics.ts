@@ -1,3 +1,4 @@
+import { heightAt } from './battleElevation';
 import { COMPANION_ROLES, type Text } from './content';
 import { maxHp, note, type Adventure } from './state';
 import { borrowedCreature, occupied, partyAt } from './fieldTactics';
@@ -76,7 +77,7 @@ export function partyReposition(s:Adventure,id:string,destination:number,floor:F
     occupied(b,destination)||destination===d.cell||partyAt(b,positions,destination))return false;
   const record=s.floors[floorKey(s.location,d.floor)];
   const locked=(cell:number)=>['trap','runes'].includes(floor.features[cell]??'')&&!record?.cleared.includes(cell);
-  return !locked(origin)&&!locked(destination)&&terrainAt(s,destination,d.floor,floor)==='floor';
+  return heightAt(b,origin)===heightAt(b,destination)&&!locked(origin)&&!locked(destination)&&terrainAt(s,destination,d.floor,floor)==='floor';
 }
 export function partyRepositionChoices(s:Adventure,id:string,floor:Floor){
   const origin=s.delve?.encounter?.tactics?.party?.[id];

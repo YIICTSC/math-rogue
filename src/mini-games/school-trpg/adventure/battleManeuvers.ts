@@ -1,3 +1,4 @@
+import { FALL_NAMES } from './battleElevation';
 import {
   foePoint,
   heroPoint,
@@ -18,7 +19,7 @@ export function actingPoint(s: Adventure, battle: Encounter) {
   return linked < 0 ? heroPoint(s) : foePoint(battle, linked);
 }
 
-function push(
+export function push(
   s: Adventure,
   battle: Encounter,
   index: number,
@@ -33,12 +34,20 @@ function push(
     return;
   }
   const from = foePoint(battle, index);
-  const { origin, cell, collision } = shoveFoe(s, battle, index, steps, floor);
+  const { origin, cell, collision, fall } = shoveFoe(s, battle, index, steps, floor);
   const position = foePoint(battle, index);
   if (cell !== origin) {
     foe.stagger = true;
     events?.push({ art: 'collision', from, to: position, outcome: 'push' });
     note(s, ['敵を押し出した。', 'You shove the creature back.']);
+  }
+  if(fall){
+    foe.stagger=true;
+    const n=FALL_NAMES[fall.kind];
+    const damage=hurtFoe(battle,index,fall.fatal?foe.hp:fall.damage,'collision',position,events);
+    if(!fall.land)events?.push({art:'collision',from:position,to:{...position,cell:fall.destination},outcome:'push'});
+    note(s,[n[0]+(fall.fatal?'に落下し戦闘不能。':' に落ちて '+damage+' ダメージ。'+(!fall.land?'岸に戻った。':'')),n[1]+(fall.fatal?': knocked out by the fall.':': '+damage+' fall damage.'+(!fall.land?' Back at the bank.':'')),n[2]+(fall.fatal?'に おちて せんとうふのう。':'に おちて '+damage+' ダメージ。'+(!fall.land?'きしへ もどった。':''))],'good');
+    return;
   }
   if (collision === null) return;
   foe.stagger = true;
