@@ -1,0 +1,16 @@
+# 放課後 CLASH / After School Clash
+Debug-only experimental original 3D school festival fighter. No external game assets, code, music, characters or names. Six existing high-school protagonists and their authorized in-repository portraits are referenced. The arena uses newly authored stylized, articulated 3D bodies based on those portraits rather than the older voxel GLBs. Joint rigs, hair silhouettes, tailored clothing, eyes, accessories, two court geometries, game logic and attack names are original.
+
+## How to launch
+Debug-enabled web builds only: open the normal mini-game chooser via the debug menu, choose 放課後 CLASH. For QA: `?adminDebug=1&gamepadTestScreen=MINI_GAME_SELECT`. The game is added to DEBUG_MINI_GAMES, not MINI_GAMES. App launch and router both reject debug-only screens outside debug mode; no direct/public link was created.
+
+## Gameplay
+Choose two-person teams, one protagonist and one support for each side. Two arena styles; three CPU difficulty levels. First to two of up to three 90s rounds. Training has infinite time, a passive dummy, refillable gauge and HP; pause, rematch and character selection controls.
+Keyboard: A/D or left/right, W/up jump, S/down guard, J light, K heavy, L special (40 gauge), I support (35 gauge), U throw, Space side dodge, Escape pause. Touch controls use pointer capture and simultaneous held movement/guard, safe-area-aware responsive layout.
+Guard at the last moment parries; throws beat guard; dodge moves out of the strike plane. A light hit can cancel into heavy/special/support. Heavy hits launch into the air and can cancel into special/support during the follow-up window. Follow-up button presses during hitstop and the active window are buffered so fast input does not disappear. Character-specific attack reach, power, speed and special names. Hitstop, guard shield, attack arcs, sparks, cinematic camera tracking and support entrance are based on the deterministic 60 Hz state. Existing high-school BGM and the main game's recorded battle SFX are played through the shared audio service, respecting user volume and soundtrack settings. The scoped BGM lease releases when leaving. No modification to saves, progress, or normal game catalogs.
+
+## Verification
+`node --experimental-strip-types scripts/test-school-clash.mjs` (41 deterministic checks).
+`VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 5189`, then `CHROMIUM_PATH=/path/to/chromium node scripts/test-school-clash-browser.mjs` with the app and browser in same host/session. The browser script reaches the actual mini-game select entry, original articulated 3D fighters, training hits/movement, pause/return and 1200x720, 390x844, 844x390 safe-area controls.
+
+Additional actual browser checks: `node scripts/test-school-clash-cpu-browser.mjs` (night court, hard CPU, defeat and rematch, normal URL gate); `node scripts/test-school-clash-audio-browser.mjs` (existing OGG BGM progress, battle impact file playback, volume mute, BGM restoration). For the audio run set `VITE_WEB_PERFORMANCE_MODE=true` when starting Vite. The optional `School Clash gameplay and audio` workflow runs all of these tests and publishes screenshots.

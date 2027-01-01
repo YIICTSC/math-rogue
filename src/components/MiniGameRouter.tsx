@@ -8,6 +8,7 @@ import { DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM } from '../config/runtime
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, GameScreen, LanguageMode, MiniGameDebugPreview } from '../types';
 import type { CraneGameResult } from '../mini-games/crane-game/CraneGame';
 import type { CranePrizeId } from '../mini-games/crane-game/craneGameEngine';
+const SchoolClash = deferredScreen(() => import('../mini-games/school-clash/SchoolClash'));
 const InsideLine = deferredScreen(() => import('../mini-games/inside-line/InsideLine'));
 const StarRescue = deferredScreen(() => import('../mini-games/star-rescue/StarRescue'));
 const GakuroMonsters = deferredScreen(() => import('../mini-games/gakuro-monsters/GakuroMonsters'));
@@ -153,6 +154,9 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
             <p>{en?`Get ${n} correct answers in total across any units to play.`:hi?`どの たんげんでも、あわせて ${n}もん せいかいすると あそべるよ。`:`どの単元でも、合計${n}問正解すると遊べます。`}</p>
             <button type="button" onClick={onBack}>{en?'Back to mini-games':hi?'ミニゲームに もどる':'ミニゲームに戻る'}</button>
         </section>;
+    }
+    if (screen === GameScreen.MINI_GAME_SCHOOL_CLASH) {
+        return <React.Suspense fallback={null}><SchoolClash onBack={onBack} languageMode={languageMode} /></React.Suspense>;
     }
     if (screen === GameScreen.MINI_GAME_INSIDE_LINE) {
         return <React.Suspense fallback={null}><InsideLine onBack={onBack} languageMode={languageMode} /></React.Suspense>;

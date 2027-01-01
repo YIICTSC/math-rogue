@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+const base=process.env.CLASH_QA_BASE||'http://127.0.0.1:5189/',proof=process.env.CLASH_QA_PROOF||'/tmp/clash-proof';
+await mkdir(proof,{recursive:true});
+const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+try{
+ const p=await b.newPage({viewport:{width:844,height:390},locale:'ja-JP'}),errors=[];
+ p.on('pageerror',e=>errors.push(String(e)));
+ await p.goto(base+'?adminDebug=1&gamepadTestScreen=MINI_GAME_SELECT',{waitUntil:'domcontentloaded',timeout:180000});
+ await p.locator('[data-mini-game-id="SCHOOL_CLASH"]').waitFor({timeout:150000});await p.locator('[data-mini-game-id="SCHOOL_CLASH"]').click();
+ const select=p.locator('[data-school-clash="setup"]');await select.waitFor();
+ await select.locator('[data-team-slot="0"]').click();await select.locator('[data-roster="5"]').click();await select.locator('[data-roster="3"]').click();await select.locator('[data-roster="4"]').click();await select.locator('[data-roster="0"]').click();
+ await select.locator('select').first().selectOption('1');await select.locator('select').last().selectOption('2');
+ await select.getByRole('button',{name:/^(対戦開始|START MATCH)$/}).click();
+ const match=p.locator('[data-school-clash="match"]');await match.waitFor();
+ await p.waitForFunction(()=>document.querySelector('[data-model-ready]')?.getAttribute('data-model-ready')==='true',null,{timeout:90000});
+ await p.waitForFunction(()=>+document.querySelector('[data-player-hp]')?.getAttribute('data-player-hp')<100,null,{timeout:60000});
+ await p.screenshot({path:proof+'/cpu-battle.png'});
+ await p.waitForFunction(()=>document.querySelector('[data-match-phase]')?.getAttribute('data-match-phase')==='result',null,{timeout:180000});
+ await p.getByText('DEFEAT',{exact:true}).waitFor();await p.screenshot({path:proof+'/cpu-result.png'});
+ await p.getByRole('button',{name:/^(再戦|Rematch)$/}).click();await p.waitForFunction(()=>document.querySelector('[data-match-phase]')?.getAttribute('data-match-phase')==='ready');assert.equal(await match.getAttribute('data-player-hp'),'100');
+ await p.getByRole('button',{name:/^(一時停止|Pause)$/}).click();await p.getByRole('button',{name:/^(ミニゲームへ戻る|Back to mini-games)$/}).click();await p.locator('[data-mini-game-id="SCHOOL_CLASH"]').waitFor();
+ assert.deepEqual(errors,[]);
+ console.log('CPU hard / Starlight Court / damage / two-round defeat / rematch / back PASS');
+ const normal=await b.newPage({viewport:{width:1200,height:720}});
+ await normal.goto(base+'?play=school-clash&gamepadTestScreen=MINI_GAME_SELECT',{waitUntil:'domcontentloaded',timeout:180000});
+ await normal.waitForTimeout(10000);assert.equal(await normal.locator('[data-school-clash]').count(),0);assert.equal(await normal.locator('[data-mini-game-id="SCHOOL_CLASH"]').count(),0);
+ console.log('Normal direct URL does not launch or list School Clash PASS');
+}finally{await b.close();}

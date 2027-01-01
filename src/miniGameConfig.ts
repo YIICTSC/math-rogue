@@ -1,7 +1,7 @@
 
 import { GameScreen } from './types';
 import { storageService } from './services/storageService';
-import { Plane, Club, Skull, Compass, Mountain, Crown, Send, LucideIcon, Rocket, Gem, Dice5, Sparkles, CircleDot, Grid3X3, Layers3, Heart, Bug, MessageCircle } from 'lucide-react';
+import { Plane, Club, Skull, Compass, Mountain, Crown, Send, LucideIcon, Rocket, Gem, Dice5, Sparkles, CircleDot, Grid3X3, Layers3, Heart, Bug, MessageCircle, Zap } from 'lucide-react';
 import { FLIGHT_COMBAT_LOG_KEY, FLIGHT_LOG_KEY, FLIGHT_ROUTE_LOG_KEY } from './mini-games/flight-school/logbook';
 import { clearAllSchoolTrpgSaves } from './mini-games/school-trpg/schoolTrpgSave';
 import { FRONTIER_TITLE } from './mini-games/school-trpg/frontierTitle';
@@ -154,7 +154,12 @@ const MINI_GAME_RUSH_GAME: MiniGameConfig = {
     },
   };
 
-export const DEBUG_MINI_GAMES = [INSIDE_LINE_DEBUG_GAME, WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
+const SCHOOL_CLASH_DEBUG_GAME: MiniGameConfig = {
+  id: 'SCHOOL_CLASH', name: '放課後 CLASH', titleLines: ['放課後 CLASH'],
+  description: '二人の仲間で挑む学園対抗3D格闘。', screen: GameScreen.MINI_GAME_SCHOOL_CLASH, threshold: 0,
+  typeLabel: 'DEBUG · 3D', typeColor: 'bg-red-950', glowColor: 'rgba(255,174,76,.55)', icon: Zap, clearAction: () => {},
+};
+export const DEBUG_MINI_GAMES = [SCHOOL_CLASH_DEBUG_GAME, INSIDE_LINE_DEBUG_GAME, WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
 
 export function isDebugMiniGameScreen(screen: GameScreen): boolean {
   return DEBUG_MINI_GAMES.some(game => game.screen === screen);
