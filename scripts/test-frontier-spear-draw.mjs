@@ -122,13 +122,18 @@ try{
    const snapshot=async name=>{if(shot)await p.screenshot({path:shot+'/'+width+'-'+name+'.png'});};
    await click(p.getByRole('button',{name:l.resume}).first());await p.locator('[data-move-budget]').waitFor();
    const first=await read(),expected=await p.evaluate(()=>window.fixture.next);
+   await click('[data-ring-trigger]');await click('[data-ring-choice="party"]');await click('[data-ring-confirm="party"]');
+   await click(p.getByRole('button',{name:/^(戦い方|Combat tutorial|たたかいかた)$/}));
+   await click(p.locator('.sa-combat-advanced summary'));await click('[data-advanced-practice-start]');
+   const guide=p.locator('[data-advanced-practice]');await guide.waitFor();assert.notEqual(await guide.getAttribute('data-advanced-ready'),'none');
+   assert.equal(await guide.getAttribute('data-advanced-ready'),'spear-draw');assert.deepEqual(await read(),first);await snapshot('draw-guide');
    await click('[data-ring-trigger]');
    await click('[data-ring-choice="techniques"]');assert(await p.locator('[data-ring-draw-preview]').isVisible());await click('[data-ring-confirm="techniques"]');
    const protect=p.locator('[data-spear-draw]').first();await protect.waitFor();assert(!await protect.isDisabled());
    await protect.scrollIntoViewIfNeeded();const box=await protect.boundingBox();if(safe)assert(box.x>=safe.left-1&&box.y>=safe.top-1&&box.x+box.width<=width-safe.right+1&&box.y+box.height<=height-safe.bottom+1,JSON.stringify(box));
    assert(box.width>=43&&box.height>=33);assert.deepEqual(await read(),first);await snapshot('draw-ready');
    await click(protect);await p.waitForFunction(n=>window.read().revision>n,first.revision);await p.waitForTimeout(350);
-   const after=await read();assert.deepEqual(after,expected);await snapshot('drawn');
+   const after=await read();assert.deepEqual(after,expected);await p.waitForFunction(()=>document.querySelector('[data-advanced-practice]')?.getAttribute('data-advanced-completed')?.includes('spear-draw'));await snapshot('drawn');await click(guide.locator('button'));assert.deepEqual(await read(),after);
    await click(p.getByRole('button',{name:l.title,exact:true}));await click(p.getByRole('button',{name:l.resume}).first());await p.locator('[data-move-budget]').waitFor();assert.deepEqual(await read(),after);
    if(process.env.FRONTIER_FIXTURE&&width===1200)for(const kind of ['field','ruin']){
      const f=await p.evaluate(kind=>window.exportFixture(kind),kind);

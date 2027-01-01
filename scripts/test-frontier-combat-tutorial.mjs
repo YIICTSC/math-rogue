@@ -137,7 +137,7 @@ try{
    await click(p.getByRole('button',{name:l.resume}).first());await p.locator('.sa-hero-parameters').waitFor();
    let s=await read();s=await change(s,p.getByRole('button',{name:l.confront,exact:true}));
    const intro=p.locator('.sa-combat-lesson').first();await intro.waitFor();assert.equal(await intro.locator('li').count(),3);
-   const advanced=p.locator('.sa-combat-advanced');await advanced.locator('summary').click();assert.equal(await advanced.locator('li').count(),3);
+   const advanced=p.locator('.sa-combat-advanced');await advanced.locator('summary').click();assert.equal(await advanced.locator('ol').count(),2);assert.equal(await advanced.locator('ol').first().locator('li').count(),3);assert.equal(await advanced.locator('ol').last().locator('li').count(),3);assert(await advanced.locator('[data-advanced-practice-start]').isVisible());
    await snapshot('advanced');await advanced.locator('summary').click();
    await click(p.locator('.sa-battle-continue.sa-primary'));
    const guide=p.locator('.sa-combat-practice');await guide.waitFor();assert.equal(await guide.getAttribute('data-practice-count'),'0');

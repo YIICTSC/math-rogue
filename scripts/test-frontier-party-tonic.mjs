@@ -29,6 +29,7 @@ import {residentsAt} from './${dir}/world';
 import {partySupport,partyReposition,partyRepositionChoices} from './${dir}/partyTactics';
 import {companionTurn} from './${dir}/party';
 import {partyTonic} from './${dir}/partyTactics';
+import {availableAdvanced,practiceAction} from './${dir}/CombatPracticeGuide';
 import {heightAt} from './${dir}/battleElevation';
 import {dailySurface} from './${dir}/outdoor';
 window.seed=mode=>{
@@ -67,6 +68,8 @@ window.seed=mode=>{
      if(distance!==2||Math.abs(h.x-e.x)+Math.abs(h.y-e.y)<3||Math.abs(a.x-e.x)+Math.abs(a.y-e.y)<3)continue;
      const x=structuredClone(fight),b=x.delve.encounter;x.delve.cell=hero;b.tactics.party[id]=ally;b.tactics.cells[0]=foe;b.enemies.slice(1).forEach(e=>e.hp=0);b.allies[0].hp=1;x.goods.tonic=2;x.goods.strongTonic=1;
      const good=wild?'strongTonic':'tonic',plan=partyTonic(x,id,good,f);if(!plan?.ready)continue;
+     check(availableAdvanced(x,0,f).includes('party-tonic'),'ready tonic lesson');
+     check(practiceAction({type:'party-tonic',id,good})==='party-tonic','lesson action');
      const cmd={type:'party-tonic',id,good},prior=JSON.stringify(x),events=[],next=play(x,{...cmd,revision:x.revision},events);
      if(next.delve?.encounter?.turn!==b.turn+1)continue;
      check(next.revision===x.revision+1&&next.time===x.time+1,'turn');eq(JSON.stringify(x),prior,'mutated input');
@@ -82,6 +85,7 @@ window.seed=mode=>{
      const far=structuredClone(x);far.delve.encounter.tactics.party[id]=foe;
      const auto=structuredClone(x);delete auto.delve.encounter.tactics;
      const linked=structuredClone(x);linked.delve.encounter.tactics.linked={foe:0,until:b.turn};
+     for(const invalid of [legacy,down,full,far,auto,linked])check(!availableAdvanced(invalid,0,f).includes('party-tonic'),'invalid tutorial hint');
      for(const invalid of [legacy,down,full,noStock,far,auto,linked]){check(act(invalid,cmd)===invalid,'invalid tonic accepted');rejected++;}
      check(play(x,{...cmd,revision:x.revision-1})===x&&act(x,{...cmd,id:'missing'})===x&&act(x,{...cmd,good:'ration'})===x,'invalid stale');rejected+=3;
      for(const candidate of [x,next]){localStorage.removeItem('learning_rogue_school_trpg_adventure_v1');check(saveAdventure(candidate,null)==='saved','save');eq(loadAdventures()[0],candidate,'exact save failed');restores++;}
@@ -128,6 +132,13 @@ try{
    await click(p.getByRole('button',{name:l.resume}).first());await p.locator('[data-move-budget]').waitFor();
    const first=await read(),expected=await p.evaluate(()=>window.fixture.next);
    await click('[data-ring-trigger]');
+   await click('[data-ring-choice="party"]');await click('[data-ring-confirm="party"]');
+   await click(p.getByRole('button',{name:/^(戦い方|Combat tutorial|たたかいかた)$/}));
+   const advanced=p.locator('.sa-combat-advanced');await click(advanced.locator('summary'));
+   await click('[data-advanced-practice-start]');const guide=p.locator('[data-advanced-practice]');
+   await guide.waitFor();assert.equal(await guide.getAttribute('data-advanced-ready'),'party-tonic');assert.deepEqual(await read(),first);
+   await snapshot('advanced-practice');
+   await click('[data-ring-trigger]');
    await click('[data-ring-choice="party"]');assert(await p.locator('[data-ring-tonic-preview]').isVisible());await click('[data-ring-confirm="party"]');
    const f=await p.evaluate(()=>({id:window.fixture.id,good:window.fixture.good,amount:window.fixture.plan.amount}));
    await click(p.locator('[data-party-tonic-options]').first().locator('summary'));
@@ -135,7 +146,7 @@ try{
    await tonic.scrollIntoViewIfNeeded();const box=await tonic.boundingBox();if(safe)assert(box.x>=safe.left-1&&box.y>=safe.top-1&&box.x+box.width<=width-safe.right+1&&box.y+box.height<=height-safe.bottom+1,JSON.stringify(box));
    assert(box.width>=43&&box.height>=33);assert.deepEqual(await read(),first);await snapshot('tonic-ready');
    await click(tonic);await p.waitForFunction(n=>window.read().revision>n,first.revision);await p.waitForTimeout(350);
-   const after=await read();assert.deepEqual(after,expected);await snapshot('tonic-given');
+   const after=await read();assert.deepEqual(after,expected);await p.waitForFunction(()=>document.querySelector('[data-advanced-practice]')?.getAttribute('data-advanced-completed')?.includes('party-tonic'));await snapshot('tonic-given');await click(guide.locator('button'));assert.equal(await guide.count(),0);assert.deepEqual(await read(),after);
    await click(p.getByRole('button',{name:l.title,exact:true}));await click(p.getByRole('button',{name:l.resume}).first());await p.locator('[data-move-budget]').waitFor();assert.deepEqual(await read(),after);
    if(process.env.FRONTIER_FIXTURE&&width===1200)for(const kind of ['field','ruin']){
      const f=await p.evaluate(kind=>window.exportFixture(kind),kind);

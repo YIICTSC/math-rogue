@@ -499,7 +499,8 @@ export default function DelveView({
   const [introSeen, setIntroSeen] = useState(readCombatIntro);
   const combatOpen = !!battle;
   const [practice,setPractice]=useState<PracticeGoal[]|null>(null);
-  useEffect(()=>{if(!combatOpen)setPractice(null)},[combatOpen]);
+  const [advancedPractice,setAdvancedPractice]=useState(false);
+  useEffect(()=>{if(!combatOpen){setPractice(null);setAdvancedPractice(false)}},[combatOpen]);
   const send:Send=practice===null?sendAction:(action)=>{
     const accepted=sendAction(action);
     if(accepted&&practice!==null){
@@ -749,7 +750,7 @@ export default function DelveView({
       >
         {battle ? (
           <>
-            {manual&&practice!==null&&<CombatPracticeGuide s={s} t={t} floor={floor} target={target} goals={practice} close={()=>setPractice(null)}/>}
+            {manual&&practice!==null&&<CombatPracticeGuide s={s} t={t} floor={floor} target={target} goals={practice} advanced={advancedPractice} busy={animating} close={()=>setPractice(null)}/>}
             <TacticalTarget s={s} t={t} target={target} floor={floor} send={send} busy={animating} />
             <GuardianTell s={s} t={t} target={target}/>
             <CombatProtection s={s} t={t}/>
@@ -812,9 +813,10 @@ export default function DelveView({
 
       {tutorial && (
         <BattleTutorial manual={manual} t={t} start={()=>{
-          setPractice([]);rememberCombatIntro();setIntroSeen(true);setSheet(null);
-        }} close={() => {
+          setAdvancedPractice(false);setPractice([]);rememberCombatIntro();setIntroSeen(true);setSheet(null);
+        }} advanced={battle?.tactics?.movement!==undefined?()=>{setAdvancedPractice(true);setPractice([]);rememberCombatIntro();setIntroSeen(true);setSheet(null)}:undefined} close={() => {
           setPractice(null);
+          setAdvancedPractice(false);
           rememberCombatIntro();
           setIntroSeen(true);
           setSheet(null);

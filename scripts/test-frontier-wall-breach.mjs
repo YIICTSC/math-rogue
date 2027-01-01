@@ -121,6 +121,11 @@ try{
      if(process.env.FRONTIER_FIXTURE&&width===1200){writeFileSync(process.env.FRONTIER_FIXTURE+'.'+kind+'.json',await p.evaluate(()=>localStorage.getItem('learning_rogue_school_trpg_adventure_v1')));writeFileSync(process.env.FRONTIER_FIXTURE+'.'+kind+'.expected.json',JSON.stringify(fixture.next));writeFileSync(process.env.FRONTIER_FIXTURE+'.'+kind+'.step.json',JSON.stringify(fixture.step));writeFileSync(process.env.FRONTIER_FIXTURE+'.'+kind+'.route.json',JSON.stringify({cell:fixture.cell,other:fixture.plan.other}));}
      await click(p.getByRole('button',{name:l.resume}).first());await p.locator('.sa-hero-parameters').waitFor();
      assert.deepEqual(await read(),fixture.s);
+     await click('[data-ring-trigger]');await click('[data-ring-choice="party"]');await click('[data-ring-confirm="party"]');
+   await click(p.getByRole('button',{name:/^(戦い方|Combat tutorial|たたかいかた)$/}));
+   await click(p.locator('.sa-combat-advanced summary'));await click('[data-advanced-practice-start]');
+   const guide=p.locator('[data-advanced-practice]');await guide.waitFor();assert.notEqual(await guide.getAttribute('data-advanced-ready'),'none');
+     assert.deepEqual(await read(),fixture.s);await snapshot(kind+'-breach-guide');
      await p.locator('[data-tactical-preview-select]').selectOption('breach');
      await click('[data-breach-target="'+fixture.cell+'"]');
      assert.equal(await p.locator('[data-breach-target][aria-pressed=true]').count(),1);
@@ -130,7 +135,7 @@ try{
      if(safe)for(const b of [box,summary])assert(b.x>=safe.left-1&&b.y>=safe.top-1&&b.x+b.width<=width-safe.right+1&&b.y+b.height<=height-safe.bottom+1,JSON.stringify(b));
      await snapshot(kind+'-breach');
      await click(confirm);await p.waitForFunction(n=>window.read().revision>n,fixture.s.revision);await p.waitForTimeout(1000);
-     assert.deepEqual(await read(),fixture.next);await snapshot(kind+'-opened');
+     assert.deepEqual(await read(),fixture.next);await p.waitForFunction(()=>document.querySelector('[data-advanced-practice]')?.getAttribute('data-advanced-completed')?.includes('tactical-breach'));await snapshot(kind+'-opened');await click(guide.locator('button'));
      await click('[data-tile="'+fixture.cell+'"][data-step]');await p.waitForFunction(n=>window.read().revision>n,fixture.next.revision);
      assert.deepEqual(await read(),fixture.step);await snapshot(kind+'-walked');
      const after=await read();await click(p.getByRole('button',{name:l.title,exact:true}));await click(p.getByRole('button',{name:l.resume}).first());await p.locator('.sa-hero-parameters').waitFor();assert.deepEqual(await read(),after);
