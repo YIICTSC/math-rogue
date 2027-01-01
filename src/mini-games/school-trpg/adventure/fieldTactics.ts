@@ -1,5 +1,7 @@
 import { fallHazard, heightAt, safeSlope, pushDestination, type Fall } from './battleElevation';
 import { type Intent } from './content';
+import { GIFTS } from './frontierContent';
+import { ruinLayoutFor } from './ruinSystems';
 import type { Terrain } from './frontierContent';
 import { techniqueFor } from './battleTechniques';
 import { fieldCondition, fieldSkill } from './frontierState';
@@ -11,7 +13,7 @@ import {
   pathTo,
   terrainAt,
 } from './frontierWorld';
-import { cellPoint, floorKey, neighbor, type Floor } from './world';
+import { cellPoint, floorKey, floorBounds, floorContains, neighbor, type Floor } from './world';
 import { equipped, type Adventure, type CombatMove, type Encounter } from './state';
 
 export type Tactics = {
@@ -218,6 +220,28 @@ export function tacticalScreen(s:Adventure,cell:number,floor=fieldFloor(s)){
   // Never deploy underneath an enemy; reserve the cover for the hero.
   if(occupied(b,cell))return null;
   return {cell,tiles:[cell],cover:coverAt(s,floor,cell)+2,hero:cell===d.cell,ready:s.focus>=SCREEN_FOCUS};
+}
+// Stonebinding in a fight opens a permanent interior passage rather than
+// creating a temporary terrain effect. Only a shortcut between already
+// connected, feature-free routes is legal; sealed puzzle routes stay sealed.
+export const BREACH_FOCUS=4;
+export function tacticalBreach(s:Adventure,cell:number,floor=fieldFloor(s)){
+ const d=s.delve,b=d?.encounter,g=b?.tactics;
+ if(!d||d.surface||!b||g?.movement===undefined||borrowedCreature(b)>=0||!floor.layout||
+    !Number.isInteger(cell)||!floorContains(floor,cell)||floor.open.has(cell)||!neighbors(d.cell).includes(cell)||
+    floor.features[d.cell]&&!s.floors[floorKey(s.location,d.floor)]?.cleared.includes(d.cell)||
+    cell===ruinLayoutFor(s).shortcut||fallHazard(s,b,floor,d.cell,cell))return null;
+ const p=cellPoint(cell),bounds=floorBounds(floor);
+ if(p.x<=0||p.y<=0||p.x>=bounds.width-1||p.y>=bounds.height-1)return null;
+ const exits=neighbors(cell).filter(n=>floor.open.has(n));
+ if(exits.length!==2||!exits.includes(d.cell)||exits.some(n=>floor.features[n]||!safeSlope(b,cell,n)))return null;
+ const other=exits.find(n=>n!==d.cell)!;
+ const path=pathsFrom(d.cell,n=>floor.open.has(n)&&!floor.features[n]);
+ const steps=path.get(other)?.steps;
+ // Never create access around an uncleared feature, or reveal a disconnected room.
+ if(steps===undefined||steps<=2||!s.floors[floorKey(s.location,d.floor)]?.seen.includes(other))return null;
+ const learned=Boolean(s.frontier.gifts.chisel),cooled=s.frontier.used.chisel===undefined||s.frontier.used.chisel+GIFTS.chisel.cooldown<=s.time;
+ return {cell,other,steps,saved:steps-2,learned,cooled,ready:learned&&cooled&&s.focus>=BREACH_FOCUS};
 }
 export const elevationRangeText=(delta:number)=>delta>0?(['高所 +1','High ground +1','たかい ばしょ +1'] as const):(['低所 −1','Low ground −1','ひくい ばしょ −1'] as const);
 

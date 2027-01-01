@@ -17,7 +17,7 @@ const commands=[
  {id:'supplies',icon:Backpack,label:['道具','Items','どうぐ'],tone:'aid',hint:['持ち物と能力で対処する','Open supplies and powers','どうぐと のうりょくを みる']},
  {id:'guard',icon:Shield,label:['防御','Guard','ぼうぎょ'],tone:'guard'},
  {id:'party',icon:Users,label:['仲間','Party','なかま'],tone:'aid',hint:['仲間への指示・身代わり護衛・交渉など','Orders, interpose, formation and encounter options','なかまの しじ・みがわり ごえいを みる']},
- {id:'movement',icon:Footprints,label:['移動','Move','いどう'],tone:'guard',hint:['盤面と十字キーで移動先を選ぶ','Return to the board to pick a destination','ばんめんで いどうさきを えらぶ']},
+ {id:'movement',icon:Footprints,label:['移動','Move','いどう'],tone:'guard',hint:['盤面で移動先や内壁の開削を選ぶ','Pick a step or a wall breach on the board','ばんめんで いどうや かべの かいさくを えらぶ']},
  {id:'study',icon:Search,label:['観察','Study','かんさつ'],tone:'aid'},
 ] as const;
 type RingId=typeof commands[number]['id'];

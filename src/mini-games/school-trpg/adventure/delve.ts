@@ -1,3 +1,4 @@
+import { carveBattlePassage } from './frontierWorld';
 import { fallHazard, pushDestination, FALL_NAMES, heightAt } from './battleElevation';
 import { commandPartySupport, commandPartyReposition } from './partyTactics';
 import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
@@ -34,7 +35,7 @@ import { alertLevel, fieldCondition, fieldSkill } from './frontierState';
 import { fieldFloor, fieldHazard, plannedWalk, surveySite, terrainAt, igniteOilAt, coolFireAt, bindFloorAt, screenFloorAt } from './frontierWorld';
 import {
   approachParty, occupied, borrowedCreature, canTacticalStep, coverBonus, enemyCanHit, enemyTerrainEffect, partyAt,
-  partyPositions, startTactics, tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap, LEAP_FOCUS, tacticalIgnition, IGNITE_FOCUS, tacticalCooling, COOL_FOCUS, tacticalBinding, BIND_FOCUS, tacticalScreen, SCREEN_FOCUS,
+  partyPositions, startTactics, tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap, LEAP_FOCUS, tacticalIgnition, IGNITE_FOCUS, tacticalCooling, COOL_FOCUS, tacticalBinding, BIND_FOCUS, tacticalScreen, SCREEN_FOCUS, tacticalBreach, BREACH_FOCUS,
 } from './fieldTactics';
 import { bestiaryRecord, relicPower } from './journeyState';
 import { guardianSignature } from './guardianSignatures';
@@ -1181,6 +1182,17 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
       if (!rescueCompanion(s, action.id, action.revision, events)) return false;
       finishTurn(s, d, d.encounter, events, false, action.id);
       return true;
+    }
+    if(action.type==='tactical-breach'){
+      if(action.revision!==s.revision)return false;
+      const plan=tacticalBreach(s,action.cell,currentFloor(s));
+      if(!plan?.ready)return false;
+      const battle=d.encounter,origin=heroPoint(s);
+      s.focus-=BREACH_FOCUS;battle.tactics!.aim=null;s.frontier.used.chisel=s.time;
+      carveBattlePassage(s,plan.cell);
+      events?.push({art:'shock',from:origin,to:{...origin,cell:plan.cell},outcome:'power'});
+      note(s,[`石ほぐしで壁を開いた。恒久通路・集中−${BREACH_FOCUS}。`,`Stonebinding opens a permanent passage. Focus −${BREACH_FOCUS}.`,`いしほぐしで かべを ひらいた。つうろ・しゅうちゅう−${BREACH_FOCUS}。`],'good');
+      finishTurn(s,d,battle,events);return true;
     }
     if(action.type==='tactical-screen'){
       if(action.revision!==s.revision)return false;

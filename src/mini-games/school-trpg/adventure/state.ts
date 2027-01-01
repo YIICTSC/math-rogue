@@ -327,6 +327,7 @@ export type Action =
   | { type: 'tactical-step'; cell: number }
   | { type: 'tactical-leap'; cell:number; revision:number }
   | { type: 'tactical-ignite'; cell:number; revision:number }
+  | { type: 'tactical-breach'; cell:number; revision:number }
   | { type: 'tactical-screen'; cell:number; revision:number }
   | { type: 'tactical-bind'; cell:number; revision:number }
   | { type: 'tactical-cool'; cell:number; revision:number }

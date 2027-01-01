@@ -92,6 +92,16 @@ export function dig(s: Adventure) {
   return true;
 }
 
+/** Caller validates the combat forecast before opening a genuine interior wall. */
+export function carveBattlePassage(s:Adventure,cell:number){
+ const floor=mutableFloor(s);
+ floor.dug.push(cell);
+ floor.patches[cell]={terrain:'floor',until:null};
+ const d=s.delve!;
+ const record=s.floors[floorKey(s.location,d.floor)];
+ if(!record.seen.includes(cell))record.seen.push(cell);
+}
+
 export function neighbors(cell: number) {
   return [0, 1, 2, 3].map((direction) => neighbor(cell, direction)).filter((other) => other >= 0);
 }

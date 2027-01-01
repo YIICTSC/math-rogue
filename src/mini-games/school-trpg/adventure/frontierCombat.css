@@ -1299,13 +1299,13 @@
  .sa-ring-meters{gap:2px}
  .sa-ring-meters span{font-size:10px;padding:2px 3px;gap:2px}
 }
-.sa-app .sa-quarter-combat.sa-tactical-grid > button:is([data-ignite-target],[data-cool-target],[data-bind-target],[data-screen-target]):not([data-quarter-actor]) {
+.sa-app .sa-quarter-combat.sa-tactical-grid > button:is([data-ignite-target],[data-cool-target],[data-bind-target],[data-screen-target],[data-breach-target]):not([data-quarter-actor]) {
   clip-path:polygon(50% 20%,100% 50%,50% 80%,0% 50%);
   pointer-events:auto;
   background:#ee7e3940;
   color:#ffe6af;
 }
-.sa-app .sa-quarter-combat :is([data-ignite-target],[data-cool-target],[data-bind-target],[data-screen-target]) .sa-quarter-step-mark{color:#ffc383}
+.sa-app .sa-quarter-combat :is([data-ignite-target],[data-cool-target],[data-bind-target],[data-screen-target],[data-breach-target]) .sa-quarter-step-mark{color:#ffc383}
 .sa-app .sa-tactical-forecast-summary :is([data-confirm-tactical-ignite],[data-confirm-tactical-cool],[data-confirm-tactical-bind],[data-confirm-tactical-screen]){min-height:34px;flex-shrink:0;}
 @media (orientation:landscape) and (max-height:480px){
  .sa-app .sa-tactical-forecast-summary :is([data-confirm-tactical-ignite],[data-confirm-tactical-cool],[data-confirm-tactical-bind],[data-confirm-tactical-screen]){order:-1;min-height:32px;}
