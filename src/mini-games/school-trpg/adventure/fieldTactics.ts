@@ -164,6 +164,21 @@ export function targetMoveRange(s:Adventure,move:CombatMove,index:number,floor:F
   return cell!==undefined&&b?.enemies[index]?.hp>0&&glancingSight(floor,from,cell,6)
     ?effectiveMoveRange(s,move,from,cell):moveRange(s,move);
 }
+/** Ground-targeted fire reaches an oil tile via the same actual spell ray.
+ * Orthogonal adjacent oil ignites too, but never under a friendly unit.
+ * No direct damage is claimed: enemies on fire take the existing terrain tick. */
+export const IGNITE_FOCUS=3;
+export function tacticalIgnition(s:Adventure,cell:number,floor=fieldFloor(s)){
+  const d=s.delve,b=d?.encounter,g=b?.tactics;
+  if(!d||!b||g?.movement===undefined||borrowedCreature(b)>=0||
+     !Number.isInteger(cell)||!floor.open.has(cell)||terrainAt(s,cell,d.floor,floor)!=='oil'||
+     tacticalSight(s,'spark',d.cell,cell,floor)!=='clear')return null;
+  const tiles=[cell,...neighbors(cell)].filter(n=>floor.open.has(n)&&glancingSight(floor,d.cell,n,6)&&terrainAt(s,n,d.floor,floor)==='oil');
+  const party=partyPositions(s,b,floor);
+  const friendly=tiles.filter(n=>n===d.cell||!!partyAt(b,party,n));
+  const foes=b.enemies.flatMap((e,i)=>e.hp>0&&tiles.includes(g.cells[i])?[i]:[]);
+  return {cell,tiles,friendly,foes,ready:s.focus>=IGNITE_FOCUS&&!friendly.length};
+}
 export const elevationRangeText=(delta:number)=>delta>0?(['高所 +1','High ground +1','たかい ばしょ +1'] as const):(['低所 −1','Low ground −1','ひくい ばしょ −1'] as const);
 
 export type SightReason='clear'|'range'|'straight'|'blocked'|'unavailable';

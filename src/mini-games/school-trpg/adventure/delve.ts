@@ -31,10 +31,10 @@ import { changeStanding, standing } from './factions';
 import { applyField, findDevice } from './frontierActions';
 import type { BodyZone } from './frontierContent';
 import { alertLevel, fieldCondition, fieldSkill } from './frontierState';
-import { fieldFloor, fieldHazard, plannedWalk, surveySite, terrainAt } from './frontierWorld';
+import { fieldFloor, fieldHazard, plannedWalk, surveySite, terrainAt, igniteOilAt } from './frontierWorld';
 import {
   approachParty, occupied, borrowedCreature, canTacticalStep, coverBonus, enemyCanHit, enemyTerrainEffect, partyAt,
-  partyPositions, startTactics, tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap, LEAP_FOCUS,
+  partyPositions, startTactics, tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap, LEAP_FOCUS, tacticalIgnition, IGNITE_FOCUS,
 } from './fieldTactics';
 import { bestiaryRecord, relicPower } from './journeyState';
 import { guardianSignature } from './guardianSignatures';
@@ -1109,6 +1109,19 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
       if (!rescueCompanion(s, action.id, action.revision, events)) return false;
       finishTurn(s, d, d.encounter, events, false, action.id);
       return true;
+    }
+    if(action.type==='tactical-ignite'){
+      if(action.revision!==s.revision)return false;
+      const floor=currentFloor(s),plan=tacticalIgnition(s,action.cell,floor);
+      if(!plan?.ready)return false;
+      const battle=d.encounter,origin=heroPoint(s);
+      s.focus-=IGNITE_FOCUS;battle.tactics!.aim=null;
+      for(const tile of plan.tiles){
+        igniteOilAt(s,tile,floor);
+        events?.push({art:'fire',from:origin,to:{...origin,cell:tile},outcome:'power'});
+      }
+      note(s,[`油膜${plan.tiles.length}マスに火を放った。集中−${IGNITE_FOCUS}。`,`Ignited ${plan.tiles.length} oil tiles. Focus −${IGNITE_FOCUS}.`,`あぶら${plan.tiles.length}マスに ひを つけた。しゅうちゅう−${IGNITE_FOCUS}。`],'good');
+      finishTurn(s,d,battle,events);return true;
     }
     if(action.type==='tactical-leap'){
       if(action.revision!==s.revision)return false;

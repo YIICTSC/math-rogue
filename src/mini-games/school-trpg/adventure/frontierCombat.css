@@ -1299,3 +1299,28 @@
  .sa-ring-meters{gap:2px}
  .sa-ring-meters span{font-size:10px;padding:2px 3px;gap:2px}
 }
+.sa-app .sa-quarter-combat.sa-tactical-grid > button[data-ignite-target]:not([data-quarter-actor]) {
+  clip-path:polygon(50% 20%,100% 50%,50% 80%,0% 50%);
+  pointer-events:auto;
+  background:#ee7e3940;
+  color:#ffe6af;
+}
+.sa-app .sa-quarter-combat [data-ignite-target] .sa-quarter-step-mark{color:#ffc383}
+.sa-app .sa-tactical-forecast-summary [data-confirm-tactical-ignite]{min-height:34px;flex-shrink:0;}
+@media (orientation:landscape) and (max-height:480px){
+ .sa-app .sa-tactical-forecast-summary [data-confirm-tactical-ignite]{order:-1;min-height:32px;}
+}
+.sa-tactical[data-ground-aim] .sa-quarter-tactical-info {min-height:0;}
+.sa-tactical[data-ground-aim] .sa-quarter-tactical-info [data-ignite-summary]{display:block;line-height:1.15;}
+@media (orientation:landscape) and (max-height:400px){
+ .sa-tactical[data-ground-aim] .sa-quarter-combat-caption{align-content:start;}
+ .sa-tactical[data-ground-aim] .sa-quarter-tactical-info{overflow:visible;}
+ .sa-tactical[data-ground-aim] .sa-quarter-tactical-info .sa-tactical-forecast-summary{flex-direction:column;align-items:stretch;gap:4px;}
+ .sa-tactical[data-ground-aim] .sa-quarter-tactical-info [data-ignite-summary]{font-size:10px;line-height:1.2;}
+}
+@media (orientation:landscape) and (max-height:400px){
+ /* Header already carries identical HP / Focus. Ground aim reserves room for
+    the confirmation and its effect instead of duplicating those meters. */
+ .sa-tactical[data-ground-aim] .sa-quarter-tactical-info .sa-quarter-vitals,
+ .sa-tactical[data-ground-aim] .sa-quarter-tactical-info > small{display:none;}
+}
