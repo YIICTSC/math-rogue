@@ -52,6 +52,7 @@ import { actionPosition, borrowedCreature } from './fieldTactics';
 import { canEat } from './life';
 import { formParty } from './party';
 import { partySupport, partyTacticsActive, partyRepositionChoices } from './partyTactics';
+import {partyProtect} from './delve';
 import { CompanionRescuePanel } from './CompanionRescuePanel';
 import { MEAL_IDS, mealRecipe } from './provisions';
 import { ruinCondition } from './ruinConditions';
@@ -889,10 +890,15 @@ export default function DelveView({
               {manual&&partyTacticsActive(s)&&!!battle.allies?.length&&<section className="sa-find" data-party-support={battle.supportAlly??'ready'}>
                 <h3>{t(['仲間への指示','Party support','なかまへの しじ'])}</h3>
                 <p className="sa-hint">{t(['手番に1回。指示した仲間の自動行動に代わります。主人公の主行動は残ります。','Once per turn; replaces that companion’s automatic action. The hero keeps the main action.','てばんに 1かい。なかまの じどうこうどうの かわり。しゅじんこうは まだ こうどうできる。'])}</p>
-                {battle.allies.map(ally=>{const choice=partySupport(s,ally.id,target,floor);return choice&&<div key={ally.id} className="sa-stack">
+                {battle.allies.map(ally=>{const choice=partySupport(s,ally.id,target,floor),protect=partyProtect(s,ally.id,floor);return choice&&<div key={ally.id} className="sa-stack">
                   <strong>{t(s.friends[ally.id].resident.name)} · {t(choice.name)}</strong>
                   <small>{t(choice.description)}{choice.kind==='mark'&&battle.enemies[target]?' · '+t(battle.enemies[target].epithets??FOES[battle.enemies[target].template].name):''} · {t(['射程','Range','しゃてい'])} {choice.range} · {t(['集中','Focus','しゅうちゅう'])} {choice.cost}</small>
                   <button type="button" data-party-command={ally.id} disabled={!choice.ready||animating} onClick={()=>{send({type:'party-support',id:ally.id,target,revision:s.revision});setSheet(null)}}>{t(choice.ready?choice.name:choice.reason)}</button>
+                  {protect&&<details data-party-protect-options={ally.id}><summary>{t(['身代わり護衛・集中2','Interpose · Focus 2','みがわり ごえい・しゅうちゅう2'])}</summary>
+                    <small>{t(['主行動とこの仲間の自動行動を使う。同じ高さの隣接仲間への最初の届く攻撃を主人公が受け、防御力+2。敵が仲間を狙う場合のみ。','Spend the main action and this ally’s automatic action. Intercept the first attack reaching both the adjacent, same-height ally and hero, with +2 protection. Only if the enemy targets that ally.','しゅこうどうと なかまの じどうこうどうを つかう。おなじ たかさの となりの なかまを かばい、ぼうぎょ+2。なかまが ねらわれた ときだけ。'])}</small>
+                    <small data-protect-forecast={protect.attackers.length}>{t(['予告攻撃の候補','Potential attackers','こうげきの こうほ'])} {protect.attackers.map(i=>t(battle.enemies[i].epithets??FOES[battle.enemies[i].template].name)).join(' / ')||'—'}</small>
+                    <button type="button" data-party-protect={ally.id} disabled={!protect.ready||animating} onClick={()=>{if(send({type:'party-protect',id:ally.id,revision:s.revision}))setSheet(null)}}>{t(protect.ready?['かばって手番終了','Interpose and end turn','かばって てばん おわり']:protect.reason)}</button>
+                  </details>}
                   <details data-party-reposition-options={ally.id}><summary>{t(['位置を変える・集中2','Reposition · Focus 2','いちを かえる・しゅうちゅう2'])}</summary>
                     <small>{t(['安全な隣接マスに移動。仲間の自動行動に代わる。','Move to a safe adjacent tile instead of this ally’s automatic action.','あんぜんな となりの マスへ。なかまの じどうこうどうの かわり。'])}</small>
                     <div className="sa-inline" data-party-reposition-buttons>{partyRepositionChoices(s,ally.id,floor).map(a=><button key={a.cell} type="button" disabled={animating} data-party-reposition-cell={a.cell} data-party-reposition-id={ally.id} onClick={()=>{if(send({type:'party-reposition',id:ally.id,cell:a.cell,revision:s.revision}))setSheet(null)}}>{['↑','→','↓','←'][a.dir]} ({a.point.x+1},{a.point.y+1})</button>)}

@@ -1339,3 +1339,15 @@
 @media(max-height:440px) and (orientation:landscape){
  .sa-tactical[data-ground-aim] .sa-quarter-tactical-info [data-screen-summary]{font-size:9px;line-height:1.08;overflow-wrap:anywhere}
 }
+
+.sa-app details[data-party-protect-options] {border:1px solid var(--sa-line,#3d5d5e);border-radius:8px;padding:8px;display:grid;gap:6px;}
+.sa-app details[data-party-protect-options] summary {cursor:pointer;min-height:32px;padding:4px 0;}
+.sa-app details[data-party-protect-options] small {display:block;line-height:1.45;margin-block:6px;}
+.sa-app [data-protect-forecast] {color:#efcf93;}
+.sa-app [data-party-protect] {width:100%;min-height:38px;}
+.sa-app .sa-screen-dialog:has([data-party-protect-options]) {
+ position:fixed;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+ width:min(620px,calc(100% - max(8px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right))));
+ max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+ margin:auto;box-sizing:border-box;
+}
