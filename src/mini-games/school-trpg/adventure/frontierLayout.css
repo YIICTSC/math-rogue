@@ -1614,15 +1614,18 @@
 
 }
 
-/* Notched compact landscape leaves about 151 CSS pixels for town actions. */
+/* At 320px landscape height the safe area and field-condition strip can
+   leave only 124px for the town. Four columns keep ten shortcuts in three
+   touch-height rows, while condition chips retain their complete labels. */
 @media (orientation: landscape) and (max-height: 350px) {
-  .sa-town-hub-actions {
-    gap: 3px;
-  }
-  .sa-app .sa-town-hub-actions > button {
-    min-height: 34px;
-    padding-block: 2px;
-  }
+  .sa-playing .sa-main[data-town-view]:has(> .sa-town-hub) { padding-block: 2px 3px; }
+  .sa-main[data-town-view]:has(> .sa-town-hub) > .sa-field-status { gap: 2px 4px; margin-bottom: 2px; }
+  .sa-main[data-town-view]:has(> .sa-town-hub) > .sa-field-status span { font-size: 11px; line-height: 1.1; padding: 0 3px; gap: 2px; }
+  .sa-main[data-town-view]:has(> .sa-town-hub) > .sa-field-status svg { width: 12px; height: 12px; }
+  .sa-town-hub { grid-template-columns: minmax(110px, .50fr) minmax(0, 1.55fr); }
+  .sa-town-hub-actions { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; }
+  .sa-app .sa-town-hub-actions > button { min-height:34px; font-size: 11px; line-height:1; gap:3px; padding:1px 3px; }
+  .sa-town-hub-actions > button svg { width:14px;height:14px; }
 }
 
 .sa-app .sa-screen-dialog:has([data-town-route]) {
