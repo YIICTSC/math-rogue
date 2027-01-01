@@ -327,6 +327,7 @@ export type Action =
   | { type: 'tactical-step'; cell: number }
   | { type: 'tactical-leap'; cell:number; revision:number }
   | { type: 'tactical-ignite'; cell:number; revision:number }
+  | { type: 'tactical-bind'; cell:number; revision:number }
   | { type: 'tactical-cool'; cell:number; revision:number }
   | { type: 'tactical-aim'; target: number }
   | { type: 'combat-discipline'; id: import('./combatDiscipline').DisciplineId; revision:number }

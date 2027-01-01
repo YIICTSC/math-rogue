@@ -1,7 +1,7 @@
 import {heightAt} from './battleElevation';
 import React from 'react';
 import { COMBAT_MOVES, canCombatMove } from './delve';
-import { actionPosition, moveRange,targetMoveRange,elevationRangeText, tacticalSight, tacticalStepCost, tacticalLeap, LEAP_FOCUS, tacticalIgnition, IGNITE_FOCUS, tacticalCooling, COOL_FOCUS, borrowedCreature, type SightReason } from './fieldTactics';
+import { actionPosition, moveRange,targetMoveRange,elevationRangeText, tacticalSight, tacticalStepCost, tacticalLeap, LEAP_FOCUS, tacticalIgnition, IGNITE_FOCUS, tacticalCooling, COOL_FOCUS, tacticalBinding, BIND_FOCUS, borrowedCreature, type SightReason } from './fieldTactics';
 import { tacticalCellForecast, tacticalTargetForecast, type FoeForecast } from './combatForecast';
 import { glancingSight, terrainAt } from './frontierWorld';
 import { TERRAIN } from './frontierContent';
@@ -11,7 +11,7 @@ import type { Adventure, CombatMove } from './state';
 import type { Floor } from './world';
 import type { Local } from './ui';
 
-export type TacticalOverlay='none'|'threat'|'inspect'|'leap'|'ignite'|'cool'|CombatMove;
+export type TacticalOverlay='none'|'threat'|'inspect'|'leap'|'ignite'|'cool'|'bind'|CombatMove;
 export const sightText:Record<SightReason,[string,string,string]>={
   clear:['射線内','In sight / range','しゃせんない'],
   range:['射程外','Out of range','しゃていがい'],
@@ -19,7 +19,7 @@ export const sightText:Record<SightReason,[string,string,string]>={
   blocked:['障害物で遮断','Line blocked','しゃせん なし'],
   unavailable:['対象を選択','Select a visible foe','みえる てきを えらぶ'],
 };
-export const isRangeOverlay=(mode:TacticalOverlay):mode is CombatMove=>!['none','threat','inspect','leap','ignite','cool'].includes(mode);
+export const isRangeOverlay=(mode:TacticalOverlay):mode is CombatMove=>!['none','threat','inspect','leap','ignite','cool','bind'].includes(mode);
 export function TacticalForecastControl({s,t,mode,choose,moves}:{s:Adventure;t:Local;mode:TacticalOverlay;choose:(m:TacticalOverlay)=>void;moves:CombatMove[]}){
  return <select className="sa-tactical-forecast-select" aria-label={t(['戦術情報','Tactical preview','せんじゅつ じょうほう'])}
    title={t(['範囲や足元の危険を確認','Preview range or terrain','はんいや あしもとを かくにん'])}
@@ -29,6 +29,7 @@ export function TacticalForecastControl({s,t,mode,choose,moves}:{s:Adventure;t:L
   {s.delve?.encounter?.tactics?.movement!==undefined&&borrowedCreature(s.delve.encounter)<0&&<option value="leap">{t(['跳び越え','Leap','とびこえ'])}</option>}
   {s.delve?.encounter?.tactics?.movement!==undefined&&borrowedCreature(s.delve.encounter)<0&&<option value="ignite">{t(['油膜に点火','Ignite oil','あぶらに てんか'])}</option>}
   {s.delve?.encounter?.tactics?.movement!==undefined&&borrowedCreature(s.delve.encounter)<0&&<option value="cool">{t(['消火・冷却','Cool hot tiles','ひを けす'])}</option>}
+  {s.delve?.encounter?.tactics?.movement!==undefined&&borrowedCreature(s.delve.encounter)<0&&<option value="bind">{t(['樹脂で足止め','Binding resin','じゅしで あしどめ'])}</option>}
   <option value="threat">{t(['敵の射程','Foe reach','てきの しゃてい'])}</option>
   {moves.map(move=><option key={move} value={move}>{t(COMBAT_MOVES[move].name)} · {moveRange(s,move)}</option>)}
  </select>;
@@ -39,6 +40,7 @@ export function QuarterTacticalLayer({s,floor,mode,target,frame,cells,foes,inspe
  if(mode==='none'||busy)return null;
  const from=actionPosition(s);
  const rangeMode=isRangeOverlay(mode);
+ const binding=mode==='bind'&&inspected!=null?tacticalBinding(s,inspected,floor):null;
  const cooling=mode==='cool'&&inspected!=null?tacticalCooling(s,inspected,floor):null;
  const ignition=mode==='ignite'&&inspected!=null?tacticalIgnition(s,inspected,floor):null;
  const status=rangeMode?tacticalTargetForecast(s,floor,mode,target):null;
@@ -49,6 +51,12 @@ export function QuarterTacticalLayer({s,floor,mode,target,frame,cells,foes,inspe
  return <><svg className="sa-quarter-tactical-layer" viewBox={[frame.left,frame.top,frame.width,frame.height].join(' ')} preserveAspectRatio="none"
    aria-hidden="true" data-preview-overlay={mode}>
   {visible.map(cell=>{
+    if(mode==='bind'){
+      const plan=tacticalBinding(s,cell,floor),area=binding?.tiles.includes(cell);
+      if(!plan&&!area)return null;
+      return <path key={cell} data-bind-preview={cell} data-bind-area={area||undefined} d={diamond(cell)}
+        fill="#c7a96b" fillOpacity={area?.34:.15} stroke="#f3dfa3" strokeWidth={area?3:1.5}/>;
+    }
     if(mode==='cool'){
       const plan=tacticalCooling(s,cell,floor),area=cooling?.tiles.includes(cell);
       if(!plan&&!area)return null;
@@ -96,7 +104,7 @@ export function StepForecastText({s,floor,cell,foes,t}:{s:Adventure;floor:Floor;
    {' · '+t(['回避補正','Cover','かいひ'])+' +'+f.heroCover}
    {' · '+t(['見えている敵の射程','Visible foe reach','みえる てき'])+' '+f.threat}</>;
 }
-export function TacticalForecastSummary({s,floor,mode,target,foes,t,inspected,onStep,onLeap,onIgnite,onCool,busy}:ForecastProps&{onStep:(cell:number)=>void;onLeap:(cell:number)=>void;onIgnite:(cell:number)=>void;onCool:(cell:number)=>void;busy?:boolean}){
+export function TacticalForecastSummary({s,floor,mode,target,foes,t,inspected,onStep,onLeap,onIgnite,onCool,onBind,busy}:ForecastProps&{onStep:(cell:number)=>void;onLeap:(cell:number)=>void;onIgnite:(cell:number)=>void;onCool:(cell:number)=>void;onBind:(cell:number)=>void;busy?:boolean}){
  const d=s.delve!;
  const here=tacticalCellForecast(s,floor,d.cell,foes);
  const range=isRangeOverlay(mode);
@@ -106,7 +114,10 @@ export function TacticalForecastSummary({s,floor,mode,target,foes,t,inspected,on
  const moveReady=range&&status==='clear'&&canCombatMove(s,mode,target,floor);
  const candidate=inspected!==undefined&&inspected!==null?tacticalCellForecast(s,floor,inspected,foes):null;
  return <div className="sa-tactical-forecast-summary" data-combat-forecast data-cover={here.heroCover} data-threat={here.threat} role="status">
-  {mode==='cool'?(()=>{
+  {mode==='bind'?(()=>{
+    const plan=inspected!=null?tacticalBinding(s,inspected,floor):null;
+    return plan?<><span data-bind-summary>{t(['範囲','Area','はんい'])} {plan.tiles.length} · {t(['敵','Foes','てき'])} {plan.foes.length} · {t(['集中','Focus','しゅうちゅう'])} {BIND_FOCUS} · {!plan.ready?t(['集中不足','Not enough focus','しゅうちゅう ぶそく']):t(['4h・奇数の接近×','4h · odd approach ×','4h・きすうの せっきん×'])}{plan.blocksApproach&&plan.ready?' · '+t(['次:阻止','Next blocked','つぎ×']):''}</span><button type="button" disabled={busy||!plan.ready} data-confirm-tactical-bind={plan.cell} onClick={()=>onBind(plan.cell)}>{t(['樹脂を放ち手番終了','Bind & end turn','じゅしを まいて てばん おわり'])}</button></>:<span>{t(['乾いた床を選択（集中3）','Select dry ground (3 focus)','かわいた ゆかを えらぶ（しゅうちゅう3）'])}</span>;
+  })():mode==='cool'?(()=>{
     const plan=inspected!=null?tacticalCooling(s,inspected,floor):null;
     return plan?<><span data-cool-summary>{t(['冷却範囲','Cooling area','ひを けす はんい'])} {plan.tiles.length} · {t(['味方','Allies','なかま'])} {plan.friendly.length} · {t(['集中','Focus','しゅうちゅう'])} {COOL_FOCUS}{!plan.ready?' · '+t(['集中不足','Not enough focus','しゅうちゅう ぶそく']):' · '+t(['蒸気4時間・足元ダメージなし','Safe steam for 4 hours','4じかん あんぜん'])}</span><button type="button" disabled={busy||!plan.ready} data-confirm-tactical-cool={plan.cell} onClick={()=>onCool(plan.cell)}>{t(['冷却して手番終了','Cool & end turn','ひを けして てばん おわり'])}</button></>:<span>{t(['炎・熱い床を選択（集中2）','Select fire or heat (2 focus)','ほのお・あつい ゆか（しゅうちゅう2）'])}</span>;
   })():mode==='ignite'?(()=>{

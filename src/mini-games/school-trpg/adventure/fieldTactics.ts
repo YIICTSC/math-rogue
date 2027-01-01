@@ -195,6 +195,17 @@ export function tacticalCooling(s:Adventure,cell:number,floor=fieldFloor(s)){
   const foes=b.enemies.flatMap((e,i)=>e.hp>0&&tiles.includes(g.cells[i])?[i]:[]);
   return {cell,tiles,friendly,foes,ready:s.focus>=COOL_FOCUS};
 }
+// A binding coating can steer enemy movement without dealing damage.
+export const BIND_FOCUS=3;
+export function tacticalBinding(s:Adventure,cell:number,floor=fieldFloor(s)){
+  const d=s.delve,b=d?.encounter,g=b?.tactics;
+  if(!d||!b||g?.movement===undefined||borrowedCreature(b)>=0||
+     !Number.isInteger(cell)||!floor.open.has(cell)||floor.features[cell]||
+     terrainAt(s,cell,d.floor,floor)!=='floor'||tacticalSight(s,'spark',d.cell,cell,floor)!=='clear')return null;
+  const tiles=[cell,...neighbors(cell)].filter(n=>floor.open.has(n)&&!floor.features[n]&&glancingSight(floor,d.cell,n,6)&&terrainAt(s,n,d.floor,floor)==='floor');
+  const foes=b.enemies.flatMap((e,i)=>e.hp>0&&tiles.includes(g.cells[i])?[i]:[]);
+  return {cell,tiles,foes,ready:s.focus>=BIND_FOCUS,blocksApproach:b.turn%2===1};
+}
 export const elevationRangeText=(delta:number)=>delta>0?(['高所 +1','High ground +1','たかい ばしょ +1'] as const):(['低所 −1','Low ground −1','ひくい ばしょ −1'] as const);
 
 export type SightReason='clear'|'range'|'straight'|'blocked'|'unavailable';

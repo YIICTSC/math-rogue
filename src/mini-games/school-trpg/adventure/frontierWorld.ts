@@ -261,6 +261,12 @@ export function coolFireAt(s: Adventure, cell:number, floor:Floor) {
   return true;
 }
 
+// Binding ground is temporary and never overwrites a feature or another hazard.
+export function bindFloorAt(s:Adventure,cell:number,floor:Floor){
+  if(!floor.open.has(cell)||floor.features[cell]||terrainAt(s,cell,s.delve!.floor,floor)!=='floor')return false;
+  mutableFloor(s).patches[cell]={terrain:'resin',until:s.time+4};
+  return true;
+}
 function exposure(s: Adventure, terrain: Terrain) {
   if (terrain === 'floor' || terrain === 'steam' || terrain === 'resin') return 'safe';
   if (fieldCondition(s, 'ward') ||
