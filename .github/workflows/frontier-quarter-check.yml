@@ -1,5 +1,8 @@
 name: Frontier quarter checks
 on:
+  # Support an explicit re-check of merged revisions when a native build reservation
+  # does not match the Frontier push-path filter.
+  workflow_dispatch:
   push:
     branches: [frontier-quarter-renewal]
     paths:
