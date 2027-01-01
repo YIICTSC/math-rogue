@@ -15,6 +15,7 @@ const list = '.mini-game-select-grid';
 const tiles = 'button[data-mini-game-id]';
 const game = (p,id) => p.locator(`button[data-mini-game-id=${id}]`);
 const root = '.mini-launcher';
+const debugIds=['SCHOOL_CLASH','INSIDE_LINE','WINDLETTER','ARDUBOY','GAKURO_FANTASIA','STAR_RESCUE'];
 const results = [];
 const errors = [];
 const requests = [];
@@ -113,7 +114,8 @@ try {
   const ids = await p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.map(x=>x.dataset.miniGameId));
   assert.equal(ids.length,27);
   assert.deepEqual(ids.slice(0,7),['MUSIC_CREATOR','QUIZ_SHOW','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND','AFTER_SCHOOL_RUSH']);
-  assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA') && !ids.includes('STAR_RESCUE'));
+  assert(!ids.includes('GAKURO'));
+  assert(debugIds.every(id=>!ids.includes(id)),'all six debug games are absent from the regular launcher');
   assert.equal(new Set(ids).size,27);
   assert.equal(await p.locator(list+' '+tiles+' img').count(),27);
   for (const [id, basename, size=256] of [['QUIZ_SHOW','quiz-show-launcher',384],['AFTER_SCHOOL_RUSH','menu-icon-arduboy'], ['PAPER_PLANE','paper-plane-captain-v2'], ['SHOGI','shogi-learning-koma-v2']]) {
@@ -207,15 +209,29 @@ try {
     const studio = f.p.getByRole('button',{name:label,exact:true});
     await studio.waitFor();
     assert.equal(await studio.getAttribute('aria-haspopup'),'dialog');
-    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?32:27);
+    const visibleIds=await f.p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.map(n=>n.dataset.miniGameId));
+    assert.equal(visibleIds.length,debug?33:27);
+    assert.equal(new Set(visibleIds).size,visibleIds.length);
+    assert.deepEqual(visibleIds.slice(0,27),ids,'the regular catalogue and order do not change in debug mode');
     if (debug) {
       const secret = f.p.getByRole('button',{name:'Gakurodia',exact:true});
       assert.equal(await secret.count(),1);
-      assert.deepEqual(await f.p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.slice(-5).map(n=>n.dataset.miniGameId)),['INSIDE_LINE','WINDLETTER','ARDUBOY','GAKURO_FANTASIA','STAR_RESCUE']);
+      assert.deepEqual(visibleIds.slice(-6),debugIds);
+      const clash=game(f.p,'SCHOOL_CLASH');
+      assert.equal(await clash.count(),1);
+      await clash.click();
+      const clashSetup=f.p.locator('[data-school-clash="setup"]');
+      await clashSetup.waitFor();
+      assert.equal(await clashSetup.locator('[data-roster]').count(),6);
+      await clashSetup.getByRole('button',{name:'Back',exact:true}).click();
+      await f.p.locator(list).waitFor();
+      assert.equal(await game(f.p,'SCHOOL_CLASH').count(),1);
       await secret.locator('img').evaluate(img=>img.decode());
       await f.p.screenshot({path:join(output,'debug-pc.png')});
       await secret.click();
       await f.p.locator('[data-fantasia-title]').waitFor();
+    } else {
+      assert(debugIds.every(id=>!visibleIds.includes(id)),'debug-only entries are absent in kana too');
     }
     await f.context.close();
   }
