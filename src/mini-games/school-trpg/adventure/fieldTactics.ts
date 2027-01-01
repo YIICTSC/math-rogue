@@ -1,5 +1,5 @@
 import { fallHazard, heightAt, safeSlope, pushDestination, type Fall } from './battleElevation';
-import { type Intent } from './content';
+import { type Intent,type Text } from './content';
 import { GIFTS } from './frontierContent';
 import { ruinLayoutFor } from './ruinSystems';
 import type { Terrain } from './frontierContent';
@@ -265,6 +265,26 @@ export function tacticalTarget(s: Adventure, move: CombatMove, index: number, fl
   return tacticalSight(s,move,actionPosition(s),battle.tactics.cells[index],floor??fieldFloor(s))==='clear';
 }
 
+/** A spear can hook a foe two tiles away and bring it one cell closer.
+ * This is a positioning choice, not a stun: the foe still receives its ordinary turn.
+ * Restrict to clear, feature-free, non-falling landings; existing terrain ticks apply. */
+export const DRAW_FOCUS=2;
+export function spearDraw(s:Adventure,index:number,floor=fieldFloor(s)){
+ const d=s.delve,b=d?.encounter,g=b?.tactics;
+ if(!d||!b||g?.movement===undefined||borrowedCreature(b)>=0||equipped(s,'weapon')?.weapon!=='spear'||!Number.isInteger(index))return null;
+ const foe=b.enemies[index],from=g.cells[index],hero=cellPoint(d.cell),pos=cellPoint(from);
+ const straight=(hero.x===pos.x||hero.y===pos.y)&&distance(d.cell,from)===2;
+ const cell=straight?neighbors(d.cell).find(c=>neighbors(from).includes(c)):undefined;
+ const clear=foe?.hp>0&&straight&&cell!==undefined&&floor.open.has(from)&&floor.open.has(cell)&&glancingSight(floor,d.cell,from,2);
+ const blocked=cell===undefined||!!floor.features[cell]||occupied(b,cell)||!!partyAt(b,partyPositions(s,b,floor),cell)||!safeSlope(b,from,cell)||!!fallHazard(s,b,floor,from,cell,true);
+ const terrain=clear&&!blocked?terrainAt(s,cell!,d.floor,floor):undefined;
+ const hazard=terrain?enemyTerrainEffect(terrain,b.turn):undefined;
+ const ready=!!(clear&&!blocked&&s.focus>=DRAW_FOCUS);
+ const reason:Text=!clear?['直線2マス先の敵が必要','Requires a visible foe two tiles away in a straight line','まっすぐ 2マスさきの てきが ひつよう']:
+  blocked?['中間の床に着地できない','Middle tile is blocked or unsafe','まんなかの ゆかに おりられない']:
+  s.focus<DRAW_FOCUS?['集中不足','Not enough Focus','しゅうちゅう ぶそく']:['使用可能','Ready','しようできる'];
+ return {ready,reason,cost:DRAW_FOCUS,from,cell:clear&&!blocked?cell:undefined,terrain,hazard};
+}
 export const enemyReach=(intent:Intent)=>intent==='hex'||intent==='drain'?3:1;
 export const enemyTerrainEffect=(terrain:Terrain,turn:number)=>({
   damage:terrain==='fire'?5:terrain==='wire'?3:terrain==='heat'?2:0,

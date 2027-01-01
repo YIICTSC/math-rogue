@@ -3,11 +3,11 @@ import React,{useState,type CSSProperties,type KeyboardEvent} from 'react';
 import {Sword,Shield,Sparkles,Search,WandSparkles,Backpack,Users,Footprints,ChevronRight,Crosshair} from 'lucide-react';
 import {FOES,type Text} from './content';
 import {COMBAT_MOVES,canCombatMove,spellSeal,SEAL_INTENT_NAMES} from './delve';
-import {moveRange,targetMoveRange,elevationRangeText,distanceToTarget,heavyShoveForecast} from './fieldTactics';
+import {spearDraw,moveRange,targetMoveRange,elevationRangeText,distanceToTarget,heavyShoveForecast} from './fieldTactics';
 import {tacticalTargetForecast} from './combatForecast';
 import {sightText} from './QuarterTacticalForecast';
 import type {Adventure,CombatMove} from './state';
-import type {Floor} from './world';
+import {cellPoint,type Floor} from './world';
 import type {Local,Send} from './ui';
 
 const commands=[
@@ -39,6 +39,7 @@ export function CombatRing({s,t,floor,target,send,busy,open}:{s:Adventure;t:Loca
  const technique=move?COMBAT_MOVES[move]:null;
  const shove=grid.elevation&&foe?.hp>0?heavyShoveForecast(s,battle,target,floor):null;
  const fall=shove?.fall;
+ const draw=command.id==='techniques'?spearDraw(s,target,floor):null;
  const seal=command.id==='techniques'?spellSeal(s,target,floor):null;
  const ready=!busy&&(!move||canCombatMove(s,move,target,floor));
  const range=move==='strike'||move==='spark'?targetMoveRange(s,move,target,floor):0;
@@ -98,6 +99,7 @@ export function CombatRing({s,t,floor,target,send,busy,open}:{s:Adventure;t:Loca
     </div>
     {foe?.hp>0&&[ 'strike','spark','study'].includes(command.id)&&<div className="sa-ring-target"><Crosshair size={16}/><span>{t(foe.epithets??FOES[foe.template].name)}{range>0?' · '+distanceToTarget(s,target):''}</span><b>HP {foe.hp}/{foe.max}</b><span className="sa-ring-hp" aria-hidden="true"><i style={{width:Math.max(0,Math.min(100,100*foe.hp/foe.max))+'%'}}/></span></div>}
     {grid.elevation&&(command.id==='movement'||command.id==='techniques')&&<p data-ring-elevation-preview>{t(['高さ','Elevation','たかさ'])} {heightAt(battle,s.delve!.cell)}{command.id==='techniques'&&fall?' · '+t(['押し出し先','Push destination','おしだしさき'])+'：'+t(FALL_NAMES[fall.kind])+' '+(fall.fatal?'KO':'−'+fall.damage):command.id==='techniques'&&shove?.blocked?' · '+t(BLOCKED_SHOVE_NAMES[shove.blocked]):''}</p>}
+    {draw?.ready&&draw.cell!==undefined&&<p data-ring-draw-preview>{t(['槍の引き寄せ','Spear draw','やりの ひきよせ'])} → {cellPoint(draw.cell).x+1},{cellPoint(draw.cell).y+1} · {t(['集中','Focus','しゅうちゅう'])} {draw.cost}</p>}
     {seal?.ready&&seal.intent&&<p data-ring-spell-preview>{t(['術式封じ','Spell seal','じゅつしきふうじ'])} · {t(SEAL_INTENT_NAMES[seal.intent])} · {t(['集中','Focus','しゅうちゅう'])} {seal.cost}</p>}
     <p>{t(technique?.hint??('hint' in command?command.hint:command.label))}</p>
     {!ready&&<p className="sa-ring-warning" role="status">{t(reason&&reason!=='clear'?sightText[reason]:['今は使えません。集中・射程・手番を確認。','Unavailable. Check focus, reach and turn.','いまは つかえません。しゅうちゅうや きょりを かくにん。'])}</p>}

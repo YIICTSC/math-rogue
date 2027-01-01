@@ -9,11 +9,11 @@ import { COMBAT_MOVES, canCombatMove, spellSeal, SEAL_INTENT_NAMES } from './del
 import { loadoutTechniques, techniqueFor, type TechniqueId } from './battleTechniques';
 import { techniqueImage } from './CharacterParameters';
 import { CallingPracticePanel } from './CallingPracticePanel';
-import { moveRange,targetMoveRange,elevationRangeText, tacticalTarget, heavyShoveForecast, shoveForecast } from './fieldTactics';
+import { spearDraw,DRAW_FOCUS,moveRange,targetMoveRange,elevationRangeText, tacticalTarget, heavyShoveForecast, shoveForecast } from './fieldTactics';
 import ScreenDialog from './ScreenDialog';
 import { equipped, type Adventure, type CombatMove } from './state';
 import type { Local, Send } from './ui';
-import type { Floor } from './world';
+import {cellPoint,type Floor} from './world';
 
 const COMBAT_INTRO_KEY = 'learning_rogue_school_frontier_combat_intro_v1';
 
@@ -182,6 +182,7 @@ export function BattleTechniqueMenu({
   const name = t(
     foe ? (foe.epithets ?? FOES[foe.template].name) : ['周囲', 'Surroundings', 'まわり'],
   );
+  const draw=floor?spearDraw(s,target,floor):null;
   const seal=floor?spellSeal(s,target,floor):null;
   const personal: CombatMove[] = loadoutTechniques(s, true);
   const learned = loadoutTechniques(s).filter((move) => techniqueFor(move)?.unlock);
@@ -213,6 +214,12 @@ export function BattleTechniqueMenu({
         <BookOpen size={16} />
         {t(['技の習得条件を見る', 'View unlock requirements', 'わざの おぼえかたを みる'])}
       </button>
+      {draw&&<section className="sa-find" data-spear-draw-options>
+        <h3>{t(['槍の引き寄せ','Spear draw','やりの ひきよせ'])} · {t(['集中','Focus','しゅうちゅう'])} {DRAW_FOCUS}</h3>
+        <p className="sa-hint">{t(['直線2マスの敵を中間の床へ引き寄せ、主行動終了。それ自体にダメージはなく、敵は通常通り行動する。','Pull a foe two tiles away onto the middle tile and end your turn. No direct damage; the foe acts normally.','まっすぐ 2マスさきの てきを まんなかへ よせる。てばん おわり。ダメージはなく てきは こうどうする。'])}</p>
+        {draw.cell!==undefined&&<><div className="sa-draw-path" aria-hidden="true"><span><Shield size={19}/></span><span className="sa-draw-destination" data-draw-hazard={!!draw.hazard?.damage}><Crosshair size={19}/></span><span><Swords size={19}/><b>←</b></span></div><small data-spear-landing={draw.cell}>{name} → {t(['着地点','Landing','おりる ばしょ'])} {cellPoint(draw.cell).x+1},{cellPoint(draw.cell).y+1}{draw.hazard?.damage?' · '+t(['床の危険','Terrain hazard','ゆかの きけん'])+' '+draw.hazard.damage:''}{draw.hazard?.stagger?' · '+t(['硬直','Stagger','こうちょく']):''}</small></>}
+        <button type="button" data-spear-draw disabled={!draw.ready||busy} onClick={()=>{if(send({type:'spear-draw',target,revision:s.revision}))close()}}>{t(draw.ready?['引き寄せて手番終了','Draw and end turn','ひきよせて てばん おわり']:draw.reason)}</button>
+      </section>}
       {seal&&<section className="sa-find" data-spell-seal-options>
         <h3>{t(['術式封じ','Spell seal','じゅつしきふうじ'])} · {t(['集中','Focus','しゅうちゅう'])} 3</h3>
         <p className="sa-hint">{t(['対象の予告呪術・吸収・自己回復を1回だけ阻止。主行動消費、直接ダメージなし。敵が行動できないと不発。','Cancel the target’s next telegraphed hex, drain or mend. Uses the main action, no direct damage. Fizzles if the foe cannot act.','よこくの じゅじゅつ・きゅうしゅう・じこかいふくを 1かい ふせぐ。しゅこうどうを つかう。ダメージなし。てきが こうどうできないと ふはつ。'])}</p>

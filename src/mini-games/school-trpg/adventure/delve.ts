@@ -35,7 +35,7 @@ import { alertLevel, fieldCondition, fieldSkill } from './frontierState';
 import { fieldFloor, fieldHazard, plannedWalk, surveySite, terrainAt, igniteOilAt, coolFireAt, bindFloorAt, screenFloorAt } from './frontierWorld';
 import {
   approachParty, occupied, borrowedCreature, canTacticalStep, coverBonus, enemyCanHit, enemyTerrainEffect, partyAt,
-  partyPositions, startTactics, tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap, LEAP_FOCUS, tacticalIgnition, IGNITE_FOCUS, tacticalCooling, COOL_FOCUS, tacticalBinding, BIND_FOCUS, tacticalScreen, SCREEN_FOCUS, tacticalBreach, BREACH_FOCUS,
+  spearDraw, DRAW_FOCUS, partyPositions, startTactics, tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap, LEAP_FOCUS, tacticalIgnition, IGNITE_FOCUS, tacticalCooling, COOL_FOCUS, tacticalBinding, BIND_FOCUS, tacticalScreen, SCREEN_FOCUS, tacticalBreach, BREACH_FOCUS,
 } from './fieldTactics';
 import { bestiaryRecord, relicPower } from './journeyState';
 import { guardianSignature } from './guardianSignatures';
@@ -1159,6 +1159,17 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     return true;
   }
   if (d.encounter) {
+    if(action.type==='spear-draw'){
+      if(action.revision!==s.revision)return false;
+      const plan=spearDraw(s,action.target,currentFloor(s));
+      if(!plan?.ready||plan.cell===undefined)return false;
+      const battle=d.encounter,from=foePoint(battle,action.target);
+      s.focus-=DRAW_FOCUS;battle.tactics!.aim=null;battle.tactics!.cells[action.target]=plan.cell;
+      events?.push({art:'thrust',from:heroPoint(s),to:from,outcome:'power'});
+      events?.push({art:'wind',from,to:foePoint(battle,action.target),outcome:'move'});
+      note(s,['槍で敵を引き寄せた。集中−2。','You draw the foe closer with a spear. Focus −2.','やりで てきを ひきよせた。しゅうちゅう−2。'],'good');
+      finishTurn(s,d,battle,events);return true;
+    }
     if(action.type==='spell-seal'){
       if(action.revision!==s.revision||!spellSeal(s,action.target,currentFloor(s))?.ready)return false;
       const battle=d.encounter;

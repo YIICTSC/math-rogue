@@ -1353,7 +1353,14 @@
 }
 
 /* Expanded-battle reaction uses the existing technique sheet and ring. */
-.sa-techniques [data-spell-seal-options]{display:grid;gap:.45rem;padding:.65rem;border:1px solid #6e8fa4;border-radius:10px;background:rgba(35,69,88,.28)}
-.sa-techniques [data-spell-seal-options] h3,.sa-techniques [data-spell-seal-options] p{margin:0}
-.sa-techniques [data-spell-seal]{min-height:44px;width:100%}
+.sa-techniques [data-spear-draw-options],.sa-techniques [data-spell-seal-options]{display:grid;gap:.45rem;padding:.65rem;border:1px solid #6e8fa4;border-radius:10px;background:rgba(35,69,88,.28)}
+.sa-techniques [data-spear-draw-options] h3,.sa-techniques [data-spear-draw-options] p,.sa-techniques [data-spell-seal-options] h3,.sa-techniques [data-spell-seal-options] p{margin:0}
+.sa-techniques [data-spear-draw],.sa-techniques [data-spell-seal]{min-height:44px;width:100%}
 @media (max-height:420px) and (orientation:landscape){.sa-techniques [data-spell-seal-options]{padding:.4rem;gap:.25rem}.sa-techniques [data-spell-seal-options] .sa-hint{font-size:.76rem;line-height:1.25}}
+
+.sa-draw-path{display:flex;justify-content:center;align-items:center;gap:.3rem}
+.sa-draw-path span{position:relative;display:grid;place-content:center;width:2rem;height:1.65rem;border:1px solid #65808c;background:#213740;color:#efedd6;border-radius:4px}
+.sa-draw-path .sa-draw-destination{border:2px dashed #d7ba79;color:#efd58f;background:#52452c}
+.sa-draw-path .sa-draw-destination[data-draw-hazard=true]{border-color:#ff995e;background:#633522;color:#ffd1a7}
+.sa-draw-path b{position:absolute;left:-.75rem;color:#ffe7ab;font-size:.95rem;top:.05rem;text-shadow:0 0 4px #161a1e}
+@media(max-height:420px) and (orientation:landscape){.sa-techniques [data-spear-draw-options]{padding:.4rem;gap:.25rem}.sa-techniques [data-spear-draw-options] .sa-hint{font-size:.76rem;line-height:1.25}}
