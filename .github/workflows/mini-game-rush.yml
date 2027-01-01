@@ -730,6 +730,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
       - name: Preserve the latest externally authored atlas and professional subjects
         run: |
           node scripts/test-atlas.mjs
