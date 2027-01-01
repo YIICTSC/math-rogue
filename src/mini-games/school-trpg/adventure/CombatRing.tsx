@@ -16,7 +16,7 @@ const commands=[
  {id:'techniques',icon:WandSparkles,label:['術技','Skills','わざ'],tone:'magic',hint:['武器の技・戦術補助を選ぶ','Browse weapon techniques and preparations','ぶきの わざ・ほじょを えらぶ']},
  {id:'supplies',icon:Backpack,label:['道具','Items','どうぐ'],tone:'aid',hint:['持ち物と能力で対処する','Open supplies and powers','どうぐと のうりょくを みる']},
  {id:'guard',icon:Shield,label:['防御','Guard','ぼうぎょ'],tone:'guard'},
- {id:'party',icon:Users,label:['仲間','Party','なかま'],tone:'aid',hint:['仲間への指示・戦術・交渉など','Orders, formation and encounter options','なかまの しじ・せんじゅつを みる']},
+ {id:'party',icon:Users,label:['仲間','Party','なかま'],tone:'aid',hint:['仲間への指示・身代わり護衛・交渉など','Orders, interpose, formation and encounter options','なかまの しじ・みがわり ごえいを みる']},
  {id:'movement',icon:Footprints,label:['移動','Move','いどう'],tone:'guard',hint:['盤面と十字キーで移動先を選ぶ','Return to the board to pick a destination','ばんめんで いどうさきを えらぶ']},
  {id:'study',icon:Search,label:['観察','Study','かんさつ'],tone:'aid'},
 ] as const;

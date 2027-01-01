@@ -185,6 +185,29 @@ export function recordFor(s: Adventure, depth: number): DungeonRecord {
   return s.floors[floorKey(s.location, depth)] ?? { seen: [], cleared: [], inspected: [] };
 }
 const currentFloor = (s: Adventure) => fieldFloor(s);
+export const PROTECT_FOCUS=2;
+const protectPosition=(s:Adventure,id:string,floor:Floor)=>{
+  const d=s.delve,b=d?.encounter,c=b?.tactics?.party?.[id];
+  return !!(d&&b&&c!==undefined&&b.tactics?.movement!==undefined&&borrowedCreature(b)<0&&
+    b.allies?.some(a=>a.id===id&&a.hp>0)&&s.friends[id]&&floor.open.has(c)&&
+    floor.open.has(d.cell)&&[0,1,2,3].some(dir=>neighbor(d.cell,dir)===c)&&heightAt(b,d.cell)===heightAt(b,c));
+};
+/** Names/count are potential attackers, not a promise about the existing target roll. */
+export function partyProtect(s:Adventure,id:string,floor:Floor){
+  const d=s.delve,b=d?.encounter,c=b?.tactics?.party?.[id];
+  if(!d||!b||b.tactics?.movement===undefined||borrowedCreature(b)>=0||!s.friends[id])return undefined;
+  const near=protectPosition(s,id,floor),active=s.frontier.orders[id]!=='hold'&&!b.supportAlly;
+  const attackers=!near||c===undefined?[]:b.enemies.flatMap((e,index)=>{
+    const intent=foeIntent(b,e);
+    return e.hp>0&&!e.stagger&&intent!=='mend'&&intent!=='brace'&&enemyCanHit(b,index,intent,d.cell,floor)&&enemyCanHit(b,index,intent,c,floor)?[index]:[];
+  });
+  const ready=!!(active&&near&&attackers.length&&s.focus>=PROTECT_FOCUS);
+  const reason:Text=!active?['仲間の指示済み・待機中','Support used or ally holding','しじずみ・たいきちゅう']:
+    !near?['同じ高さで隣接する生存仲間が必要','Requires a living adjacent ally on equal elevation','おなじ たかさで となりの なかまが ひつよう']:
+    s.focus<PROTECT_FOCUS?['集中不足','Not enough Focus','しゅうちゅう ぶそく']:
+    !attackers.length?['両者に届く予告攻撃なし','No telegraphed attack reaches both','りょうほうに とどく こうげきなし']:['使用可能','Ready','しようできる'];
+  return {ready,reason,attackers,cost:PROTECT_FOCUS};
+}
 const currentRecord = (s: Adventure) => recordFor(s, s.delve!.floor);
 export const runeClue = (floor: Floor) => RUNE_CLUES[floor.answer];
 function mapCell(s: Adventure,layoutVersion?:2) {
@@ -631,7 +654,7 @@ function escape(s: Adventure) {
     'You retreat to the stairwell. Your map still shows where you explored.',
   ]);
 }
-function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], escorts=new Set<string>()) {
+function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], escorts=new Set<string>(),protectedAlly?:string) {
   let damageTaken = 0;
   let allyDamage = 0;
   let counterDamage = 0;
@@ -716,6 +739,14 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
         note(s,[name[0]+'が主人公への攻撃を引き受けた！',name[1]+' intercepts the attack aimed at the hero!',(name[2]??name[0])+'が しゅじんこうへの こうげきを うけた！'],'good');
       }
     }
+    // One attack, selected by the ordinary targeting roll. No teleport or
+    // forced target; both actors must remain reachable and adjacent.
+    const interposed=!!(protectedAlly&&ally?.id===protectedAlly&&!escorted&&floor&&heroInReach&&protectPosition(s,protectedAlly,floor));
+    if(interposed){
+      const name=s.friends[protectedAlly!].resident.name;
+      note(s,[name[0]+'への攻撃を主人公が引き受けた！', 'The hero intercepts an attack aimed at '+name[1]+'!',(name[2]??name[0])+'への こうげきを しゅじんこうが うけた！'],'good');
+      ally=undefined;protectedAlly=undefined;
+    }
     const guarded = battle.guard || battle.tideWard || Boolean(ally?.braced);
     if(signature?.guard&&guarded)markCounter();
     if (!ally && intent === 'hex' && !guarded) s.focus = Math.max(0, s.focus - 2);
@@ -723,7 +754,7 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     const frostguard = !ally && intent === 'heavy' && equipped(s, 'coat')?.masterwork === 'rimeCoat';
     const protection = (ally
       ? companionParameters(s, ally.id, s.friends[ally.id].resident.role).defense
-      : armor(s)) + (battle.tideWard ? 5 : battle.guard ? 3 : 0) + (ally?.braced ? 2 : 0) + (frostguard ? 3 : 0) + Number(!ally&&guarded&&intent==='heavy'&&guardianTrophyActive(s,'alpine'));
+      : armor(s)) + (battle.tideWard ? 5 : battle.guard ? 3 : 0) + (ally?.braced ? 2 : 0) + (interposed ? 2 : 0) + (frostguard ? 3 : 0) + Number(!ally&&guarded&&intent==='heavy'&&guardianTrophyActive(s,'alpine'));
     const attack =
       enemy.power +
       (intent === 'heavy' ? 4 : 0) -
@@ -806,10 +837,10 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
   }
 }
 
-function finishTurn(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], negotiate = false, skipAlly?: string) {
+function finishTurn(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], negotiate = false, skipAlly?: string, protectedAlly?:string) {
   const escorts=companionTurn(s,battle,events,negotiate,skipAlly);
   if (battle.enemies.every((foe) => foe.hp <= 0)) completeEncounter(s, 'fight');
-  else enemyRound(s, d, battle, events,escorts);
+  else enemyRound(s, d, battle, events,escorts,protectedAlly);
 }
 
 function attack(
@@ -1102,6 +1133,15 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     return true;
   }
   if (d.encounter) {
+    if(action.type==='party-protect'){
+      if(action.revision!==s.revision||!partyProtect(s,action.id,currentFloor(s))?.ready)return false;
+      const battle=d.encounter,name=s.friends[action.id].resident.name;
+      s.focus-=PROTECT_FOCUS;battle.tactics!.aim=null;
+      events?.push({art:'guard',from:heroPoint(s),to:partyPoint(battle,action.id),outcome:'power'});
+      note(s,[name[0]+'をかばう。集中−2。最初の到達可能な攻撃を引き受ける構え。','Protecting '+name[1]+'. Focus −2; ready to intercept the first reachable attack.',(name[2]??name[0])+'を かばう。しゅうちゅう−2。さいしょの とどく こうげきを うける。'],'good');
+      finishTurn(s,d,battle,events,false,action.id,action.id);
+      return true;
+    }
     if(action.type==='party-support')return commandPartySupport(s,action.id,action.target,action.revision,currentFloor(s),events);
     if(action.type==='party-reposition')return commandPartyReposition(s,action.id,action.cell,action.revision,currentFloor(s),events);
     if(action.type==='combat-preparation')return prepareCombat(s,action.id,action.target,action.revision,d.encounter.tactics?currentFloor(s):undefined,events);
