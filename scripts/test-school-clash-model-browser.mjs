@@ -13,7 +13,7 @@ try{
   await page.goto(base+'?adminDebug=1&gamepadTestScreen=MINI_GAME_SELECT',{waitUntil:'domcontentloaded',timeout:180000});
   const entry=page.locator('[data-mini-game-id="SCHOOL_CLASH"]'),setup=page.locator('[data-school-clash="setup"]');
   // A cold Vite dependency optimization may reload the dev page once as
-  // RoomEnvironment is first discovered. Re-enter through the actual chooser
+  // the toon model's dependencies are first discovered. Re-enter through the actual chooser
   // only if it genuinely reappears; never bypass the app or pass without setup.
   for(let attempt=0;attempt<3;attempt++){
    if(await setup.isVisible())break;
@@ -24,7 +24,7 @@ try{
   for(let i=0;i<team.length;i++){await setup.locator('[data-team-slot="'+i+'"]').click();await setup.locator('[data-roster="'+team[i]+'"]').click();}
   await setup.locator('select').first().selectOption(String(arena));await setup.getByRole('button',{name:/^(練習|Training)$/}).click();
   const match=page.locator('[data-school-clash="match"]');await match.waitFor();
-  const canvas=match.locator('canvas[data-model-revision="clash-anime-photo-v4"]');await canvas.waitFor({timeout:90000});
+  const canvas=match.locator('canvas[data-model-revision="clash-original-art-toon-v5"]');await canvas.waitFor({timeout:90000});
   await page.waitForFunction(()=>document.querySelector('[data-school-clash="match"]')?.getAttribute('data-model-ready')==='true');
   await page.waitForFunction(()=>document.querySelector('[data-match-phase]')?.getAttribute('data-match-phase')==='fight');
   assert.equal(await canvas.getAttribute('data-fighter-roster'),team[0]+':'+team[1]+','+team[2]+':'+team[3]);
