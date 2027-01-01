@@ -208,6 +208,23 @@ export function partyProtect(s:Adventure,id:string,floor:Floor){
     !attackers.length?['両者に届く予告攻撃なし','No telegraphed attack reaches both','りょうほうに とどく こうげきなし']:['使用可能','Ready','しようできる'];
   return {ready,reason,attackers,cost:PROTECT_FOCUS};
 }
+export const SEAL_FOCUS=3;
+const arcaneIntent=(intent:Intent)=>intent==='hex'||intent==='drain'||intent==='mend';
+export const SEAL_INTENT_NAMES={hex:['呪術','Hex','じゅじゅつ'],drain:['吸収','Drain','きゅうしゅう'],mend:['自己回復','Mend','じこかいふく']} satisfies Record<'hex'|'drain'|'mend',Text>;
+export function spellSeal(s:Adventure,index:number,floor:Floor){
+  const d=s.delve,b=d?.encounter,e=b?.enemies[index];
+  if(!d||!b||b.tactics?.movement===undefined||borrowedCreature(b)>=0||!e||!Number.isInteger(index))return null;
+  const intent=foeIntent(b,e),magic=arcaneIntent(intent);
+  const reachable=magic&&(intent==='mend'?e.hp<e.max:enemyCanHit(b,index,intent,d.cell,floor)||b.allies?.some(a=>a.hp>0&&b.tactics?.party?.[a.id]!==undefined&&enemyCanHit(b,index,intent,b.tactics.party[a.id],floor)));
+  const sight=e.hp>0&&tacticalTarget(s,'spark',index,floor);
+  const ready=Boolean(e.hp>0&&!e.stagger&&magic&&reachable&&sight&&s.focus>=SEAL_FOCUS);
+  const reason:Text=e.hp<=0||e.stagger?['戦闘不能・硬直中','Defeated or staggered','せんとうふのう・こうちょくちゅう']:
+    !magic?['予告が術式ではない','No arcane intent','よこくが じゅつしきではない']:
+    !sight?['射程外・射線なし','Out of range or sight','とどかない ばしょ']:
+    !reachable?['有効な術式対象なし','No effective spell target','じゅつしきの たいしょうなし']:
+    s.focus<SEAL_FOCUS?['集中不足','Not enough Focus','しゅうちゅう ぶそく']:['使用可能','Ready','しようできる'];
+  return {ready,reason,cost:SEAL_FOCUS,intent:magic?intent as 'hex'|'drain'|'mend':null};
+}
 const currentRecord = (s: Adventure) => recordFor(s, s.delve!.floor);
 export const runeClue = (floor: Floor) => RUNE_CLUES[floor.answer];
 function mapCell(s: Adventure,layoutVersion?:2) {
@@ -654,7 +671,7 @@ function escape(s: Adventure) {
     'You retreat to the stairwell. Your map still shows where you explored.',
   ]);
 }
-function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], escorts=new Set<string>(),protectedAlly?:string) {
+function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], escorts=new Set<string>(),protectedAlly?:string, sealedFoe?:number) {
   let damageTaken = 0;
   let allyDamage = 0;
   let counterDamage = 0;
@@ -698,6 +715,10 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
     }
     const from = foePoint(battle, index);
     if (intent === 'mend') {
+      if(index===sealedFoe&&enemy.hp<enemy.max){
+        note(s,['魔物の自己回復を封じた。','The seal cancels the creature’s mend.','まものの じこかいふくを ふうじた。'],'good');
+        events?.push({art:'arcane',from:heroPoint(s),to:from,outcome:'power'});continue;
+      }
       const before = enemy.hp;
       enemy.hp = Math.min(enemy.max, enemy.hp + 3 + Math.floor(enemy.power / 4));
       if (enemy.hp > before) events?.push({ art: 'heal', from, to: from, outcome: 'power', hp: enemy.hp - before });
@@ -721,6 +742,10 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
         if(fall)hurtFoe(battle,index,fall.damage,'collision',from,events);
       }
       continue;
+    }
+    if(index===sealedFoe&&(intent==='hex'||intent==='drain')){
+      note(s,['魔物の術式を封じた。','The seal cancels the creature’s spell.','まものの じゅつしきを ふうじた。'],'good');
+      events?.push({art:'arcane',from:heroPoint(s),to:from,outcome:'power'});continue;
     }
     if (floor && !ally && nextRandom(s, 20) + Math.floor(enemy.power / 3) < 2 + coverBonus(s, floor)) {
       note(s, ['物陰で攻撃をかわした。', 'Cover helps you evade the attack.']);
@@ -837,10 +862,10 @@ function enemyRound(s: Adventure, d: Delve, battle: Encounter, events?: BattleEv
   }
 }
 
-function finishTurn(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], negotiate = false, skipAlly?: string, protectedAlly?:string) {
+function finishTurn(s: Adventure, d: Delve, battle: Encounter, events?: BattleEvent[], negotiate = false, skipAlly?: string, protectedAlly?:string, sealedFoe?:number) {
   const escorts=companionTurn(s,battle,events,negotiate,skipAlly);
   if (battle.enemies.every((foe) => foe.hp <= 0)) completeEncounter(s, 'fight');
-  else enemyRound(s, d, battle, events,escorts,protectedAlly);
+  else enemyRound(s, d, battle, events,escorts,protectedAlly,sealedFoe);
 }
 
 function attack(
@@ -1133,6 +1158,13 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
     return true;
   }
   if (d.encounter) {
+    if(action.type==='spell-seal'){
+      if(action.revision!==s.revision||!spellSeal(s,action.target,currentFloor(s))?.ready)return false;
+      const battle=d.encounter;
+      s.focus-=SEAL_FOCUS;battle.tactics!.aim=null;
+      note(s,['術式封じの構え。集中−3。','Preparing a spell seal. Focus −3.','じゅつしきふうじの かまえ。しゅうちゅう−3。'],'good');
+      finishTurn(s,d,battle,events,false,undefined,undefined,action.target);return true;
+    }
     if(action.type==='party-protect'){
       if(action.revision!==s.revision||!partyProtect(s,action.id,currentFloor(s))?.ready)return false;
       const battle=d.encounter,name=s.friends[action.id].resident.name;

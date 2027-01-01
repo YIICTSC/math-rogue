@@ -1351,3 +1351,9 @@
  max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
  margin:auto;box-sizing:border-box;
 }
+
+/* Expanded-battle reaction uses the existing technique sheet and ring. */
+.sa-techniques [data-spell-seal-options]{display:grid;gap:.45rem;padding:.65rem;border:1px solid #6e8fa4;border-radius:10px;background:rgba(35,69,88,.28)}
+.sa-techniques [data-spell-seal-options] h3,.sa-techniques [data-spell-seal-options] p{margin:0}
+.sa-techniques [data-spell-seal]{min-height:44px;width:100%}
+@media (max-height:420px) and (orientation:landscape){.sa-techniques [data-spell-seal-options]{padding:.4rem;gap:.25rem}.sa-techniques [data-spell-seal-options] .sa-hint{font-size:.76rem;line-height:1.25}}

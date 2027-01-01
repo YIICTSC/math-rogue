@@ -334,6 +334,7 @@ export type Action =
   | { type: 'combat-discipline'; id: import('./combatDiscipline').DisciplineId; revision:number }
   | { type: 'party-support'; id:string; target:number; revision:number }
   | { type: 'party-reposition'; id:string; cell:number; revision:number }
+  | { type: 'spell-seal'; target:number; revision:number }
   | { type: 'party-protect'; id:string; revision:number }
   | { type: 'combat-preparation'; id: import('./combatDiscipline').Preparation; target:number; revision:number }
   | { type: 'faction-favor'; resident: string }
