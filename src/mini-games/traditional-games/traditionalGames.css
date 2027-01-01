@@ -1590,13 +1590,77 @@
   .tt-playing .tt-seat .cc-face { display: none; }
 }
 
-@media (orientation: landscape) and (max-height: 370px) {
+@media (orientation: landscape) and (max-height: 520px) {
+  /* The event/award HUD can shrink the actual table independently of the
+     field. Fit all three seat bands to that remaining space, not the field. */
+  .tt-playing .tt-goita-table {
+    container-type: size;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 2px;
+  }
+  .tt-playing .tt-goita-table .tt-goita-row {
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 1px 2px;
+    border-width: 1px;
+  }
+  .tt-playing .tt-goita-table .tt-goita-row small,
+  .tt-playing .tt-goita-role { line-height: 1; }
+  .tt-playing .tt-goita-table .tt-goita-row[data-active='true'] {
+    outline-width: 2px;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .tt-playing .tt-goita-table .tt-goita-columns {
+    min-height: 0;
+    align-items: center;
+  }
+  /* Keep each cover/attack pair together, read left-to-right on a short
+     screen instead of spending two tile heights on every seat. */
+  .tt-playing .tt-goita-table .tt-goita-column {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    align-items: center;
+    min-height: 0;
+  }
   .tt-playing .tt-goita-field .tt-goita-table .tt-goita-column > .tt-piece,
   .tt-playing .tt-goita-table .tt-goita-column > i {
-    width: min(100%, clamp(8px, 3.6cqh, 15px));
-    font-size: clamp(8px, 3.6cqh, 13px);
+    width: min(100%, clamp(6px, calc(19cqh - 10px), 13px));
+    font-size: clamp(6px, calc(19cqh - 10px), 11px);
+    line-height: 1;
   }
-  .tt-playing .tt-goita-award { max-height: 46px; }
+  .tt-playing .tt-goita-player { border-width: 1px; }
+  .tt-playing .tt-goita-player .cc-face {
+    width: clamp(8px, 10cqh, 16px);
+    height: clamp(8px, 10cqh, 16px);
+  }
+  .tt-playing .tt-goita-team-scores { margin-bottom: 3px; }
+  .tt-playing .tt-goita-team-scores > div { line-height: 1.2; padding: 2px 4px; }
+  .tt-playing .tt-goita-five {
+    line-height: 1.2;
+    font-size: 11px;
+    margin-bottom: 3px;
+    padding: 3px 5px;
+  }
+  .tt-playing .tt-goita-award {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    line-height: 1.2;
+    margin-bottom: 3px;
+    padding: 2px 4px;
+    max-height: 34px;
+  }
+  .tt-playing .tt-goita-award > div {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 1px;
+  }
+  .tt-playing .tt-goita-award .tt-goita { width: 12px; font-size: 9px; line-height: 1; }
 }
 
 @media (max-width: 820px) {

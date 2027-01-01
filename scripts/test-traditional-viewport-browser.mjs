@@ -21,7 +21,10 @@ TraditionalRoom.prototype.create = async function(profile) {
 };
 const startTable = TraditionalSession.prototype.start;
 TraditionalSession.prototype.start = function(seed) {
-  return startTable.call(this, document.querySelector('.tt-theme-domino') ? 1995 : seed);
+  // Seed 14 gives a Goita five-pawn vote with both event banners visible.
+  // This is the short-landscape layout regression, not a random normal deal.
+  return startTable.call(this, document.querySelector('.tt-theme-domino') ? 1995
+    : document.querySelector('.tt-theme-goita') ? 14 : seed);
 };
 import './src/styles.css';
 import {audioService} from './src/services/audioService';
@@ -217,6 +220,11 @@ try {
     );
     await page.getByRole('button', { name: 'Play against CPU', exact: true }).click();
     await page.locator('.tt-playing .tt-table-area').waitFor();
+    if (game === 'goita') {
+      await page.locator('.tt-goita-five').waitFor();
+      await page.locator('.tt-last-play[data-event="five-shi"]').waitFor();
+      await page.getByRole('button', { name: 'Play this deal', exact: true }).waitFor();
+    }
     if (model.CLASSIC_DOMINO_GAMES.includes(game) && game !== 'forty-two') {
       for (let n = 0; n < 150 && (await page.locator('.tt-domino-map-tile').count()) < 3; n++) {
         const move = page.locator('.tt-hand [data-playable="true"]:enabled').first();
