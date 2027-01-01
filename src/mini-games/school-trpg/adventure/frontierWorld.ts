@@ -267,6 +267,12 @@ export function bindFloorAt(s:Adventure,cell:number,floor:Floor){
   mutableFloor(s).patches[cell]={terrain:'resin',until:s.time+4};
   return true;
 }
+// Deploy temporary protective vapor on dry featureless floor.
+export function screenFloorAt(s:Adventure,cell:number,floor:Floor){
+  if(!floor.open.has(cell)||floor.features[cell]||terrainAt(s,cell,s.delve!.floor,floor)!=='floor')return false;
+  mutableFloor(s).patches[cell]={terrain:'steam',until:s.time+4};
+  return true;
+}
 function exposure(s: Adventure, terrain: Terrain) {
   if (terrain === 'floor' || terrain === 'steam' || terrain === 'resin') return 'safe';
   if (fieldCondition(s, 'ward') ||

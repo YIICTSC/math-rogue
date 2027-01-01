@@ -206,6 +206,19 @@ export function tacticalBinding(s:Adventure,cell:number,floor=fieldFloor(s)){
   const foes=b.enemies.flatMap((e,i)=>e.hp>0&&tiles.includes(g.cells[i])?[i]:[]);
   return {cell,tiles,foes,ready:s.focus>=BIND_FOCUS,blocksApproach:b.turn%2===1};
 }
+// A deliberate steam screen provides the existing +2 avoidance cover on
+// otherwise dry ground, including a future escape tile. No hazard or feature
+// is overwritten and the same spell range/line-of-sight gate is respected.
+export const SCREEN_FOCUS=2;
+export function tacticalScreen(s:Adventure,cell:number,floor=fieldFloor(s)){
+  const d=s.delve,b=d?.encounter,g=b?.tactics;
+  if(!d||!b||g?.movement===undefined||borrowedCreature(b)>=0||
+     !Number.isInteger(cell)||!floor.open.has(cell)||floor.features[cell]||
+     terrainAt(s,cell,d.floor,floor)!=='floor'||tacticalSight(s,'spark',d.cell,cell,floor)!=='clear')return null;
+  // Never deploy underneath an enemy; reserve the cover for the hero.
+  if(occupied(b,cell))return null;
+  return {cell,tiles:[cell],cover:coverAt(s,floor,cell)+2,hero:cell===d.cell,ready:s.focus>=SCREEN_FOCUS};
+}
 export const elevationRangeText=(delta:number)=>delta>0?(['高所 +1','High ground +1','たかい ばしょ +1'] as const):(['低所 −1','Low ground −1','ひくい ばしょ −1'] as const);
 
 export type SightReason='clear'|'range'|'straight'|'blocked'|'unavailable';

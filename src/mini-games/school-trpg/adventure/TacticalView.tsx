@@ -18,7 +18,7 @@ import {
   moveRange,targetMoveRange,elevationRangeText,
   partyAt,
   partyPositions,
-  tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap, tacticalIgnition, tacticalCooling, tacticalBinding,
+  tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap, tacticalIgnition, tacticalCooling, tacticalBinding, tacticalScreen,
 } from './fieldTactics';
 import { glancingSight, terrainAt } from './frontierWorld';
 import { maxHp, maxFocus, type Adventure, type CombatMove } from './state';
@@ -201,7 +201,7 @@ export function TacticalView({
   const [inspected,setInspected]=useState<number|null>(null);
   const forecastFoes=visibleFoeForecast(s,floor);
   const forecastMoves=[...new Set<CombatMove>(['strike','spark','study',...loadoutTechniques(s,true)])].filter(m=>moveRange(s,m)>0);
-  const mode=(overlay==='leap'||overlay==='ignite'||overlay==='cool'||overlay==='bind')?(grid.movement!==undefined&&borrowedCreature(battle)<0?overlay:'strike'):overlay==='none'||overlay==='inspect'||overlay==='threat'||forecastMoves.includes(overlay)?overlay:'strike';
+  const mode=(overlay==='leap'||overlay==='ignite'||overlay==='cool'||overlay==='bind'||overlay==='screen')?(grid.movement!==undefined&&borrowedCreature(battle)<0?overlay:'strike'):overlay==='none'||overlay==='inspect'||overlay==='threat'||forecastMoves.includes(overlay)?overlay:'strike';
   const seen = new Set(recordFor(s, d.floor).seen);
   const hero = d.cell;
   const from = actionPosition(s);
@@ -218,8 +218,9 @@ export function TacticalView({
   const canSee = (cell: number) => glancingSight(floor, from, cell, 6);
   const actors=new Set([hero,from,...Object.values(positions),...grid.cells.filter(canSee)]);
   for(const cell of cueCells(cue,hero,grid.cells,positions)) if(canSee(cell)||seen.has(cell)) actors.add(cell);
-  const groundAim=mode==='ignite'||mode==='cool'||mode==='bind';
-  const groundPlan=mode==='bind'?tacticalBinding:mode==='cool'?tacticalCooling:tacticalIgnition;
+  const groundAim=mode==='ignite'||mode==='cool'||mode==='bind'||mode==='screen';
+  const separateGround=mode==='bind'||mode==='screen';
+  const groundPlan=mode==='screen'?tacticalScreen:mode==='bind'?tacticalBinding:mode==='cool'?tacticalCooling:tacticalIgnition;
   const surface=isSurface(d);
   const friendly=[hero,...Object.values(positions)];
   const visibleCells=visibleCombatCells(floor,cell=>surface||seen.has(cell)||canSee(cell)||actors.has(cell)||friendly.some(a=>glancingSight(floor,a,cell,2)));
@@ -403,8 +404,8 @@ export function TacticalView({
             <React.Fragment key={cell}>
             <button
               type="button"
-              tabIndex={mode!=='bind'&&!corpseStep&&(ignition||step || ally || (unit >= 0 && !borrowed)) ? 0 : -1}
-              disabled={mode==='bind'||corpseStep||(groundAim?!ignition:(!step && !ally && (unit < 0 || borrowed)))}
+              tabIndex={!separateGround&&!corpseStep&&(ignition||step || ally || (unit >= 0 && !borrowed)) ? 0 : -1}
+              disabled={separateGround||corpseStep||(groundAim?!ignition:(!step && !ally && (unit < 0 || borrowed)))}
               data-ignite-target={ignition&&mode==='ignite'?cell:undefined}
               data-cool-target={ignition&&mode==='cool'?cell:undefined}
               aria-hidden={corpseStep||undefined}
@@ -437,7 +438,7 @@ export function TacticalView({
                   ...quarterCombatStyle(frame,cell,cell===hero||shown>=0||!!ally,height(cell)),
                   // The reduced-height diamond hit region reserves each reachable tile center
                   // without overlapping the center of an adjacent actor portrait.
-                  ...((step&&!corpseStep||ignition&&mode!=='bind')?{zIndex:1100}:{}),
+                  ...((step&&!corpseStep||ignition&&!separateGround)?{zIndex:1100}:{}),
                   '--terrain': terrain ? TERRAIN[terrain].color : undefined,
                   '--hit-delay': battleCueDelay(cue, hurt) + 110 + 'ms',
                   '--movement-delay': battleCueDelay(cue, motion) + 'ms',
@@ -452,11 +453,11 @@ export function TacticalView({
               }}
             >
               {mark}
-              {ignition&&mode!=='bind'&&<span className="sa-quarter-step-mark" aria-hidden="true">{mode==='cool'?'💧':'🔥'}</span>}
+              {ignition&&!separateGround&&<span className="sa-quarter-step-mark" aria-hidden="true">{mode==='cool'?'💧':'🔥'}</span>}
               {unit>=0&&battle.enemies.length>1&&<span className="sa-quarter-foe-badge" aria-hidden="true">{unit+1}</span>}
             </button>
-            {mode==='bind'&&ignition&&<button type="button" data-bind-target={cell} tabIndex={0}
-              aria-label={t(['樹脂の対象','Binding target','じゅしの たいしょう'])+' '+coords}
+            {separateGround&&ignition&&<button type="button" data-bind-target={mode==='bind'?cell:undefined} data-screen-target={mode==='screen'?cell:undefined} tabIndex={0}
+              aria-label={t(mode==='screen'?['蒸気の対象','Steam target','ゆげの たいしょう']:['樹脂の対象','Binding target','じゅしの たいしょう'])+' '+coords}
               style={{...quarterCombatStyle(frame,cell,false,height(cell)),zIndex:1200}}
               onClick={()=>setInspected(cell)}><span className="sa-quarter-step-mark" aria-hidden="true">◆</span></button>}
             {corpseStep&&<button type="button" tabIndex={0} data-tile={cell} data-step data-corpse-step data-step-cost={leap?.cost??tacticalStepCost(s,cell)??undefined} data-tactical-leap={leap?.cell} title={costText(cell)||undefined}
@@ -472,7 +473,7 @@ export function TacticalView({
         {cue && <BattleEffects key={cue.revision} s={s} cue={cue} creatures={creatures} grid pointAnchor={pointAnchor} pointCell={pointCell} aspect={frame.width/frame.height} motion={camera.motion} />}
       </div>
       </div>
-      <div className="sa-quarter-combat-caption">{!groundAim&&(dockPad?createPortal(pad,portraitPadTarget!):pad)}<div className="sa-quarter-tactical-info"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} onLeap={cell=>{if(send({type:'tactical-leap',cell,revision:s.revision})){setInspected(null);setOverlay('strike');}}} onIgnite={cell=>{if(send({type:'tactical-ignite',cell,revision:s.revision})){setInspected(null);setOverlay('strike');}}} onBind={cell=>{if(send({type:'tactical-bind',cell,revision:s.revision})){setInspected(null);setOverlay('strike');}}} onCool={cell=>{if(send({type:'tactical-cool',cell,revision:s.revision})){setInspected(null);setOverlay('strike');}}} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div></div>
+      <div className="sa-quarter-combat-caption">{!groundAim&&(dockPad?createPortal(pad,portraitPadTarget!):pad)}<div className="sa-quarter-tactical-info"><TacticalForecastSummary s={s} t={t} floor={floor} mode={mode} target={target} foes={forecastFoes} inspected={inspected} onStep={cell=>send({type:'tactical-step',cell})} onLeap={cell=>{if(send({type:'tactical-leap',cell,revision:s.revision})){setInspected(null);setOverlay('strike');}}} onIgnite={cell=>{if(send({type:'tactical-ignite',cell,revision:s.revision})){setInspected(null);setOverlay('strike');}}} onScreen={cell=>{if(send({type:'tactical-screen',cell,revision:s.revision})){setInspected(null);setOverlay('strike');}}} onBind={cell=>{if(send({type:'tactical-bind',cell,revision:s.revision})){setInspected(null);setOverlay('strike');}}} onCool={cell=>{if(send({type:'tactical-cool',cell,revision:s.revision})){setInspected(null);setOverlay('strike');}}} busy={busy}/><CombatPartyStatus s={s} t={t} cue={cue}/><EscortCue s={s} t={t} cue={cue} fallback={t(s.journal[0]?.text??['敵と向き合った。','Face the foe.','てきと むきあった。'])}/></div></div>
     </section>
   );
 }
