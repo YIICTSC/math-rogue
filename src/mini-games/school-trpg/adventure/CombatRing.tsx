@@ -21,6 +21,13 @@ const commands=[
  {id:'study',icon:Search,label:['観察','Study','かんさつ'],tone:'aid'},
 ] as const;
 type RingId=typeof commands[number]['id'];
+// Exact annular sector geometry; equal, separated arcs leave the scene visible through the hub.
+function sector(index:number,count:number,outer=48,inner=26){
+ const mid=index*2*Math.PI/count-Math.PI/2,half=Math.PI/count-.025;
+ const point=(radius:number,angle:number)=>[50+radius*Math.cos(angle),50+radius*Math.sin(angle)].map(n=>n.toFixed(3)).join(' ');
+ return `M ${point(outer,mid-half)} A ${outer} ${outer} 0 0 1 ${point(outer,mid+half)} L ${point(inner,mid+half)} A ${inner} ${inner} 0 0 0 ${point(inner,mid-half)} Z`;
+}
+const groups=[{label:['戦闘','Combat','せんとう'] as Text,indices:[0,1,2,4]},{label:['戦術','Tactics','せんじゅつ'] as Text,indices:[3,5,6,7]}] as const;
 type Destination='techniques'|'supplies'|'actions'|null;
 const isMove=(id:RingId):id is Extract<CombatMove,RingId>=>id==='strike'||id==='spark'||id==='guard'||id==='study';
 export const RING_TITLE:Text=['リングコマンド','Command ring','リング コマンド'];
@@ -48,24 +55,40 @@ export function CombatRing({s,t,floor,target,send,busy,open}:{s:Adventure;t:Loca
   open(command.id==='party'?'actions':command.id==='movement'?null:command.id as Destination);
  };
  return <div className="sa-combat-ring" data-ring-selection={command.id}>
-  <div className="sa-ring-wheel" role="group" aria-label={t(RING_TITLE)}>
-    <div className="sa-ring-center" aria-live="polite">
-      <command.icon size={31} aria-hidden="true"/>
-      <strong>{t(command.label)}</strong>
-      <small>{t(ready?['選択中','Selected','せんたくちゅう']:['使用不可','Unavailable','つかえない'])}</small>
+  <div className="sa-ring-arrangement">
+    {groups.map((group,g)=><div key={g} className="sa-ring-satellite" data-ring-satellite={g} role="group" aria-label={t(group.label)}>
+      <svg className="sa-ring-segments" viewBox="0 0 100 100" aria-hidden="true">
+        {group.indices.map((index,i)=><path key={index} d={sector(i,4)} data-ring-tone={commands[index].tone} data-ring-active={selected===index}/>)}
+        <circle cx="50" cy="50" r="49" className="sa-ring-rim"/><circle cx="50" cy="50" r="25" className="sa-ring-rim"/>
+      </svg>
+      {group.indices.map((index,i)=>{
+        const item=commands[index],angle=i*Math.PI/2-Math.PI/2;
+        return <button key={item.id} type="button" data-ring-shortcut={item.id} data-ring-tone={item.tone}
+          aria-label={t(item.label)} aria-pressed={selected===index} tabIndex={-1}
+          style={{'--ring-x':50+37*Math.cos(angle)+'%','--ring-y':50+37*Math.sin(angle)+'%'} as CSSProperties}
+          onClick={()=>setSelected(index)}><item.icon size={19} aria-hidden="true"/></button>;
+      })}
+      <div className="sa-ring-satellite-label">{t(group.label)}</div>
+    </div>)}
+    <div className="sa-ring-wheel" role="group" aria-label={t(RING_TITLE)}>
+      <svg className="sa-ring-segments" viewBox="0 0 100 100" aria-hidden="true">
+        {commands.map((item,i)=><path key={item.id} d={sector(i,8)} data-ring-tone={item.tone} data-ring-active={i===selected} data-ring-ready={!busy&&(!isMove(item.id)||canCombatMove(s,item.id,target,floor))}/>)}
+        <circle cx="50" cy="50" r="49" className="sa-ring-rim"/><circle cx="50" cy="50" r="25" className="sa-ring-rim"/>
+        <circle cx="50" cy="50" r="23.8" className="sa-ring-inner-rim"/>
+      </svg>
+      {commands.map((item,i)=>{
+        const angle=i*Math.PI/4-Math.PI/2;
+        const available=!busy&&(!isMove(item.id)||canCombatMove(s,item.id,target,floor));
+        return <button key={item.id} type="button" data-ring-choice={item.id} data-ring-ready={available}
+          data-ring-tone={item.tone} aria-pressed={i===selected} aria-label={t(item.label)}
+          style={{'--ring-x':50+37*Math.cos(angle)+'%','--ring-y':50+37*Math.sin(angle)+'%'} as CSSProperties}
+          onClick={()=>setSelected(i)} onKeyDown={e=>choose(e,i)}><item.icon size={23} aria-hidden="true"/><span>{t(item.label)}</span></button>;
+      })}
     </div>
-    {commands.map((item,i)=>{
-      const angle=i*Math.PI/4-Math.PI/2;
-      const available=!busy&&(!isMove(item.id)||canCombatMove(s,item.id,target,floor));
-      return <button key={item.id} type="button" data-ring-choice={item.id} data-ring-ready={available}
-        data-ring-tone={item.tone} aria-pressed={i===selected} aria-label={t(item.label)}
-        style={{'--ring-x':50+37*Math.cos(angle)+'%','--ring-y':50+37*Math.sin(angle)+'%'} as CSSProperties}
-        onClick={()=>setSelected(i)} onKeyDown={e=>choose(e,i)}><item.icon size={22} aria-hidden="true"/><span>{t(item.label)}</span></button>;
-    })}
   </div>
   <section className="sa-ring-details">
     <div className="sa-ring-kicker">{t(['戦術選択','TACTICAL ORDER','せんじゅつ'])} · {t(['手番','Turn','てばん'])} {battle.turn}</div>
-    <h3>{t(technique?.name??command.label)}</h3>
+    <h3 aria-live="polite"><command.icon size={19} aria-hidden="true"/>{t(technique?.name??command.label)}</h3>
     <div className="sa-ring-meters">
       <span><Sparkles size={15}/>{t(['集中','Focus','しゅうちゅう'])} <b>{s.focus}{technique?.cost?' − '+technique.cost:''}</b></span>
       {grid.movement!==undefined&&<span><Footprints size={15}/>{t(['移動力','Move','いどうりょく'])} <b>{grid.movement}</b></span>}

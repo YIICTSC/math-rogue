@@ -139,6 +139,22 @@ try{
    await snapshot('dock');await safeBox(ring);await click(ring);
    const wheel=p.locator('.sa-ring-wheel');await wheel.waitFor();
    assert.equal(await p.locator('[data-ring-choice]').count(),8);
+   // Open SVG annulus, not a painted central medallion/dialog panel.
+   assert.equal(await wheel.locator('.sa-ring-segments > path').count(),8);
+   assert.equal(await wheel.locator('.sa-ring-center').count(),0);
+   assert.equal(await p.locator('dialog[open]').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+   // On wider screens the two grouped rings are functional selection shortcuts.
+   if(width===1200){
+     assert.equal(await p.locator('[data-ring-satellite]:visible').count(),2);
+     for(const id of ['strike','spark','techniques','guard','supplies','party','movement','study']){
+       const shortcut=p.locator('[data-ring-shortcut="'+id+'"]');await safeBox(shortcut);
+       await click(shortcut);assert.equal(await p.locator('.sa-combat-ring').getAttribute('data-ring-selection'),id);assert.deepEqual(await read(),first);
+     }
+   }else assert.equal(await p.locator('[data-ring-satellite]:visible').count(),0);
+   // Games may load heavy texture layers after initial battle DOM; never capture an unloaded board.
+   await p.waitForTimeout(350);
+   await snapshot('open-rings');
+
    for(const id of ['strike','spark','techniques','supplies','guard','party','movement','study']){
      const choice=p.locator('[data-ring-choice="'+id+'"]');await safeBox(choice);
      await click(choice);assert.equal(await p.locator('.sa-combat-ring').getAttribute('data-ring-selection'),id);
