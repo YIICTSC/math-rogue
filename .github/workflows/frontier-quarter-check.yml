@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, town-estate, homestead, homestead-cooking, homestead-garden, homestead-poultry, homestead-depth, dungeon-expansion, combat-disciplines, tactical-movement, advanced-disciplines, party-tactics, combat-tutorial, tactical-leap, voice]
+        suite: [building, island, island-production, island-lifecycle, island-hospitality, combat, town-and-world, town-world-living, town-world-systems, town-world-travel, town-world-journeys, town-world-local-journeys, town-world-equipment, town-play-style-journeys, town-season-business, town-estate, homestead, homestead-cooking, homestead-garden, homestead-poultry, homestead-depth, dungeon-expansion, combat-disciplines, tactical-movement, advanced-disciplines, party-tactics, combat-tutorial, tactical-leap, party-reposition, voice]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -1148,6 +1148,15 @@ jobs:
           set -euo pipefail
           for width in 1200 390 568; do
             WIDTH="$width" node scripts/test-frontier-tactical-leap.mjs
+          done
+
+      - name: Verify directed companion reposition in actual gameplay
+        if: matrix.suite == 'party-reposition'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for width in 1200 390 568; do
+            WIDTH="$width" node scripts/test-frontier-party-reposition.mjs
           done
 
       - name: Run Frontier character voice regression suite

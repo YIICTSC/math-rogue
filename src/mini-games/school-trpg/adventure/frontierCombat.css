@@ -1163,3 +1163,6 @@
 @media (orientation:landscape) and (max-height:400px){
  .sa-app .sa-tactical-forecast-summary [data-confirm-tactical-leap]{order:-1;min-height:34px;min-width:98px;}
 }
+
+.sa-app [data-party-reposition-buttons] button {min-width:44px;min-height:34px;}
+.sa-app details[data-party-reposition-options] summary {cursor:pointer;min-height:28px;padding-block:4px;}

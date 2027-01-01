@@ -1,4 +1,4 @@
-import { commandPartySupport } from './partyTactics';
+import { commandPartySupport, commandPartyReposition } from './partyTactics';
 import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
 import {beaconDiscount,placeBeacon} from './dungeonBeacon';
 import {departRevisit,followRevisit,planRevisit} from './dungeonRevisit';
@@ -1076,6 +1076,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
   }
   if (d.encounter) {
     if(action.type==='party-support')return commandPartySupport(s,action.id,action.target,action.revision,currentFloor(s),events);
+    if(action.type==='party-reposition')return commandPartyReposition(s,action.id,action.cell,action.revision,currentFloor(s),events);
     if(action.type==='combat-preparation')return prepareCombat(s,action.id,action.target,action.revision,d.encounter.tactics?currentFloor(s):undefined,events);
     if (action.type === 'rescue-companion') {
       if (!rescueCompanion(s, action.id, action.revision, events)) return false;

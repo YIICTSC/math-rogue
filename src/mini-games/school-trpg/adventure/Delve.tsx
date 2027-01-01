@@ -50,7 +50,7 @@ import { fieldFloor, glancingSight, groundForecast, plannedWalk, terrainAt } fro
 import { actionPosition, borrowedCreature } from './fieldTactics';
 import { canEat } from './life';
 import { formParty } from './party';
-import { partySupport, partyTacticsActive } from './partyTactics';
+import { partySupport, partyTacticsActive, partyRepositionChoices } from './partyTactics';
 import { CompanionRescuePanel } from './CompanionRescuePanel';
 import { MEAL_IDS, mealRecipe } from './provisions';
 import { ruinCondition } from './ruinConditions';
@@ -886,6 +886,11 @@ export default function DelveView({
                   <strong>{t(s.friends[ally.id].resident.name)} · {t(choice.name)}</strong>
                   <small>{t(choice.description)}{choice.kind==='mark'&&battle.enemies[target]?' · '+t(battle.enemies[target].epithets??FOES[battle.enemies[target].template].name):''} · {t(['射程','Range','しゃてい'])} {choice.range} · {t(['集中','Focus','しゅうちゅう'])} {choice.cost}</small>
                   <button type="button" data-party-command={ally.id} disabled={!choice.ready||animating} onClick={()=>{send({type:'party-support',id:ally.id,target,revision:s.revision});setSheet(null)}}>{t(choice.ready?choice.name:choice.reason)}</button>
+                  <details data-party-reposition-options={ally.id}><summary>{t(['位置を変える・集中2','Reposition · Focus 2','いちを かえる・しゅうちゅう2'])}</summary>
+                    <small>{t(['安全な隣接マスに移動。仲間の自動行動に代わる。','Move to a safe adjacent tile instead of this ally’s automatic action.','あんぜんな となりの マスへ。なかまの じどうこうどうの かわり。'])}</small>
+                    <div className="sa-inline" data-party-reposition-buttons>{partyRepositionChoices(s,ally.id,floor).map(a=><button key={a.cell} type="button" disabled={animating} data-party-reposition-cell={a.cell} data-party-reposition-id={ally.id} onClick={()=>{if(send({type:'party-reposition',id:ally.id,cell:a.cell,revision:s.revision}))setSheet(null)}}>{['↑','→','↓','←'][a.dir]} ({a.point.x+1},{a.point.y+1})</button>)}
+                    {!partyRepositionChoices(s,ally.id,floor).length&&<small>{t(['安全な移動先なし・または指示使用不可','No safe destination or order unavailable','あんぜんな いどうさきなし・または しじできない'])}</small>}</div>
+                  </details>
                 </div>})}</section>}
               <CompanionRescuePanel s={s} t={t} send={send} busy={animating} />
               <div className="sa-inline">

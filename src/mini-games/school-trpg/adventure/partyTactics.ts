@@ -1,10 +1,10 @@
 import { COMPANION_ROLES, type Text } from './content';
 import { maxHp, note, type Adventure } from './state';
-import { borrowedCreature } from './fieldTactics';
-import { glancingSight, neighbors } from './frontierWorld';
+import { borrowedCreature, occupied, partyAt } from './fieldTactics';
+import { glancingSight, neighbors, terrainAt } from './frontierWorld';
 import { foePoint, heroPoint, partyPoint, type BattleEvent } from './battleFeedback';
 import { companionParameters } from './party';
-import type { Floor } from './world';
+import { cellPoint, floorKey, neighbor, type Floor } from './world';
 
 const COST=2;
 const NAMES={
@@ -61,5 +61,34 @@ export function commandPartySupport(s:Adventure,id:string,target:number,revision
   }
   const name=s.friends[id].resident.name;
   note(s,[name[0]+'：'+choice.name[0]+'。主行動はまだ使える。',name[1]+': '+choice.name[1]+'. Your main action is still available.',(name[2]??name[0])+'：'+choice.name[2]+'。しゅこうどうは まだ つかえる。'],'good');
+  return true;
+}
+
+/** Shift a chosen companion one safe adjacent tile instead of that ally's
+ * automatic action. Never consumes the hero's move or main action. */
+export function partyReposition(s:Adventure,id:string,destination:number,floor:Floor){
+  if(!partyTacticsActive(s)||s.delve?.surface||!Number.isInteger(destination))return false;
+  const d=s.delve!,b=d.encounter!,ally=b.allies?.find(a=>a.id===id);
+  const positions=b.tactics!.party,origin=positions?.[id];
+  if(!ally||ally.hp<=0||!s.friends[id]||origin===undefined||!positions||
+    b.supportAlly||s.focus<COST||s.frontier.orders[id]==='hold'||!floor.open.has(origin)||
+    !neighbors(origin).includes(destination)||!floor.open.has(destination)||
+    occupied(b,destination)||destination===d.cell||partyAt(b,positions,destination))return false;
+  const record=s.floors[floorKey(s.location,d.floor)];
+  const locked=(cell:number)=>['trap','runes'].includes(floor.features[cell]??'')&&!record?.cleared.includes(cell);
+  return !locked(origin)&&!locked(destination)&&terrainAt(s,destination,d.floor,floor)==='floor';
+}
+export function partyRepositionChoices(s:Adventure,id:string,floor:Floor){
+  const origin=s.delve?.encounter?.tactics?.party?.[id];
+  if(origin===undefined)return [];
+  return [0,1,2,3].map(dir=>({dir,cell:neighbor(origin,dir)})).filter(a=>partyReposition(s,id,a.cell,floor)).map(a=>({...a,point:cellPoint(a.cell)}));
+}
+export function commandPartyReposition(s:Adventure,id:string,cell:number,revision:number,floor:Floor,events?:BattleEvent[]){
+  if(revision!==s.revision||!partyReposition(s,id,cell,floor))return false;
+  const b=s.delve!.encounter!,from=partyPoint(b,id);
+  b.supportAlly=id;s.focus-=COST;b.tactics!.party![id]=cell;
+  events?.push({art:'wind',from,to:partyPoint(b,id),outcome:'move'});
+  const name=s.friends[id].resident.name;
+  note(s,[name[0]+'が安全な位置へ移動。主行動はまだ使える。',name[1]+' repositions safely. Your main action is still available.',(name[2]??name[0])+'が あんぜんな ばしょへ いどう。しゅこうどうは まだ つかえる。'],'good');
   return true;
 }

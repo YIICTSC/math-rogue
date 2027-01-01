@@ -6,12 +6,12 @@ import type {Text} from './content';
 import {canTacticalStep,tacticalStepCost,actionPosition} from './fieldTactics';
 import {canCombatMove} from './delve';
 import {learnedPreparations,preparationReady} from './combatDiscipline';
-import {partySupport} from './partyTactics';
+import {partySupport,partyRepositionChoices} from './partyTactics';
 export type PracticeGoal='step'|'guard'|'attack'|'prep'|'support';
 export function practiceAction(action:Action):PracticeGoal|undefined{
   if(action.type==='tactical-step')return 'step';
   if(action.type==='combat-preparation')return 'prep';
-  if(action.type==='party-support')return 'support';
+  if(action.type==='party-support'||action.type==='party-reposition')return 'support';
   if(action.type==='combat'){
     if(action.move==='guard')return 'guard';
     if(['strike','spark','heavy','quick'].includes(action.move))return 'attack';
@@ -31,7 +31,7 @@ export function CombatPracticeGuide({s,t,floor,target,goals,close}:{s:Adventure;
  else if(!goals.includes('attack')){next='attack';hint=attackAvailable?['敵を選び、通常攻撃か星灯を使おう。','Choose a foe and use Strike or Spell.','てきを えらび、こうげきか ほしあかりを つかおう。']:['攻撃が届きません。光る隣のマスへ移動するか防御。','Attack is out of reach. Move to a highlighted tile or guard.','こうげきが とどかない。ひかる マスへ いどうか ぼうぎょ。'];}
  else {next='step';hint=['移動できるマスができたら練習しよう。防御で次の手番へ。','Practice moving when a tile becomes available; guard to advance.','いどうできる マスが できたら れんしゅう。ぼうぎょで つぎへ。'];}
  const prepReady=learnedPreparations(s).some(id=>preparationReady(s,id,target,floor));
- const allyReady=(b.allies??[]).some(a=>partySupport(s,a.id,target,floor)?.ready);
+ const allyReady=(b.allies??[]).some(a=>partySupport(s,a.id,target,floor)?.ready||partyRepositionChoices(s,a.id,floor).length>0);
  if(done&&!goals.includes('prep')&&prepReady)hint=['基礎クリア！戦闘の技から補助行動にも挑戦。','Basics complete! Try a preparation in Combat techniques.','きほん クリア！ わざから ほじょにも ちょうせん。'];
  else if(done&&!goals.includes('support')&&allyReady)hint=['基礎クリア！戦闘メニューから仲間に支援を依頼しよう。','Basics complete! Try an ally order in Battle options.','きほん クリア！ メニューで なかまに しじしよう。'];
  const count=['step','guard','attack'].filter(g=>goals.includes(g as PracticeGoal)).length;
