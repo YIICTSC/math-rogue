@@ -179,6 +179,22 @@ export function tacticalIgnition(s:Adventure,cell:number,floor=fieldFloor(s)){
   const foes=b.enemies.flatMap((e,i)=>e.hp>0&&tiles.includes(g.cells[i])?[i]:[]);
   return {cell,tiles,friendly,foes,ready:s.focus>=IGNITE_FOCUS&&!friendly.length};
 }
+// Cool a hot tile and neighboring visible hot tiles. Unlike fire, allies on
+// these surfaces are welcome targets; the terrain is safe while steam lasts.
+export const COOL_FOCUS=2;
+export function tacticalCooling(s:Adventure,cell:number,floor=fieldFloor(s)){
+  const d=s.delve,b=d?.encounter,g=b?.tactics;
+  if(!d||!b||g?.movement===undefined||borrowedCreature(b)>=0||
+     !Number.isInteger(cell)||!floor.open.has(cell)||
+     tacticalSight(s,'spark',d.cell,cell,floor)!=='clear')return null;
+  const hot=(n:number)=>['fire','heat'].includes(terrainAt(s,n,d.floor,floor));
+  if(!hot(cell))return null;
+  const tiles=[cell,...neighbors(cell)].filter(n=>floor.open.has(n)&&glancingSight(floor,d.cell,n,6)&&hot(n));
+  const party=partyPositions(s,b,floor);
+  const friendly=tiles.filter(n=>n===d.cell||!!partyAt(b,party,n));
+  const foes=b.enemies.flatMap((e,i)=>e.hp>0&&tiles.includes(g.cells[i])?[i]:[]);
+  return {cell,tiles,friendly,foes,ready:s.focus>=COOL_FOCUS};
+}
 export const elevationRangeText=(delta:number)=>delta>0?(['高所 +1','High ground +1','たかい ばしょ +1'] as const):(['低所 −1','Low ground −1','ひくい ばしょ −1'] as const);
 
 export type SightReason='clear'|'range'|'straight'|'blocked'|'unavailable';

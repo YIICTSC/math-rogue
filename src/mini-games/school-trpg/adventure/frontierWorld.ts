@@ -252,6 +252,15 @@ export function igniteOilAt(s: Adventure, cell: number, floor: Floor) {
   return true;
 }
 
+// Use the same water/heat reaction as liquid field actions, without inventing
+// a second terrain state. Only a genuinely hazardous surface can be cooled.
+export function coolFireAt(s: Adventure, cell:number, floor:Floor) {
+  const terrain=terrainAt(s,cell,s.delve!.floor,floor);
+  if(terrain!=='fire'&&terrain!=='heat')return false;
+  mutableFloor(s).patches[cell]={terrain:react(terrain,'water'),until:s.time+4};
+  return true;
+}
+
 function exposure(s: Adventure, terrain: Terrain) {
   if (terrain === 'floor' || terrain === 'steam' || terrain === 'resin') return 'safe';
   if (fieldCondition(s, 'ward') ||
