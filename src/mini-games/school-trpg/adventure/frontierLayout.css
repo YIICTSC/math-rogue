@@ -741,8 +741,47 @@
     min-height: 32px;
     padding-block: 3px;
   }
+  .sa-town-hub {
+    /* Keep the legacy town shortcuts in reachable, equally sized rows. The
+       artwork stays visible while the action grid gets the larger share. */
+    grid-template-columns: minmax(0, .72fr) minmax(0, 1.55fr);
+  }
+  .sa-town-hub-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
   .sa-app .sa-town-hub-actions > button {
     min-height: 37px;
+    font-size: 12px;
+    line-height: 1.12;
+    gap: 4px;
+    padding: 3px 4px;
+    overflow-wrap: anywhere;
+  }
+  .sa-town-hub-actions > button svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+  }
+  .sa-town-hub .sa-town-utility {
+    inset: 4px 4px auto;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .sa-town-hub .sa-town-banner > div {
+    min-width: 0;
+    padding: 6px;
+    overflow-wrap: anywhere;
+  }
+  .sa-town-hub .sa-town-banner h1 {
+    font-size: clamp(16px, 5.5vh, 25px);
+    line-height: 1.12;
+    margin-block: 2px;
+  }
+  .sa-town-hub .sa-town-banner > div > span {
+    font-size: 11px;
+    line-height: 1.15;
+    letter-spacing: 0;
   }
   .sa-delve[data-mode='tactical'] .sa-tactical-moves {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1573,4 +1612,25 @@
  }
  .sa-playing:has(>.sa-status):has(>.sa-main:not([inert]) .sa-trail-workspace)>.sa-feed{right:max(43%,190px)!important}
 
+}
+
+/* Notched compact landscape leaves about 151 CSS pixels for town actions. */
+@media (orientation: landscape) and (max-height: 350px) {
+  .sa-town-hub-actions {
+    gap: 3px;
+  }
+  .sa-app .sa-town-hub-actions > button {
+    min-height: 34px;
+    padding-block: 2px;
+  }
+}
+
+.sa-app .sa-screen-dialog:has([data-town-route]) {
+  position: fixed;
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  width: min(calc(100% - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right))), 620px);
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  margin: auto;
+  box-sizing: border-box;
 }

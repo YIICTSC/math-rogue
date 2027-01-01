@@ -16,7 +16,12 @@ await writeFile(
   import MiniGameRouter from './src/components/MiniGameRouter';
   import { GameMode } from './src/types';
   import { audioService } from './src/services/audioService';
+  import { saveAdventure, loadAdventures } from './src/mini-games/school-trpg/adventure/save';
   import './src/styles.css';
+  window.frontierSaveFixture = (slot, revision) => ({
+    result: saveAdventure(slot, revision),
+    restored: loadAdventures()[0],
+  });
   audioService.playBGM = async () => {};
   window.frontierBattleSounds = [];
   for (const name of ['playAttackEffectSound', 'playStatusEffectSound']) {
@@ -251,8 +256,26 @@ try {
     await checkOnScreen(view.locator('.sa-town-utility button'), 'Hydration and life guide');
     await checkViewport();
     await snap('frontier-town-' + viewport.width);
+    await click('Site guide');
+    const siteGuide=view.getByRole('dialog',{name:'Site guide'});
+    await siteGuide.waitFor();
+    assert.equal(await siteGuide.locator('[data-town-route]').count(),3);
+    await checkOnScreen(siteGuide.locator('[data-town-route], header button'), 'Town site guide');
+    await snap('frontier-town-site-guide-' + viewport.width);
+    if(viewport.width===320)await siteGuide.getByRole('button',{name:'Close',exact:true}).click();
+    else await view.keyboard.press('Escape');
+    await siteGuide.waitFor({state:'hidden'});
+    await checkOnScreen(view.locator('.sa-town-hub-actions button'), 'Town activities after closing the guide');
   }
   await view.setViewportSize({ width: 1300, height: 850 });
+  for(const destination of ['well','ruins','landmark']){
+    await click('Site guide');
+    await view.getByRole('dialog',{name:'Site guide'}).locator('[data-town-route="'+destination+'"]').click();
+    await view.locator('[data-city-guide]').waitFor();
+    assert.equal(await view.locator('[data-city-guide]').inputValue(),destination,'guide selects the actual city destination');
+    await click('Town activities');
+    await view.locator('.sa-town-hub-actions').waitFor();
+  }
   await click('Commissions');
   await view.getByRole('dialog').waitFor();
   await closePanel();
@@ -634,8 +657,24 @@ try {
   await click('Wait eight hours');
   await click('Wait eight hours');
   await click('Explore');await click('Town activities');
+  const beforeWellGuide=await slot();
   await click('Hydration');
-  const hydration = view.getByRole('dialog', { name: 'Hydration' });
+  const cityGuide=view.locator('[data-city-guide]');
+  await cityGuide.waitFor();
+  assert.equal(await cityGuide.inputValue(),'well','hydration guides the player to the physical well');
+  assert.equal(await view.locator('[data-city-well-drink]').count(),0,'a remote guide cannot drink water');
+  const cityModel=await vite.ssrLoadModule('/src/mini-games/school-trpg/adventure/cityLayout.ts');
+  const [cityX,cityY]=(await view.locator('[data-city-position]').getAttribute('data-city-position')).split(',').map(Number);
+  const wellPath=cityModel.cityRoute(cityModel.cityLayout(beforeWellGuide.location),{x:cityX,y:cityY},cityModel.CITY_UTILITIES.well.door);
+  assert(wellPath.length>0,'physical well is reachable');
+  for(let i=1;i<wellPath.length;i++){
+    const from=wellPath[i-1],to=wellPath[i],direction=to.y<from.y?0:to.x>from.x?1:to.y>from.y?2:3;
+    await view.locator('[data-city-step="'+direction+'"]').click();
+    await view.locator('[data-city-position="'+to.x+','+to.y+'"]').waitFor();
+  }
+  assert.deepEqual(await slot(),beforeWellGuide,'guidance and walking do not change time, gold, or hydration');
+  await view.locator('[data-city-utility-open="well"]').click();
+  const hydration = view.getByRole('dialog', { name: cityModel.CITY_UTILITIES.well.title[1] });
   await hydration.getByText(/Dehydrated|Thirsty/).waitFor();
   const beforeWater = await slot();
   assert(await hydration.getByRole('button', { name: /^Drink from the well/ }).isEnabled());
@@ -674,8 +713,22 @@ try {
   assert.equal((await slot()).delve.encounter.turn, turn, 'Manual battles wait for the player');
   const step = board.locator('button[data-step]').first();
   const tile = Number(await step.getAttribute('data-tile'));
+  const movementBefore=(await slot()).delve.encounter.tactics.movement;
+  const movementCost=Number(await step.getAttribute('data-step-cost'));
   await step.tap();
-  assert.equal((await slot()).delve.cell, tile);
+  const stepped=await slot();
+  assert.equal(stepped.delve.cell, tile);
+  // Expanded dungeons use W143's separate movement budget. A step itself no
+  // longer runs an enemy/companion turn: prove the budget and then deliberately
+  // finish the player's action through a real Guard. Legacy boards still use
+  // the old step-and-turn rule.
+  if(movementBefore!==undefined){
+    assert(movementCost>0&&movementCost<=movementBefore,'advertised movement cost is usable');
+    assert.equal(stepped.delve.encounter.turn,turn,'movement preserves the current turn');
+    assert.equal(stepped.delve.encounter.tactics.movement,movementBefore-movementCost);
+    await view.getByRole('button',{name:'Guard and counter',exact:true}).tap();
+    assert.equal((await slot()).delve.encounter.tactics.movement,3,'main action restores the movement budget next turn');
+  }
   assert.equal((await slot()).delve.encounter.turn, turn + 1);
   const allyAction = board.locator('[data-acting-ally]:not([data-outcome="move"])').first();
   await board.locator('[data-acting-ally]').first().waitFor({ state: 'attached' });
@@ -740,7 +793,22 @@ try {
   assert(await picturedFoe.getAttribute('src'), 'A creature sprite occupies its tactical tile');
   assert.equal(await tutorial.count(), 0, 'The tutorial stays dismissed after a reload');
   const firstFoe = board.locator('button[data-foe]').first();
-  await firstFoe.tap();
+  // Isometric actor bodies are depth-sorted and their rectangular DOM bounds
+  // may overlap an adjacent ally. Tap a genuinely visible hit point on the foe
+  // rather than the arbitrary center of its rectangle (which can be the ally).
+  const foePoint=await firstFoe.evaluate(button=>{
+    const art=button.querySelector('.sa-quarter-actor-art img')??button.querySelector('img');
+    const box=(art??button).getBoundingClientRect();
+    const samples=[.5,.35,.65,.2,.8,.1,.9];
+    for(const y of samples)for(const x of samples){
+      const px=box.left+box.width*x,py=box.top+box.height*y,hit=document.elementFromPoint(px,py);
+      if(hit&&(hit===button||button.contains(hit)))return {x:px,y:py};
+    }
+    return null;
+  });
+  assert(foePoint,'a visible point on the foe artwork is directly touchable despite isometric overlap');
+  await view.touchscreen.tap(foePoint.x,foePoint.y);
+  assert.equal(await firstFoe.getAttribute('aria-pressed'),'true','touch selects the foe, never the adjacent ally');
   const foeCell = await firstFoe.getAttribute('data-tile');
   await click('Combat techniques');
   const newMove = techniques.locator('button[data-technique="secondWind"]').locator('..');
@@ -769,16 +837,25 @@ try {
     const fixture = await slot();
     fixture.delve = { floor: 1, cell, light: 12, direction: 1, previous: null, threat: 0, encounter: null };
     const record = fixture.floors[model.floorKey(fixture.location, 1)];
+    assert(native.open.has(cell)&&native.features[native.seal]==='guardian','fixture targets real floor cells');
+    // W140 expanded floor records require explored coordinates for every
+    // cleared feature. Preserve all existing exploration and add only the
+    // prepared target/guardian, never relax the product save validator.
+    record.seen = [...new Set([...record.seen, cell, native.seal])];
     record.cleared = [...new Set([...record.cleared.filter((point) => point !== cell), native.seal])];
-    const slots = [fixture];
+    // A real guardian victory records the cleared depth as well as the seal.
+    // Retain that existing invariant in this prepared fixture so descending
+    // to the next generated floor is valid and durable, not merely visible.
+    const dungeonSite=model.addressKey(fixture.location);
+    fixture.deepest[dungeonSite]=Math.max(fixture.deepest[dungeonSite]??0,1);
     await click('Title');
-    await view.evaluate(({ slots, checksum }) => {
-      localStorage.setItem('learning_rogue_school_trpg_adventure_v1',
-        JSON.stringify({ schema: 'school-adventure', serial: 99999, slots, checksum }));
-    }, { slots, checksum: model.hash(JSON.stringify(slots)) });
+    const prepared=await view.evaluate(fixture=>window.frontierSaveFixture(fixture,fixture.revision),fixture);
+    assert.equal(prepared.result,'saved','the prepared real-floor fixture passes the production save validator');
+    assert.deepEqual(prepared.restored,fixture,'fixture is decoded by the real save loader before reload');
     await view.reload();
     await open();
     await click(/^Continue/);
+    assert.deepEqual(await slot(),fixture,'prepared floor coordinates survive an actual title reload');
     await click('First person');
   }
   const cache = Number(Object.keys(native.features).find((cell) => native.features[cell] === 'cache'));
@@ -815,12 +892,27 @@ try {
   await jp.getByRole('button', { name: 'この主人公で冒険を始める', exact: true }).tap();
   await resumeLegacyFrontierFixture(jp);
   await jp.getByRole('button', { name: '町の案内', exact: true }).tap();
+  const jpBeforeWell=await jp.evaluate(()=>JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0]);
   await jp.getByRole('button', { name: '水分補給', exact: true }).tap();
-  await jp.getByRole('dialog', { name: '水分補給' }).getByText('井戸で水を飲む', { exact: true }).waitFor();
-  await jp.getByRole('button', { name: 'フロンティアの世界での生き方', exact: true }).last().tap();
-  await jp.getByRole('dialog', { name: 'フロンティアの世界での生き方' })
-    .getByRole('heading', { name: '食事と休息', exact: true }).waitFor();
-  await jp.getByRole('button', { name: '閉じる', exact: true }).tap();
+  await jp.locator('[data-city-guide]').waitFor();
+  assert.equal(await jp.locator('[data-city-guide]').inputValue(),'well');
+  assert.equal(await jp.locator('[data-city-well-drink]').count(),0);
+  const [jx,jy]=(await jp.locator('[data-city-position]').getAttribute('data-city-position')).split(',').map(Number);
+  const jpWellPath=cityModel.cityRoute(cityModel.cityLayout(jpBeforeWell.location),{x:jx,y:jy},cityModel.CITY_UTILITIES.well.door);
+  assert(jpWellPath.length>0);
+  for(let i=1;i<jpWellPath.length;i++){
+    const from=jpWellPath[i-1],to=jpWellPath[i],dir=to.y<from.y?0:to.x>from.x?1:to.y>from.y?2:3;
+    await jp.locator('[data-city-step="'+dir+'"]').tap();
+    await jp.locator('[data-city-position="'+to.x+','+to.y+'"]').waitFor();
+  }
+  assert.deepEqual(await jp.evaluate(()=>JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0]),jpBeforeWell);
+  await jp.locator('[data-city-utility-open="well"]').tap();
+  const jpWell=jp.getByRole('dialog',{name:cityModel.CITY_UTILITIES.well.title[0]});
+  await jpWell.getByText('井戸で水を飲む', { exact: true }).waitFor();
+  await jpWell.getByRole('button', { name: 'フロンティアの世界での生き方', exact: true }).tap();
+  await jpWell.getByRole('heading',{name:'食事と休息',exact:true}).waitFor();
+  await jpWell.getByRole('button', { name: '閉じる', exact: true }).tap();
+  await jp.getByRole('button',{name:'町の案内',exact:true}).tap();
   await jp.getByRole('button', { name: '遺跡へ入る', exact: true }).tap();
   await checkOnScreen(jp.locator('.sa-delve-movement button, .sa-delve-actions button'), 'Japanese exploration controls');
   await jp.getByRole('img', { name: '探索経路', exact: true }).waitFor();

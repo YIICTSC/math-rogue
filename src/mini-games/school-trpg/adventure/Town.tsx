@@ -308,7 +308,7 @@ export function TownOverview({
   const taleRecord = s.townTales[key];
   const season = seasonAt(s.time);
   const expedition = s.journey.expedition;
-  const [panel, setPanel] = useState<'landmark' | 'commissions' | 'water' | 'guide' | null>(null);
+  const [panel, setPanel] = useState<'landmark' | 'commissions' | 'water' | 'guide' | 'sites' | null>(null);
   const [city,setCity]=useState(true);
   const [requestedCity,setRequestedCity]=useState(cityDestination??'');
   const [hobby,setHobby]=useState(false),hobbyHost=useRef<HTMLElement|null>(null);
@@ -356,7 +356,8 @@ export function TownOverview({
           <Compass size={19} />
           {t(['街道を行く', 'Take the road', 'かいどうを いく'])}
         </button>
-        <div className="sa-inline" style={{flexWrap:"wrap"}}><small>{t(['現地を歩いて利用できます。旧メニューは町内ショートカットです。','Walk to the actual site, or use the legacy town-wide shortcuts.','まちを あるくか、まえの メニューも つかえるよ。'])}</small>{(['well','ruins','landmark'] as CityUtility[]).map(id=><button key={id} data-town-route={id} onClick={()=>{setRequestedCity(id);setCity(true)}}>{t(CITY_UTILITIES[id].title)} · {t(['案内','Guide','あんない'])}</button>)}</div><button type="button" data-enter-city="" onClick={()=>setCity(true)}><MapPin size={19}/>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
+        <button type="button" data-town-site-guide onClick={()=>setPanel('sites')}><MapPin size={19}/>{t(['現地への案内','Site guide','ばしょの あんない'])}</button>
+        <button type="button" data-enter-city="" onClick={()=>setCity(true)}><MapPin size={19}/>{t(['市街を歩く','Walk the city','まちを あるく'])}</button>
         {Math.abs(entryPos.x)+Math.abs(entryPos.y)<=1&&<button type="button" data-town-furniture onClick={openHobby}>🎲 {t(FRONTIER_FURNITURE_GAMES[town.biome].name)}</button>}
         {deep > 0 && (
           <button type="button" onClick={() => send({ type: 'enter', floor: deep + 1,layoutVersion:2 })}>
@@ -406,14 +407,19 @@ export function TownOverview({
       {panel && (
         <ScreenDialog
           title={
-            panel === 'water' ? t(HYDRATION_MENU) : panel === 'guide' ? t(SURVIVAL_GUIDE) : panel === 'commissions'
+            panel === 'water' ? t(HYDRATION_MENU) : panel === 'guide' ? t(SURVIVAL_GUIDE) : panel === 'sites' ? t(['現地への案内','Site guide','ばしょの あんない']) : panel === 'commissions'
               ? t(['依頼掲示板', 'Commissions', 'いらいけいじばん'])
               : t(town.name)
           }
           t={t}
           close={() => setPanel(null)}
         >
-          {panel === 'water' ? <TownHydration s={s} t={t} send={send} showGuide={() => setPanel('guide')} /> : panel === 'guide' ? <SurvivalGuide t={t} /> : panel === 'commissions' ? (
+          {panel === 'water' ? <TownHydration s={s} t={t} send={send} showGuide={() => setPanel('guide')} /> : panel === 'guide' ? <SurvivalGuide t={t} /> : panel === 'sites' ? (
+            <div className="sa-stack">
+              <p className="sa-hint">{t(['現地を歩いて利用できます。旧メニューは町内ショートカットです。','Walk to the actual site, or use the legacy town-wide shortcuts.','まちを あるくか、まえの メニューも つかえるよ。'])}</p>
+              <div className="sa-action-list">{(['well','ruins','landmark'] as CityUtility[]).map(id=><button key={id} type="button" data-town-route={id} onClick={()=>{setPanel(null);setRequestedCity(id);setCity(true)}}>{t(CITY_UTILITIES[id].title)} · {t(['案内','Guide','あんない'])}</button>)}</div>
+            </div>
+          ) : panel === 'commissions' ? (
             <Commission state={s} send={send} t={t} />
           ) : (
             <div className="sa-stack">
