@@ -324,6 +324,7 @@ export type Action =
   | { type:'place-dungeon-beacon'; cell:number; depth:number; revision:number }
   | import('./dungeonRevisit').DungeonRevisitAction
   | { type: 'auto-walk'; target?: number }
+  | { type: 'dungeon-itinerary'; goal:number; revision:number }
   | { type: 'tactical-step'; cell: number }
   | { type: 'tactical-leap'; cell:number; revision:number }
   | { type: 'tactical-ignite'; cell:number; revision:number }

@@ -1637,3 +1637,13 @@
   margin: auto;
   box-sizing: border-box;
 }
+
+/* W164: route sheet stays inside the landscape notch and portrait safe area. */
+.sa-app .sa-screen-dialog:has([data-dungeon-itinerary]) {
+  position:fixed;
+  inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  width:min(620px,calc(100% - max(8px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right))));
+  max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+  margin:auto;box-sizing:border-box;
+}
+.sa-app [data-dungeon-itinerary] button {min-height:40px;}

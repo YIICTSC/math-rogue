@@ -1092,6 +1092,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/test-frontier-variable-dungeons.mjs
+          for width in 1200 390 568; do WIDTH="$width" node scripts/test-frontier-dungeon-itinerary.mjs; done
           HOMESTEAD_DUNGEON=1 WIDTH=1200 node scripts/test-frontier-homestead-browser.mjs
           for width in 390 568; do
             HOMESTEAD_DUNGEON=1 HOMESTEAD_SAFE=1 WIDTH="$width" node scripts/test-frontier-homestead-browser.mjs

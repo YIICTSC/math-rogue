@@ -1,4 +1,5 @@
 import { carveBattlePassage } from './frontierWorld';
+import { itineraryPath } from './dungeonItinerary';
 import { fallHazard, pushDestination, FALL_NAMES, heightAt } from './battleElevation';
 import { commandPartySupport, commandPartyReposition } from './partyTactics';
 import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
@@ -1336,11 +1337,13 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
   }
   if (action.type==='place-dungeon-beacon') return placeBeacon(s,action);
   if (action.type==='plan-dungeon-revisit') return planRevisit(s,action);
-  if (action.type === 'auto-walk') {
-    const path = plannedWalk(s, action.target);
+  if (action.type === 'auto-walk' || action.type === 'dungeon-itinerary') {
+    if(action.type==='dungeon-itinerary'&&action.revision!==s.revision)return false;
+    const path = action.type==='dungeon-itinerary'?itineraryPath(s,action.goal):plannedWalk(s, action.target);
     if (!path.length) return false;
     let moved = false;
     for (const cell of path) {
+      if(action.type==='dungeon-itinerary'&&terrainAt(s,cell,d.floor)!=='floor')break;
       const direction = [0, 1, 2, 3].find((dir) => neighbor(d.cell, dir) === cell);
       if (direction === undefined) break;
       d.direction = direction;

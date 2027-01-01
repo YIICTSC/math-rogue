@@ -1,6 +1,8 @@
 import {learnedPreparations} from './combatDiscipline';
 import {beaconCoverage,beaconHere,beaconSite} from './dungeonBeacon';
 import {revisitOptions,revisitRecord,revisitSample} from './dungeonRevisit';
+import {DungeonItinerary} from './ItineraryPanel';
+import {itineraryGoals} from './dungeonItinerary';
 import {useFieldKeys} from './FieldPad';
 import {FoeIntelPanel} from './FoeIntelView';
 import {FORMATIONS} from './journeyState';
@@ -138,7 +140,7 @@ export function Supplies({ state: s, send, t }: { state: Adventure; send: Send; 
   );
 }
 
-function LabyrinthMap({ s, floor, t, layout }: { s: Adventure; floor: Floor; t: Local; layout: ReturnType<typeof ruinLayout> }) {
+function LabyrinthMap({ s, floor, t, layout, itinerary }: { s: Adventure; floor: Floor; t: Local; layout: ReturnType<typeof ruinLayout>; itinerary?: ReturnType<typeof itineraryGoals>[number] }) {
   const d = s.delve!;
   const record = recordFor(s, d.floor);
   const seen = new Set(record.seen),bounds=floorBounds(floor);
@@ -187,7 +189,8 @@ function LabyrinthMap({ s, floor, t, layout }: { s: Adventure; floor: Floor; t: 
               }
               data-revisit-cell={route&&i===route.source?'source':route&&i===route.target?'target':undefined}
               data-revisit-arrow={routeArrow||undefined}
-              style={routeArrow?{position:'relative',outline:'1px solid #96f4d2',outlineOffset:'-1px'}:undefined}
+              data-itinerary-map={itinerary?.goal===i?'goal':itinerary?.path.includes(i)?'path':undefined}
+              style={itinerary?.goal===i?{background:'#ba8035',color:'#fff',outline:'1px solid #ffdda1',outlineOffset:'-1px'}:itinerary?.path.includes(i)?{background:'#256d61',outline:'1px solid #8bf1cf',outlineOffset:'-1px'}:routeArrow?{position:'relative',outline:'1px solid #96f4d2',outlineOffset:'-1px'}:undefined}
               data-feature={
                 seen.has(i) && feature && !record.cleared.includes(i) ? feature : undefined
               }
@@ -494,6 +497,7 @@ export default function DelveView({
   const [portraitPadTarget,setPortraitPadTarget] = useState<HTMLDivElement|null>(null);
   const [quarter,setQuarter] = useState(true);
   const [picked, setPicked] = useState(0);
+  const [itineraryChoice,setItineraryChoice]=useState<number|null>(null);
   const [paused, setPaused] = useState(false);
   const [sheet, setSheet] = useState<'actions' | 'map' | 'supplies' | 'techniques' | 'tutorial' | 'ring' | null>(null);
   const [introSeen, setIntroSeen] = useState(readCombatIntro);
@@ -571,6 +575,8 @@ export default function DelveView({
   };
   const scouted=fieldSkill(s,'wayfinding') ? neighbor(d.cell,d.direction) : undefined;
   const auto = !battle && plannedWalk(s).length > 0;
+  const itineraries=sheet==='map'&&!surface&&!battle?itineraryGoals(s):[];
+  const itinerary=itineraries.find(q=>q.goal===itineraryChoice)??itineraries[0];
   const actionLabel = t(
     battle
       ? ['戦闘メニュー', 'Battle options', 'せんとう メニュー']
@@ -845,7 +851,8 @@ export default function DelveView({
                   send({ type: 'auto-walk', target });
                 }}
               />
-              <LabyrinthMap s={s} floor={floor} t={t} layout={layout} />
+              {itinerary&&<DungeonItinerary s={s} t={t} send={a=>{const ok=send(a);if(ok)setSheet(null);return ok}} goals={itineraries} route={itinerary} choose={setItineraryChoice}/>}
+              <LabyrinthMap s={s} floor={floor} t={t} layout={layout} itinerary={itinerary} />
               <div className="sa-stack">
                 <span>
                   {t(town.name)} · {t(groundTitle ?? biome.ruin)}

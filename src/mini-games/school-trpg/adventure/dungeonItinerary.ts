@@ -1,0 +1,37 @@
+import type { Adventure } from './state';
+import { beaconDiscount } from './dungeonBeacon';
+import { fieldFloor, terrainAt, pathsFrom, pathTo } from './frontierWorld';
+import { circuitEffects } from './ruinSystems';
+import { ruinCondition } from './ruinConditions';
+import { ENTRY_CELL, floorKey, neighbor, type Feature } from './world';
+
+export const ITINERARY_STEPS=12;
+const guarded=(f:Feature|undefined)=>f!==undefined&&['guardian','pack','trap','runes','stairs'].includes(f);
+export function itineraryGoals(s:Adventure){
+ const d=s.delve;
+ if(!d||d.surface||d.encounter||s.hp<=0||s.fallenAt!==null)return [];
+ const r=s.floors[floorKey(s.location,d.floor)];
+ if(!r?.layoutVersion)return [];
+ const floor=fieldFloor(s),seen=new Set(r.seen),cleared=new Set(r.cleared);
+ const blocked=(cell:number)=>guarded(floor.features[cell])&&!cleared.has(cell);
+ const dry=(cell:number)=>floor.open.has(cell)&&seen.has(cell)&&terrainAt(s,cell,d.floor,floor)==='floor';
+ const paths=pathsFrom(d.cell,(next,from)=>dry(next)&&(!blocked(next))&&(!blocked(from)||(from===d.cell&&next===d.previous)));
+ const goals=[ENTRY_CELL,...r.seen.filter(cell=>cell!==ENTRY_CELL&&floor.features[cell]&&(!cleared.has(cell)||floor.features[cell]==='stairs'))];
+ const effects=circuitEffects(s),condition=ruinCondition(s.location,d.floor);
+ return [...new Set(goals)].map(goal=>{
+  const feature=floor.features[goal];
+  const approach=guarded(feature)&&goal!==d.cell;
+  const ends=approach?[0,1,2,3].map(dir=>neighbor(goal,dir)):[goal];
+  const endpoint=ends.filter(cell=>paths.has(cell)).sort((a,b)=>paths.get(a)!.steps-paths.get(b)!.steps||a-b)[0];
+  const path=endpoint===undefined?[]:pathTo(paths,d.cell,endpoint);
+  let light=d.light;
+  for(const [i,cell] of path.slice(0,ITINERARY_STEPS).entries()){
+   if(s.character.calling!=='scout'||(d.threat+i+1)%2===0)light=Math.max(0,light-Math.max(0,1+condition.light+(effects.light??0)-beaconDiscount(s,cell)));
+  }
+  return {goal,feature,endpoint,approach,path,light,reachable:endpoint!==undefined};
+ }).sort((a,b)=>Number(b.reachable)-Number(a.reachable)||Number(a.goal!==ENTRY_CELL)-Number(b.goal!==ENTRY_CELL)||a.path.length-b.path.length||a.goal-b.goal);
+}
+export function itineraryPath(s:Adventure,goal:number){
+ if(!Number.isSafeInteger(goal))return [];
+ return itineraryGoals(s).find(q=>q.goal===goal)?.path.slice(0,ITINERARY_STEPS)??[];
+}
