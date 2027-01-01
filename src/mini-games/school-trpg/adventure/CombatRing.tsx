@@ -3,7 +3,7 @@ import React,{useState,type CSSProperties,type KeyboardEvent} from 'react';
 import {Sword,Shield,Sparkles,Search,WandSparkles,Backpack,Users,Footprints,ChevronRight,Crosshair} from 'lucide-react';
 import {FOES,type Text} from './content';
 import {COMBAT_MOVES,canCombatMove} from './delve';
-import {moveRange,distanceToTarget,heavyShoveForecast} from './fieldTactics';
+import {moveRange,targetMoveRange,elevationRangeText,distanceToTarget,heavyShoveForecast} from './fieldTactics';
 import {tacticalTargetForecast} from './combatForecast';
 import {sightText} from './QuarterTacticalForecast';
 import type {Adventure,CombatMove} from './state';
@@ -40,7 +40,8 @@ export function CombatRing({s,t,floor,target,send,busy,open}:{s:Adventure;t:Loca
  const shove=grid.elevation&&foe?.hp>0?heavyShoveForecast(s,battle,target,floor):null;
  const fall=shove?.fall;
  const ready=!busy&&(!move||canCombatMove(s,move,target,floor));
- const range=move==='strike'||move==='spark'?moveRange(s,move):0;
+ const range=move==='strike'||move==='spark'?targetMoveRange(s,move,target,floor):0;
+ const delta=move&&range?range-moveRange(s,move):0;
  const reason=move&&range&&!ready?tacticalTargetForecast(s,floor,move,target):null;
  const choose=(e:KeyboardEvent<HTMLButtonElement>,index:number)=>{
   const step=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;
@@ -92,7 +93,7 @@ export function CombatRing({s,t,floor,target,send,busy,open}:{s:Adventure;t:Loca
     <div className="sa-ring-meters">
       <span><Sparkles size={15}/>{t(['集中','Focus','しゅうちゅう'])} <b>{s.focus}{technique?.cost?' − '+technique.cost:''}</b></span>
       {grid.movement!==undefined&&<span><Footprints size={15}/>{t(['移動力','Move','いどうりょく'])} <b>{grid.movement}</b></span>}
-      {range>0&&<span><Crosshair size={15}/>{t(['射程','Range','しゃてい'])} <b>{range}</b></span>}
+      {range>0&&<span><Crosshair size={15}/>{t(['射程','Range','しゃてい'])} <b>{range}</b>{delta!==0&&<small data-range-elevation={delta}>{t(elevationRangeText(delta))}</small>}</span>}
     </div>
     {foe?.hp>0&&[ 'strike','spark','study'].includes(command.id)&&<div className="sa-ring-target"><Crosshair size={16}/><span>{t(foe.epithets??FOES[foe.template].name)}{range>0?' · '+distanceToTarget(s,target):''}</span><b>HP {foe.hp}/{foe.max}</b><span className="sa-ring-hp" aria-hidden="true"><i style={{width:Math.max(0,Math.min(100,100*foe.hp/foe.max))+'%'}}/></span></div>}
     {grid.elevation&&(command.id==='movement'||command.id==='techniques')&&<p data-ring-elevation-preview>{t(['高さ','Elevation','たかさ'])} {heightAt(battle,s.delve!.cell)}{command.id==='techniques'&&fall?' · '+t(['押し出し先','Push destination','おしだしさき'])+'：'+t(FALL_NAMES[fall.kind])+' '+(fall.fatal?'KO':'−'+fall.damage):command.id==='techniques'&&shove?.blocked?' · '+t(BLOCKED_SHOVE_NAMES[shove.blocked]):''}</p>}

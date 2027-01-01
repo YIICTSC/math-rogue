@@ -1,7 +1,7 @@
 import {heightAt} from './battleElevation';
 import React from 'react';
 import { COMBAT_MOVES, canCombatMove } from './delve';
-import { actionPosition, moveRange, tacticalSight, tacticalStepCost, tacticalLeap, LEAP_FOCUS, borrowedCreature, type SightReason } from './fieldTactics';
+import { actionPosition, moveRange,targetMoveRange,elevationRangeText, tacticalSight, tacticalStepCost, tacticalLeap, LEAP_FOCUS, borrowedCreature, type SightReason } from './fieldTactics';
 import { tacticalCellForecast, tacticalTargetForecast, type FoeForecast } from './combatForecast';
 import { glancingSight, terrainAt } from './frontierWorld';
 import { TERRAIN } from './frontierContent';
@@ -86,6 +86,7 @@ export function TacticalForecastSummary({s,floor,mode,target,foes,t,inspected,on
  const range=isRangeOverlay(mode);
  const status=range?tacticalTargetForecast(s,floor,mode,target):null;
  const foe=foes.find(f=>f.index===target);
+ const delta=range&&foe?targetMoveRange(s,mode,target,floor)-moveRange(s,mode):0;
  const moveReady=range&&status==='clear'&&canCombatMove(s,mode,target,floor);
  const candidate=inspected!==undefined&&inspected!==null?tacticalCellForecast(s,floor,inspected,foes):null;
  return <div className="sa-tactical-forecast-summary" data-combat-forecast data-cover={here.heroCover} data-threat={here.threat} role="status">
@@ -96,6 +97,7 @@ export function TacticalForecastSummary({s,floor,mode,target,foes,t,inspected,on
    <button type="button" disabled={busy} data-confirm-tactical-step={candidate.cell} onClick={()=>onStep(candidate.cell)}>{t(['このマスへ','Move here','ここへ いどう'])}</button></>:<>
     <span>{t(['回避補正','Cover','かいひ'])} +{here.heroCover} · {t(['見える敵の射程','Visible foe reach','みえる てき'])} {here.threat}</span>
     {mode==='inspect'&&<span>{t(['移動マスを選んで確認','Tap a step to inspect','いどうマスを えらぶ'])}</span>}
+    {delta!==0&&<span data-range-elevation={delta}>{t(elevationRangeText(delta))} · {t(['射程','Range','しゃてい'])} {targetMoveRange(s,mode as CombatMove,target,floor)}</span>}
     {range&&status&&<span data-sight-result={status} data-ready={moveReady}>{t(sightText[status])}{status==='clear'&&!moveReady?' · '+t(['技の条件未達','Move unavailable','わざの じょうけん みたず']):''}</span>}
     {foe&&foe.hazard>0&&<span>{t(['敵の足元ダメージ','Foe terrain damage','てきの あしもと'])} −{foe.hazard}</span>}
    </>}

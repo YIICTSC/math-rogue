@@ -15,7 +15,7 @@ import {
   borrowedCreature,
   canTacticalStep,
   distanceToTarget,
-  moveRange,
+  moveRange,targetMoveRange,elevationRangeText,
   partyAt,
   partyPositions,
   tacticalTarget, tacticalStepCost, TACTICAL_MOVEMENT, tacticalLeap,
@@ -587,7 +587,8 @@ export function TacticalMoves({ s, send, t, target, floor, busy }: ActionProps) 
       {moves.map((move) => {
         const technique = COMBAT_MOVES[move];
         const special = techniqueFor(move);
-        const range = manual&&(special || move === 'strike' || move === 'spark') ? moveRange(s, move) : 0;
+        const range = manual&&(special || move === 'strike' || move === 'spark') ? targetMoveRange(s, move,target,floor) : 0;
+        const delta=range?range-moveRange(s,move):0;
         const availability=!busy&&canCombatMove(s,move,target,floor);
         const reason=range>0&&!availability?tacticalTargetForecast(s,floor,move,target):null;
         const rangeLabel = t(['射程', 'Range', 'しゃてい']);
@@ -612,9 +613,9 @@ export function TacticalMoves({ s, send, t, target, floor, busy }: ActionProps) 
                   aria-label={rangeLabel + ' ' + range + ' · ' + focusLabel + ' ' + technique.cost}
                 >
                   {range > 0 && (
-                    <span title={rangeLabel}>
+                    <span title={rangeLabel+(delta?' · '+t(elevationRangeText(delta)):'')} data-range-elevation={delta||undefined}>
                       <Crosshair size={11} aria-hidden="true" />
-                      {range}
+                      {range}{delta>0?'↑':delta<0?'↓':''}
                     </span>
                   )}
                   {technique.cost > 0 && (

@@ -3,7 +3,7 @@
 // not a promise: death, stagger, terrain and movement can alter its outcome.
 import {FOES,type Intent} from './content';
 import {foeIntent} from './delve';
-import {borrowedCreature,enemyCanHit,enemyReach} from './fieldTactics';
+import {borrowedCreature,enemyCanHit,enemyEffectiveReach} from './fieldTactics';
 import {glancingSight} from './frontierWorld';
 import {actionPosition} from './fieldTactics';
 import type {Adventure} from './state';
@@ -19,6 +19,6 @@ export function foeIntel(s:Adventure,index:number,floor?:Floor){
  const pinned=b.tactics?Math.max(0,(e.pinnedUntil??0)-b.turn+1):0;
  const marked=Math.max(0,(e.markedUntil??0)-b.turn+1);
  const attacks=intent!=='mend'&&intent!=='brace';
- return {intent,next,linked,stagger:e.stagger,pinned,marked,known:e.known,reach:attacks?enemyReach(intent):null,
+ return {intent,next,linked,stagger:e.stagger,pinned,marked,known:e.known,reach:attacks?enemyEffectiveReach(b,index,intent,s.delve!.cell):null,
   heroInReach:attacks&&b.tactics&&floor?enemyCanHit(b,index,intent,s.delve!.cell,floor):null};
 }

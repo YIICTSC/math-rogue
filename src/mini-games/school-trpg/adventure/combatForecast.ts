@@ -1,7 +1,7 @@
 import {fallHazard,FALL_NAMES} from './battleElevation';
 import type { Intent } from './content';
 import { foeIntent } from './delve';
-import { actionPosition, borrowedCreature, canTacticalStep, coverAt, enemyCanHit, enemyReach, enemyTerrainEffect, tacticalSight, type SightReason } from './fieldTactics';
+import { actionPosition, borrowedCreature, canTacticalStep, coverAt, enemyCanHit, enemyEffectiveReach, enemyTerrainEffect, tacticalSight, type SightReason } from './fieldTactics';
 import { glancingSight, groundForecast, terrainAt } from './frontierWorld';
 import type { Adventure, CombatMove } from './state';
 import type { Floor } from './world';
@@ -20,7 +20,7 @@ export function visibleFoeForecast(s:Adventure,floor:Floor): FoeForecast[]{
     if(enemy.hp<=0||linked===index||!glancingSight(floor,from,cell,6))return [];
     const terrain=terrainAt(s,cell,d.floor,floor),hazard=enemyTerrainEffect(terrain,b.turn);
     const intent=foeIntent(b,enemy);
-    return [{index,cell,intent,reach:enemyReach(intent),hazard:hazard.damage,
+    return [{index,cell,intent,reach:enemyEffectiveReach(b,index,intent,d.cell),hazard:hazard.damage,
       idle:enemy.stagger||hazard.stagger||hazard.damage>=enemy.hp||intent==='mend'||intent==='brace'}];
   });
 }

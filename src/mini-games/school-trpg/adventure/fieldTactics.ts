@@ -147,6 +147,25 @@ export function moveRange(s: Adventure, move: CombatMove) {
   return weapon === 'bow' ? 3 + Number(fieldSkill(s, 'marksman')) : weapon === 'spear' ? 2 : 1;
 }
 
+/** Only true ranged attacks gain/lose one tile. The visibility cap remains six,
+ * and the line must still clear every original obstruction. No new saved state. */
+export function elevationRange(b:Encounter|undefined,base:number,from:number,to:number,ranged:boolean) {
+  if(!b?.tactics?.elevation||!ranged||base<2||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0)return base;
+  return Math.max(1,Math.min(6,base+Math.sign(heightAt(b,from)-heightAt(b,to))));
+}
+export function effectiveMoveRange(s:Adventure,move:CombatMove,from:number,to:number) {
+  const b=s.delve?.encounter,base=moveRange(s,move),tech=techniqueFor(move);
+  const ranged=move==='spark'||move==='strike'&&equipped(s,'weapon')?.weapon==='bow'||
+    !!(tech?.attack&&tech.range>=3&&(tech.marksmanship||tech.attack.style==='arcane'));
+  return elevationRange(b,base,from,to,ranged&&!!b&&borrowedCreature(b)<0);
+}
+export function targetMoveRange(s:Adventure,move:CombatMove,index:number,floor:Floor) {
+  const b=s.delve?.encounter,cell=b?.tactics?.cells[index],from=actionPosition(s);
+  return cell!==undefined&&b?.enemies[index]?.hp>0&&glancingSight(floor,from,cell,6)
+    ?effectiveMoveRange(s,move,from,cell):moveRange(s,move);
+}
+export const elevationRangeText=(delta:number)=>delta>0?(['高所 +1','High ground +1','たかい ばしょ +1'] as const):(['低所 −1','Low ground −1','ひくい ばしょ −1'] as const);
+
 export type SightReason='clear'|'range'|'straight'|'blocked'|'unavailable';
 export function tacticalSight(s: Adventure, move: CombatMove, from:number, target:number, floor:Floor):SightReason {
   if (!Number.isInteger(target)||target<0) return 'unavailable';
@@ -154,7 +173,7 @@ export function tacticalSight(s: Adventure, move: CombatMove, from:number, targe
     const a=cellPoint(from),b=cellPoint(target);
     if(a.x!==b.x&&a.y!==b.y)return 'straight';
   }
-  const range=moveRange(s,move);
+  const range=effectiveMoveRange(s,move,from,target);
   if(distance(from,target)>range)return 'range';
   return glancingSight(floor,from,target,range)?'clear':'blocked';
 }
@@ -173,8 +192,12 @@ export const enemyTerrainEffect=(terrain:Terrain,turn:number)=>({
   stagger:terrain==='wire'&&turn%2===1,
 });
 
+export function enemyEffectiveReach(battle:Encounter,index:number,intent:Intent,target:number) {
+  return elevationRange(battle,enemyReach(intent),battle.tactics?.cells[index]??-1,target,intent==='hex'||intent==='drain');
+}
+
 export function enemyCanHit(battle: Encounter, index: number, intent: Intent, target: number, floor: Floor) {
-  const range = enemyReach(intent);
+  const range = enemyEffectiveReach(battle,index,intent,target);
   return !battle.tactics || glancingSight(floor, battle.tactics.cells[index], target, range);
 }
 
