@@ -32,14 +32,34 @@ try{
   assert.ok(info.w>100&&info.h>100&&info.ctx,JSON.stringify(info));
   seen.add(team[0]);seen.add(team[2]);await page.screenshot({path:proof+'/models-'+name+'-idle.png'});
   // Both rendering iteration and game logic must advance while the new meshes are active.
-  const before=+(await match.getAttribute('data-ticks'));const px=+(await match.getAttribute('data-player-x'));
-  await page.keyboard.down('KeyD');await page.waitForFunction(x=>+document.querySelector('[data-player-x]').getAttribute('data-player-x')>x+.3,px,{timeout:20000});await page.keyboard.up('KeyD');
-  assert.ok(+(await match.getAttribute('data-ticks'))>before);
-  for(let i=0;i<8&&+(await match.getAttribute('data-cpu-hp'))===100;i++){
-   await page.keyboard.down('KeyD');await page.waitForTimeout(500);await page.keyboard.up('KeyD');await page.keyboard.press('KeyJ');await page.waitForTimeout(650);
+  const snapshot=()=>match.evaluate(n=>({
+    ticks:Number(n.getAttribute('data-ticks')),x:Number(n.getAttribute('data-player-x')),cpu:Number(n.getAttribute('data-cpu-x')),hp:Number(n.getAttribute('data-cpu-hp')),pose:n.getAttribute('data-player-pose')
+  }));
+  const before=await snapshot();
+  // Wait for real distance and fixed-step progress, not elapsed wall time.
+  // SwiftShader can be much slower with physical materials than a hardware
+  // GPU. A timed key hold must not end before the dummy is actually in reach.
+  await page.keyboard.down('KeyD');
+  try{await page.waitForFunction(()=>{const n=document.querySelector('[data-school-clash="match"]');return n&&Math.abs(Number(n.getAttribute('data-player-x'))-Number(n.getAttribute('data-cpu-x')))<.88;},null,{timeout:90000});}
+  finally{await page.keyboard.up('KeyD');}
+  const reach=await snapshot();assert.ok(reach.ticks>before.ticks&&Math.abs(reach.x-before.x)>.3&&Math.abs(reach.cpu-reach.x)<.9,JSON.stringify({before,reach}));
+  let hit=false;
+  for(let attempt=0;attempt<3&&!hit;attempt++){
+   const start=await snapshot();
+   assert.ok(Math.abs(start.cpu-start.x)<.95,'dummy must actually be inside light range: '+JSON.stringify(start));
+   await page.keyboard.press('KeyJ');
+   await page.waitForFunction(t=>{const n=document.querySelector('[data-school-clash="match"]');return n&&(Number(n.getAttribute('data-cpu-hp'))<100||Number(n.getAttribute('data-ticks'))>=t+27);},start.ticks,{timeout:90000});
+   const end=await snapshot();hit=end.hp<100;console.log(name,'light attempt',attempt+1,JSON.stringify({start,end}));
   }
-  assert.ok(+(await match.getAttribute('data-cpu-hp'))<100,'actual light hit');
-  await page.keyboard.press('KeyK');await page.waitForTimeout(240);await page.screenshot({path:proof+'/models-'+name+'-attack.png'});
+  assert.ok(hit,'actual light hit: '+JSON.stringify(await snapshot()));
+  // Use observed tick/pose state to capture an actual heavy attack, rather
+  // than taking the screenshot before a slower browser consumes the input.
+  const active=await snapshot();
+  await page.waitForFunction(t=>Number(document.querySelector('[data-school-clash="match"]').getAttribute('data-ticks'))>=t+26,active.ticks,{timeout:90000});
+  const heavy=await snapshot();await page.keyboard.press('KeyK');
+  await page.waitForFunction(t=>{const n=document.querySelector('[data-school-clash="match"]');return n.getAttribute('data-player-pose')==='heavy'||Number(n.getAttribute('data-ticks'))>=t+20;},heavy.ticks,{timeout:90000});
+  assert.equal((await snapshot()).pose,'heavy','actual heavy attack pose');
+  await page.screenshot({path:proof+'/models-'+name+'-attack.png'});
   await page.getByRole('button',{name:/^(一時停止|Pause)$/}).click();await page.getByRole('button',{name:/^(キャラ選択へ|Character select)$/}).click();await setup.waitFor({timeout:90000});
   assert.deepEqual(errors,[]);await page.close();console.log(name, 'actual 3D revision '+team.join('/')+' combat and control PASS');
  }
