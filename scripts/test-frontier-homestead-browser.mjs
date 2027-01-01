@@ -282,7 +282,28 @@ for(const [width,height] of widths){
    const grain=await slot(p);assert(grain.goods.grain>=2);await henFocus('hen-feed');await shot(p,'poultry-flock-'+width);await op('hen-feed');const fed=await slot(p);assert.equal(fed.goods.grain,grain.goods.grain-2);assert.equal(fed.homestead.hens.cycle.eggs,3);assert(await p.locator('[data-homestead-op=hen-feed]').isDisabled());await shot(p,'poultry-fed-'+width);await closeHen();
    await route(6*15,0);await build();await target.selectOption(String(nest));assert(await p.locator('[data-homestead-op=remove-piece]').isDisabled());await shutBuild();
    await openHen(nest);assert(await p.locator('[data-homestead-op=hen-collect]').isDisabled());await closeHen();
-   await leave();for(let i=0;i<8&&(await slot(p)).time<fed.homestead.hens.cycle.ready;i++)await waitEight();await returnHome();
+   // The multi-day garden + poultry journey is played under the default one-life
+   // survival rules. Use the protagonist's actual remaining supplies before the
+   // next long town wait: an unfed hero can die in this wait even when hens and
+   // crops are progressing correctly, depending on the tutorial combat rolls.
+   await route(sites.spring,0);const thirsty=await slot(p);await op('water');
+   assert.equal((await slot(p)).frontier.hydration,thirsty.time,'spring refills hydration without advancing time');
+   await leave();
+   const meals=p.locator('.sa-workspace .sa-panel-navigation').getByRole('button',{name:label('Meals','食事'),exact:true});
+   const home=p.locator('.sa-workspace .sa-panel-navigation').getByRole('button',{name:label('Home','住まい'),exact:true});
+   await meals.click();
+   const hungry=await slot(p),ration=p.getByRole('button',{name:label(/^Eat a packed meal/,/^携行する弁当を食べる/)});
+   assert(hungry.goods.ration>0&&await ration.isEnabled(),'an ordinary packed meal is available');
+   await ration.click();await p.waitForFunction(r=>JSON.parse(localStorage.getItem('learning_rogue_school_trpg_adventure_v1')).slots[0].revision>r,hungry.revision);
+   const nourished=await slot(p);
+   assert.equal(nourished.goods.ration,hungry.goods.ration-1);assert.equal(nourished.lastMealAt,hungry.time);assert.equal(nourished.time,hungry.time);
+   assert(nourished.hp>0&&nourished.fallenAt===null);
+   await home.click();await wait.waitFor({state:'visible'});
+   console.log('W138',width,'ordinary spring drink and packed meal before poultry wait',JSON.stringify({time:nourished.time,hp:nourished.hp,lastMealAt:nourished.lastMealAt,hydration:nourished.frontier.hydration}));
+   for(let i=0;i<8&&(await slot(p)).time<fed.homestead.hens.cycle.ready;i++){
+    await waitEight();const rested=await slot(p);assert(rested.hp>0&&rested.fallenAt===null,'hero survives the actual poultry waiting period');
+   }
+   await returnHome();
    assert.deepEqual((await slot(p)).homestead.hens,fed.homestead.hens);assert.deepEqual((await slot(p)).workshop,fed.workshop);
    const beforeReload=await slot(p);await p.locator('.sa-status > button').first().click();await p.locator('.sa-frontier-journeys > button.sa-primary').first().click();await stage('complete');assert.deepEqual(await slot(p),beforeReload);
    await route(6*15,0);await openHen(nest);await henFocus('hen-collect');await shot(p,'poultry-eggs-'+width);const egg=await slot(p);await op('hen-collect');assert.equal((await slot(p)).goods.egg,egg.goods.egg+3);assert(!(await slot(p)).homestead.hens.cycle);assert(await p.locator('[data-homestead-op=hen-collect]').isDisabled());await closeHen();
