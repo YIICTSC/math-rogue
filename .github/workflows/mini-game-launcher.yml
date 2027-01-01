@@ -35,6 +35,10 @@ jobs:
       - run: pnpm run typecheck
         env:
           NODE_OPTIONS: --max-old-space-size=6144
+      # Direct Vite/browser invocations skip predev; generate ignored Frontier
+      # WebP derivatives from tracked source art before starting either browser test.
+      - name: Prepare Frontier artwork
+        run: node scripts/frontier-webp.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Verify the launcher through the main menu
         shell: bash
