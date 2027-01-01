@@ -780,6 +780,8 @@ jobs:
       - run: node --check scripts/fixtures/puddle-park-rush-driver.mjs
       - run: node --check scripts/fixtures/farkle-rush-driver.mjs
       - run: node scripts/test-atlas-touch.mjs
+      - name: Prepare Frontier artwork
+        run: node scripts/frontier-webp.mjs
       - name: Preserve the latest external Frontier core, quarter view and delve
         run: |
           node scripts/test-school-trpg-adventure.mjs
