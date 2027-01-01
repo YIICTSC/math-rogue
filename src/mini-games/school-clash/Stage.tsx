@@ -16,13 +16,14 @@ export default function Stage({state,arena,onReady}:{state:MutableRefObject<Matc
   const el=host.current!;let renderer:T.WebGLRenderer;
   try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch{onReady(false,'unsupported');return}
   const small=el.clientWidth<=900;renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.2:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;el.appendChild(renderer.domElement);
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.domElement.dataset.modelRevision=FighterRig.revision;renderer.domElement.dataset.fighterRoster=state.current.fighters.map(f=>f.hero+':'+f.ally).join(',');el.appendChild(renderer.domElement);
   const scene=new T.Scene(), night=arena===1, sky=night?0x283d67:0xf0bba0;scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,18,43);
   const camera=new T.PerspectiveCamera(34,1,.1,100);
-  scene.add(new T.HemisphereLight(night?0x9dd7ff:0xfff0d8,night?0x576490:0x847174,3.2));
-  const sun=new T.DirectionalLight(night?0xc6eaff:0xffdcb5,night?2.9:3.4);sun.position.set(-6,9,7);sun.castShadow=true;sun.shadow.mapSize.set(small?512:1024,small?512:1024);
+  scene.add(new T.HemisphereLight(night?0xb7d5ff:0xfff0dd,night?0x4f577c:0x70646b,2.1));
+  const sun=new T.DirectionalLight(night?0xc6eaff:0xffdcb5,night?2.3:2.6);sun.position.set(-6,9,7);sun.castShadow=true;sun.shadow.mapSize.set(small?512:1024,small?512:1024);
   sun.shadow.camera.left=-9;sun.shadow.camera.right=9;sun.shadow.camera.top=7;sun.shadow.camera.bottom=-7;sun.shadow.bias=-.0003;scene.add(sun);
-  const rim=new T.DirectionalLight(night?0x9ec5ff:0xffb35f,1.25);rim.position.set(4,6,-8);scene.add(rim);
+  const rim=new T.DirectionalLight(night?0x9ec5ff:0xffb35f,1.55);rim.position.set(4,6,-8);scene.add(rim);
+  const keyFill=new T.DirectionalLight(night?0xb7ddff:0xfff0e1,.9);keyFill.position.set(5,3.8,7.5);scene.add(keyFill);
   // Shared shape + per-material instancing keeps the richly dressed court inexpensive.
   const boxes=new Map<number,{pos:T.Vector3;scale:T.Vector3}[]>();
   const box=(x:number,y:number,z:number,w:number,h:number,d:number,c:number)=>{let list=boxes.get(c);if(!list){list=[];boxes.set(c,list);}list.push({pos:new T.Vector3(x,y,z),scale:new T.Vector3(w,h,d)});};
