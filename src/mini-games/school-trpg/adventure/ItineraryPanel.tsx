@@ -1,13 +1,12 @@
 import {Compass,Footprints,Flame} from 'lucide-react';
 import {itineraryGoals,ITINERARY_STEPS} from './dungeonItinerary';
 import {ENTRY_CELL,FEATURES,cellPoint,type Feature} from './world';
-import type {Text} from './content';
 const readings:Record<Feature,string>={pack:'うろつく まもの',cache:'ふるびた たからばこ',runes:'もんしょうの とびら',trap:'ゆかの しかけ',sanctum:'しずかな さいだん',vein:'そざいの さいしゅば',guardian:'つうろの しゅごしゃ',stairs:'ちかへの かいだん'};
 import type {Adventure} from './state';
 import type {Local,Send} from './ui';
 
 export function DungeonItinerary({s,t,send,goals,route,choose}:{s:Adventure;t:Local;send:Send;goals:ReturnType<typeof itineraryGoals>;route:ReturnType<typeof itineraryGoals>[number];choose:(goal:number)=>void}){
- const title=(q:typeof route)=>q.goal===ENTRY_CELL?t(['入口','Entrance','いりぐち']):q.feature?t([...FEATURES[q.feature].slice(0,2),readings[q.feature]] as Text):'';
+ const title=(q:typeof route)=>q.goal===ENTRY_CELL?t(['入口','Entrance','いりぐち']):q.feature?t([FEATURES[q.feature][0],FEATURES[q.feature][1],readings[q.feature]]):'';
  const point=(cell:number)=>{const p=cellPoint(cell);return (p.x+1)+','+(p.y+1)};
  return <section className="sa-find" style={{gridColumn:'1/-1',minWidth:0}} data-dungeon-itinerary>
   <h3><Compass size={17}/> {t(['遠征の行先','Expedition itinerary','えんせいの いきさき'])}</h3>
