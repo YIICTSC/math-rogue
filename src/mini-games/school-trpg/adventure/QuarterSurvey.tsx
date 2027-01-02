@@ -1,3 +1,5 @@
+import type {DungeonRecon} from './dungeonRecon';
+import {reconFeature} from './DungeonReconPanel';
 import { TERRAIN, type Terrain } from "./frontierContent";
 import { useSurveyCamera } from './useSurveyCamera';
 import React, {useState} from 'react';
@@ -85,10 +87,11 @@ function Waymark({kind,cell,t,beside=false}:{kind:WaymarkKind;cell:number;t:Loca
  </g>;
 }
 
-export default function QuarterSurvey({circuit,landmarksAt,waymarksAt,litCells=[],biome,floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
+export default function QuarterSurvey({circuit,landmarksAt,waymarksAt,reconAt,litCells=[],biome,floor,cell,seen,cleared,t,plan,walk,field,terrain,forecast,scouted}:{
   circuit?: CircuitMode | null;
   landmarksAt?:(cell:number)=>'device'|'inscription'|'shortcut'|'beacon'|'supply'|undefined;
   waymarksAt?:(cell:number)=>WaymarkKind|undefined;
+  reconAt?:(cell:number)=>DungeonRecon|undefined;
   litCells?:readonly number[];
   biome:Biome; floor:Floor;cell:number;seen:number[];cleared:number[];t:Local;
   forecast?:(cell:number,kind:Terrain)=>string;
@@ -104,6 +107,8 @@ export default function QuarterSurvey({circuit,landmarksAt,waymarksAt,litCells=[
   const bounds=floorBounds(floor),{explored,cells}=survey(seen,cell,bounds);
   const waymark=(i:number)=>explored.has(i)?waymarksAt?.(i):undefined;
   const selectedWaymark=waymark(goal);
+  const recon=goal===cell?undefined:reconAt?.(goal);
+  const reconLabel=recon?t(['偵察済・未踏','Scouted, not visited','ていさつずみ・まだ あるいていない'])+' · '+t(reconFeature(floor.features[goal]))+' · '+t(TERRAIN[recon.terrain].name):undefined;
   const adjacent=field && !selectedWaymark && floor.open.has(goal) && [0,1,2,3].some(dir=>neighbor(cell,dir,bounds)===goal)
     && (field.retreat===undefined || field.retreat===goal);
   const path=goal===cell ? [] : adjacent ? [goal] : plan(goal);
@@ -120,7 +125,7 @@ export default function QuarterSurvey({circuit,landmarksAt,waymarksAt,litCells=[
       : circuit===null ? t(['仕掛け・調査済','Mechanism inspected','しらべた しかけ'])
       : t(['仕掛け','Mechanism','しかけ'])
     : kind==='supply' ? t(['補給箱','Supply cache','ほきゅうばこ']) : kind==='inscription' ? t(['刻印','Inscription','こくいん']) : kind==='beacon' ? t(['探索灯標','Route lantern','たんさく とうひょう']) : t(['近道','Shortcut','ちかみち']);
-  const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)||marker(i)||waymark(i)).map(i=>project(i));
+  const landmarks=floors.filter(i=>i===cell||i===goal||path.includes(i)||active(i)||marker(i)||waymark(i)||reconAt?.(i)).map(i=>project(i));
   const boundaryWalls=wallEdges(explored,floor.open);
   const wallCovers=({x,y}:typeof boundaryWalls[number])=>landmarks.some(p=>Math.abs(p.x-x)<28&&p.y<y&&y-p.y<49);
   const wallJoins=dungeonWallJunctions(boundaryWalls,wallCovers);
@@ -207,6 +212,7 @@ export default function QuarterSurvey({circuit,landmarksAt,waymarksAt,litCells=[
         </g>;
       })}
       {floors.filter(i=>litCells.includes(i)&&explored.has(i)).map(i=>{const p=project(i);return <g key={'lit:'+i} data-beacon-lit={i} transform={`translate(${p.x} ${p.y})`} pointerEvents="none"><path d="M0 -21L42 0 0 21 -42 0Z" fill="none" stroke="#fbd480" strokeWidth="2" strokeDasharray="4 4"/><circle cx="0" cy="14" r="2.5" fill="#fbd480"/></g>})}
+      {floors.filter(i=>!explored.has(i)&&reconAt?.(i)).map(i=>{const p=project(i);return <g key={'recon:'+i} data-quarter-recon={i} transform={`translate(${p.x} ${p.y})`} pointerEvents="none"><path d="M0 -21 42 0 0 21 -42 0Z" fill="none" stroke="#a6d9f6" strokeWidth={2} strokeDasharray="5 4"/><ellipse cy={-3} rx={13} ry={8} fill="#17384b" stroke="#a6d9f6" strokeWidth={1.8}/><circle cy={-3} r={3} fill="#a6d9f6"/></g>})}
       {field&&[0,1,2,3].map(dir=>{
         const next=neighbor(cell,dir,bounds);
         if(!floor.open.has(next)||(field.retreat!==undefined&&field.retreat!==next))return null;
@@ -282,7 +288,7 @@ export default function QuarterSurvey({circuit,landmarksAt,waymarksAt,litCells=[
       </div>
       <button type="button" onClick={field.exit}>{t(['一人称','First person','いちにんしょう'])}</button>
       <span aria-live="polite" style={{flex:1,minWidth:0,fontSize:13,lineHeight:1.15,textShadow:'0 1px 3px black'}}>
-        {t(DIRECTIONS[field.direction])}{selectedWaymark&&' · '+t(WAYMARK_NAMES[selectedWaymark])}{selected && ' · '+markerName(selected)}{surfaceName && ' · '+surfaceName}
+        {t(DIRECTIONS[field.direction])}{reconLabel&&' · '+reconLabel}{selectedWaymark&&' · '+t(WAYMARK_NAMES[selectedWaymark])}{selected && ' · '+markerName(selected)}{surfaceName && ' · '+surfaceName}
         {detail && <span style={{display:'block',color:'#ffdfa2'}}>{detail}</span>}
         {underfoot && <strong style={{display:'block',color:'#ffe0a0'}}>{t(FEATURES[underfoot])}</strong>}
       </span>
@@ -293,6 +299,7 @@ export default function QuarterSurvey({circuit,landmarksAt,waymarksAt,litCells=[
     </div> : <div style={{display:'flex',alignItems:'center',gap:5,marginTop:6}}>
       <span aria-live="polite" style={{flex:1,fontSize:13}}>
         {surfaceName && <strong style={{display:'block'}}>{surfaceName} · {detail}</strong>}
+        {reconLabel&&<strong style={{display:'block',color:'#a6d9f6'}}>{reconLabel}</strong>}
         {selectedWaymark && t(WAYMARK_NAMES[selectedWaymark])+' · '}
         {selected && markerName(selected)+' · '}
         {goal===cell ? t(['灯りが現在地。床をタップして経路を確認','Lantern marks your position. Tap a tile to plan.','ゆかをタップして みちをみよう'])

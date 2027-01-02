@@ -41,6 +41,7 @@ import {applyRegionalExchange} from './regionalExchange';
 import { FORMATIONS } from './journeyState';
 import { fileHistory, traceHistory } from './ruinSystems';
 import { finishDefeat, note, type Action, type Adventure } from './state';
+import {pruneMappedRecon} from './dungeonRecon';
 import {advanceYardHistory,restoreYardEdit} from './yardHistory';
 
 export function adventureTransition(state: Adventure, action: Action, events?: BattleEvent[]) {
@@ -267,6 +268,7 @@ export function adventureTransition(state: Adventure, action: Action, events?: B
   if(unchosenDisciplines(next).length>unchosenDisciplines(state).length) note(next,['戦術技能の選択が解放された。能力・戦闘技から選ぼう。','A combat discipline choice is unlocked. Choose one in character techniques.','せんじゅつ ぎのうを えらべるように なった。のうりょく・せんとうわざから えらぼう。'],'good');
   annotateJournal(state,next,priorJournal,action);
   pruneBusiness(next);
+  pruneMappedRecon(next);
   next.revision++;
   advanceYardHistory(state,next,action);
   return next;

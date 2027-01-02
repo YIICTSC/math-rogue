@@ -1101,6 +1101,7 @@ jobs:
             WIDTH="$width" node scripts/test-frontier-dungeon-supply.mjs
             WIDTH="$width" node scripts/test-frontier-dungeon-survey.mjs
             WIDTH="$width" node scripts/test-frontier-dungeon-waymarks.mjs
+            WIDTH="$width" node scripts/test-frontier-dungeon-recon.mjs
           done
           HOMESTEAD_DUNGEON=1 WIDTH=1200 node scripts/test-frontier-homestead-browser.mjs
           for width in 390 568; do
