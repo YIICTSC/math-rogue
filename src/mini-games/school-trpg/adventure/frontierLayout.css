@@ -1699,3 +1699,12 @@
 .sa-dungeon-waymark .sa-waymark-row button{min-width:44px;min-height:36px;max-width:126px;white-space:normal}
 .sa-waymark-map-current{position:absolute;right:0;top:0;font-size:9px;line-height:1;text-shadow:0 1px #07151b}
 @media(max-width:400px){.sa-dungeon-waymark .sa-waymark-row{gap:4px;padding:5px}.sa-dungeon-waymark .sa-waymark-row button{max-width:104px}}
+
+/* Reconnaissance is distinct from visited terrain and route destinations. */
+.sa-dungeon-recon .sa-recon-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:6px}
+.sa-dungeon-recon button{min-height:40px;white-space:normal}
+.sa-dungeon-recon>small{display:block;margin-block:5px;line-height:1.35}
+.sa-recon-reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:5px}
+.sa-recon-reports>div{display:flex;align-items:center;gap:7px;border:1px dashed #a6d9f6;border-radius:7px;padding:6px;color:#a6d9f6;min-width:0}
+.sa-recon-reports span{display:grid;min-width:0;overflow-wrap:anywhere}
+.sa-maze [data-recon-map]{outline:1px dashed #a6d9f6;outline-offset:-1px;color:#a6d9f6;background:#17384b}
