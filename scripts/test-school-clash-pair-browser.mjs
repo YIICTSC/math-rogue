@@ -20,19 +20,38 @@ try{
  // Real movement frames on all three form factors, pause at wall, then reverse.
  await setup.getByRole('button',{name:/^(練習|Training)$/}).click();
  const m=page.locator('[data-school-clash="match"]'),cv=m.locator('canvas[data-model-revision]');await m.waitFor();await cv.waitFor({timeout:90000});await page.waitForFunction(()=>document.querySelector('[data-model-ready=true]')?.dataset.matchPhase==='fight',null,{timeout:90000});
- const move=async(dir)=>{
-  const key=dir==='left'?'KeyA':'KeyD';let touch;
-  if(width<1000){const b=await m.locator('[data-input="'+dir+'"]').boundingBox();assert.ok(b&&b.width>30&&b.y+b.height<=height+1);touch=await page.context().newCDPSession(page);await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:1}]});}else await page.keyboard.down(key);
-  const frames=new Set(),facings=new Set(),start=+(await m.getAttribute('data-player-x'));let image=null;
-  for(let i=0;i<220;i++){
-   const f=+(await cv.getAttribute('data-sprite-frames')).split(',')[0];if(f>=68&&f<=75){frames.add(f);facings.add(+(await cv.getAttribute('data-sprite-facing')).split(',')[0]);if(!image&&frames.size>=3){image=(await captureDuelCanvas(page))?.img;}}
-   const x=+(await m.getAttribute('data-player-x'));if((dir==='left'&&x<=-4.95)||(dir==='right'&&x>=4.95))break;await page.waitForTimeout(24);
+ const move=async(dir,capture=true)=>{
+  const key=dir==='left'?'KeyA':'KeyD';const expectedFace=dir==='left'?-1:1;
+  const start=+(await m.getAttribute('data-player-x'));let touch,image=null,observed=null;
+  // Observe the actual completed render attributes in the page itself. Remote polling
+  // can miss cels under load and a short half-traverse cannot cover the whole cycle.
+  await cv.evaluate((c,face)=>{
+   const old=window.walkCapture;old?.observer.disconnect();
+   const frames=new Set(),facings=new Set(),sample=()=>{const f=+(c.dataset.spriteFrames||'').split(',')[0],d=+(c.dataset.spriteFacing||'').split(',')[0];if(f>=68&&f<=75&&d===face){frames.add(f);facings.add(d)}};
+   const observer=new MutationObserver(sample);observer.observe(c,{attributes:true,attributeFilter:['data-sprite-frames','data-sprite-facing']});sample();window.walkCapture={frames,facings,observer};
+  },expectedFace);
+  try{
+   if(width<1000){const b=await m.locator('[data-input="'+dir+'"]').boundingBox();assert.ok(b&&b.width>30&&b.y+b.height<=height+1);touch=await page.context().newCDPSession(page);await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:1}]});}else await page.keyboard.down(key);
+   if(capture){await page.waitForFunction(({start,face})=>{const m=document.querySelector('[data-school-clash="match"]'),c=m?.querySelector('canvas[data-model-revision]'),f=+(c?.dataset.spriteFrames||'').split(',')[0],d=+(c?.dataset.spriteFacing||'').split(',')[0];return Math.abs(+m.dataset.playerX-start)>1.1&&f>=68&&f<=75&&d===face;},{start,face:expectedFace},{timeout:12000});image=(await captureDuelCanvas(page))?.img;}
+   // Training dummy may be pushed to right boundary; player naturally stops at +4.38.
+   await page.waitForFunction(dir=>{const x=+document.querySelector('[data-school-clash="match"]').dataset.playerX;return dir==='left'?x<=-4.95:x>=4.15;},dir,{timeout:18000});
+  }finally{
+   if(touch){await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();}else await page.keyboard.up(key);
+   observed=await cv.evaluate(()=>{const q=window.walkCapture;q.observer.disconnect();return{frames:[...q.frames],facings:[...q.facings]}});
   }
-  const end=+(await m.getAttribute('data-player-x'));if(touch){await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();}else await page.keyboard.up(key);
-  assert.ok(Math.abs(end-start)>2);assert.ok(facings.has(dir==='left'?-1:1),JSON.stringify([...facings]));assert.ok(frames.size>=5,JSON.stringify({width,dir,frames:[...frames],start,end}));
-  assert.ok(image,'actual nonblack render');await writeFile(proof+'/walk-'+width+'-'+dir+'.png',Buffer.from(image.split(',')[1],'base64'));return{dir,frames:[...frames],facings:[...facings],start,end};
+  const end=+(await m.getAttribute('data-player-x'));
+  await page.waitForFunction(()=>+(document.querySelector('canvas[data-model-revision]')?.dataset.spriteFrames||'').split(',')[0]<4,null,{timeout:5000});
+  if(capture){assert.ok(image,'actual nonblack moving render');assert.ok(Math.abs(end-start)>8,JSON.stringify({width,dir,start,end}));assert.ok(observed.facings.includes(expectedFace),JSON.stringify(observed));await writeFile(proof+'/walk-'+width+'-'+dir+'.png',Buffer.from(image.split(',')[1],'base64'));}
+  return{dir,...observed,start,end};
  };
- const left=await move('left'),right=await move('right');assert.equal(new Set([...left.frames,...right.frames]).size,8);await page.waitForTimeout(150);assert.ok(+(await cv.getAttribute('data-sprite-frames')).split(',')[0]<4);
+ // First walk to the far side, then make full traverses in both directions.
+ // If a heavily loaded renderer misses a cel, repeat a genuine traverse rather
+ // than lowering the required eight distinct atlas frames.
+ await move('right',false);
+ const totals={left:new Set(),right:new Set()},passes=[];
+ for(let i=0;i<3;i++){for(const dir of ['left','right']){const receipt=await move(dir);passes.push(receipt);receipt.frames.forEach(f=>totals[dir].add(f));}if(totals.left.size===8&&totals.right.size===8)break;}
+ assert.equal(totals.left.size,8,JSON.stringify({width,dir:'left',passes}));assert.equal(totals.right.size,8,JSON.stringify({width,dir:'right',passes}));
+ const left={frames:[...totals.left],facings:[-1]},right={frames:[...totals.right],facings:[1]};await writeFile(proof+'/walk-'+width+'-receipt.json',JSON.stringify({hero,passes,left,right},null,2));
  console.log('Real walking, all 8 frames, flip and stopped at bounds',width,JSON.stringify({hero,left,right}));
  await m.getByRole('button',{name:/一時停止|Pause/}).click();await m.getByRole('button',{name:/キャラ選択へ|Character select/}).click();await setup.waitFor();
  if(process.env.CLASH_WALK_ONLY==='1'){await page.close();continue;}

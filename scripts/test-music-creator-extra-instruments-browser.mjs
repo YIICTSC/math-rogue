@@ -32,7 +32,12 @@ try{
    return oscillator;
   };
  });
- await p.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/instrument-test?locale=JAPANESE');
+ // Wait for the actual launcher rather than unrelated image/media load events.
+ const navigation={waitUntil:'domcontentloaded',timeout:90000};
+ const b=name=>p.getByRole('button',{name,exact:true});
+ const entry=b('学習ローグ ミュージッククリエイター');
+ const ready=()=>entry.waitFor({state:'visible',timeout:90000});
+ await p.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/instrument-test?locale=JAPANESE',navigation);await ready();
  const data=await p.evaluate(async()=>{
   const defs=await import('/src/music-creator/extraInstrumentPresets.ts');
   const voices=await import('/src/music-creator/instrumentVoices.ts');
@@ -69,9 +74,8 @@ try{
  assert(data.similar<.995,'Signals are not interchangeable gain-only variants: '+JSON.stringify([data.nearest,data.similar]));
  assert(data.clips[data.synthIds.indexOf('kalimba')].early>data.clips[data.synthIds.indexOf('reverse-tape-pad')].early*3,'Pluck and swell have distinctly different envelopes');
  assert.equal(data.actual.length,20);assert.equal(data.all.length,80); // 79 playable instruments and one recorder.
- const b=name=>p.getByRole('button',{name,exact:true});
  const panel=name=>p.locator('.ms-nav').getByRole('button',{name,exact:true});
- const open=()=>b('学習ローグ ミュージッククリエイター').click();
+ const open=async()=>{await ready();await entry.click();await p.locator('.music-studio').waitFor({state:'visible',timeout:90000});};
  await open();
  const selector=p.getByLabel('追加する楽器',{exact:true});
  const started=()=>p.evaluate(()=>window.__instrumentStarts.length);
@@ -95,7 +99,7 @@ try{
  const prepared=await started();await b('▶ 曲を再生').click();
  await p.waitForFunction(n=>window.__instrumentStarts.length>=n+6,prepared);
  await b('■ 停止').click();
- await p.reload();await open();await panel('曲の管理').click();
+ await p.reload(navigation);await open();await panel('曲の管理').click();
  await p.getByLabel('保存した曲',{exact:true}).selectOption({label:'新しい楽器の確認'});
  const saved=await p.evaluate(async()=> (await (await import('/src/music-creator/library.ts')).loadProjects()).find(x=>x.name==='新しい楽器の確認').tracks);
  for(const [i,id] of additions.entries()){
