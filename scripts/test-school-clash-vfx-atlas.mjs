@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';
+import sharp from 'sharp';
+const names=['rush','meteor','prism','skyline','gale','resonance'];
+for(const name of names){const img=sharp(`public/sprites/school-clash/vfx/${name}.webp`);const m=await img.metadata();assert.equal(m.width,960);assert.equal(m.height,960);assert.equal(m.hasAlpha,true);const {data,info}=await img.ensureAlpha().raw().toBuffer({resolveWithObject:true});let min=1e8,max=0;for(let row=0;row<3;row++)for(let col=0;col<3;col++){let pixels=0,bleed=0,empty=0;for(let y=0;y<320;y++)for(let x=0;x<320;x++){const a=data[((row*320+y)*info.width+col*320+x)*4+3];if(a>24){pixels++;if(x<4||x>315||y<4||y>315)bleed++;}else if(a===0)empty++;}assert.ok(pixels>80&&pixels<95000,`${name} ${row}:${col} ${pixels}`);assert.ok(empty>5000,`${name} transparent background`);assert.equal(bleed,0,`${name} border`);min=Math.min(min,pixels);max=Math.max(max,pixels);}console.log(name,'9 actual generated transparent VFX cels PASS',min,max);}
+console.log('54 generated VFX cels PASS');

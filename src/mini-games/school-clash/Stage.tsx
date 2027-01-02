@@ -104,7 +104,7 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
    const dt=Math.min(.05,(t-last)/1000);last=t;const s=state.current;
    players.forEach((_,i)=>animatePlayer(i,s.fighters[i],dt,s));renderer.domElement.dataset.spriteFrames=players.map(p=>p.model.currentFrame).join(',');renderer.domElement.dataset.spriteFacing=players.map(p=>p.model.currentFacing).join(',');renderer.domElement.dataset.spriteUv=players.map(p=>p.model.currentUV).join(',');
    if(s.event.id!==evId){evId=s.event.id;lastEvent=s.event.kind;evAt=t;shake=lastEvent==='skill'||lastEvent==='ko'?.20:lastEvent==='assist'?.15:lastEvent==='hit'||lastEvent==='launch'?.10:.045;if(lastEvent==='skill'||lastEvent==='assist'||lastEvent==='throw')zoom=.62;if(lastEvent==='super')zoom=.42;if(lastEvent==='assist')rot=.36;}
-   const age=(t-evAt)/1000, visible=evAt>0&&age<.38&&lastEvent!=='jump'&&lastEvent!=='round'&&lastEvent!=='super';
+   const age=(t-evAt)/1000, visible=evAt>0&&age<.38&&lastEvent!=='jump'&&lastEvent!=='round'&&lastEvent!=='super'&&lastEvent!=='skill';
    hit.visible=shock.visible=visible;barrier.visible=visible&&(lastEvent==='block'||lastEvent==='parry');
    burst.visible=visible&&(lastEvent==='skill'||lastEvent==='assist'||lastEvent==='ko');trail.visible=false;
    if(visible){
@@ -115,13 +115,13 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
     burst.position.set(s.event.x,.04,0);burst.scale.setScalar(.6+age*5.5);burst.material.color.setHex(color);burst.material.opacity=.85*(1-age/.38);
    }
    const atk=s.fighters.find(f=>f.move&&f.move!=='dodge'&&f.age>=MOVES[f.move].wind-2&&f.age<MOVES[f.move].wind+MOVES[f.move].active);
-   if(atk){const move=atk.move!;trail.visible=move==='heavy'||move==='skill'||move==='assist'||move==='throw';trail.position.set(atk.x+atk.face*.53,atk.y+1.36,.15);trail.rotation.set(move==='heavy'?.3:0,.12,atk.face*(.4+atk.age*.13));trail.scale.setScalar(move==='skill'?1.4:1);trail.material.color.set(ROSTER[atk.hero].color);trail.material.opacity=.78;}
+   if(atk){const move=atk.move!;trail.visible=move==='heavy'||move==='assist'||move==='throw';trail.position.set(atk.x+atk.face*.53,atk.y+1.36,.15);trail.rotation.set(move==='heavy'?.3:0,.12,atk.face*(.4+atk.age*.13));trail.scale.setScalar(move==='skill'?1.4:1);trail.material.color.set(ROSTER[atk.hero].color);trail.material.opacity=.78;}
    shake*=.86;zoom*=.91;rot*=.90;const dist=Math.abs(s.fighters[0].x-s.fighters[1].x);viewX+=((s.fighters[0].x+s.fighters[1].x)/2-viewX)*.12;
    const portrait=camera.aspect<.86;const minZ=portrait?5.5:7.4;const z=Math.max(minZ,(dist+(portrait?1.43:1.90))/(2*Math.tan(camera.fov*Math.PI/360)*camera.aspect));
    camera.position.set(viewX+Math.sin(t/37)*shake+rot,2.12+Math.min(.65,dist*.085)+Math.cos(t/28)*shake,z-zoom);camera.lookAt(viewX,portrait?1.12:1.17,0);
    renderer.render(scene,camera);superFx.draw(s,(x,y,z)=>{const v=new T.Vector3(x,y,z).project(camera);return{x:(v.x+1)*el.clientWidth/2,y:(1-v.y)*el.clientHeight/2};});frame=requestAnimationFrame(loop);
   }
-  let disposed=false;Promise.all([...players.map(p=>p.model.loaded),...support.map(p=>p.loaded)]).then(()=>{if(!disposed){onReady(true);frame=requestAnimationFrame(loop);}}).catch(()=>{if(!disposed)onReady(false,'assets');});
+  let disposed=false;Promise.all([...players.map(p=>p.model.loaded),...support.map(p=>p.loaded),superFx.loaded]).then(()=>{if(!disposed){onReady(true);frame=requestAnimationFrame(loop);}}).catch(()=>{if(!disposed)onReady(false,'assets');});
   const onLost=(e:Event)=>{e.preventDefault();onReady(false,'lost');};renderer.domElement.addEventListener('webglcontextlost',onLost);
   return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLost);players.forEach(x=>x.model.dispose());support.forEach(x=>x.dispose());scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});logo.dispose();superFx.dispose();renderer.dispose();renderer.domElement.remove();};
  },[arena,state,onReady,language]);
