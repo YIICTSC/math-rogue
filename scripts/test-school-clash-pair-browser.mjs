@@ -1,3 +1,4 @@
+import {enterSchoolChapter} from './school-clash-rpg-driver.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -46,7 +47,7 @@ try{
  const actual=await pair.evaluate(el=>{const img=el.querySelector('img'),c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);return {png:c.toDataURL('image/png'),hud:el.innerText,media:window.pairProof.audio.filter(a=>a.src.includes('school-clash-pair-stories/')).map(a=>({src:a.src,time:a.currentTime,duration:a.duration,paused:a.paused,volume:a.volume}))};});await writeFile(proof+'/pair-'+width+'.png',Buffer.from(actual.png.split(',')[1],'base64'));delete actual.png;await writeFile(proof+'/pair-'+width+'.json',JSON.stringify({bounds,...actual},null,2));
  await page.screenshot({path:proof+'/pair-'+width+'-screen.png',timeout:15000}).catch(e=>console.log('Compositor capture unavailable; direct scene image and actual DOM/audio receipt saved',String(e)));
  await pair.locator('[data-pair-skip]').click();await page.waitForFunction(()=>window.pairProof.audio.filter(a=>a.src.includes('school-clash-pair-stories/')).every(a=>a.paused||a.ended));
- const story=page.locator('[data-school-clash="story"]');await story.getByRole('button',{name:/出発|Start!/}).click();await page.waitForFunction(()=>document.querySelector('[data-story-phase=play]'),null,{timeout:60000});
+ const story=page.locator('[data-school-clash="story"]');await enterSchoolChapter(page,story);await page.waitForFunction(()=>document.querySelector('[data-story-phase=play]'),null,{timeout:60000});
  assert.deepEqual(errors,[]);console.log('Original pair illustration, responsive subtitle/control bounds, two distinct real voice clips, pause/replay and departure',width,JSON.stringify({hero,ally,bounds}));await page.close();
  }
 }finally{await browser.close();}
