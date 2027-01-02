@@ -4,6 +4,7 @@ import { applyDungeonSupply } from './dungeonSupply';
 import { applyDungeonSurvey, markDungeonSurveyWalk } from './dungeonSurvey';
 import { applyDungeonWaymark } from './dungeonWaymark';
 import {applyDungeonRecon} from './dungeonRecon';
+import {trapCrossChoices,TRAP_CROSS_TIMBER} from './dungeonTrapCross';
 import { fallHazard, pushDestination, FALL_NAMES, heightAt } from './battleElevation';
 import { commandPartySupport, commandPartyReposition } from './partyTactics';
 import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
@@ -1345,6 +1346,21 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
   if (action.type==='dungeon-survey') return applyDungeonSurvey(s,action);
   if (action.type==='dungeon-waymark') return applyDungeonWaymark(s,action);
   if (action.type==='dungeon-recon') return applyDungeonRecon(s,action);
+  if (action.type==='dungeon-trap-cross') {
+    if(action.revision!==s.revision||action.from!==d.cell||action.depth!==d.floor)return false;
+    const crossing=trapCrossChoices(s).find(q=>q.cell===action.cell&&q.ready);
+    if(!crossing)return false;
+    s.goods.timber-=TRAP_CROSS_TIMBER;
+    d.direction=crossing.direction;
+    if(!step(s,d,'forward'))return false;
+    // Only successful physical entry can bypass the trap. Normal step accounting,
+    // weather, starvation and real defeats are still in force.
+    if(s.delve===d&&d.cell===crossing.cell&&s.hp>0&&s.fallenAt===null){
+      clearFeature(s,d.cell);
+      note(s,['木材で足場を架け、罠を安全に渡った。報酬なし。','Bridged the trap with timber and crossed safely. No reward.','もくざいで あしばを つくり、わなを わたった。ほうしゅうは なし。'],'good');
+    }
+    return true;
+  }
   if (action.type==='plan-dungeon-revisit') return planRevisit(s,action);
   if (action.type === 'auto-walk' || action.type === 'dungeon-itinerary') {
     if(action.type==='dungeon-itinerary'&&action.revision!==s.revision)return false;

@@ -327,6 +327,7 @@ export type Action =
   | import('./dungeonSurvey').DungeonSurveyAction
   | import('./dungeonWaymark').DungeonWaymarkAction
   | import('./dungeonRecon').DungeonReconAction
+  | import('./dungeonTrapCross').TrapCrossAction
   | { type: 'auto-walk'; target?: number }
   | { type: 'dungeon-itinerary'; goal:number; revision:number }
   | { type: 'tactical-step'; cell: number }

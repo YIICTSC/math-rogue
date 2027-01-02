@@ -1708,3 +1708,8 @@
 .sa-recon-reports>div{display:flex;align-items:center;gap:7px;border:1px dashed #a6d9f6;border-radius:7px;padding:6px;color:#a6d9f6;min-width:0}
 .sa-recon-reports span{display:grid;min-width:0;overflow-wrap:anywhere}
 .sa-maze [data-recon-map]{outline:1px dashed #a6d9f6;outline-offset:-1px;color:#a6d9f6;background:#17384b}
+
+.sa-trap-cross{border:1px solid #8bbfa1;border-radius:9px;padding:9px;background:#1c3935}
+.sa-trap-cross .sa-trap-cross-row{display:grid;gap:4px;margin-top:6px}
+.sa-trap-cross-row button{min-height:42px;min-width:0;white-space:normal;text-wrap:balance}
+.sa-trap-cross-row small{color:#ffd38a;line-height:1.35}

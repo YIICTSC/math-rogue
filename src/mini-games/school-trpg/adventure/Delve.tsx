@@ -4,6 +4,7 @@ import {revisitOptions,revisitRecord,revisitSample} from './dungeonRevisit';
 import {DungeonItinerary} from './ItineraryPanel';
 import {DungeonSupplyPanel} from './DungeonSupplyPanel';
 import {DungeonSurveyHud,DungeonSurveyPanel} from './DungeonSurveyPanel';
+import {DungeonTrapCrossPanel} from './DungeonTrapCrossPanel';
 import {DungeonReconPanel,reconDescription} from './DungeonReconPanel';
 import {reconHere} from './dungeonRecon';
 import {DungeonWaymarkPanel} from './DungeonWaymarkPanel';
@@ -1021,6 +1022,7 @@ export default function DelveView({
               {!surface&&<DungeonSurveyPanel s={s} t={t} send={send} goMap={()=>{setItineraryChoice(ENTRY_CELL);setSheet('map')}}/>}
               {!surface&&<DungeonSupplyPanel s={s} t={t} send={send}/>}
               {!surface&&<DungeonReconPanel s={s} t={t} send={send}/>}
+              {!surface&&<DungeonTrapCrossPanel s={s} t={t} send={send} onCross={()=>setSheet(null)}/>}
               {!surface&&<DungeonWaymarkPanel s={s} t={t} send={send} goMap={cell=>{setItineraryChoice(cell);setSheet('map')}}/>}
               {!surface&&<section className="sa-find" data-dungeon-beacon={beacon===undefined?'empty':'placed'}>
                 <h3>☀ {t(['探索灯標','Route lantern','たんさく とうひょう'])}</h3>
