@@ -1,0 +1,42 @@
+{
+  "sourceSha256": "1f17b53d98620210e904eeea3f961b6b66b2c3eda4e50a7b76f97068cd079cff",
+  "size": [
+    1536,
+    1024
+  ],
+  "routes": [
+    {
+      "name": "sunset-rogue-route.webp",
+      "crop": [
+        0,
+        0,
+        1536,
+        341
+      ],
+      "sha256": "97112a9e5a562ea4bbf021a54e1c4e3a101df08da7df253b8c2240081e2664c9",
+      "bytes": 178080
+    },
+    {
+      "name": "arcade-rogue-route.webp",
+      "crop": [
+        0,
+        341,
+        1536,
+        683
+      ],
+      "sha256": "c26dea4f1b5ab47c82faf53b7235b66168ddae56bdc05c557b04c12f2fc8a470",
+      "bytes": 143444
+    },
+    {
+      "name": "academy-rogue-route.webp",
+      "crop": [
+        0,
+        683,
+        1536,
+        1024
+      ],
+      "sha256": "f8e1fe3b4925038392c98ce3a9a86417e6014e4a28f4f192a1c4aa4aa111750f",
+      "bytes": 111952
+    }
+  ]
+}
