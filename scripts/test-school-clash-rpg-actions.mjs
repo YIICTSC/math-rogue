@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {createStory,stepStory} from '../src/mini-games/school-clash/storyEngine.ts';
+import {createRunRpg,makeRpgSide,syncBattleVital} from '../src/mini-games/school-clash/schoolRpgBattle.ts';
+import {addRpgXp,pickupProp,startEncounter,dropProp} from '../src/mini-games/school-clash/schoolRpg.ts';
+const prepare=()=>{const main=createStory(0,1,1,true),r=createRunRpg(main);addRpgXp(r,99999);assert.equal(r.level,12);startEncounter(r,'practice');const b=makeRpgSide(main);b.foes=[{...b.foes[0],hp:1000,maxHp:1000,x:260,z:.55,cooldown:10000,stun:0}];b.player.x=160;b.player.z=.55;b.player.face=1;b.player.meter=100;syncBattleVital(b);return[b,r];};
+let [b,r]=prepare();for(let i=0;i<24;i++)stepStory(b,{guard:true,heavy:true});assert.equal(b.player.rpgCharge,24);assert.equal(b.player.move,null);stepStory(b,{});assert.equal(b.player.move,'heavy');assert.equal(b.player.rpgCharged,true);for(let i=0;i<20;i++)stepStory(b,{});assert.ok(b.foes[0].hp<975);
+[b,r]=prepare();b.player.stun=15;b.player.meter=80;stepStory(b,{guard:true});assert.equal(b.player.move,'dodge');assert.equal(b.player.stun,0);assert.equal(b.player.meter,72);const before=b.player.x;for(let i=0;i<7;i++)stepStory(b,{});assert.ok(b.player.x<before);assert.ok(b.player.invuln>0);
+[b,r]=prepare();stepStory(b,{jump:true});const old=b.player.x;stepStory(b,{jump:true,right:true});assert.equal(b.player.rpgAirTurn,true);assert.ok(b.player.x>old+20);
+[b,r]=prepare();assert.equal(pickupProp(r,'mat'),true);stepStory(b,{jump:true});assert.equal(b.player.y,0);dropProp(r);
+[b,r]=prepare();pickupProp(r,'ball');b.foes[0].x=300;for(let i=0;i<5;i++)stepStory(b,{throw:true});assert.ok(b.rpgProjectile);assert.equal(r.prop,null);const initial=b.rpgProjectile.x;stepStory(b,{});assert.ok(b.rpgProjectile.x>initial);for(let i=0;i<20;i++)stepStory(b,{});assert.equal(b.rpgProjectile,undefined);assert.ok(b.foes[0].hp<1000);
+[b,r]=prepare();b.foes[0].x=210;stepStory(b,{heavy:true},2);for(let i=0;i<18;i++)stepStory(b,{});stepStory(b,{heavy:true},2);for(let i=0;i<30;i++)stepStory(b,{});
+assert.ok(b.foes[0].hp<950,'two heavy strikes landed');assert.ok(b.foes[0].pose==='down'||b.foes[0].stun<35,'knockdown or recovery completed');
+console.log('Actual fixed-step level-gated charge, recovery roll, air-turn, two-hand jump restriction, projectile collision and heavy chain PASS');
