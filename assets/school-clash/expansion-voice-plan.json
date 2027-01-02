@@ -1,0 +1,1423 @@
+{
+  "model": "Aratako/Irodori-TTS-v5-Small-MF",
+  "revision": "ee0d11b343646317a147f5ffc7afc01452ed309b",
+  "model_revision": "c11b228953b63bd2d6eaaa214045988ed954c42e",
+  "checkpoint_sha256": "0672748d5bde94c2a177e94a8cc78a3bdb1cc29ec518f57bf48cbd295a308b8f",
+  "heroes": {
+    "warrior": "若いクールな男子高校生。芯のある中低音、鋭く短い、反骨心のある熱い演技。",
+    "assassin": "静かで中性的な若い声。冷静、鋭いテンポ。",
+    "mage": "理知的で明瞭な若い女性。研究者らしい落ち着き、攻撃時は自信を持って力強く。",
+    "dodgeball": "爽やかで熱い男子高校生。スポーツ選手らしい張りのある声、短く軽快。",
+    "caretaker": "優しく温かな若い女性。芯の強さ、自然な明るさ、興奮しても過度に甲高くしない。",
+    "bard": "明るく通る若い女性。放送部らしく歯切れがよく、軽快、はきはきした演技。",
+    "akari": "若い女性。前向きで仲間を鼓舞する星の魔法騎士。明るくよく通る芯のある声。参照の声質を忠実に。",
+    "hiyori": "若い女性。包容力のある優しい聞き手と命花の治癒術師。温かで明るい声、戦いでも思いやりと芯を忘れない。",
+    "ren": "若い男性。世話焼きで誠実な蒼風の守護騎士。優しいが決断力のある声音、落ち着いた熱さ。",
+    "soma": "若い男性。完璧主義で冷静な氷律の執行騎士。理知的な落ち着き、低めで威厳、明瞭な日本語。",
+    "lyria": "若い女性。澄んだ中高音、凛として芯が強い声。誠実で勇敢な剣士、端正で歯切れのよい日本語。",
+    "aurene": "若い女性。温かみのある丸い中高音、穏やかで包み込む声。丁寧で優しい聖職者だが、戦う時には力強い意志がある。伸びやかで明瞭な声。"
+  },
+  "lines": {
+    "warrior-opening-lead-active.ogg": {
+      "speaker": "warrior",
+      "text": "砂浜の大会だ。お前と組んで、最後まで走り切るぞ！",
+      "path": "public/sfx/school-clash-vacation/warrior/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "warrior-opening-lead-scenic.ogg": {
+      "speaker": "warrior",
+      "text": "海風、悪くないな。少し歩いてから、一緒に大会へ行こう。",
+      "path": "public/sfx/school-clash-vacation/warrior/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "warrior-opening-partner-active.ogg": {
+      "speaker": "warrior",
+      "text": "よし、任せろ！ お前の動きに合わせる。",
+      "path": "public/sfx/school-clash-vacation/warrior/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "warrior-opening-partner-scenic.ogg": {
+      "speaker": "warrior",
+      "text": "ああ、海を見てから行こう。焦る必要はない。",
+      "path": "public/sfx/school-clash-vacation/warrior/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "warrior-ending-lead-active.ogg": {
+      "speaker": "warrior",
+      "text": "いい勝負だったな。お前が隣にいたから勝てた。",
+      "path": "public/sfx/school-clash-vacation/warrior/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "warrior-ending-lead-scenic.ogg": {
+      "speaker": "warrior",
+      "text": "この海の夕焼け、お前と見られてよかった。",
+      "path": "public/sfx/school-clash-vacation/warrior/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "warrior-ending-partner-active.ogg": {
+      "speaker": "warrior",
+      "text": "ああ、お前となら次も勝ち抜ける。また組もう！",
+      "path": "public/sfx/school-clash-vacation/warrior/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "warrior-ending-partner-scenic.ogg": {
+      "speaker": "warrior",
+      "text": "そうだな。また二人で、この海に来よう。",
+      "path": "public/sfx/school-clash-vacation/warrior/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "assassin-opening-lead-active.ogg": {
+      "speaker": "assassin",
+      "text": "今日は逃げないよ。君と組んで、夏の勝負を楽しもう。",
+      "path": "public/sfx/school-clash-vacation/assassin/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "assassin-opening-lead-scenic.ogg": {
+      "speaker": "assassin",
+      "text": "潮風が気持ちいいね。君と海辺を一周してから行こう。",
+      "path": "public/sfx/school-clash-vacation/assassin/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "assassin-opening-partner-active.ogg": {
+      "speaker": "assassin",
+      "text": "ふふ、君の合図を待ってるよ。息を合わせよう。",
+      "path": "public/sfx/school-clash-vacation/assassin/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "assassin-opening-partner-scenic.ogg": {
+      "speaker": "assassin",
+      "text": "いいね。君が見つけた景色を僕にも教えて。",
+      "path": "public/sfx/school-clash-vacation/assassin/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "assassin-ending-lead-active.ogg": {
+      "speaker": "assassin",
+      "text": "予想以上の勝負だった。君と組めて面白かったよ。",
+      "path": "public/sfx/school-clash-vacation/assassin/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "assassin-ending-lead-scenic.ogg": {
+      "speaker": "assassin",
+      "text": "夕暮れの海は静かだね。君といると落ち着くよ。",
+      "path": "public/sfx/school-clash-vacation/assassin/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "assassin-ending-partner-active.ogg": {
+      "speaker": "assassin",
+      "text": "君のおかげで、隠れている暇もなかった。また行こう。",
+      "path": "public/sfx/school-clash-vacation/assassin/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "assassin-ending-partner-scenic.ogg": {
+      "speaker": "assassin",
+      "text": "うん。今日のことは、二人の思い出にしておこう。",
+      "path": "public/sfx/school-clash-vacation/assassin/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "mage-opening-lead-active.ogg": {
+      "speaker": "mage",
+      "text": "砂浜での勝負、面白そう！ あなたと力を合わせましょう。",
+      "path": "public/sfx/school-clash-vacation/mage/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "mage-opening-lead-scenic.ogg": {
+      "speaker": "mage",
+      "text": "海辺の光、とてもきれい。あなたと観察してから出発しましょう。",
+      "path": "public/sfx/school-clash-vacation/mage/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "mage-opening-partner-active.ogg": {
+      "speaker": "mage",
+      "text": "準備完了です！ あなたの合図で、光を合わせます。",
+      "path": "public/sfx/school-clash-vacation/mage/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "mage-opening-partner-scenic.ogg": {
+      "speaker": "mage",
+      "text": "賛成です。ゆっくり見て、二人で準備しましょう。",
+      "path": "public/sfx/school-clash-vacation/mage/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "mage-ending-lead-active.ogg": {
+      "speaker": "mage",
+      "text": "成功です！ あなたとの連携が、一番の成果でした。",
+      "path": "public/sfx/school-clash-vacation/mage/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "mage-ending-lead-scenic.ogg": {
+      "speaker": "mage",
+      "text": "海に光が反射していますね。あなたと見られて嬉しいです。",
+      "path": "public/sfx/school-clash-vacation/mage/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "mage-ending-partner-active.ogg": {
+      "speaker": "mage",
+      "text": "こちらこそありがとう。次の勝負も一緒に挑みましょう！",
+      "path": "public/sfx/school-clash-vacation/mage/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "mage-ending-partner-scenic.ogg": {
+      "speaker": "mage",
+      "text": "ええ、忘れません。きれいな夏の思い出になりました。",
+      "path": "public/sfx/school-clash-vacation/mage/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "dodgeball-opening-lead-active.ogg": {
+      "speaker": "dodgeball",
+      "text": "砂浜だってコートだ！ お前と最高のチームを作るぞ！",
+      "path": "public/sfx/school-clash-vacation/dodgeball/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "dodgeball-opening-lead-scenic.ogg": {
+      "speaker": "dodgeball",
+      "text": "うわっ、海だ！ 少し散歩してから、お前と準備しようぜ。",
+      "path": "public/sfx/school-clash-vacation/dodgeball/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "dodgeball-opening-partner-active.ogg": {
+      "speaker": "dodgeball",
+      "text": "よっしゃ、パスは任せろ！ 一緒に決めよう！",
+      "path": "public/sfx/school-clash-vacation/dodgeball/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "dodgeball-opening-partner-scenic.ogg": {
+      "speaker": "dodgeball",
+      "text": "いいね！ まず海風を浴びて、二人で元気をためよう。",
+      "path": "public/sfx/school-clash-vacation/dodgeball/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "dodgeball-ending-lead-active.ogg": {
+      "speaker": "dodgeball",
+      "text": "やったぜ！ お前のナイスパスが勝負を決めたな。",
+      "path": "public/sfx/school-clash-vacation/dodgeball/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "dodgeball-ending-lead-scenic.ogg": {
+      "speaker": "dodgeball",
+      "text": "夕日、すげえな。お前と来て本当によかったぜ。",
+      "path": "public/sfx/school-clash-vacation/dodgeball/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "dodgeball-ending-partner-active.ogg": {
+      "speaker": "dodgeball",
+      "text": "最高のチームだったな！ 次も頼むぜ！",
+      "path": "public/sfx/school-clash-vacation/dodgeball/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "dodgeball-ending-partner-scenic.ogg": {
+      "speaker": "dodgeball",
+      "text": "ああ、また来ようぜ。次はもっと楽しい夏にしよう！",
+      "path": "public/sfx/school-clash-vacation/dodgeball/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "caretaker-opening-lead-active.ogg": {
+      "speaker": "caretaker",
+      "text": "夏の大会ですね。あなたを支えながら、一緒に頑張ります。",
+      "path": "public/sfx/school-clash-vacation/caretaker/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "caretaker-opening-lead-scenic.ogg": {
+      "speaker": "caretaker",
+      "text": "海辺の小さな生き物を見に行きませんか。あなたと歩きたいです。",
+      "path": "public/sfx/school-clash-vacation/caretaker/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "caretaker-opening-partner-active.ogg": {
+      "speaker": "caretaker",
+      "text": "はい、任せてください。無理せず、二人で進みましょう。",
+      "path": "public/sfx/school-clash-vacation/caretaker/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "caretaker-opening-partner-scenic.ogg": {
+      "speaker": "caretaker",
+      "text": "いいですね。あなたと一緒なら、新しい発見がありそうです。",
+      "path": "public/sfx/school-clash-vacation/caretaker/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "caretaker-ending-lead-active.ogg": {
+      "speaker": "caretaker",
+      "text": "お疲れさまでした。あなたと助け合えたから、最後まで進めました。",
+      "path": "public/sfx/school-clash-vacation/caretaker/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "caretaker-ending-lead-scenic.ogg": {
+      "speaker": "caretaker",
+      "text": "夕暮れの波の音、優しいですね。あなたと過ごせて嬉しかったです。",
+      "path": "public/sfx/school-clash-vacation/caretaker/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "caretaker-ending-partner-active.ogg": {
+      "speaker": "caretaker",
+      "text": "ありがとうございます。次もお互いを支えていきましょう。",
+      "path": "public/sfx/school-clash-vacation/caretaker/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "caretaker-ending-partner-scenic.ogg": {
+      "speaker": "caretaker",
+      "text": "はい、また一緒に。今日の景色は大切に覚えておきます。",
+      "path": "public/sfx/school-clash-vacation/caretaker/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "bard-opening-lead-active.ogg": {
+      "speaker": "bard",
+      "text": "夏のステージは私たちのもの！ あなたと最高の拍子で行くよ！",
+      "path": "public/sfx/school-clash-vacation/bard/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "bard-opening-lead-scenic.ogg": {
+      "speaker": "bard",
+      "text": "波の音がいいリズムだね。あなたと海辺を歩きながら聞きたいな。",
+      "path": "public/sfx/school-clash-vacation/bard/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "bard-opening-partner-active.ogg": {
+      "speaker": "bard",
+      "text": "掛け声は私に任せて！ あなたと息を重ねよう。",
+      "path": "public/sfx/school-clash-vacation/bard/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "bard-opening-partner-scenic.ogg": {
+      "speaker": "bard",
+      "text": "いいね、波の音を聞こう。あなたとの夏、楽しみだな。",
+      "path": "public/sfx/school-clash-vacation/bard/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "bard-ending-lead-active.ogg": {
+      "speaker": "bard",
+      "text": "最高のフィナーレだった！ あなたのおかげで音がそろったよ。",
+      "path": "public/sfx/school-clash-vacation/bard/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "bard-ending-lead-scenic.ogg": {
+      "speaker": "bard",
+      "text": "夕暮れの海って、素敵な音がするね。あなたと一緒でよかった。",
+      "path": "public/sfx/school-clash-vacation/bard/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "bard-ending-partner-active.ogg": {
+      "speaker": "bard",
+      "text": "次も二人のステージだね！ またよろしく！",
+      "path": "public/sfx/school-clash-vacation/bard/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "bard-ending-partner-scenic.ogg": {
+      "speaker": "bard",
+      "text": "うん、この夏の音を忘れないよ。また一緒に来よう！",
+      "path": "public/sfx/school-clash-vacation/bard/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "akari-opening-lead-active.ogg": {
+      "speaker": "akari",
+      "text": "夏の大会、楽しみだね！ 君となら、きっと輝けるよ！",
+      "path": "public/sfx/school-clash-vacation/akari/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "akari-opening-lead-scenic.ogg": {
+      "speaker": "akari",
+      "text": "海が星みたいにきらきらしてる！ 君と少し歩いてみたいな。",
+      "path": "public/sfx/school-clash-vacation/akari/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "akari-opening-partner-active.ogg": {
+      "speaker": "akari",
+      "text": "うん、一緒に行こう！ 君の力も信じてるよ。",
+      "path": "public/sfx/school-clash-vacation/akari/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "akari-opening-partner-scenic.ogg": {
+      "speaker": "akari",
+      "text": "いいね！ 君と海辺を見てから、元気に出発しよう。",
+      "path": "public/sfx/school-clash-vacation/akari/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "akari-ending-lead-active.ogg": {
+      "speaker": "akari",
+      "text": "やったね！ 君と一緒に、最後まで輝けたよ。",
+      "path": "public/sfx/school-clash-vacation/akari/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "akari-ending-lead-scenic.ogg": {
+      "speaker": "akari",
+      "text": "夕日の光もきれいだね。君と来られて本当によかった。",
+      "path": "public/sfx/school-clash-vacation/akari/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "akari-ending-partner-active.ogg": {
+      "speaker": "akari",
+      "text": "ありがとう！ 次の冒険も、一緒に前へ進もうね。",
+      "path": "public/sfx/school-clash-vacation/akari/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "akari-ending-partner-scenic.ogg": {
+      "speaker": "akari",
+      "text": "うん！ この夏の光、ずっと心に残しておこうね。",
+      "path": "public/sfx/school-clash-vacation/akari/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "hiyori-opening-lead-active.ogg": {
+      "speaker": "hiyori",
+      "text": "夏の大会ですね。あなたと支え合って、笑顔でゴールしたいです。",
+      "path": "public/sfx/school-clash-vacation/hiyori/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "hiyori-opening-lead-scenic.ogg": {
+      "speaker": "hiyori",
+      "text": "潮風に花が揺れています。あなたと少し眺めてから出発しませんか。",
+      "path": "public/sfx/school-clash-vacation/hiyori/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "hiyori-opening-partner-active.ogg": {
+      "speaker": "hiyori",
+      "text": "はい、一緒に頑張りましょう。疲れたら私を頼ってください。",
+      "path": "public/sfx/school-clash-vacation/hiyori/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "hiyori-opening-partner-scenic.ogg": {
+      "speaker": "hiyori",
+      "text": "素敵ですね。ゆっくり歩いて、二人で準備しましょう。",
+      "path": "public/sfx/school-clash-vacation/hiyori/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "hiyori-ending-lead-active.ogg": {
+      "speaker": "hiyori",
+      "text": "よかった。あなたと支え合って、無事にゴールできました。",
+      "path": "public/sfx/school-clash-vacation/hiyori/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "hiyori-ending-lead-scenic.ogg": {
+      "speaker": "hiyori",
+      "text": "夕暮れの海、ほっとしますね。あなたと見られて嬉しいです。",
+      "path": "public/sfx/school-clash-vacation/hiyori/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "hiyori-ending-partner-active.ogg": {
+      "speaker": "hiyori",
+      "text": "こちらこそありがとう。次も二人で笑顔になりましょう。",
+      "path": "public/sfx/school-clash-vacation/hiyori/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "hiyori-ending-partner-scenic.ogg": {
+      "speaker": "hiyori",
+      "text": "ええ。今日の思い出、大切にしておきたいです。",
+      "path": "public/sfx/school-clash-vacation/hiyori/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "ren-opening-lead-active.ogg": {
+      "speaker": "ren",
+      "text": "おっ、海辺の勝負か！ お前と組んで、風向きを変えてやるよ。",
+      "path": "public/sfx/school-clash-vacation/ren/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "ren-opening-lead-scenic.ogg": {
+      "speaker": "ren",
+      "text": "海風がいいな。せっかくだ、少しお前と歩いていこうぜ。",
+      "path": "public/sfx/school-clash-vacation/ren/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "ren-opening-partner-active.ogg": {
+      "speaker": "ren",
+      "text": "任せろって！ お前が困った時は俺が支えるからな。",
+      "path": "public/sfx/school-clash-vacation/ren/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "ren-opening-partner-scenic.ogg": {
+      "speaker": "ren",
+      "text": "そうだな。急がず行こう。お前の話も聞かせてくれ。",
+      "path": "public/sfx/school-clash-vacation/ren/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "ren-ending-lead-active.ogg": {
+      "speaker": "ren",
+      "text": "よくやったな！ お前がいてくれたから、道が開けたぜ。",
+      "path": "public/sfx/school-clash-vacation/ren/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "ren-ending-lead-scenic.ogg": {
+      "speaker": "ren",
+      "text": "この夕焼け、いい風だな。お前と来てよかったよ。",
+      "path": "public/sfx/school-clash-vacation/ren/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "ren-ending-partner-active.ogg": {
+      "speaker": "ren",
+      "text": "おう、次も一緒に勝とうぜ！ 無茶はなしだぞ。",
+      "path": "public/sfx/school-clash-vacation/ren/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "ren-ending-partner-scenic.ogg": {
+      "speaker": "ren",
+      "text": "また来ようぜ。今度も、俺がお前の隣にいるからな。",
+      "path": "public/sfx/school-clash-vacation/ren/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "soma-opening-lead-active.ogg": {
+      "speaker": "soma",
+      "text": "海辺の大会か。君と役割を決めて、効率よく勝ち進もう。",
+      "path": "public/sfx/school-clash-vacation/soma/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "soma-opening-lead-scenic.ogg": {
+      "speaker": "soma",
+      "text": "この景色は予定外だったね。君と少し見て回るのも悪くない。",
+      "path": "public/sfx/school-clash-vacation/soma/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "soma-opening-partner-active.ogg": {
+      "speaker": "soma",
+      "text": "了解した。君の判断を信じて、支援に回ろう。",
+      "path": "public/sfx/school-clash-vacation/soma/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "soma-opening-partner-scenic.ogg": {
+      "speaker": "soma",
+      "text": "賛成だ。時間には余裕がある。君と一緒に歩こう。",
+      "path": "public/sfx/school-clash-vacation/soma/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "soma-ending-lead-active.ogg": {
+      "speaker": "soma",
+      "text": "予想以上の結果だ。君の判断が勝利につながったね。",
+      "path": "public/sfx/school-clash-vacation/soma/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "soma-ending-lead-scenic.ogg": {
+      "speaker": "soma",
+      "text": "夕焼けは計画に入っていなかった。君と見られてよかったよ。",
+      "path": "public/sfx/school-clash-vacation/soma/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "soma-ending-partner-active.ogg": {
+      "speaker": "soma",
+      "text": "こちらこそ感謝する。次も対等な仲間として組もう。",
+      "path": "public/sfx/school-clash-vacation/soma/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "soma-ending-partner-scenic.ogg": {
+      "speaker": "soma",
+      "text": "いい思い出になった。次は、君と予定を立てよう。",
+      "path": "public/sfx/school-clash-vacation/soma/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "lyria-opening-lead-active.ogg": {
+      "speaker": "lyria",
+      "text": "海辺にも冒険が待っているんだね！ あなたと一緒に挑戦したいな。",
+      "path": "public/sfx/school-clash-vacation/lyria/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "lyria-opening-lead-scenic.ogg": {
+      "speaker": "lyria",
+      "text": "きれいな海！ あなたと砂浜を探検してから大会に行こう。",
+      "path": "public/sfx/school-clash-vacation/lyria/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "lyria-opening-partner-active.ogg": {
+      "speaker": "lyria",
+      "text": "うん、私も手伝うね！ 二人で最後まで頑張ろう。",
+      "path": "public/sfx/school-clash-vacation/lyria/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "lyria-opening-partner-scenic.ogg": {
+      "speaker": "lyria",
+      "text": "いいね！ あなたとなら、新しい発見がいっぱいありそう。",
+      "path": "public/sfx/school-clash-vacation/lyria/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "lyria-ending-lead-active.ogg": {
+      "speaker": "lyria",
+      "text": "やったね！ あなたと一緒に、夏の冒険をやり遂げたよ。",
+      "path": "public/sfx/school-clash-vacation/lyria/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "lyria-ending-lead-scenic.ogg": {
+      "speaker": "lyria",
+      "text": "夕暮れの海、素敵だね。あなたと来られてよかった。",
+      "path": "public/sfx/school-clash-vacation/lyria/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "lyria-ending-partner-active.ogg": {
+      "speaker": "lyria",
+      "text": "ありがとう！ 次の冒険でも、一緒に進んでね。",
+      "path": "public/sfx/school-clash-vacation/lyria/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "lyria-ending-partner-scenic.ogg": {
+      "speaker": "lyria",
+      "text": "うん。また二人で、素敵な場所を探しに行こう。",
+      "path": "public/sfx/school-clash-vacation/lyria/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "aurene-opening-lead-active.ogg": {
+      "speaker": "aurene",
+      "text": "海辺の試練も興味深いわ。あなたと力を合わせれば、乗り越えられる。",
+      "path": "public/sfx/school-clash-vacation/aurene/opening-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "aurene-opening-lead-scenic.ogg": {
+      "speaker": "aurene",
+      "text": "風が優しいわね。あなたと波打ち際を歩いてから向かいましょう。",
+      "path": "public/sfx/school-clash-vacation/aurene/opening-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "aurene-opening-partner-active.ogg": {
+      "speaker": "aurene",
+      "text": "ええ、任せて。あなたの力に、私の力を重ねましょう。",
+      "path": "public/sfx/school-clash-vacation/aurene/opening-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "aurene-opening-partner-scenic.ogg": {
+      "speaker": "aurene",
+      "text": "良い考えね。あなたと景色を楽しんで、準備を整えましょう。",
+      "path": "public/sfx/school-clash-vacation/aurene/opening-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "opening"
+    },
+    "aurene-ending-lead-active.ogg": {
+      "speaker": "aurene",
+      "text": "見事だったわ。あなたと共に勝利できて嬉しい。",
+      "path": "public/sfx/school-clash-vacation/aurene/ending-lead-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "aurene-ending-lead-scenic.ogg": {
+      "speaker": "aurene",
+      "text": "黄金の夕日、美しいわね。あなたと見られたことに感謝するわ。",
+      "path": "public/sfx/school-clash-vacation/aurene/ending-lead-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "aurene-ending-partner-active.ogg": {
+      "speaker": "aurene",
+      "text": "ありがとう。次の試練でも、あなたと共に歩みたいわ。",
+      "path": "public/sfx/school-clash-vacation/aurene/ending-partner-active.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    },
+    "aurene-ending-partner-scenic.ogg": {
+      "speaker": "aurene",
+      "text": "ええ。またこの海に。今日の思い出を大切にしましょう。",
+      "path": "public/sfx/school-clash-vacation/aurene/ending-partner-scenic.ogg",
+      "duration_scale": 1.06,
+      "phase": "ending"
+    }
+  },
+  "reference_paths": {
+    "akari": [
+      {
+        "path": "public/sfx/magic-voices/AKARI/attack-1.ogg",
+        "sha256": "49d33df409df1d49c4861da8bb9ed2d233b93e8dbeacbf2590a247e0d246dfd4"
+      },
+      {
+        "path": "public/sfx/magic-voices/AKARI/attack-2.ogg",
+        "sha256": "03dfbfc6234c9178d70c7b93781643c08a253035458990aba88aa6bb7f1080e1"
+      },
+      {
+        "path": "public/sfx/magic-voices/AKARI/attack-3.ogg",
+        "sha256": "623d4b049b10173b33d45592a0f472a7012f75f847cac2793524ad9fa52aca6d"
+      },
+      {
+        "path": "public/sfx/magic-voices/AKARI/damage-1.ogg",
+        "sha256": "04c75649829055abc326fe7768a6528bdecb2837e451f5afa4adadf8a69e726f"
+      },
+      {
+        "path": "public/sfx/magic-voices/AKARI/damage-2.ogg",
+        "sha256": "b970d7508d02532b25827c565c54a7661910d42736a354b67e114ffa1ddfae34"
+      },
+      {
+        "path": "public/sfx/magic-voices/AKARI/damage-3.ogg",
+        "sha256": "c17999ba2502aac99baf2c88c16bd03ecd7637971c86489f3fcb206f706d99b5"
+      },
+      {
+        "path": "public/sfx/magic-voices/AKARI/spell-1.ogg",
+        "sha256": "07c1f8537c1c264ca4361c332b026fcd080783f40215b4fa9672aff989404d06"
+      },
+      {
+        "path": "public/sfx/magic-voices/AKARI/spell-2.ogg",
+        "sha256": "8fa8a2938f791ef13a8a43092071764d72d7b2514259760b3f26c5d289847795"
+      },
+      {
+        "path": "public/sfx/magic-voices/AKARI/spell-3.ogg",
+        "sha256": "24c055439bad4c9fe3c798b04158391c99c218cd04a834f9d7cc72abdcf40270"
+      }
+    ],
+    "hiyori": [
+      {
+        "path": "public/sfx/magic-voices/HIYORI/attack-1.ogg",
+        "sha256": "0b5ff4889cea2238e6d53f85d748ec3639faf018a9e38b97893c59cad9d8bbe2"
+      },
+      {
+        "path": "public/sfx/magic-voices/HIYORI/attack-2.ogg",
+        "sha256": "dd461f3c6ea5800eb97f05c93cda6f545ff7d8dcbb447115dad1cb1ba60a5383"
+      },
+      {
+        "path": "public/sfx/magic-voices/HIYORI/attack-3.ogg",
+        "sha256": "a62ed6a60b9c29c67c14bd016d9714e8505ea6736320f143e40eba078c85f225"
+      },
+      {
+        "path": "public/sfx/magic-voices/HIYORI/damage-1.ogg",
+        "sha256": "a4d59c842901621cb02540fb39c2140a7640c178f7a7013601366eefc40b1822"
+      },
+      {
+        "path": "public/sfx/magic-voices/HIYORI/damage-2.ogg",
+        "sha256": "14bdec7cc7d1655c4f916097028c6cd9cd3a79867953e2e8431796e85a437a19"
+      },
+      {
+        "path": "public/sfx/magic-voices/HIYORI/damage-3.ogg",
+        "sha256": "90c077a90045156a50ad66b5df1ffb44fa8cdfeac972024ca6c82ae280e44404"
+      },
+      {
+        "path": "public/sfx/magic-voices/HIYORI/spell-1.ogg",
+        "sha256": "53608ceb914e08a0af8d394783c0ea40c57007914a3c2d8388b5aebaacfb2406"
+      },
+      {
+        "path": "public/sfx/magic-voices/HIYORI/spell-2.ogg",
+        "sha256": "709ac68554c41f34e4dbb1e285eeb264e134261da8a0cda776b719883989b8c3"
+      },
+      {
+        "path": "public/sfx/magic-voices/HIYORI/spell-3.ogg",
+        "sha256": "f0c32e1f7e136252e4b7cf8fe60927dad4da11e233d81294999cd6d3aff5758e"
+      }
+    ],
+    "ren": [
+      {
+        "path": "public/sfx/magic-voices/REN/attack-1.ogg",
+        "sha256": "e4e436d327490e256e218da6d88ea63ab9ff8693a0c8bdde6654b08ebdbe51bd"
+      },
+      {
+        "path": "public/sfx/magic-voices/REN/attack-2.ogg",
+        "sha256": "d75776c6cc35475f73cbacd335322540ca1a6f8180a01974363f304139eea9a0"
+      },
+      {
+        "path": "public/sfx/magic-voices/REN/attack-3.ogg",
+        "sha256": "48c20a4c74935f8090302bd2aac908844fa43b67c5cf99a29ab046430b226206"
+      },
+      {
+        "path": "public/sfx/magic-voices/REN/damage-1.ogg",
+        "sha256": "bac899d36d2f1e99780ca5d6f70f02ef9f781e0391c552b37128babf959d6336"
+      },
+      {
+        "path": "public/sfx/magic-voices/REN/damage-2.ogg",
+        "sha256": "6898caf77c74cce3c044d55e07a28e68df579f7edc3e300187768dd943114dd0"
+      },
+      {
+        "path": "public/sfx/magic-voices/REN/damage-3.ogg",
+        "sha256": "41568be0a254c37b99bb4da101f3153a8f3fd841e1cf8b13e89769d9199812d6"
+      },
+      {
+        "path": "public/sfx/magic-voices/REN/spell-1.ogg",
+        "sha256": "e233245a2075ed086112775f6dcb582596737b9c39f6799983891edbb997153c"
+      },
+      {
+        "path": "public/sfx/magic-voices/REN/spell-2.ogg",
+        "sha256": "71572014f87ef2442ab872cad6c30609b2dff90400f2a8586e9561b89ffb727d"
+      },
+      {
+        "path": "public/sfx/magic-voices/REN/spell-3.ogg",
+        "sha256": "ac0dcc833f5554097642446cc9c8fb98f6c080a1ebf7af1b51b6f006b52c0315"
+      }
+    ],
+    "soma": [
+      {
+        "path": "public/sfx/magic-voices/SOMA/attack-1.ogg",
+        "sha256": "e415bb02e85409748d5b7bc35ddbdc0b3434424caa5d5ad756bc38280978d039"
+      },
+      {
+        "path": "public/sfx/magic-voices/SOMA/attack-2.ogg",
+        "sha256": "c29b8b170aa1b9b27692db455c505fbd5e20d7d1a2c6213d65f97d6eb88c1c9a"
+      },
+      {
+        "path": "public/sfx/magic-voices/SOMA/attack-3.ogg",
+        "sha256": "9ce9a0c5a4b318e36e13eaa0b8c05de765d69aa9267e437804526c1d91305773"
+      },
+      {
+        "path": "public/sfx/magic-voices/SOMA/damage-1.ogg",
+        "sha256": "e6946456569db13244193c77ba0c37bc09a1a0209fe98140fafe6caef6ddcc4a"
+      },
+      {
+        "path": "public/sfx/magic-voices/SOMA/damage-2.ogg",
+        "sha256": "f91d5a3daff9eb751b888734304cd4754f8040c8a758c424d8f9d9198eef194f"
+      },
+      {
+        "path": "public/sfx/magic-voices/SOMA/damage-3.ogg",
+        "sha256": "806147a79f63ade19a3e1d55e8d05fbcf80e9c2430ce34b5230b3f66f1498efb"
+      },
+      {
+        "path": "public/sfx/magic-voices/SOMA/spell-1.ogg",
+        "sha256": "afc53a4bde318982b01614a5a0cf9086b2497381f41d909bba7af99d9d7c27ad"
+      },
+      {
+        "path": "public/sfx/magic-voices/SOMA/spell-2.ogg",
+        "sha256": "8bf35521066e8262902a62752f1609ddb7854c9074501fa9c8ec1ddb00e3d28b"
+      },
+      {
+        "path": "public/sfx/magic-voices/SOMA/spell-3.ogg",
+        "sha256": "6eaeeb8f8d98b2b9d2272eef4a19f377febfe2211583e4633a66f3ca66db4989"
+      }
+    ],
+    "lyria": [
+      {
+        "path": "public/sfx/dungeons2-voices/lyria/attack.ogg",
+        "sha256": "e5c08240f5ea91a4d657d5b09f98c4effa43947efce0bada4c3275647d52a9e1"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/lyria/attack-alt-1.ogg",
+        "sha256": "408c49b42a8ef869ef9f4b1add6900e0bfcc80d4b741f7a3106814cb07b712c5"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/lyria/attack-alt-2.ogg",
+        "sha256": "eb1c09ada752761e389b9b325a40978c305e03827b9cf0c6f314fe45b4453563"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/lyria/damage-alt-1.ogg",
+        "sha256": "2c0ea73ce7844f0e8828eddff5021adee342759b6a7176498534a4b6dc0e1a97"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/lyria/damage-alt-2.ogg",
+        "sha256": "3a97621789f35a1c95118241acd30de34bb5116a136ae7a398f8b927389153c0"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/lyria/finish.ogg",
+        "sha256": "2ecb05d702276b2b04cccc4bd4287782de3908c16752ee627dbe3506eea8a6ae"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/lyria/finish-alt-1.ogg",
+        "sha256": "e7911d306c5ee2d23f8a2d7d908f207e8c2ee01e94c2c9a5103c28346d8cf721"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/lyria/transform.ogg",
+        "sha256": "cfad009f6cfaa7218932c70f8795e92b239e0ad1849707d6d8e764bc4cd21ebe"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/lyria/heal.ogg",
+        "sha256": "a73d887e1e503a4d29562441a1f3ac6f7a4a813e01300d4f7ed738cd216180d4"
+      }
+    ],
+    "aurene": [
+      {
+        "path": "public/sfx/dungeons2-voices/aurene/attack.ogg",
+        "sha256": "16cc7d8c76c92cae5d8c2647644fa02830e534f66f967d7ae9e8a07f4dcd822f"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/aurene/attack-alt-1.ogg",
+        "sha256": "dc51bbedc7b0eab29d7f238ef55ce914fd27c49c74afc817ecdc8992bd0745d4"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/aurene/attack-alt-2.ogg",
+        "sha256": "df1bd1487ce8de5563e0359fa0a56d0970c6d1412ce027fc89b074b6b9ff9c4e"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/aurene/damage-alt-1.ogg",
+        "sha256": "2e171222be2926d98cfe44f84ab2a4bba73e6250af767c1f5949b36d05a6dfd5"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/aurene/damage-alt-2.ogg",
+        "sha256": "4e17203909876f33c3c09b802cb99ca1b03751d4c5a6a0b8875fa938a2ae75c8"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/aurene/finish.ogg",
+        "sha256": "4ef77e7abe4016782d03f52f80b5262f7e4e9592780cffdd0dca2141a6bff50f"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/aurene/finish-alt-1.ogg",
+        "sha256": "776e0529a24ca3ea82a09ffc9f0969bcacde5fc9aec8d2f7208d87ab3f5cf5b3"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/aurene/transform.ogg",
+        "sha256": "aff030b310635e0051b2011c4771c5fbdecfb4c8637365289551a95b61b9269b"
+      },
+      {
+        "path": "public/sfx/dungeons2-voices/aurene/heal.ogg",
+        "sha256": "78780f89b7840042be0a276490a88790aab3434777ec38655f6313b08393deb4"
+      }
+    ],
+    "warrior": [
+      {
+        "path": "public/sfx/high-school-voices/WARRIOR/attack-1.ogg",
+        "sha256": "21e809feba6b5c1bf2fde1422c6cf43e8c9728cf0df38405e1a935aad193ca06"
+      },
+      {
+        "path": "public/sfx/high-school-voices/WARRIOR/attack-2.ogg",
+        "sha256": "e1452413e33edb1bf56aa203dd3dcece56bf74ecaf9e01664a310849b7674b6f"
+      },
+      {
+        "path": "public/sfx/high-school-voices/WARRIOR/attack-3.ogg",
+        "sha256": "c1f22420865aa52b29c3df577bd4c3c6819935ba601ae65bb4e3b4bb214370ce"
+      },
+      {
+        "path": "public/sfx/high-school-voices/WARRIOR/attack-4.ogg",
+        "sha256": "9a78e965ca5464e6f9a0975c204ce434f0174eecb1b6dbb672d94d8124e329ca"
+      },
+      {
+        "path": "public/sfx/high-school-voices/WARRIOR/attack-5.ogg",
+        "sha256": "3f9d5463f3354da3c7c26e2bd76939be57799b2f0fbd1d5e058207402179a666"
+      },
+      {
+        "path": "public/sfx/high-school-voices/WARRIOR/block-1.ogg",
+        "sha256": "386c2ace10dc04577d46f89d2b58cf40e790bfa7195892e9d70fc1d1ec403a5c"
+      },
+      {
+        "path": "public/sfx/high-school-voices/WARRIOR/power-1.ogg",
+        "sha256": "32bb7e0bbbe3063ca769e00538e6adce7bd940485c9873fe5c7fe8205fd96f05"
+      },
+      {
+        "path": "public/sfx/high-school-voices/WARRIOR/power-3.ogg",
+        "sha256": "a0c5940231e767492020658934955305c901e7a9255bdb1ce24ab8c5487d433c"
+      },
+      {
+        "path": "public/sfx/high-school-voices/WARRIOR/finish-1.ogg",
+        "sha256": "e8f61e2d56e111bb1b65cfaf19ec248bb2516eb38e24e9b39eab11a386de3872"
+      }
+    ],
+    "assassin": [
+      {
+        "path": "public/sfx/high-school-voices/ASSASSIN/attack-1.ogg",
+        "sha256": "fad893db92a01df59a7445801c2b22c7189f311dc2ca3effc63edc0ba1ee9dbd"
+      },
+      {
+        "path": "public/sfx/high-school-voices/ASSASSIN/attack-2.ogg",
+        "sha256": "334162f090be34a8b050f8e70d4c8a758c21bd75159b37978b0fa89d70a9466f"
+      },
+      {
+        "path": "public/sfx/high-school-voices/ASSASSIN/attack-3.ogg",
+        "sha256": "2f284696631fae89ed9a9a53041e3c875e855b1c53f132affca4fad86438e4c4"
+      },
+      {
+        "path": "public/sfx/high-school-voices/ASSASSIN/attack-4.ogg",
+        "sha256": "86307b09c9cc1a9fd2dde7ee3a86e6f95c97d5591e30a8c19c9ef03af09d7153"
+      },
+      {
+        "path": "public/sfx/high-school-voices/ASSASSIN/attack-5.ogg",
+        "sha256": "d1329fb8f4a7e6776316d92f352ee3e4d9c6a1fbd276d96872b57791cc4d6045"
+      },
+      {
+        "path": "public/sfx/high-school-voices/ASSASSIN/block-1.ogg",
+        "sha256": "a590d586e10ba514cbb6cfaf9565c70054ce4e913089975f9b06b21806e635d2"
+      },
+      {
+        "path": "public/sfx/high-school-voices/ASSASSIN/power-1.ogg",
+        "sha256": "f7efb58e2f397c6aaec40602e42febcc2a0ac94346921ea8d6bffb5bbdc133ce"
+      },
+      {
+        "path": "public/sfx/high-school-voices/ASSASSIN/power-3.ogg",
+        "sha256": "7b1d03809cac019bb5276d8766d4d747d99367d4ad3a6de6ceee4af71efecbd4"
+      },
+      {
+        "path": "public/sfx/high-school-voices/ASSASSIN/finish-1.ogg",
+        "sha256": "f7a5554d7079c7c7958a60f8b9ddb55f1eda9d91dffc8263c2d51f03f548b2fd"
+      }
+    ],
+    "mage": [
+      {
+        "path": "public/sfx/high-school-voices/MAGE/attack-1.ogg",
+        "sha256": "4df5b17fa0de456082422001ae6d8eccf1f80fdb5927062d091326335be1bc71"
+      },
+      {
+        "path": "public/sfx/high-school-voices/MAGE/attack-2.ogg",
+        "sha256": "2e43f9bfbfad4120653867ae6bd26eb2dcce749d1f86735b27dc9d6710037ab2"
+      },
+      {
+        "path": "public/sfx/high-school-voices/MAGE/attack-3.ogg",
+        "sha256": "be7d55236a55a233440ee5dbe703fad230fecd22b2326fa74101e2088ba9391c"
+      },
+      {
+        "path": "public/sfx/high-school-voices/MAGE/attack-4.ogg",
+        "sha256": "552b3a399ca39c0867294998b8a1a76b33f05397baa280512ced657faf5bf109"
+      },
+      {
+        "path": "public/sfx/high-school-voices/MAGE/attack-5.ogg",
+        "sha256": "94758771a11b7f91afdd2a9b93448d1cbed22cbd58905cacae2ff2910b6fdd11"
+      },
+      {
+        "path": "public/sfx/high-school-voices/MAGE/block-1.ogg",
+        "sha256": "46efb1601a1a32b8eec0c022685d974f3097610e68afd5b5e155e1e62ff1328f"
+      },
+      {
+        "path": "public/sfx/high-school-voices/MAGE/power-1.ogg",
+        "sha256": "65b5f89807dc3a0835b5040b7e1053efcc9c061db60d73a3484449d4b1e31b2f"
+      },
+      {
+        "path": "public/sfx/high-school-voices/MAGE/power-3.ogg",
+        "sha256": "ef249eda54d700ecaa2a283b4b492afa07f6804df8abb3ec874e8b4d6760fc1c"
+      },
+      {
+        "path": "public/sfx/high-school-voices/MAGE/finish-1.ogg",
+        "sha256": "3010fdb65d3968bdb826abc262e58e45a86e9dfaa2d01f2bde3e9e2e81f6f97c"
+      }
+    ],
+    "dodgeball": [
+      {
+        "path": "public/sfx/high-school-voices/DODGEBALL/attack-1.ogg",
+        "sha256": "99c489ed9c77cf0775e3904c19ee1323b50eb005feb924e9a11e4a3802372aba"
+      },
+      {
+        "path": "public/sfx/high-school-voices/DODGEBALL/attack-2.ogg",
+        "sha256": "b415d436c1502e1153b842763f20d2860e44b231d103cce17c23e80ca71c1e26"
+      },
+      {
+        "path": "public/sfx/high-school-voices/DODGEBALL/attack-3.ogg",
+        "sha256": "5bca84471d4964de8868e9c73cd403d2f8009b11a9acfe4b2c718097c8652e4e"
+      },
+      {
+        "path": "public/sfx/high-school-voices/DODGEBALL/attack-4.ogg",
+        "sha256": "592bf17f662ae32eebce8f85efdffdf82757b48046cf7f011c429a29d5d81217"
+      },
+      {
+        "path": "public/sfx/high-school-voices/DODGEBALL/attack-5.ogg",
+        "sha256": "e6c21cef4db431bac16779fd3831e4edd67057c77be04262bbc63e255e144251"
+      },
+      {
+        "path": "public/sfx/high-school-voices/DODGEBALL/block-1.ogg",
+        "sha256": "c2d9d179c9bb046a2f27934d826782a592034df1c07f16612a4065ebd5777041"
+      },
+      {
+        "path": "public/sfx/high-school-voices/DODGEBALL/power-1.ogg",
+        "sha256": "baaa7ffc8fe8f6009954d3040950641b69620d41bee14514d3cfa1a44fec8271"
+      },
+      {
+        "path": "public/sfx/high-school-voices/DODGEBALL/power-3.ogg",
+        "sha256": "1f02c6d3200f0e5b3c35729afa5d1e405e0e337025258c202514a8c421cc6b9f"
+      },
+      {
+        "path": "public/sfx/high-school-voices/DODGEBALL/finish-1.ogg",
+        "sha256": "a29fa2ee376f4ba0c6431c14d846ab9b8afc9682bb44d2dbac5471167ff8f72e"
+      }
+    ],
+    "caretaker": [
+      {
+        "path": "public/sfx/high-school-voices/CARETAKER/attack-1.ogg",
+        "sha256": "c3d3ea0466536c9dc25e0e26b4e934a7816cf6756432c37798399f44167e543b"
+      },
+      {
+        "path": "public/sfx/high-school-voices/CARETAKER/attack-2.ogg",
+        "sha256": "1a2c7dd2a6e3ee667d33993741ecce4ffa970f1f8667835ac57889b5fc8356c3"
+      },
+      {
+        "path": "public/sfx/high-school-voices/CARETAKER/attack-3.ogg",
+        "sha256": "102c510e37260a2e3f3b81862eebe93f0a51d72bd8014b0cce82676992983c65"
+      },
+      {
+        "path": "public/sfx/high-school-voices/CARETAKER/attack-4.ogg",
+        "sha256": "44599d41c76abf6e86b4fc4ec9e60cdaac4034601f6352b9bc1cb0d4fa6b3847"
+      },
+      {
+        "path": "public/sfx/high-school-voices/CARETAKER/attack-5.ogg",
+        "sha256": "b730bd5f02b92c975564d932f960c63408366c1eb49cdf96bb0c9ca6f6f62e6f"
+      },
+      {
+        "path": "public/sfx/high-school-voices/CARETAKER/block-1.ogg",
+        "sha256": "748cc2cfe7e162f9158530b3c014884d06d8756a9e4726b17782900996d96ad4"
+      },
+      {
+        "path": "public/sfx/high-school-voices/CARETAKER/power-1.ogg",
+        "sha256": "350bca40a4549f78d02c16020a69bdfe1cb600080abc869e43dab791adb7186b"
+      },
+      {
+        "path": "public/sfx/high-school-voices/CARETAKER/power-3.ogg",
+        "sha256": "0192089dc8e3db40fd2ede57fcbbfc42d15d4cdbcf938772de7e412bf9ea0408"
+      },
+      {
+        "path": "public/sfx/high-school-voices/CARETAKER/finish-1.ogg",
+        "sha256": "aadb2c593e3e60c6e4bacc681d81777f746f2c8b48eaf2ac6499446d8a826f15"
+      }
+    ],
+    "bard": [
+      {
+        "path": "public/sfx/high-school-voices/BARD/attack-1.ogg",
+        "sha256": "7acd6c93097e81ad0776bdf1730dbc6a4af517e87b94bba62e0af6fbf5cb3ef4"
+      },
+      {
+        "path": "public/sfx/high-school-voices/BARD/attack-2.ogg",
+        "sha256": "6f0297b55b90ab7a567b08ac4a07a668e20a84120597978a46fa1c833ec45369"
+      },
+      {
+        "path": "public/sfx/high-school-voices/BARD/attack-3.ogg",
+        "sha256": "98e8e1cf3e0374862fd903fc2f223561d9cf8755f0784a4e75452c6df50ab575"
+      },
+      {
+        "path": "public/sfx/high-school-voices/BARD/attack-4.ogg",
+        "sha256": "52bc8109f59f602e9909f9750277b14d101b2f3bd4acd42ec9af5959ac4396d1"
+      },
+      {
+        "path": "public/sfx/high-school-voices/BARD/attack-5.ogg",
+        "sha256": "695a77fbd3314160d6abf05b8296f430a41b38812166bb98d507c8a6b735a9b4"
+      },
+      {
+        "path": "public/sfx/high-school-voices/BARD/block-1.ogg",
+        "sha256": "c72d6d7175c537709a414d679f0468acc676668f17ba5be1b618b783d9aa5759"
+      },
+      {
+        "path": "public/sfx/high-school-voices/BARD/power-1.ogg",
+        "sha256": "693978ee62b473b17e5221cb2d41be96731a9e8ec75cade302bd5c7f542004ad"
+      },
+      {
+        "path": "public/sfx/high-school-voices/BARD/power-3.ogg",
+        "sha256": "2bbcd769c861933655273a39365acb159de93643e9ae1939c0966f3fc9435a31"
+      },
+      {
+        "path": "public/sfx/high-school-voices/BARD/finish-1.ogg",
+        "sha256": "6c14d271e296764a518137868b4bf4f36231523e9a007b7ce021f61c127250ac"
+      }
+    ]
+  },
+  "expected": [
+    "akari-ending-lead-active.ogg",
+    "akari-ending-lead-scenic.ogg",
+    "akari-ending-partner-active.ogg",
+    "akari-ending-partner-scenic.ogg",
+    "akari-opening-lead-active.ogg",
+    "akari-opening-lead-scenic.ogg",
+    "akari-opening-partner-active.ogg",
+    "akari-opening-partner-scenic.ogg",
+    "assassin-ending-lead-active.ogg",
+    "assassin-ending-lead-scenic.ogg",
+    "assassin-ending-partner-active.ogg",
+    "assassin-ending-partner-scenic.ogg",
+    "assassin-opening-lead-active.ogg",
+    "assassin-opening-lead-scenic.ogg",
+    "assassin-opening-partner-active.ogg",
+    "assassin-opening-partner-scenic.ogg",
+    "aurene-ending-lead-active.ogg",
+    "aurene-ending-lead-scenic.ogg",
+    "aurene-ending-partner-active.ogg",
+    "aurene-ending-partner-scenic.ogg",
+    "aurene-opening-lead-active.ogg",
+    "aurene-opening-lead-scenic.ogg",
+    "aurene-opening-partner-active.ogg",
+    "aurene-opening-partner-scenic.ogg",
+    "bard-ending-lead-active.ogg",
+    "bard-ending-lead-scenic.ogg",
+    "bard-ending-partner-active.ogg",
+    "bard-ending-partner-scenic.ogg",
+    "bard-opening-lead-active.ogg",
+    "bard-opening-lead-scenic.ogg",
+    "bard-opening-partner-active.ogg",
+    "bard-opening-partner-scenic.ogg",
+    "caretaker-ending-lead-active.ogg",
+    "caretaker-ending-lead-scenic.ogg",
+    "caretaker-ending-partner-active.ogg",
+    "caretaker-ending-partner-scenic.ogg",
+    "caretaker-opening-lead-active.ogg",
+    "caretaker-opening-lead-scenic.ogg",
+    "caretaker-opening-partner-active.ogg",
+    "caretaker-opening-partner-scenic.ogg",
+    "dodgeball-ending-lead-active.ogg",
+    "dodgeball-ending-lead-scenic.ogg",
+    "dodgeball-ending-partner-active.ogg",
+    "dodgeball-ending-partner-scenic.ogg",
+    "dodgeball-opening-lead-active.ogg",
+    "dodgeball-opening-lead-scenic.ogg",
+    "dodgeball-opening-partner-active.ogg",
+    "dodgeball-opening-partner-scenic.ogg",
+    "hiyori-ending-lead-active.ogg",
+    "hiyori-ending-lead-scenic.ogg",
+    "hiyori-ending-partner-active.ogg",
+    "hiyori-ending-partner-scenic.ogg",
+    "hiyori-opening-lead-active.ogg",
+    "hiyori-opening-lead-scenic.ogg",
+    "hiyori-opening-partner-active.ogg",
+    "hiyori-opening-partner-scenic.ogg",
+    "lyria-ending-lead-active.ogg",
+    "lyria-ending-lead-scenic.ogg",
+    "lyria-ending-partner-active.ogg",
+    "lyria-ending-partner-scenic.ogg",
+    "lyria-opening-lead-active.ogg",
+    "lyria-opening-lead-scenic.ogg",
+    "lyria-opening-partner-active.ogg",
+    "lyria-opening-partner-scenic.ogg",
+    "mage-ending-lead-active.ogg",
+    "mage-ending-lead-scenic.ogg",
+    "mage-ending-partner-active.ogg",
+    "mage-ending-partner-scenic.ogg",
+    "mage-opening-lead-active.ogg",
+    "mage-opening-lead-scenic.ogg",
+    "mage-opening-partner-active.ogg",
+    "mage-opening-partner-scenic.ogg",
+    "ren-ending-lead-active.ogg",
+    "ren-ending-lead-scenic.ogg",
+    "ren-ending-partner-active.ogg",
+    "ren-ending-partner-scenic.ogg",
+    "ren-opening-lead-active.ogg",
+    "ren-opening-lead-scenic.ogg",
+    "ren-opening-partner-active.ogg",
+    "ren-opening-partner-scenic.ogg",
+    "soma-ending-lead-active.ogg",
+    "soma-ending-lead-scenic.ogg",
+    "soma-ending-partner-active.ogg",
+    "soma-ending-partner-scenic.ogg",
+    "soma-opening-lead-active.ogg",
+    "soma-opening-lead-scenic.ogg",
+    "soma-opening-partner-active.ogg",
+    "soma-opening-partner-scenic.ogg",
+    "warrior-ending-lead-active.ogg",
+    "warrior-ending-lead-scenic.ogg",
+    "warrior-ending-partner-active.ogg",
+    "warrior-ending-partner-scenic.ogg",
+    "warrior-opening-lead-active.ogg",
+    "warrior-opening-lead-scenic.ogg",
+    "warrior-opening-partner-active.ogg",
+    "warrior-opening-partner-scenic.ogg"
+  ],
+  "expected_count": 96,
+  "duplicates": {},
+  "requested_count": 96,
+  "shards": {
+    "warrior-vacation-01": {
+      "speaker": "warrior",
+      "phase": "vacation",
+      "keys": [
+        "warrior-ending-lead-active.ogg",
+        "warrior-ending-lead-scenic.ogg",
+        "warrior-ending-partner-active.ogg",
+        "warrior-ending-partner-scenic.ogg",
+        "warrior-opening-lead-active.ogg",
+        "warrior-opening-lead-scenic.ogg",
+        "warrior-opening-partner-active.ogg",
+        "warrior-opening-partner-scenic.ogg"
+      ]
+    },
+    "assassin-vacation-01": {
+      "speaker": "assassin",
+      "phase": "vacation",
+      "keys": [
+        "assassin-ending-lead-active.ogg",
+        "assassin-ending-lead-scenic.ogg",
+        "assassin-ending-partner-active.ogg",
+        "assassin-ending-partner-scenic.ogg",
+        "assassin-opening-lead-active.ogg",
+        "assassin-opening-lead-scenic.ogg",
+        "assassin-opening-partner-active.ogg",
+        "assassin-opening-partner-scenic.ogg"
+      ]
+    },
+    "mage-vacation-01": {
+      "speaker": "mage",
+      "phase": "vacation",
+      "keys": [
+        "mage-ending-lead-active.ogg",
+        "mage-ending-lead-scenic.ogg",
+        "mage-ending-partner-active.ogg",
+        "mage-ending-partner-scenic.ogg",
+        "mage-opening-lead-active.ogg",
+        "mage-opening-lead-scenic.ogg",
+        "mage-opening-partner-active.ogg",
+        "mage-opening-partner-scenic.ogg"
+      ]
+    },
+    "dodgeball-vacation-01": {
+      "speaker": "dodgeball",
+      "phase": "vacation",
+      "keys": [
+        "dodgeball-ending-lead-active.ogg",
+        "dodgeball-ending-lead-scenic.ogg",
+        "dodgeball-ending-partner-active.ogg",
+        "dodgeball-ending-partner-scenic.ogg",
+        "dodgeball-opening-lead-active.ogg",
+        "dodgeball-opening-lead-scenic.ogg",
+        "dodgeball-opening-partner-active.ogg",
+        "dodgeball-opening-partner-scenic.ogg"
+      ]
+    },
+    "caretaker-vacation-01": {
+      "speaker": "caretaker",
+      "phase": "vacation",
+      "keys": [
+        "caretaker-ending-lead-active.ogg",
+        "caretaker-ending-lead-scenic.ogg",
+        "caretaker-ending-partner-active.ogg",
+        "caretaker-ending-partner-scenic.ogg",
+        "caretaker-opening-lead-active.ogg",
+        "caretaker-opening-lead-scenic.ogg",
+        "caretaker-opening-partner-active.ogg",
+        "caretaker-opening-partner-scenic.ogg"
+      ]
+    },
+    "bard-vacation-01": {
+      "speaker": "bard",
+      "phase": "vacation",
+      "keys": [
+        "bard-ending-lead-active.ogg",
+        "bard-ending-lead-scenic.ogg",
+        "bard-ending-partner-active.ogg",
+        "bard-ending-partner-scenic.ogg",
+        "bard-opening-lead-active.ogg",
+        "bard-opening-lead-scenic.ogg",
+        "bard-opening-partner-active.ogg",
+        "bard-opening-partner-scenic.ogg"
+      ]
+    },
+    "akari-vacation-01": {
+      "speaker": "akari",
+      "phase": "vacation",
+      "keys": [
+        "akari-ending-lead-active.ogg",
+        "akari-ending-lead-scenic.ogg",
+        "akari-ending-partner-active.ogg",
+        "akari-ending-partner-scenic.ogg",
+        "akari-opening-lead-active.ogg",
+        "akari-opening-lead-scenic.ogg",
+        "akari-opening-partner-active.ogg",
+        "akari-opening-partner-scenic.ogg"
+      ]
+    },
+    "hiyori-vacation-01": {
+      "speaker": "hiyori",
+      "phase": "vacation",
+      "keys": [
+        "hiyori-ending-lead-active.ogg",
+        "hiyori-ending-lead-scenic.ogg",
+        "hiyori-ending-partner-active.ogg",
+        "hiyori-ending-partner-scenic.ogg",
+        "hiyori-opening-lead-active.ogg",
+        "hiyori-opening-lead-scenic.ogg",
+        "hiyori-opening-partner-active.ogg",
+        "hiyori-opening-partner-scenic.ogg"
+      ]
+    },
+    "ren-vacation-01": {
+      "speaker": "ren",
+      "phase": "vacation",
+      "keys": [
+        "ren-ending-lead-active.ogg",
+        "ren-ending-lead-scenic.ogg",
+        "ren-ending-partner-active.ogg",
+        "ren-ending-partner-scenic.ogg",
+        "ren-opening-lead-active.ogg",
+        "ren-opening-lead-scenic.ogg",
+        "ren-opening-partner-active.ogg",
+        "ren-opening-partner-scenic.ogg"
+      ]
+    },
+    "soma-vacation-01": {
+      "speaker": "soma",
+      "phase": "vacation",
+      "keys": [
+        "soma-ending-lead-active.ogg",
+        "soma-ending-lead-scenic.ogg",
+        "soma-ending-partner-active.ogg",
+        "soma-ending-partner-scenic.ogg",
+        "soma-opening-lead-active.ogg",
+        "soma-opening-lead-scenic.ogg",
+        "soma-opening-partner-active.ogg",
+        "soma-opening-partner-scenic.ogg"
+      ]
+    },
+    "lyria-vacation-01": {
+      "speaker": "lyria",
+      "phase": "vacation",
+      "keys": [
+        "lyria-ending-lead-active.ogg",
+        "lyria-ending-lead-scenic.ogg",
+        "lyria-ending-partner-active.ogg",
+        "lyria-ending-partner-scenic.ogg",
+        "lyria-opening-lead-active.ogg",
+        "lyria-opening-lead-scenic.ogg",
+        "lyria-opening-partner-active.ogg",
+        "lyria-opening-partner-scenic.ogg"
+      ]
+    },
+    "aurene-vacation-01": {
+      "speaker": "aurene",
+      "phase": "vacation",
+      "keys": [
+        "aurene-ending-lead-active.ogg",
+        "aurene-ending-lead-scenic.ogg",
+        "aurene-ending-partner-active.ogg",
+        "aurene-ending-partner-scenic.ogg",
+        "aurene-opening-lead-active.ogg",
+        "aurene-opening-lead-scenic.ogg",
+        "aurene-opening-partner-active.ogg",
+        "aurene-opening-partner-scenic.ogg"
+      ]
+    }
+  }
+}
