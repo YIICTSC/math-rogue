@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        shard: [warrior-opening-01, warrior-ending-01, assassin-opening-01, assassin-ending-01, mage-opening-01, mage-ending-01, dodgeball-opening-01, dodgeball-ending-01, caretaker-opening-01, caretaker-ending-01, bard-opening-01, bard-ending-01, akari-opening-01, akari-ending-01, hiyori-opening-01, hiyori-ending-01, ren-opening-01, ren-ending-01, soma-opening-01, soma-ending-01, lyria-opening-01, lyria-ending-01, aurene-opening-01, aurene-ending-01]
+        shard: [hiyori-combat-01, hiyori-opening-01, ren-opening-01, soma-combat-01, soma-opening-01, aurene-combat-01, aurene-opening-01]
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
