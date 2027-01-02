@@ -33,6 +33,7 @@ jobs:
       - name: Install CPU runtime and verify pinned upstream
         run: |
           set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y ffmpeg
           python3 -m pip install --user uv
           export PATH="$HOME/.local/bin:$PATH"
           revision=$(python3 -c 'import json; print(json.load(open("assets/school-clash/voice-plan.json"))["revision"])')

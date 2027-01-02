@@ -47,5 +47,6 @@ for hero in a.heroes:
             assert .18<duration<=4.2 and rate==24000 and np.isfinite(out).all() and np.max(np.abs(out))>.005
             rel=hero.lower()+'/'+event+'.ogg'
             manifest[rel]={'text':spoken,'caption':caption,'seed':seed,'sha256':digest(dest),'bytes':dest.stat().st_size,'seconds':round(duration,4),'refs':reference_hashes,'revision':revision,'model':plan['model'],'checkpoint_sha256':checkpoint_sha,'device':'cpu','codec':'cpu','silentcipher':True,'steps':4}
+            print('CLASH_META '+rel+' '+base64.b64encode(json.dumps(manifest[rel],ensure_ascii=False).encode()).decode(),flush=True)
             print('CLASH_CLIP '+rel+' '+base64.b64encode(dest.read_bytes()).decode(),flush=True)
             (output/('manifest-'+'-'.join(a.heroes)+'.json')).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
