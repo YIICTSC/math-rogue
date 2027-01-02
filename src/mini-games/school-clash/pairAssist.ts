@@ -39,3 +39,29 @@ export const PAIR_COOLDOWN=45;
 export type PairActor={hero:number;ally:number;move:string|null;age:number;meter:number;pairCooldown?:number;pairFace?:1|-1;pairHeld?:boolean};
 export const pairAvailable=(a:PairActor,cost?:number)=>{const p=pairProfile(a.hero,a.ally);return !!p&&a.meter>=(cost??p.cost)&&!(a.pairCooldown&&a.pairCooldown>0);};
 export function tickPair(a:PairActor,held:boolean){if((a.pairCooldown??0)>0)a.pairCooldown!--;const edge=held&&!a.pairHeld;if(held||a.pairHeld!==undefined)a.pairHeld=held;return edge;}
+
+/** Explicit localized subtitles for the two exact Japanese recordings. Keep the
+ * source Japanese unchanged for voice metadata, and never send a short line
+ * through the generic page translator (which can become "Choose Option"). */
+const PAIR_SUBTITLE_LOCALES:Record<string,readonly [readonly [string,string],readonly [string,string]]>={
+ 'warrior-assassin':[['Let’s finish this in one go!','Let our shadows strike together.'],['いっきに きめるぞ！','かげまで かさねよう。']],
+ 'warrior-mage':[['I’ll entrust you with this strike!','Focus the light, release!'],['この いちげきを たくす！','ひかりを しゅうそく、はなて！']],
+ 'warrior-dodgeball':[['I’ll send it upward!','Leave it to me, I’ll score!'],['うえへ つなぐぞ！','まかせろ、きめる！']],
+ 'warrior-caretaker':[['Carry it on the wind!','Here comes the tailwind!'],['かぜに のせてくれ！','おいかぜ、いきます！']],
+ 'warrior-bard':[['Match this heartbeat!','To our greatest rhythm!'],['この こどうに あわせろ！','さいこうの ひょうしで！']],
+ 'assassin-mage':[['I’ll leave the angle to you.','I can see the angle of the light!'],['かくどは まかせた。','ひかりの かくど、みえた！']],
+ 'assassin-dodgeball':[['Let’s link our speed.','All right, to the goal!'],['はやさを つなごう。','よし、ゴールまで！']],
+ 'assassin-caretaker':[['I’ll go from the shadows.','I’ll open the verdant path!'],['かげから いくよ。','みどりの みちを ひらきます！']],
+ 'assassin-bard':[['Aim for the gap in the beat.','On the offbeat, here we go!'],['はくの すきを ねらう。','うらはくで、いくよ！']],
+ 'mage-dodgeball':[['Light orb ready!','Full power!'],['こうきゅう、じゅんび かんりょう！','フルパワーだ！']],
+ 'mage-caretaker':[['Initiating the reaction!','Combine the light of life!'],['はんのうを かいし します！','せいめいの ひかりを あわせて！']],
+ 'mage-bard':[['The sound wavelengths match!','Resound in seven colors!'],['おとの はちょう、あった！','ひびけ、なないろの おと！']],
+ 'dodgeball-caretaker':[['Higher, even higher!','I’ll support you with the green wind!'],['たかく、もっと たかく！','すいふうで ささえます！']],
+ 'dodgeball-bard':[['This is the final pass!','Here comes the finale!'],['ラストパスだ！','フィナーレ、いくよ！']],
+ 'caretaker-bard':[['The light of the flowers, for you!','Let’s resonate together!'],['はなの ひかりを、あなたに！','ひびき あわせよう！']],
+};
+export function pairSubtitle(p:PairProfile,line:0|1,lang:number):string{
+ if(lang===0)return p.lines[line];
+ const locale=PAIR_SUBTITLE_LOCALES[p.id];
+ return locale?.[lang===2?1:0][line]??p.lines[line];
+}

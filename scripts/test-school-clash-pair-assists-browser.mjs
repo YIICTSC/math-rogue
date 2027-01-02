@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {PAIR_ASSISTS} from '../src/mini-games/school-clash/pairAssist.ts';
+import {PAIR_ASSISTS,pairSubtitle} from '../src/mini-games/school-clash/pairAssist.ts';
 import {enterSchoolChapter} from './school-clash-rpg-driver.mjs';
 import {skipPair} from './school-clash-rival-driver.mjs';
 const base=process.env.CLASH_QA_BASE||'http://127.0.0.1:5189/',proof=process.env.CLASH_QA_PROOF||'/tmp/clash-duo-proof';await mkdir(proof,{recursive:true});
@@ -32,9 +32,9 @@ async function videoStart(page,name){
 }
 async function videoEnd(page,rec,p){if(!rec)return;await page.waitForFunction(id=>window.duoProof.audio.some(a=>a.src.includes('/'+id+'-b.ogg')&&a.ended>0),p.id,{timeout:10000});await page.waitForTimeout(350);await rec.c.send('Page.stopScreencast');await rec.c.detach();await Promise.all(rec.writes);assert.ok(rec.frames.length>10);await writeFile(rec.dir+'/frames.json',JSON.stringify(rec.frames,null,2));}
 async function initCapture(page){await page.evaluate(()=>{Object.assign(window.duoProof,{audio:[],frames:[],cutin:false,wave:false,cover:[],captions:[],alive:true});});}
-async function finishCapture(page,p,mode,width){await page.waitForFunction(({id})=>{const a=window.duoProof.audio.filter(v=>v.src.includes('/'+id+'-'));return a.some(v=>v.src.includes('-a.ogg')&&v.progress>.06)&&a.some(v=>v.src.includes('-b.ogg')&&v.progress>.06&&v.ended>0);},{id:p.id},{timeout:16000});
+async function finishCapture(page,p,mode,width,lang=0){await page.waitForFunction(({id})=>{const a=window.duoProof.audio.filter(v=>v.src.includes('/'+id+'-'));return a.some(v=>v.src.includes('-a.ogg')&&v.progress>.06)&&a.some(v=>v.src.includes('-b.ogg')&&v.progress>.06&&v.ended>0);},{id:p.id},{timeout:16000});
  const r=await page.evaluate(()=>{const q=window.duoProof;q.alive=false;return{audio:q.audio,frames:q.frames,cutin:q.cutin,wave:q.wave,cover:q.cover,captions:q.captions,timeOrigin:performance.timeOrigin};});
- assert.ok(r.cutin,p.id+' cutin');assert.ok(r.captions.some(c=>c.startsWith(p.members[0]+':0:')&&c.includes(p.lines[0]))&&r.captions.some(c=>c.startsWith(p.members[1]+':1:')&&c.includes(p.lines[1])),JSON.stringify({id:p.id,captions:r.captions}));assert.equal(new Set(r.frames).size,8,JSON.stringify({id:p.id,frames:r.frames}));
+ assert.ok(r.cutin,p.id+' cutin');assert.ok(r.captions.some(c=>c.startsWith(p.members[0]+':0:')&&c.split('\n').at(-1)===pairSubtitle(p,0,lang))&&r.captions.some(c=>c.startsWith(p.members[1]+':1:')&&c.split('\n').at(-1)===pairSubtitle(p,1,lang)),JSON.stringify({id:p.id,captions:r.captions}));assert.equal(new Set(r.frames).size,8,JSON.stringify({id:p.id,frames:r.frames}));
  if(p.strikes.some(s=>s.travel))assert.ok(r.wave,p.id+' active wave animation');
  const a=r.audio.filter(v=>v.src.includes('/'+p.id+'-a.ogg')),b=r.audio.filter(v=>v.src.includes('/'+p.id+'-b.ogg'));assert.equal(a.length,1,p.id+' A duplicated');assert.equal(b.length,1,p.id+' B duplicated');assert.ok(a[0].started>0&&a[0].ended>0&&b[0].ended>0&&b[0].started>=a[0].ended-40,JSON.stringify({id:p.id,a,b}));
  await writeFile(proof+'/'+mode+'-'+width+'-'+p.id+'.json',JSON.stringify(r,null,2));return r;
@@ -54,7 +54,7 @@ try{
    await page.waitForFunction(()=>window.duoProof.frames.length>=5,null,{timeout:18000});if(index===0){if(p.strikes.some(v=>v.travel))await page.waitForFunction(()=>{const c=document.querySelector('canvas[data-pair-rendered]');return c?.dataset.pairWave?.split(',')[0]==='1'&&+c.dataset.pairFrame.split(',')[0]>=5;},null,{timeout:15000});await page.screenshot({path:proof+'/training-'+width+'-'+p.id+'-action.png'});}
    await page.waitForFunction(()=>document.querySelector('[data-player-pair-age]')?.dataset.playerPairAge==='-1',null,{timeout:16000});
    const hp=+await m.getAttribute('data-cpu-hp');assert.ok(hp<100,p.id+' no real damage');
-   const r=await finishCapture(page,p,'training',width);checks.push({mode:'training',width,id:p.id,hero,ally,hp,frames:r.frames});await videoEnd(page,rec,p);assert.deepEqual(errors,[]);
+   const r=await finishCapture(page,p,'training',width,lang==='ENGLISH'?1:lang==='HIRAGANA'?2:0);checks.push({mode:'training',width,id:p.id,hero,ally,hp,frames:r.frames});await videoEnd(page,rec,p);assert.deepEqual(errors,[]);
    await m.getByRole('button',{name:/一時停止|Pause|いちじていし/}).click();await m.getByRole('button',{name:/キャラ選択へ|Character select|キャラせんたくへ/}).click();await setup.waitFor();
    console.log('REAL DUO',width,p.id,hp,r.frames);await page.close();
   }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createMatch,createSoloMatch,step} from '../src/mini-games/school-clash/engine.ts';
-import {PAIR_ASSISTS,pairProfile,pairPaths,pairFrame,pairReach,PAIR_COOLDOWN} from '../src/mini-games/school-clash/pairAssist.ts';
+import {PAIR_ASSISTS,pairProfile,pairPaths,pairSubtitle,pairFrame,pairReach,PAIR_COOLDOWN} from '../src/mini-games/school-clash/pairAssist.ts';
 import {createStory,createRogueStory,stepStory} from '../src/mini-games/school-clash/storyEngine.ts';
 import {readCareer} from '../src/mini-games/school-clash/rogueEngine.ts';
 import {createRunRpg,battleFocus} from '../src/mini-games/school-clash/schoolRpgBattle.ts';
@@ -8,7 +8,7 @@ import {readClassicCheckpoint} from '../src/mini-games/school-clash/rogueSave.ts
 const ids=new Set(),paths=new Set(),profiles=new Set(),results=[];
 const sample=(s,p)=>{const f=s.fighters[0];return {age:f.age,frame:pairFrame(f.age),hp:s.fighters[1].hp,move:f.move,meter:f.meter};};
 for(const p of PAIR_ASSISTS){
- assert.ok(!ids.has(p.id));ids.add(p.id);assert.equal(pairProfile(...p.members),p);assert.equal(pairProfile(p.members[1],p.members[0]),p);assert.equal(p.lines.length,2);assert.ok(p.lines.every(x=>x.length>3));
+ assert.ok(!ids.has(p.id));ids.add(p.id);assert.equal(pairProfile(...p.members),p);assert.equal(pairProfile(p.members[1],p.members[0]),p);assert.equal(p.lines.length,2);assert.ok(p.lines.every(x=>x.length>3));for(const l of [0,1]){assert.equal(pairSubtitle(p,l,0),p.lines[l]);assert.match(pairSubtitle(p,l,1),/[A-Za-z]/);assert.doesNotMatch(pairSubtitle(p,l,1),/[\u3000-\u9fff]|Choose Option/);assert.match(pairSubtitle(p,l,2),/[\u3041-\u30ff]/);assert.doesNotMatch(pairSubtitle(p,l,2),/[\u3400-\u9fff]/);}
  for(const path of Object.values(pairPaths(p))){assert.ok(!paths.has(path));paths.add(path);}
  const key=JSON.stringify(p.strikes);assert.ok(!profiles.has(key));profiles.add(key);
  for(const [hero,ally] of [p.members,[p.members[1],p.members[0]]]){

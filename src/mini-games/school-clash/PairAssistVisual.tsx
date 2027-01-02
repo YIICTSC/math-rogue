@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {assetUrl} from '../../utils/assetPaths';
 import {audioService} from '../../services/audioService';
 import {ROSTER} from './engine';
-import {pairPaths,pairProfile,type PairActor,type PairProfile} from './pairAssist';
+import {pairPaths,pairProfile,pairSubtitle,type PairActor,type PairProfile} from './pairAssist';
 export function pairImage(path:string){return new Promise<HTMLImageElement>((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Pair asset '+path));im.src=assetUrl(path);});}
 /** Both images are required before the arena is unlocked. Audio is also fetched
  * and decoded on demand through the existing conversation lane; no generic voice substitute. */
@@ -27,4 +27,4 @@ export function PairCutin({actor,lang,active=true}:{actor:PairActor;lang:number;
  return <div className="clash-pair-cutin" data-pair-cutin={p.id} data-pair-style={p.style} aria-hidden="true"><img src={assetUrl(pairPaths(p).cutin)} alt=""/><div><small>DUO LINK</small><strong>{p.name[lang]}</strong></div></div>;
 }
 
-export function PairSubtitles({caption,lang}:{caption:PairCaption|null;lang:number}){if(!caption)return null;const {p,line}=caption,h=ROSTER[p.members[line]];return <div className="clash-pair-subtitle" data-pair-speaker={p.members[line]} data-pair-line={line} style={{borderColor:p.colors[line]}} role="status"><b>{[h.name,h.en,h.kana][lang]}</b><span>{p.lines[line]}</span></div>;}
+export function PairSubtitles({caption,lang}:{caption:PairCaption|null;lang:number}){if(!caption)return null;const {p,line}=caption,h=ROSTER[p.members[line]];return <div className="clash-pair-subtitle" data-pair-speaker={p.members[line]} data-pair-line={line} data-pair-language={lang} data-allow-japanese style={{borderColor:p.colors[line]}} role="status"><b>{[h.name,h.en,h.kana][lang]}</b><span>{pairSubtitle(p,line,lang)}</span></div>;}
