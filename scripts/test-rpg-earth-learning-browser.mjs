@@ -38,6 +38,7 @@ try{
   await page.route('https://download.versatiles.org/**',r=>r.fulfill({status:404,body:''}));
   await page.addInitScript(()=>{
    localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
    localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学1年',schoolYear:'2026',dailyAssignmentLanguageMode:'JAPANESE'}));
    localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
    localStorage.setItem('rpg-preferences-v1',JSON.stringify({mapView:'2D',mapQuality:'low'}));
@@ -45,6 +46,9 @@ try{
   const act=loc=>scenario.touch?loc.tap():loc.click(),button=name=>page.getByRole('button',{name,exact:typeof name==='string'});
   const shot=suffix=>page.screenshot({path:join(output,label+'-'+suffix+'.png')});
   await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/',{waitUntil:'domcontentloaded',timeout:120000});
+  await page.locator('#startup-status').waitFor({state:'hidden',timeout:120000});
+    const notice=page.locator('[aria-labelledby="web-play-limit-title"]');
+    if(await notice.isVisible())await notice.getByRole('button',{name:'わかった！',exact:true}).click();
   await act(button('RPG'));
   const title=page.locator('[data-game-title=rpg]'),later=button('あとで');
   await title.or(later).first().waitFor();if(await later.isVisible())await act(later);

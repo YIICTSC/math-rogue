@@ -33,6 +33,7 @@ try{
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>{
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({
       grade:'小学1年',schoolYear:'2026',dailyAssignmentLanguageMode:'JAPANESE',
     }));
@@ -51,6 +52,9 @@ try{
     };
   }),{version:1,savedAt:now,selfId:'local',world:normal,player:character});
   async function openTitle(){
+    await page.locator('#startup-status').waitFor({state:'hidden',timeout:120000});
+    const notice=page.locator('[aria-labelledby="web-play-limit-title"]');
+    if(await notice.isVisible())await notice.getByRole('button',{name:'わかった！',exact:true}).click();
     await page.getByRole('button',{name:'RPG',exact:true}).click();
     const title=page.locator('[data-game-title="rpg"]'),later=page.getByRole('button',{name:'あとで',exact:true});
     await title.or(later).first().waitFor();
