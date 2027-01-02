@@ -5,6 +5,7 @@ import {SpriteRig} from './SpriteRig';
 import {SuperEffects} from './SuperEffects';
 import {pairProfile,pairFrame,pairReach} from './pairAssist';
 import {loadPairAssets} from './PairAssistVisual';
+import {mountCanvasDuel} from './CanvasDuelStage';
 
 const mix=(a:number,b:number,x:number)=>a+(b-a)*x;
 function sign(label:string,subtitle:string,bg:string,fg:string){
@@ -17,9 +18,9 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
  const host=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const el=host.current!;let renderer:T.WebGLRenderer;
-  try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch{onReady(false,'unsupported');return}
+  try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch{return mountCanvasDuel(el,state,arena,language,onReady);}
   const small=el.clientWidth<=900;renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.2:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.domElement.dataset.modelRevision=SpriteRig.revision;renderer.domElement.dataset.fighterRoster=state.current.fighters.map(f=>f.hero+':'+f.ally).join(',');el.appendChild(renderer.domElement);const superFx=new SuperEffects(el,language);
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.domElement.dataset.modelRevision=SpriteRig.revision;renderer.domElement.dataset.duelRenderer='webgl';renderer.domElement.dataset.fighterRoster=state.current.fighters.map(f=>f.hero+':'+f.ally).join(',');el.appendChild(renderer.domElement);const superFx=new SuperEffects(el,language);
   const scene=new T.Scene(), night=arena===1, sky=night?0x283d67:0xf0bba0;scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,18,43);
   // Cel-rendered characters use a directional key, cool fill and back rim.
   // No real-time environment map or expensive full-screen post-processing.
@@ -137,8 +138,10 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
    renderer.render(scene,camera);superFx.draw(s,(x,y,z)=>{const v=new T.Vector3(x,y,z).project(camera);return{x:(v.x+1)*el.clientWidth/2,y:(1-v.y)*el.clientHeight/2};});frame=requestAnimationFrame(loop);
   }
   let disposed=false;Promise.all([...players.map(p=>p.model.loaded),...pairRigs.map(p=>p?.ready??Promise.resolve()),superFx.loaded]).then(()=>{if(!disposed){onReady(true);frame=requestAnimationFrame(loop);}}).catch(()=>{if(!disposed)onReady(false,'assets');});
-  const onLost=(e:Event)=>{e.preventDefault();onReady(false,'lost');};renderer.domElement.addEventListener('webglcontextlost',onLost);
-  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLost);players.forEach(x=>x.model.dispose());pairRigs.forEach(x=>{if(!x)return;x.texture.dispose();x.material.dispose();x.beamTexture.dispose();x.beam.material.dispose();});scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});logo.dispose();superFx.dispose();renderer.dispose();renderer.domElement.remove();};
+  let fallbackCleanup:(()=>void)|undefined;
+  const onLost=(e:Event)=>{e.preventDefault();if(disposed)return;onReady(false);cleanupWebGL();fallbackCleanup=mountCanvasDuel(el,state,arena,language,onReady);};renderer.domElement.addEventListener('webglcontextlost',onLost);
+  const cleanupWebGL=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(frame);ro.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLost);players.forEach(x=>x.model.dispose());pairRigs.forEach(x=>{if(!x)return;x.texture.dispose();x.material.dispose();x.beamTexture.dispose();x.beam.material.dispose();});scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});logo.dispose();superFx.dispose();renderer.dispose();renderer.domElement.remove();};
+  return()=>{cleanupWebGL();fallbackCleanup?.();};
  },[arena,state,onReady,language]);
  return <div ref={host} className="clash-stage" aria-hidden="true"/>;
 }

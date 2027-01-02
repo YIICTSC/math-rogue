@@ -123,6 +123,7 @@ jobs:
           node scripts/test-school-clash-rpg-return-pass-browser.mjs
           node scripts/test-school-clash-district-browser.mjs
           node --experimental-strip-types scripts/test-school-clash-pair-assists-browser.mjs
+          node --experimental-strip-types scripts/test-school-clash-canvas-fallback.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
