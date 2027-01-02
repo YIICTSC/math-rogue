@@ -3,6 +3,8 @@ import * as T from 'three';
 import {MOVES,ROSTER,SPECIALS,type Match,type Fighter} from './engine';
 import {SpriteRig} from './SpriteRig';
 import {SuperEffects} from './SuperEffects';
+import {pairProfile,pairFrame,pairReach} from './pairAssist';
+import {loadPairAssets} from './PairAssistVisual';
 
 const mix=(a:number,b:number,x:number)=>a+(b-a)*x;
 function sign(label:string,subtitle:string,bg:string,fg:string){
@@ -83,7 +85,18 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
    const ring=new T.Mesh(new T.RingGeometry(.35,.41,48),new T.MeshBasicMaterial({color:i?0x54d8fa:0xffb24d,transparent:true,opacity:.96,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;scene.add(ring);
    const shadow=new T.Mesh(new T.CircleGeometry(.46,32),new T.MeshBasicMaterial({color:0x19162a,transparent:true,opacity:.23,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);return{model,ring,shadow};
   });
-  const support=state.current.solo?[]:state.current.fighters.map(f=>{const m=new SpriteRig(f.ally,true);scene.add(m.root);m.root.visible=false;return m;});
+  const pairRigs=state.current.solo?[]:state.current.fighters.map(f=>{
+   if(!pairProfile(f.hero,f.ally))return null;
+   const texture=new T.Texture();texture.colorSpace=T.SRGBColorSpace;texture.minFilter=T.LinearFilter;texture.magFilter=T.LinearFilter;texture.generateMipmaps=false;
+   const material=new T.SpriteMaterial({map:texture,transparent:true,alphaTest:.03,depthWrite:false,toneMapped:false}),sprite=new T.Sprite(material);
+   sprite.center.set(.5,40/384);sprite.scale.set(4.4,3.3,1);sprite.visible=false;scene.add(sprite);
+   const wave=new T.Mesh(new T.RingGeometry(.45,.66,56),new T.MeshBasicMaterial({transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false,toneMapped:false}));wave.visible=false;scene.add(wave);
+   // A traveling pulse uses the same measured reach as its hit test; the art
+   // atlas remains the required two-character action, never synthesized fallback.
+   const surface=document.createElement('canvas');surface.width=512;surface.height=160;const ctx=surface.getContext('2d')!,colors=pairProfile(f.hero,f.ally)?.colors??['#ffd584','#fff8cc'];const grd=ctx.createLinearGradient(0,80,512,80);grd.addColorStop(0,colors[0]+'00');grd.addColorStop(.30,colors[0]+'90');grd.addColorStop(.78,colors[1]);grd.addColorStop(1,'#fffbe7');ctx.fillStyle=grd;ctx.beginPath();ctx.moveTo(0,80);ctx.quadraticCurveTo(330,4,502,40);ctx.quadraticCurveTo(522,80,502,120);ctx.quadraticCurveTo(330,156,0,80);ctx.fill();ctx.strokeStyle='#fff9da';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(126,80);ctx.quadraticCurveTo(362,56,506,80);ctx.stroke();const beamTexture=new T.CanvasTexture(surface);beamTexture.colorSpace=T.SRGBColorSpace;const beam=new T.Sprite(new T.SpriteMaterial({map:beamTexture,transparent:true,depthWrite:false,toneMapped:false}));beam.visible=false;scene.add(beam);
+   const ready=loadPairAssets(f.hero,f.ally).then(a=>{texture.image=a.sheet;texture.needsUpdate=true;});
+   return {texture,material,sprite,wave,beam,beamTexture,ready};
+  });
   const hit=new T.Group(),sparks:Array<T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>>=[];
   for(let i=0;i<18;i++){const s=new T.Mesh(new T.BoxGeometry(.06,.49,.045),new T.MeshBasicMaterial({color:i%3===0?0xffffff:0xffc557,transparent:true,depthWrite:false}));hit.add(s);sparks.push(s);}scene.add(hit);hit.visible=false;
   const shock=new T.Mesh(new T.RingGeometry(.35,.42,48),new T.MeshBasicMaterial({color:0xffef9a,transparent:true,side:T.DoubleSide,depthWrite:false}));scene.add(shock);shock.visible=false;
@@ -97,12 +110,14 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
    const p=players[i];p.model.root.position.set(f.x,f.y,f.z);p.model.animate(f,s.ticks);
    p.ring.position.set(f.x,.027,f.z);p.ring.scale.setScalar(f.move==='dodge'?1.2:1);
    p.shadow.position.set(f.x,.024,f.z);p.shadow.scale.setScalar(Math.max(.6,1-f.y*.24));
-   const ally=support[i], show=f.move==='assist'&&f.age>=7&&f.age<42;
-   if(!ally)return;ally.root.visible=show;if(show){const entry=T.MathUtils.smoothstep(f.age,7,16),exit=T.MathUtils.smoothstep(f.age,32,42);ally.root.position.set(f.x-f.face*(1.8-1.1*entry+1.2*exit),f.y,-.60);ally.animate({...f,move:'assist',age:Math.max(0,f.age-5)},s.ticks);}
+   const duo=pairRigs[i],profile=pairProfile(f.hero,f.ally),show=!!duo&&!!profile&&f.move==='assist'&&f.hp>0&&s.phase==='fight';
+   p.model.root.visible=!show;if(!duo||!profile)return;duo.sprite.visible=show;duo.wave.visible=false;duo.beam.visible=false;
+   if(show){const frame=pairFrame(f.age,profile),face=f.pairFace??f.face,col=frame%4,row=Math.floor(frame/4);duo.texture.repeat.set(face/4,1/2);duo.texture.offset.set((col+(face<0?1:0))/4,1-(row+1)/2);duo.sprite.position.set(f.x,f.y,f.z+.13);const st=profile.strikes.find(v=>v.travel&&f.age>=v.at&&f.age<v.at+v.window);if(st){const reach=pairReach(st,f.age);duo.wave.visible=true;duo.wave.position.set(f.x+face*reach*.86,f.y+1.12,f.z+.25);duo.wave.scale.setScalar(.65+reach*.22);duo.wave.material.color.set(profile.colors[1]);duo.wave.material.opacity=.7;duo.beam.visible=true;duo.beam.position.set(f.x+face*reach*.45,f.y+1.12,f.z+.28);duo.beam.scale.set(reach*1.06,1.1+reach*.20,1);duo.beamTexture.repeat.x=face;duo.beamTexture.offset.x=face<0?1:0;}}
+
   }
   function loop(t:number){
    const dt=Math.min(.05,(t-last)/1000);last=t;const s=state.current;
-   players.forEach((_,i)=>animatePlayer(i,s.fighters[i],dt,s));renderer.domElement.dataset.spriteFrames=players.map(p=>p.model.currentFrame).join(',');renderer.domElement.dataset.spriteFacing=players.map(p=>p.model.currentFacing).join(',');renderer.domElement.dataset.spriteUv=players.map(p=>p.model.currentUV).join(',');
+   players.forEach((_,i)=>animatePlayer(i,s.fighters[i],dt,s));renderer.domElement.dataset.spriteFrames=players.map(p=>p.model.currentFrame).join(',');renderer.domElement.dataset.spriteFacing=players.map(p=>p.model.currentFacing).join(',');renderer.domElement.dataset.spriteUv=players.map(p=>p.model.currentUV).join(',');renderer.domElement.dataset.pairRendered=s.fighters.map((f,i)=>pairRigs[i]?.sprite.visible?pairProfile(f.hero,f.ally)?.id:'none').join(',');renderer.domElement.dataset.pairFrame=s.fighters.map((f,i)=>pairRigs[i]?.sprite.visible?pairFrame(f.age,pairProfile(f.hero,f.ally)??undefined):-1).join(',');renderer.domElement.dataset.pairWave=pairRigs.map(r=>Number(!!r?.wave.visible)).join(',');
    if(s.event.id!==evId){evId=s.event.id;lastEvent=s.event.kind;evAt=t;shake=lastEvent==='skill'||lastEvent==='ko'?.20:lastEvent==='assist'?.15:lastEvent==='hit'||lastEvent==='launch'?.10:.045;if(lastEvent==='skill'||lastEvent==='assist'||lastEvent==='throw')zoom=.62;if(lastEvent==='super')zoom=.42;if(lastEvent==='assist')rot=.36;}
    const age=(t-evAt)/1000, visible=evAt>0&&age<.38&&lastEvent!=='jump'&&lastEvent!=='round'&&lastEvent!=='super'&&lastEvent!=='skill';
    hit.visible=shock.visible=visible;barrier.visible=visible&&(lastEvent==='block'||lastEvent==='parry');
@@ -121,9 +136,9 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
    camera.position.set(viewX+Math.sin(t/37)*shake+rot,2.12+Math.min(.65,dist*.085)+Math.cos(t/28)*shake,z-zoom);camera.lookAt(viewX,portrait?1.12:1.17,0);
    renderer.render(scene,camera);superFx.draw(s,(x,y,z)=>{const v=new T.Vector3(x,y,z).project(camera);return{x:(v.x+1)*el.clientWidth/2,y:(1-v.y)*el.clientHeight/2};});frame=requestAnimationFrame(loop);
   }
-  let disposed=false;Promise.all([...players.map(p=>p.model.loaded),...support.map(p=>p.loaded),superFx.loaded]).then(()=>{if(!disposed){onReady(true);frame=requestAnimationFrame(loop);}}).catch(()=>{if(!disposed)onReady(false,'assets');});
+  let disposed=false;Promise.all([...players.map(p=>p.model.loaded),...pairRigs.map(p=>p?.ready??Promise.resolve()),superFx.loaded]).then(()=>{if(!disposed){onReady(true);frame=requestAnimationFrame(loop);}}).catch(()=>{if(!disposed)onReady(false,'assets');});
   const onLost=(e:Event)=>{e.preventDefault();onReady(false,'lost');};renderer.domElement.addEventListener('webglcontextlost',onLost);
-  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLost);players.forEach(x=>x.model.dispose());support.forEach(x=>x.dispose());scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});logo.dispose();superFx.dispose();renderer.dispose();renderer.domElement.remove();};
+  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLost);players.forEach(x=>x.model.dispose());pairRigs.forEach(x=>{if(!x)return;x.texture.dispose();x.material.dispose();x.beamTexture.dispose();x.beam.material.dispose();});scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});logo.dispose();superFx.dispose();renderer.dispose();renderer.domElement.remove();};
  },[arena,state,onReady,language]);
  return <div ref={host} className="clash-stage" aria-hidden="true"/>;
 }

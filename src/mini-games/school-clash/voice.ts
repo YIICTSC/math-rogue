@@ -32,7 +32,7 @@ export class ClashVoicePlan{
    const b=before.fighters[side],f=after.fighters[side],move=f.move;
    const started=move!==null&&(move!==b.move||f.age<b.age);
    if(started&&move==='skill')emit(side,'super',4);
-   else if(started&&move==='assist')emit(side,'assist',3,f.ally);
+   else if(started&&move==='assist'){/* Pair-specific voices are sequenced by the match UI. */}
    else if(started&&(move==='light'||move==='heavy'||move==='throw')&&after.ticks-this.cooldown[side]>=70){this.cooldown[side]=after.ticks;emit(side,'attack',1);}
    else if(b.y===0&&f.y>0&&f.pose==='jump'&&after.ticks-this.cooldown[side]>=70){this.cooldown[side]=after.ticks;emit(side,'jump',1);}
    if(f.hp<b.hp&&after.ticks-this.damageCooldown[side]>=85){this.damageCooldown[side]=after.ticks;if(!f.guard)emit(side,'damage',1);}

@@ -1,12 +1,13 @@
+import {pairProfile} from '../src/mini-games/school-clash/pairAssist.ts';
 import assert from 'node:assert/strict';
 import {ROSTER,MOVES,SPECIALS,createMatch,step} from '../src/mini-games/school-clash/engine.ts';
 const tick=(s,count,input={})=>{for(let n=0;n<count;n++)step(s,input);};
 const setup=(training=true)=>{const s=createMatch([0,1],[2,3],0,training);tick(s,90);s.fighters[0].x=-.45;s.fighters[1].x=.45;return s;};
 let count=0;
 for(let hero=0;hero<ROSTER.length;hero++)for(const move of ['light','heavy','skill','throw','assist']){
- const s=setup();s.fighters[0].hero=hero;s.fighters[0].meter=100;
+ const s=setup();s.fighters[0].hero=hero;s.fighters[0].ally=(hero+1)%6;s.fighters[0].meter=100;
  if(move==='throw'){s.fighters[0].x=-.31;s.fighters[1].x=.31;}
- step(s,{[move]:true});tick(s,move==='skill'?SPECIALS[hero].duration+90:MOVES[move].wind+MOVES[move].active+2);
+ step(s,{[move]:true});tick(s,move==='skill'?SPECIALS[hero].duration+90:move==='assist'?pairProfile(hero,(hero+1)%6).duration+90:MOVES[move].wind+MOVES[move].active+2);
  assert.ok(s.fighters[1].hp<100,ROSTER[hero].id+' '+move);
  assert.ok(s.fighters[0].meter>=0&&s.fighters[0].meter<=100);
  count++;

@@ -1,3 +1,4 @@
+import {pairProfile,pairPaths} from '../src/mini-games/school-clash/pairAssist.ts';
 import assert from 'node:assert/strict';
 import {createMatch,step} from '../src/mini-games/school-clash/engine.ts';
 import {ClashVoicePlan,voiceSnapshot,voicePath,readyCue} from '../src/mini-games/school-clash/voice.ts';
@@ -16,8 +17,8 @@ for(let hero=0;hero<6;hero++){
  const superCue=cue({skill:true});assert.equal(superCue[0]?.action,'super');assert.equal(superCue[0]?.hero,hero);
  assert.ok(voicePath(superCue[0]).endsWith('/super.ogg'));
  for(let i=0;i<200;i++)assert.ok(cue().every(c=>c.action!=='super'));
- const assist=cue({assist:true});assert.equal(assist[0]?.action,'assist');assert.equal(assist[0]?.hero,ally);
- for(let i=0;i<100;i++)cue();
+ const assist=cue({assist:true});assert.equal(m.fighters[0].move,'assist');assert.ok(assist.every(c=>c.action!=='assist'));const pair=pairProfile(hero,ally);assert.ok(pair.members.includes(hero)&&pair.members.includes(ally));assert.match(pairPaths(pair).a,/school-clash-pair-assists/);assert.match(pairPaths(pair).b,/-b\.ogg$/);
+ for(let i=0;i<300;i++)cue();
  const b=voiceSnapshot(m);m.fighters[0].hp-=10;m.fighters[0].pose='hurt';m.ticks+=100;const hit=plan.observe(b,m);assert.equal(hit[0]?.action,'damage');assert.equal(hit[0]?.priority,a[0]?.priority,'a routine impact must not cut off a voiced attack');assert.ok(superCue[0].priority>hit[0].priority);
  const k=voiceSnapshot(m);m.phase='round';m.winner=1;m.fighters[0].hp=0;assert.equal(plan.observe(k,m)[0]?.action,'defeat');
  const r=voiceSnapshot(m);m.phase='result';assert.equal(plan.observe(r,m)[0]?.action,'win');assert.equal(plan.observe(r,m)[0]?.hero,enemy);

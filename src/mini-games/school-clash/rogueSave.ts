@@ -24,6 +24,7 @@ export function readRogueCheckpoint(raw:string|null,career:Career):StoryState|nu
 /** New story checkpoints are deliberately only written between encounters. Legacy
  * roguelite states lack a narrative object, and retain their original cadence. */
 function validNarrative(s:StoryState){
+ if(s.player?.pairCooldown!==undefined&&(!Number.isInteger(s.player.pairCooldown)||s.player.pairCooldown<0||s.player.pairCooldown>300))return false;
  if(s.rpgSide!==undefined)return false;
  if(s.rpg!==undefined){const r=readSchoolRpg(s.rpg);if(!r||r.encounter||r.mode!==(s.rogue?'rogue':'story')||s.narrative&&r.completed.length!==s.narrative.won)return false;s.rpg=r;}
  const n=s.narrative;

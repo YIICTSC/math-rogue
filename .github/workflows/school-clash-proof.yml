@@ -9,12 +9,13 @@ on:
       - 'public/sprites/school-clash/**'
       - 'public/sfx/school-clash-voices/**'
       - 'public/sfx/school-clash-pair-stories/**'
+      - 'public/sfx/school-clash-pair-assists/**'
       - 'assets/school-clash/**'
       - 'scripts/verify-school-clash-voices.py'
       - 'src/services/audioService.ts'
       - '.github/workflows/school-clash-proof.yml'
   push:
-    branches: [main, codex/school-clash-debug-20270101, codex/school-clash-model-polish, codex/school-clash-district-world]
+    branches: [main, codex/school-clash-debug-20270101, codex/school-clash-model-polish, codex/school-clash-district-world, codex/school-clash-pair-assists]
     paths:
       - 'src/mini-games/school-clash/**'
       - 'scripts/test-school-clash*.mjs'
@@ -23,6 +24,7 @@ on:
       - 'public/sprites/school-clash/**'
       - 'public/sfx/school-clash-voices/**'
       - 'public/sfx/school-clash-pair-stories/**'
+      - 'public/sfx/school-clash-pair-assists/**'
       - 'assets/school-clash/**'
       - 'scripts/verify-school-clash-voices.py'
       - 'src/services/audioService.ts'
@@ -46,6 +48,7 @@ jobs:
             public/sprites/school-clash
             public/sfx/school-clash-voices
             public/sfx/school-clash-pair-stories
+            public/sfx/school-clash-pair-assists
             public/sfx/high-school-voices
             assets/school-clash
             public/web-audio/bgm-new/high-school
@@ -81,6 +84,8 @@ jobs:
           node scripts/test-school-clash-motion-atlas.mjs
           node scripts/test-school-clash-walk-atlas.mjs
           node scripts/test-school-clash-pair-assets.mjs
+          node --experimental-strip-types scripts/test-school-clash-pair-assists.mjs
+          node --experimental-strip-types scripts/test-school-clash-pair-assist-assets.mjs
           node scripts/test-school-clash-vfx-atlas.mjs
           NODE_OPTIONS=--max-old-space-size=3072 pnpm exec tsc --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx --allowImportingTsExtensions src/vite-env.d.ts src/mini-games/school-clash/SchoolClash.tsx
       - run: pnpm exec playwright install --with-deps chromium
@@ -115,6 +120,7 @@ jobs:
           node scripts/test-school-clash-rpg-browser.mjs
           node scripts/test-school-clash-rpg-travel-browser.mjs
           node scripts/test-school-clash-district-browser.mjs
+          node --experimental-strip-types scripts/test-school-clash-pair-assists-browser.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
