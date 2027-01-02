@@ -16,6 +16,7 @@ p.add_argument('--output',type=Path,required=True)
 p.add_argument('--speaker',required=True)
 p.add_argument('--phase',choices=['opening','ending'],required=True)
 p.add_argument('--asr',action='store_true')
+p.add_argument('--repair',action='store_true')
 a=p.parse_args()
 root=a.repo.resolve(); plan=json.loads(a.plan.read_text()); out=a.output.resolve()
 
@@ -46,6 +47,16 @@ for key,v in lines.items():
     assert isinstance(v['text'],str) and 2<=len(v['text'])<=60
 jobs=[(key,v) for key,v in sorted(lines.items()) if v['speaker']==a.speaker and v['phase']==a.phase]
 assert len(jobs)==10,len(jobs)
+# Only the two ambiguous dense compounds / ending syllables are re-recorded.
+# Never replace the canonical Japanese display text; reading-only kana cues
+# disambiguate the known pronunciation and remain part of generation provenance.
+repair_text={
+ 'bard-dodgeball-opening-1.ogg': ('エース！ しょうたいじょうだっかんを、ふたりの競技にしよう！','しょうたいじょうだっかん'),
+ 'bard-mage-ending-2.ogg': ('誤差ゼロに近いね。今夜は成功をいわおう。','いわおう')
+}
+if a.repair:
+    jobs=[(key,v) for key,v in jobs if key in repair_text]
+    assert len(jobs)==1,(a.speaker,a.phase,jobs)
 
 asr_model=None; kakasi=None
 if a.asr:
@@ -56,6 +67,13 @@ if a.asr:
 
 def reading(text):
     text=unicodedata.normalize('NFKC',text)
+    for literal,pronunciation in [
+        ('足跡','あしあと'),('選手兼実況','せんしゅけんじっきょう'),('選手権実況','せんしゅけんじっきょう'),
+        ('招待状奪還','しょうたいじょうだっかん'),('正体上脱歓','しょうたいじょうだっかん'),
+        ('正体状脱歓','しょうたいじょうだっかん'),('正体上奪還','しょうたいじょうだっかん'),
+        ('招待状脱歓','しょうたいじょうだっかん'),('2人','ふたり'),('5差','ごさ'),
+        ('祝おう','いわおう'),('誤差','ごさ'),('0','ぜろ')]:
+        text=text.replace(literal,pronunciation)
     if kakasi is not None:
         text=''.join(row['hira'] for row in kakasi.convert(text))
     text=''.join(chr(ord(ch)-96) if '\u30a1'<=ch<='\u30f6' else ch for ch in text)
@@ -108,28 +126,31 @@ with tempfile.TemporaryDirectory() as d:
     for key,line in jobs:
         text=line['text']; caption=heroes[a.speaker]+' '+phase_style[a.phase]+' 読む言葉は指定の台詞のみ。自然な標準語の発音。参照音声と同じキャラクター。余分な掛け声、笑い、音楽、効果音なし。最後まで明瞭に発音。'
         tag='[clear, natural, determined]' if a.phase=='opening' else '[warm, sincere, relieved]'
+        spoken,required=repair_text.get(key,(text,'')) if a.repair else (text,'')
         candidates=[]
-        for attempt in range(3 if asr_model else 2):
-            seed=20270102+int(hashlib.sha256((key+'/'+str(attempt)).encode()).hexdigest()[:7],16)
+        for attempt in range(5 if a.repair and asr_model else 3 if asr_model else 2):
+            seed=20270102+int(hashlib.sha256((key+('/repair/' if a.repair else '/')+str(attempt)).encode()).hexdigest()[:7],16)
             tmpwav=temp/'line.wav'; tmpogg=temp/f'candidate-{attempt}.ogg'
             try:
-                result=runtime.synthesize(SamplingRequest(text=tag+text,style_caption=caption,ref_wavs=refs,
+                result=runtime.synthesize(SamplingRequest(text=tag+spoken,style_caption=caption,ref_wavs=refs,
                     num_steps=4,seed=seed,max_seconds=8.0,split_long_text=False),log_fn=lambda msg:print(msg,flush=True))
                 save_wav(str(tmpwav),result.audio,result.sample_rate)
                 subprocess.run(['ffmpeg','-v','error','-y','-i',str(tmpwav),'-af','loudnorm=I=-18:TP=-1.5:LRA=7','-ac','1','-ar','24000','-c:a','libvorbis','-q:a','4',str(tmpogg)],check=True)
                 metrics=measure_audio(tmpogg)
                 asr=recognize(tmpogg,text)
+                asr['required_kana']=required
+                asr['verified_required']=not required or required in (asr.get('recognized_kana') or '')
                 candidate={'file':tmpogg,'attempt':attempt,'seed':seed,'metrics':metrics,'asr':asr}
                 candidates.append(candidate)
                 print('QA_CANDIDATE',key,attempt,metrics,asr,flush=True)
-                if asr['similarity'] is None or asr['similarity']>=.86:break
+                if asr['similarity'] is None or (asr['similarity']>=(.92 if a.repair else .86) and asr['verified_required']):break
             except Exception as err:
                 print('QA_RETRY',key,attempt,repr(err),flush=True)
         if not candidates: raise ValueError('No valid audio: '+key)
-        selected=max(candidates,key=lambda c:c['asr']['similarity'] if c['asr']['similarity'] is not None else 1)
+        selected=max(candidates,key=lambda c:(c['asr']['verified_required'],c['asr']['similarity'] if c['asr']['similarity'] is not None else 1))
         dest=out/key;dest.write_bytes(selected['file'].read_bytes())
-        qa=selected['asr']; status='independent_asr_match' if qa['similarity'] is not None and qa['similarity']>=.86 else ('asr_review_required' if qa['similarity'] is not None else 'signal_verified_only')
-        entry={'text':text,'speaker':a.speaker,'phase':a.phase,'caption':caption,'tag':tag,
+        qa=selected['asr']; status='independent_asr_match' if qa['similarity'] is not None and qa['similarity']>=.86 and qa['verified_required'] else ('asr_review_required' if qa['similarity'] is not None else 'signal_verified_only')
+        entry={'text':text,'synthesis_text':spoken,'speaker':a.speaker,'phase':a.phase,'caption':caption,'tag':tag,
             'seed':selected['seed'],'attempt':selected['attempt'],'sha256':digest(dest),'bytes':dest.stat().st_size,
             'revision':revision,'model':plan['model'],'model_revision':plan['model_revision'],
             'checkpoint_sha256':checkpoint_sha,'device':'cpu','codec':'cpu','silentcipher':True,'steps':4,

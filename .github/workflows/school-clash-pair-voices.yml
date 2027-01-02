@@ -13,9 +13,9 @@ jobs:
   voices:
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 2
       matrix:
-        speaker: [warrior, assassin, mage, dodgeball, caretaker, bard]
+        speaker: [bard]
         phase: [opening, ending]
     runs-on: ubuntu-24.04
     timeout-minutes: 75
@@ -46,7 +46,7 @@ jobs:
           cd "$RUNNER_TEMP/irodori"
           uv sync --extra cpu
           uv pip install --python .venv/bin/python faster-whisper==1.2.1 pykakasi==2.3.0
-      - name: Render ten lines on CPU and verify audio
+      - name: Rerecord one ambiguous line on CPU and verify speech
         env:
           SPEAKER: ${{ matrix.speaker }}
           PHASE: ${{ matrix.phase }}
@@ -54,7 +54,7 @@ jobs:
           set -euo pipefail
           export PATH="$HOME/.local/bin:$PATH"
           cd "$RUNNER_TEMP/irodori"
-          PYTHONPATH="$PWD" uv run --no-sync python "$GITHUB_WORKSPACE/scripts/generate-school-clash-pair-voices.py" --repo "$GITHUB_WORKSPACE" --plan "$GITHUB_WORKSPACE/assets/school-clash/pair-voice-plan.json" --output "$GITHUB_WORKSPACE/pair-voice-output" --speaker "$SPEAKER" --phase "$PHASE" --asr
+          PYTHONPATH="$PWD" uv run --no-sync python "$GITHUB_WORKSPACE/scripts/generate-school-clash-pair-voices.py" --repo "$GITHUB_WORKSPACE" --plan "$GITHUB_WORKSPACE/assets/school-clash/pair-voice-plan.json" --output "$GITHUB_WORKSPACE/pair-voice-output" --speaker "$SPEAKER" --phase "$PHASE" --asr --repair
       - uses: actions/upload-artifact@v7
         if: always()
         with:
