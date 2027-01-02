@@ -1,4 +1,5 @@
 import {rpgFoeGuard} from './schoolRpgBattle';
+import {DISTRICT_LAYOUTS} from './districtWorld';
 import {RPG_PROPS} from './schoolRpg';
 import {assetUrl} from '../../utils/assetPaths';
 import {ROSTER,SPECIALS} from './engine';
@@ -24,7 +25,7 @@ export class StoryStage {
  const scale=Math.min(h/400,w/480),vw=w/scale,vh=h/scale,ground=vh*.675,screenX=(x:number)=>x-this.camera,baseline=(z:number)=>ground+z*vh*.278;
  if(this.stage!==s.stage){this.stage=s.stage;this.camera=0;this.sparks=[];}
  this.camera=clamp(this.camera+(s.player.x-vw*.4-this.camera)*.18,0,Math.max(0,stageLength(s)-vw));c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,vw,vh);
- const alternateRoute=!!(s.rogue?.route&&s.rogue.route!=='street'),first=alternateRoute?this.alternate[s.stage]:this.backgrounds[s.stage],second=alternateRoute?this.backgrounds[s.stage]:this.alternate[s.stage];
+ const fieldTheme=s.rpgSide!==undefined&&s.rpg?.district?DISTRICT_LAYOUTS[s.rpg.area].theme:null,alternateRoute=!!(s.rogue?.route&&s.rogue.route!=='street'||fieldTheme&&['gym','station','gallery','garden','roof'].includes(fieldTheme)),first=alternateRoute?this.alternate[s.stage]:this.backgrounds[s.stage],second=alternateRoute?this.backgrounds[s.stage]:this.alternate[s.stage];
  const blend=expansion(s)?clamp((s.player.x-sceneSplit(s)+70)/140,0,1):0,bgH=vh*.7125;
  const scenery=(bg:HTMLImageElement,alpha:number)=>{const bgW=bg.width/bg.height*bgH,offset=(this.camera*.66)%bgW;c.globalAlpha=alpha;for(let x=-offset;x<vw;x+=bgW)c.drawImage(bg,x,0,bgW,bgH);
   // The two authored pavement sections blend as the player crosses the route.
