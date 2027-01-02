@@ -1,0 +1,63 @@
+name: School Clash expansion cast Irodori CPU voices
+on:
+  push:
+    branches: ['codex/school-clash-expansion-voice-render']
+    paths:
+      - '.github/workflows/school-clash-expansion-voices.yml'
+      - 'scripts/generate-school-clash-expansion-voices.py'
+      - 'assets/school-clash/expansion-voice-plan.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voices:
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [akari-combat-01, hiyori-combat-01, ren-combat-01, soma-combat-01, lyria-combat-01, aurene-combat-01]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/sfx/high-school-voices
+            public/sfx/magic-voices
+            public/sfx/dungeons2-voices
+            assets/school-clash/expansion-voice-plan.json
+            scripts/generate-school-clash-expansion-voices.py
+      - name: Install pinned CPU runtime and independent Japanese ASR
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q && sudo apt-get install -y ffmpeg
+          python3 -m pip install --user uv
+          export PATH="$HOME/.local/bin:$PATH"
+          revision=$(python3 -c 'import json; print(json.load(open("assets/school-clash/expansion-voice-plan.json"))["revision"])')
+          mkdir "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" init
+          git -C "$RUNNER_TEMP/irodori" remote add origin https://github.com/Aratako/Irodori-TTS.git
+          git -C "$RUNNER_TEMP/irodori" fetch --depth 1 origin "$revision"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach FETCH_HEAD
+          cd "$RUNNER_TEMP/irodori"
+          uv sync --extra cpu
+          uv pip install --python .venv/bin/python faster-whisper==1.2.1 pykakasi==2.3.0
+      - name: Render localized cast dialogue on CPU and verify audio
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          cd "$RUNNER_TEMP/irodori"
+          PYTHONPATH="$PWD" uv run --no-sync python "$GITHUB_WORKSPACE/scripts/generate-school-clash-expansion-voices.py" --repo "$GITHUB_WORKSPACE" --plan "$GITHUB_WORKSPACE/assets/school-clash/expansion-voice-plan.json" --output "$GITHUB_WORKSPACE/expansion-voice-output" --shard "$SHARD" --asr
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: expansion-voices-${{ matrix.shard }}
+          path: expansion-voice-output
+          if-no-files-found: warn
