@@ -15,7 +15,7 @@ on:
       - 'src/services/audioService.ts'
       - '.github/workflows/school-clash-proof.yml'
   push:
-    branches: [main, codex/school-clash-debug-20270101, codex/school-clash-model-polish, codex/school-clash-district-world, codex/school-clash-pair-assists]
+    branches: [main, codex/school-clash-debug-20270101, codex/school-clash-model-polish, codex/school-clash-district-world, codex/school-clash-pair-assists, codex/school-clash-arcade-return-fix]
     paths:
       - 'src/mini-games/school-clash/**'
       - 'scripts/test-school-clash*.mjs'
@@ -75,6 +75,7 @@ jobs:
           node --experimental-strip-types scripts/test-school-clash-rpg-engine.mjs
           node --experimental-strip-types scripts/test-school-clash-rpg-actions.mjs
           node --experimental-strip-types scripts/test-school-clash-rpg-systems.mjs
+          node --experimental-strip-types scripts/test-school-clash-rpg-return-pass.mjs
           node --experimental-strip-types scripts/test-school-clash-rpg-full-campaign.mjs
           node --experimental-strip-types scripts/test-school-clash-district-world.mjs
           node scripts/test-school-clash-story-art.mjs
@@ -119,6 +120,7 @@ jobs:
           node scripts/test-school-clash-pair-browser.mjs
           node scripts/test-school-clash-rpg-browser.mjs
           node scripts/test-school-clash-rpg-travel-browser.mjs
+          node scripts/test-school-clash-rpg-return-pass-browser.mjs
           node scripts/test-school-clash-district-browser.mjs
           node --experimental-strip-types scripts/test-school-clash-pair-assists-browser.mjs
       - uses: actions/upload-artifact@v7
