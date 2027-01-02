@@ -3,6 +3,7 @@ import { itineraryPath } from './dungeonItinerary';
 import { applyDungeonSupply } from './dungeonSupply';
 import { applyDungeonSurvey, markDungeonSurveyWalk } from './dungeonSurvey';
 import { applyDungeonWaymark } from './dungeonWaymark';
+import {applyDungeonRecon} from './dungeonRecon';
 import { fallHazard, pushDestination, FALL_NAMES, heightAt } from './battleElevation';
 import { commandPartySupport, commandPartyReposition } from './partyTactics';
 import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
@@ -1343,6 +1344,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
   if (action.type==='dungeon-supply') return applyDungeonSupply(s,action);
   if (action.type==='dungeon-survey') return applyDungeonSurvey(s,action);
   if (action.type==='dungeon-waymark') return applyDungeonWaymark(s,action);
+  if (action.type==='dungeon-recon') return applyDungeonRecon(s,action);
   if (action.type==='plan-dungeon-revisit') return planRevisit(s,action);
   if (action.type === 'auto-walk' || action.type === 'dungeon-itinerary') {
     if(action.type==='dungeon-itinerary'&&action.revision!==s.revision)return false;
