@@ -92,6 +92,28 @@ type Point = { x: number; y: number };
 const gridAnchor = (cell:number,width=SIDE,height=SIDE):Point=>{const {x,y}=cellPoint(cell);return {x:(x+.5)*100/width,y:(y+.5)*100/height};};
 const HERO_ANCHOR = { x: 50, y: 94 };
 
+// Wet Pixels 0.3.0 procedural strips, sampled to eight 128px cels.
+// Keep the original landing artwork under the accent, including on load
+// failure and when the player disables motion. No new combat or audio events.
+export const WET_PIXELS_ART = ['guard', 'heal', 'collision'] as const;
+type WetPixelsArt = typeof WET_PIXELS_ART[number];
+export const wetPixelsArt = (effect: WetPixelsArt) => art('combat/wet-pixels/' + effect + '-strip');
+
+export function wetPixelsLanding(event: BattleEvent): WetPixelsArt | undefined {
+  if (event.outcome === 'miss' || event.outcome === 'move' || event.outcome === 'push') return;
+  if (event.outcome === 'block' || event.art === 'guard') return 'guard';
+  if (event.art === 'heal' || event.art === 'collision') return event.art;
+}
+
+function WetPixelsAccent({effect}: {effect: WetPixelsArt}) {
+  const [ready, setReady] = useState(false);
+  return <span className="sa-wet-pixels-accent" data-wet-pixels-effect={effect} data-ready={ready} aria-hidden="true">
+    <img src={wetPixelsArt(effect)} alt="" draggable={false}
+      onLoad={e=>setReady(e.currentTarget.naturalWidth===1024&&e.currentTarget.naturalHeight===128)}
+      onError={()=>setReady(false)}/>
+  </span>;
+}
+
 function Impact({
   event,
   delay,
@@ -101,6 +123,7 @@ function Impact({
   aspect = 1,
   hitCell,
   quarter=false,
+  motion=true,
   popup={x:0,y:0},
 }: {
   event: BattleEvent;
@@ -111,12 +134,14 @@ function Impact({
   aspect?: number;
   hitCell?:number;
   quarter?:boolean;
+  motion?:boolean;
   popup?:Point;
 }) {
   const { art: effect, outcome, hp } = event;
   const flies = from.x !== to.x || from.y !== to.y;
   const angle = flies ? (Math.atan2(to.y - from.y, (to.x - from.x)*aspect) * 180) / Math.PI : 0;
   const movement = outcome === 'push' || outcome === 'move';
+  const animated = quarter && motion ? wetPixelsLanding(event) : undefined;
   const landDelay = quarter?quarterHitDelay(effect,from,to):flies?110:0;
   const style = {
     '--from-x': from.x + '%',
@@ -154,6 +179,7 @@ function Impact({
           {outcome !== 'miss' && (
             <img src={art('combat/' + (outcome === 'block' ? 'guard' : effect))} alt="" />
           )}
+          {animated && <WetPixelsAccent effect={animated}/>}
           {hp !== undefined && hp !== 0 && (
             <strong data-heal={hp > 0 || undefined}>{hp > 0 ? '+' + hp : '−' + -hp}</strong>
           )}
@@ -282,6 +308,7 @@ export function BattleEffects({
             aspect={aspect}
             hitCell={pointCell?.(event.to)}
             quarter={!!pointAnchor}
+            motion={motion}
             popup={pointAnchor?quarterPopupSlot(cue,index):undefined}
           />
         );

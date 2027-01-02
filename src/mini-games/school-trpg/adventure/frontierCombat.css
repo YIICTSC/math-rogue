@@ -1368,3 +1368,36 @@
 /* W162: separate the explanation from the item controls, including compact phones. */
 .sa-app [data-party-tonic-options] > small { display: block; margin-block: 3px 5px; }
 .sa-app [data-party-tonic-options] > button { min-height: 36px; margin: 0 4px 4px 0; white-space: normal; max-width: 100%; }
+
+/* Eight transparent native frames play once on the established landing
+   timeline. The original art always stays visible underneath; no animated
+   WebP cache restart, asset-dependent timer, or change to cue duration. */
+.sa-wet-pixels-accent {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: .86;
+}
+.sa-wet-pixels-accent[data-ready=true] { visibility: visible; }
+.sa-wet-pixels-accent > img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 800%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  animation: sa-wet-pixels-cels 295ms var(--land-delay) steps(7, end) both;
+}
+@keyframes sa-wet-pixels-cels {
+  from { transform: translateX(0); }
+  to { transform: translateX(-87.5%); }
+}
+.sa-quarter-combat[data-motion-enabled=false] .sa-wet-pixels-accent { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sa-wet-pixels-accent { display: none; }
+  .sa-wet-pixels-accent > img { animation: none; }
+}

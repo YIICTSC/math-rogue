@@ -1,0 +1,8 @@
+Wet Pixels procedural effect accents (Learning Rogue Frontier)
+https://github.com/DeadInternetStudios/wet-pixels
+Pinned revision 828d3289dfdaca91c031db447ecd8a18aa298773 (0.3.0).
+Procedural Sprite Fusion effects: https://www.spritefusion.com/pixel-art-vfx.
+The original software and procedural effects are MIT licensed; accompanying
+copyright and license notices are WET-PIXELS-LICENSE.txt and
+SPRITE-FUSION-LICENSE.txt. Demo art, movies, recordings and character assets
+from third parties are not included.

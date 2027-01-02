@@ -33,7 +33,7 @@ import {
   Swords,
 } from 'lucide-react';
 import { BIOMES, FOES, GOODS, INTENTS, STATS, creatureArt, type Text } from './content';
-import { BattleCompanions, BattleEffects } from './BattleEffects';
+import { BattleCompanions, BattleEffects, WET_PIXELS_ART, wetPixelsArt } from './BattleEffects';
 import { BATTLE_ART, battleCueDelay, type BattleCue } from './battleFeedback';
 import { BattleTechniqueMenu, BattleTutorial, TECHNIQUES_TITLE, readCombatIntro, rememberCombatIntro } from './BattleHelp';
 import {
@@ -544,6 +544,10 @@ export default function DelveView({
     for (const effect of BATTLE_ART) {
       const image = new Image();
       image.src = art('combat/' + effect);
+    }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) for (const effect of WET_PIXELS_ART) {
+      const image = new Image();
+      image.src = wetPixelsArt(effect);
     }
   }, [combatOpen]);
   useEffect(() => {

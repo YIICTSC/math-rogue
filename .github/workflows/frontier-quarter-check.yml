@@ -13,6 +13,7 @@ on:
       - 'src/mini-games/school-trpg/FrontierTitleScreen.tsx'
       - 'scripts/test-school-trpg-browser.mjs'
       - 'public/sprites/frontier-quarter/**'
+      - 'public/sprites/school-adventure/combat/wet-pixels/**'
       - 'scripts/test-frontier-*.mjs'
       - 'scripts/frontier-webp.mjs'
       - 'scripts/audit-frontier-catalog.mjs'
@@ -446,6 +447,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::node scripts/test-frontier-quarter-motion.mjs"
           check_regression node scripts/test-frontier-quarter-motion.mjs
+          echo "::endgroup::"
+          echo "::group::node scripts/test-frontier-wet-pixels.mjs"
+          check_regression node scripts/test-frontier-wet-pixels.mjs
           echo "::endgroup::"
           echo "::group::node scripts/audit-frontier-hero-action-art.mjs"
           check_regression node scripts/audit-frontier-hero-action-art.mjs
