@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import {PAIR_ASSISTS,pairPaths} from '../src/mini-games/school-clash/pairAssist.ts';
 import {createHash} from 'node:crypto';
 const hashes=new Set(),receipts=[];
-for(const p of PAIR_ASSISTS){const paths=pairPaths(p),files=[];
+for(const p of PAIR_ASSISTS.filter(p=>!p.composed)){const paths=pairPaths(p),files=[];
  for(const [kind,path]of Object.entries(paths)){const b=await readFile('public/'+path);assert.ok(b.length>1000,path);
   const sha=createHash('sha256').update(b).digest('hex');assert.ok(!hashes.has(sha),path+' duplicate bytes');hashes.add(sha);
   if(kind==='sheet'||kind==='cutin'){const m=await sharp(b).metadata();assert.equal(m.format,'webp');if(kind==='sheet'){assert.equal(m.width,2048);assert.equal(m.height,768);assert.equal(m.hasAlpha,true);

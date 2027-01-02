@@ -1,4 +1,5 @@
-import {ROSTER,type Match,type Move} from './engine.ts';
+import {type Match,type Move} from './engine.ts';
+import {HERO_SLUGS} from './roster.ts';
 
 export type VoiceAction='ready'|'jump'|'attack'|'block'|'damage'|'super'|'assist'|'win'|'defeat';
 export type VoiceCue={hero:number;action:VoiceAction;priority:number;side:0|1};
@@ -9,7 +10,8 @@ const attackVariants=[[2,5],[1,2],[1,2],[2,5],[4,5],[4,5]];
 const blockVariants=[[1,5],[1,2],[1,4],[1,3],[1,4],[1,3]];
 const damageVariants=[[1,3],[1,5],[1,2],[1,5],[1,2],[1,2]];
 export function voicePath(cue:VoiceCue,random=Math.random){
- const hero=ROSTER[cue.hero]?.id.slice('high-school-'.length);if(!hero)return null;
+ const hero=HERO_SLUGS[cue.hero];if(!hero)return null;
+ if(cue.hero>=6)return 'sfx/school-clash-voices/'+hero+'/'+cue.action+'.ogg';
  if(generated.has(cue.action))return 'sfx/school-clash-voices/'+hero+'/'+cue.action+'.ogg';
  const choices=cue.action==='attack'?attackVariants[cue.hero]:cue.action==='block'?blockVariants[cue.hero]:cue.action==='damage'?damageVariants[cue.hero]:[1,3];
  const index=Math.min(choices.length-1,Math.max(0,Math.floor(random()*choices.length)));

@@ -16,7 +16,7 @@ function chain(factory,hero,move,stages,rogue){const {s,p,enemy,tick}=factory(he
  assert.equal(chainStep(p),0);assert.equal(!!p.confirmed,false);assert.equal(enemy.hp,damages.at(-1));
  console.log('HIT CONFIRMED',factory.name,rogue?'rogue':'',ROSTER[hero].name,move,indices,damages);
 }
-for(let hero=0;hero<6;hero++)for(const [move,count] of [['light',3],['heavy',2]]){chain(duel,hero,move,count);chain(belt,hero,move,count,false);chain(belt,hero,move,count,true);}
+for(let hero=0;hero<12;hero++)for(const [move,count] of [['light',3],['heavy',2]]){chain(duel,hero,move,count);chain(belt,hero,move,count,false);chain(belt,hero,move,count,true);}
 for(const factory of [duel,belt])for(const move of ['light','heavy']){
  const f=factory(0,factory===duel?5:200);f.tick({[move]:true});for(let i=0;i<attackData(f.p).wind;i++)f.tick({});f.tick({[move]:true});for(let i=0;i<90;i++){f.tick({});assert.equal(chainStep(f.p),0);}assert.equal(!!f.p.confirmed,false);
  const held=factory(0);for(let i=0;i<75;i++){held.tick({[move]:true});assert.equal(chainStep(held.p),0);} 
@@ -43,4 +43,4 @@ function simulate(cadence){const s=createRogueStory(0,1,0,19,'cadence-'+cadence,
  console.log('CADENCE',cadence?'chapter':'legacy',routes,'routes',rewards,'perks',waves,'completed waves','active combat intervals',combatIntervals,transitions);return combatIntervals.reduce((a,b)=>a+b,0)/combatIntervals.length;
 }
 const chapterMean=simulate(true),legacyMean=simulate(false);assert.ok(chapterMean>legacyMean*1.35,{chapterMean,legacyMean});console.log('Mean active engine ticks between rewards',chapterMean.toFixed(1),legacyMean.toFixed(1));
-console.log('PASS 36 actual normal chains, missed/held/blocked/parried negatives, original 9 waves, new/legacy choice cadence and safe restores');
+console.log('PASS 72 actual normal chains, missed/held/blocked/parried negatives, original 9 waves, new/legacy choice cadence and safe restores');

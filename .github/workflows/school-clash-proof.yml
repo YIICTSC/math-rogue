@@ -13,9 +13,10 @@ on:
       - 'assets/school-clash/**'
       - 'scripts/verify-school-clash-voices.py'
       - 'src/services/audioService.ts'
+      - 'src/services/schoolClashVoicePath.ts'
       - '.github/workflows/school-clash-proof.yml'
   push:
-    branches: [main, codex/school-clash-debug-20270101, codex/school-clash-model-polish, codex/school-clash-district-world, codex/school-clash-pair-assists, codex/school-clash-arcade-return-fix]
+    branches: [main, codex/school-clash-debug-20270101, codex/school-clash-model-polish, codex/school-clash-district-world, codex/school-clash-pair-assists, codex/school-clash-arcade-return-fix, codex/school-clash-expanded-roster]
     paths:
       - 'src/mini-games/school-clash/**'
       - 'scripts/test-school-clash*.mjs'
@@ -28,6 +29,7 @@ on:
       - 'assets/school-clash/**'
       - 'scripts/verify-school-clash-voices.py'
       - 'src/services/audioService.ts'
+      - 'src/services/schoolClashVoicePath.ts'
       - '.github/workflows/school-clash-proof.yml'
   workflow_dispatch:
 permissions:
@@ -35,7 +37,7 @@ permissions:
 jobs:
   gameplay:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
         with:
@@ -50,6 +52,8 @@ jobs:
             public/sfx/school-clash-pair-stories
             public/sfx/school-clash-pair-assists
             public/sfx/high-school-voices
+            public/sfx/magic-voices
+            public/sfx/dungeons2-voices
             assets/school-clash
             public/web-audio/bgm-new/high-school
             public/web-audio/bgm/high-school
@@ -77,6 +81,7 @@ jobs:
           node --experimental-strip-types scripts/test-school-clash-rpg-systems.mjs
           node --experimental-strip-types scripts/test-school-clash-rpg-return-pass.mjs
           node --experimental-strip-types scripts/test-school-clash-rpg-full-campaign.mjs
+          CLASH_EXPANDED_CAMPAIGN=1 node --experimental-strip-types scripts/test-school-clash-rpg-full-campaign.mjs
           node --experimental-strip-types scripts/test-school-clash-district-world.mjs
           node scripts/test-school-clash-story-art.mjs
           python3 scripts/verify-school-clash-voices.py
@@ -86,6 +91,8 @@ jobs:
           node scripts/test-school-clash-walk-atlas.mjs
           node scripts/test-school-clash-pair-assets.mjs
           node --experimental-strip-types scripts/test-school-clash-pair-assists.mjs
+          node --experimental-strip-types scripts/test-school-clash-expanded-roster.mjs
+          node --experimental-strip-types scripts/test-school-clash-expanded-assets.mjs
           node --experimental-strip-types scripts/test-school-clash-pair-assist-assets.mjs
           node scripts/test-school-clash-vfx-atlas.mjs
           NODE_OPTIONS=--max-old-space-size=3072 pnpm exec tsc --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx --allowImportingTsExtensions src/vite-env.d.ts src/mini-games/school-clash/SchoolClash.tsx
@@ -108,22 +115,33 @@ jobs:
             sleep 1
           done
           node scripts/test-school-clash-sprites-browser.mjs
+          node scripts/test-school-clash-canvas-fallback.mjs
+          CLASH_CANVAS_EXPANDED=1 CLASH_QA_PROOF=school-clash-proof/new-canvas node scripts/test-school-clash-canvas-fallback.mjs
+          CLASH_TEST_HEROES=6,7,8,9,10,11 CLASH_QA_PROOF=school-clash-proof/new-sprites node scripts/test-school-clash-sprites-browser.mjs
+          CLASH_PICKER_SCREEN=1 CLASH_QA_PROOF=school-clash-proof/new-picker node scripts/test-school-clash-expanded-picker-browser.mjs
           node scripts/test-school-clash-facing-browser.mjs
           node scripts/test-school-clash-browser.mjs
           node scripts/test-school-clash-cpu-browser.mjs
           node scripts/test-school-clash-audio-browser.mjs
           node scripts/test-school-clash-story-browser.mjs
+          CLASH_EXPANDED_CAMPAIGN_BROWSER=1 CLASH_STORY_WIDTH=1200 CLASH_QA_PROOF=school-clash-proof/new-story-campaign node scripts/test-school-clash-story-browser.mjs
           node scripts/test-school-clash-rogue-browser.mjs
+          CLASH_EXPANDED_CAMPAIGN_BROWSER=1 CLASH_STORY_WIDTH=1200 CLASH_QA_PROOF=school-clash-proof/new-rogue-campaign node scripts/test-school-clash-rogue-browser.mjs
           node scripts/test-school-clash-rival-mobile-browser.mjs
           node scripts/test-school-clash-combos-browser.mjs
+          CLASH_EXPANDED_COMBOS_BROWSER=1 CLASH_QA_PROOF=school-clash-proof/new-combos node scripts/test-school-clash-combos-browser.mjs
           node scripts/test-school-clash-motion-browser.mjs
           node scripts/test-school-clash-pair-browser.mjs
+          CLASH_PAIR_NEW=1 CLASH_QA_PROOF=school-clash-proof/new-roster node scripts/test-school-clash-pair-browser.mjs
+          CLASH_PAIR_NEW=1 CLASH_PAIR_REVERSE=1 CLASH_QA_PROOF=school-clash-proof/new-roster-reversed node scripts/test-school-clash-pair-browser.mjs
+          CLASH_QA_PROOF=school-clash-proof/story-voice-start node scripts/test-school-clash-story-voice-browser.mjs
           node scripts/test-school-clash-rpg-browser.mjs
           node scripts/test-school-clash-rpg-travel-browser.mjs
           node scripts/test-school-clash-rpg-return-pass-browser.mjs
           node scripts/test-school-clash-district-browser.mjs
           node --experimental-strip-types scripts/test-school-clash-pair-assists-browser.mjs
-          node --experimental-strip-types scripts/test-school-clash-canvas-fallback.mjs
+          node --experimental-strip-types scripts/test-school-clash-composed-browser.mjs
+          CLASH_COMPOSE_CROSS_ORIGIN=1 CLASH_COMPOSE_IDS=akari-lyria CLASH_QA_PROOF=school-clash-proof/cors-compose node --experimental-strip-types scripts/test-school-clash-composed-browser.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:

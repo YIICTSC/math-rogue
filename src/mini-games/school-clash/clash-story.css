@@ -26,3 +26,11 @@
 @media(max-height:500px) and (orientation:landscape){.clash-pair-scene{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding:8px}.clash-pair-heading{grid-column:1/-1}.clash-pair-art{grid-column:1;grid-row:2/4}.clash-pair-dialogue{grid-column:2;grid-row:2;align-self:center}.clash-pair-buttons{grid-column:2;grid-row:3}.clash-pair-buttons button{min-height:32px;padding:4px 6px;font-size:11px}.clash-rival-preview .rival-face{width:min(100%,86px)}}
 .clash-rival-relation{font-size:clamp(12px,2.4vw,16px);color:#ffd98f;letter-spacing:.035em}
 @media(orientation:portrait){.clash-pair-scene{height:auto;max-height:100%;grid-template-rows:auto minmax(0,auto) auto auto;align-self:center}.clash-pair-art{aspect-ratio:16/9}}
+
+.story-portrait[data-portrait-single="true"]{background-size:contain;background-position:center center}
+.story-portrait[data-portrait-single="true"]{background-size:auto 225%;background-position:center 3%;background-color:#14213b}
+
+/* Appended fighters use their full, single transparent portrait, never a six-cell legacy crop. */
+.clash-rival-preview .rival-face[data-portrait-single="true"]{background-size:auto 165%;background-position:center 3%;}
+
+.clash-pair-voice-error{display:block;margin-top:6px;color:#ffd1a1;font-size:clamp(11px,1.8vw,14px);line-height:1.35;overflow-wrap:anywhere}

@@ -7,7 +7,7 @@ const c=emptyCareer();
 function duel(hero=0){const s=createMatch([hero,(hero+1)%6],[2,3],1,true);for(let i=0;i<90;i++)step(s);return {s,p:s.fighters[0],e:s.fighters[1],tick:i=>step(s,i)};}
 function story(hero=0){const s=createRogueStory(hero,(hero+1)%6,0,519,'move-'+hero,c);advanceStory(s);chooseRogueRoute(s,'street');return{s,p:s.player,tick:i=>stepStory(s,i)};}
 const repeat=(f,n,i={})=>{for(let j=0;j<n;j++)f.tick(i);};
-for(const factory of [duel,story])for(let hero=0;hero<6;hero++){
+for(const factory of [duel,story])for(let hero=0;hero<12;hero++){
  const f=factory(hero);let p=f.p;
  repeat(f,4,{right:true});assert.equal(!!p.dashActive,false);repeat(f,4);const before=p.x;
  repeat(f,5,{right:true});assert.equal(!!p.dashActive,true);
@@ -29,7 +29,7 @@ const conflict=directionTapTracker();noteDirectionTap(conflict,1,0,10);noteDirec
 const lag=duel();step(lag.s,{right:true},0);step(lag.s,{right:true},5);assert.ok(lag.p.dashActive);step(lag.s,{},0);assert.ok(!lag.p.dashActive);
 const noGhost=duel();for(let i=0;i<3;i++)step(noGhost.s,{right:true},0);for(let i=0;i<3;i++)step(noGhost.s,{},0);step(noGhost.s,{right:true},0);assert.ok(!noGhost.p.dashActive);
 const diag=story();repeat(diag,4,{right:true,down:true});repeat(diag,3);const z0=diag.p.z,x0=diag.p.x;repeat(diag,5,{right:true,down:true});assert.ok(diag.p.dashActive&&diag.p.z>z0&&diag.p.x>x0);diag.tick({left:true,down:true});assert.equal(!!diag.p.dashActive,false);
-for(let hero=0;hero<6;hero++){
+for(let hero=0;hero<12;hero++){
  const f=duel(hero);f.p.x=-.31;f.e.x=.31;const before=f.e.hp;f.tick({throw:true});
  repeat(f,5);assert.ok(f.e.grabbed&&f.p.throwing&&f.e.y>0);const held=f.e.x;
  for(let i=0;i<20&&!f.e.throwVelocity;i++)f.tick({});assert.ok(f.e.throwVelocity&&f.e.hp<before&&!f.e.grabbed);let travel=false;
@@ -40,7 +40,7 @@ function fixture(hero=0){
  const seed=f.s.foes[0],mk=(id,x,z,hp=1000,kind=0)=>({...seed,id,x:p.x+x,z,kind,hp,maxHp:hp,pose:'idle',cooldown:999,stun:0,dead:0,elite:false});
  const target=mk(200,48,p.z),second=mk(201,105,p.z),third=mk(202,145,p.z+.02),remote=mk(203,650,.9),corpse=mk(204,25,p.z,0),boss=mk(205,620,.65,1000,2);f.s.foes=[target,second,third,remote,corpse,boss];return{...f,target,second,third,remote,corpse,boss,mk};
 }
-for(let hero=0;hero<6;hero++){
+for(let hero=0;hero<12;hero++){
  const f=fixture(hero);f.tick({throw:true});repeat(f,5);assert.equal(f.p.grabId,f.target.id);assert.ok(f.target.grabbed&&f.target.height>0);assert.equal(f.corpse.grabbed,undefined);
  for(let i=0;i<20&&!f.target.flight;i++)f.tick({});assert.ok(f.target.flight&&!f.target.grabbed&&f.target.hp<1000);
  let ids=[];for(let i=0;i<120;i++){f.tick({});if(f.target.flight)ids=[...f.target.flight.hitIds];else if(i>10)break;}

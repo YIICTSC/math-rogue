@@ -25,7 +25,33 @@
 @media(max-height:500px){.clash-pair-cutin{top:8%;height:70%;max-width:60%}.clash-pair-cutin>div{padding:3px 8px}.clash-pair-cutin strong{font-size:1rem}.clash-pair-cutin span{font-size:.7rem}}
 @media(max-width:600px) and (orientation:portrait){.clash-pair-cutin{top:17%;height:auto;width:94%;max-width:94%;max-height:45%}}
 @media(prefers-reduced-motion:reduce){.clash-pair-cutin{animation:none}}
+/* Twelve selectable contenders, two rows on desktop, four on portrait. The
+   selector scrolls independently of the pinned team and confirmation controls. */
+.clash-roster{flex:0 0 auto;grid-template-rows:none;grid-auto-rows:minmax(112px,1fr)}
+.clash-roster button{min-height:112px}
+.clash-roster .clash-portrait[data-portrait-single="true"],.clash-portrait[data-portrait-single="true"]{background-size:contain;background-position:center center}
+.clash-roster button div>.clash-portrait[data-portrait-single="true"]{background-size:contain;aspect-ratio:256/205}
+@media(orientation:portrait){.clash-roster{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(104px,1fr)}.clash-roster button{min-height:104px}}
+@media(orientation:landscape) and (min-height:500px){.clash-roster{margin:4px 0;grid-auto-rows:minmax(145px,1fr)}.clash-roster button{min-height:145px}.clash-roster button div>.clash-portrait{width:min(100%,135px)}}
+@media(orientation:landscape) and (max-height:500px){.clash-roster{grid-auto-rows:minmax(78px,auto)}.clash-roster button{min-height:78px}.clash-roster button div{min-height:22px}}
+/* Keep party slots and the start buttons on-screen while the twelve-card grid
+   is the only scrolling selector; scroll begins at the first row, never center-clipped. */
+.clash-select{justify-content:flex-start;overflow:hidden}
+.clash-roster{flex:1 1 auto;min-height:0;overflow:auto;align-content:start;overscroll-behavior:contain;scrollbar-width:thin}
+.clash-teams{flex:0 0 auto}
+@media(orientation:landscape) and (max-height:500px){
+ .clash-roster button{padding:3px}
+ .clash-roster button div>.clash-portrait{width:min(100%,58px)}
+ .clash-roster small{font-size:8px;padding:1px 2px}
+ .clash-teams small{white-space:normal}
+}
+
 .clash-pair-subtitle{position:absolute;z-index:9;bottom:22%;left:50%;translate:-50% 0;display:grid;gap:2px;min-width:190px;max-width:75%;padding:7px 13px;border:1px solid;border-radius:9px;background:#10172ce8;box-shadow:0 2px 10px #0008;color:#fff;pointer-events:none;text-align:center}
 .clash-pair-subtitle b{font-size:clamp(9px,1.4vw,12px);color:#ffedaf}.clash-pair-subtitle span{font-size:clamp(13px,2vw,19px);font-weight:800}
 .story-field>.clash-pair-subtitle{bottom:4%}
 @media(max-height:500px){.clash-pair-subtitle{padding:3px 8px;bottom:23%}.clash-pair-subtitle span{font-size:12px}}
+/* Full-body crossover portraits remain visible on selection cards; compact
+   party slots and HP badges show the upper body so their identities stay readable. */
+.clash-teams .clash-portrait[data-portrait-single="true"],
+.clash-face .clash-portrait[data-portrait-single="true"]{background-size:auto 225%;background-position:center 3%;background-color:#14213b}
+.clash-face .clash-partner[data-portrait-single="true"]{background-size:auto 210%;background-position:center 4%}

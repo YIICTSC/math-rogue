@@ -1,14 +1,7 @@
 import {pairProfile,pairAvailable,tickPair,pairReach,PAIR_COOLDOWN} from './pairAssist.ts';
 /** Deterministic, fixed-step, nonviolent school tournament simulation. 60 ticks/s. */
-export const ROSTER = [
- {id:'high-school-warrior',name:'反逆の高校生',en:'Rebel',kana:'はんぎゃくの こうこうせい',style:'BALANCE',color:'#f46f54',speed:.084,power:1,reach:1.15,tech:'朝焼けの閃光',techEn:'Daybreak Arc'},
- {id:'high-school-assassin',name:'謎めく転入生',en:'Transfer Student',kana:'なぞめく てんにゅうせい',style:'SPEED',color:'#a394ff',speed:.108,power:.85,reach:1.02,tech:'流星ステップ',techEn:'Meteor Step'},
- {id:'high-school-mage',name:'化学研究会長',en:'Chemistry Captain',kana:'かがく けんきゅうかいちょう',style:'REACH',color:'#50d6fa',speed:.068,power:1.03,reach:1.48,tech:'光輪反応',techEn:'Prism Reaction'},
- {id:'high-school-dodgeball',name:'バスケ部エース',en:'Basketball Ace',kana:'バスケぶ エース',style:'POWER',color:'#ffc54c',speed:.077,power:1.23,reach:1.16,tech:'飛翔の軌跡',techEn:'Skyline Drive'},
- {id:'high-school-caretaker',name:'生物部の先輩',en:'Biology Senior',kana:'せいぶつぶの せんぱい',style:'CONTROL',color:'#75e295',speed:.080,power:.97,reach:1.30,tech:'翠風の輪',techEn:'Verdant Gale'},
- {id:'high-school-bard',name:'放送部ディレクター',en:'Broadcast Director',kana:'ほうそうぶ ディレクター',style:'RHYTHM',color:'#fb90cf',speed:.091,power:.93,reach:1.20,tech:'響奏の波',techEn:'Resonant Wave'}
-] as const;
-export type Hero=typeof ROSTER[number];
+import {ROSTER} from './roster.ts';
+export {ROSTER,type Hero} from './roster.ts';
 export type Move='light'|'heavy'|'skill'|'throw'|'assist'|'dodge';
 export type Pose=Move|'idle'|'walk'|'jump'|'guard'|'hurt'|'down';
 export type Input={left?:boolean;right?:boolean;up?:boolean;guard?:boolean;light?:boolean;heavy?:boolean;skill?:boolean;throw?:boolean;assist?:boolean;dodge?:boolean};
@@ -20,9 +13,9 @@ export const MOVES:Record<Move,{wind:number;active:number;recover:number;damage:
  assist:{wind:20,active:8,recover:28,damage:18,reach:1.85,stun:32,cost:35},
  dodge:{wind:0,active:16,recover:10,damage:0,reach:0,stun:0,cost:0},
 };
-export type SpecialStyle='rush'|'meteor'|'prism'|'skyline'|'gale'|'resonance';
+export type SpecialStyle='rush'|'meteor'|'prism'|'skyline'|'gale'|'resonance'|'star-crown'|'bloom'|'azure-wind'|'frost-order'|'astral-cross'|'dawn-hymn';
 export interface SpecialStrike {at:number;window:number;damage:number;reach:number;travel?:number;}
-export interface SpecialProfile {style:SpecialStyle;wind:number;duration:number;advance:number;strikes:readonly SpecialStrike[];}
+export interface SpecialProfile {style:SpecialStyle;wind:number;duration:number;advance:number;strikes:readonly SpecialStrike[];heal?:number;bonusStun?:number;launch?:boolean;}
 export const SPECIALS:readonly SpecialProfile[]=[
  {style:'rush',wind:13,duration:84,advance:48,strikes:[{at:13,window:3,damage:4,reach:1.3},{at:23,window:3,damage:5,reach:1.48},{at:34,window:3,damage:5,reach:1.48},{at:46,window:3,damage:6,reach:1.6},{at:59,window:4,damage:10,reach:1.7}]},
  {style:'meteor',wind:10,duration:70,advance:43,strikes:[{at:10,window:3,damage:4,reach:1.24},{at:18,window:3,damage:4,reach:1.30},{at:26,window:3,damage:4,reach:1.38},{at:34,window:3,damage:5,reach:1.46},{at:44,window:3,damage:6,reach:1.56},{at:53,window:4,damage:8,reach:1.64}]},
@@ -30,6 +23,13 @@ export const SPECIALS:readonly SpecialProfile[]=[
  {style:'skyline',wind:20,duration:86,advance:35,strikes:[{at:20,window:4,damage:8,reach:1.55},{at:39,window:5,damage:10,reach:1.75},{at:57,window:5,damage:13,reach:1.85}]},
  {style:'gale',wind:15,duration:83,advance:26,strikes:[{at:15,window:4,damage:6,reach:1.7},{at:28,window:5,damage:6,reach:2.0},{at:41,window:5,damage:7,reach:2.3},{at:54,window:6,damage:10,reach:2.7}]},
  {style:'resonance',wind:17,duration:84,advance:0,strikes:[{at:17,window:12,damage:6,reach:3.0,travel:.28},{at:31,window:12,damage:7,reach:3.4,travel:.30},{at:46,window:16,damage:15,reach:4.6,travel:.30}]},
+ {style:'star-crown',wind:14,duration:91,advance:23,strikes:[{at:14,window:4,damage:5,reach:1.6},{at:25,window:4,damage:5,reach:1.8},{at:36,window:8,damage:5,reach:2.4,travel:.24},{at:49,window:10,damage:6,reach:3.3,travel:.28},{at:64,window:18,damage:10,reach:4.7,travel:.30}]},
+ {style:'bloom',wind:19,duration:92,advance:0,heal:6,strikes:[{at:19,window:8,damage:5,reach:2.4,travel:.26},{at:34,window:8,damage:6,reach:2.8,travel:.25},{at:49,window:8,damage:7,reach:3.0,travel:.24},{at:63,window:11,damage:12,reach:3.8,travel:.28}]},
+ {style:'azure-wind',wind:8,duration:75,advance:47,strikes:[{at:8,window:3,damage:4,reach:1.35},{at:17,window:3,damage:4,reach:1.5},{at:26,window:3,damage:4,reach:1.55},{at:35,window:3,damage:5,reach:1.65},{at:44,window:3,damage:5,reach:1.75},{at:55,window:6,damage:9,reach:2.1}]},
+ {style:'frost-order',wind:23,duration:96,advance:0,bonusStun:8,strikes:[{at:23,window:8,damage:7,reach:2.2,travel:.25},{at:43,window:11,damage:9,reach:3.3,travel:.26},{at:65,window:14,damage:12,reach:4.8,travel:.30}]},
+ {style:'astral-cross',wind:16,duration:90,advance:31,launch:true,strikes:[{at:16,window:5,damage:7,reach:1.8},{at:34,window:5,damage:8,reach:2.0},{at:50,window:5,damage:7,reach:2.2},{at:65,window:12,damage:10,reach:4.1,travel:.30}]},
+ {style:'dawn-hymn',wind:24,duration:98,advance:0,heal:8,strikes:[{at:24,window:12,damage:7,reach:3.5,travel:.29},{at:45,window:13,damage:9,reach:4.8,travel:.32},{at:66,window:18,damage:13,reach:5.7,travel:.31}]},
+
 ];
 // Normal attack follow-ups have finite, distinct hit windows and recoveries.
 export const CHAIN_MOVES={
@@ -38,7 +38,19 @@ export const CHAIN_MOVES={
 } as const;
 export const isNormal=(m:Move|null):m is 'light'|'heavy'=>m==='light'||m==='heavy';
 export function chainStep(f:Pick<Fighter,'move'|'attackChain'>){return isNormal(f.move)?Math.max(0,Math.min(CHAIN_MOVES[f.move].length-1,f.attackChain||0)):0;}
-export function attackData(f:Pick<Fighter,'move'|'attackChain'>){return isNormal(f.move)?CHAIN_MOVES[f.move][chainStep(f)]:MOVES[f.move||'light'];}
+const NEW_NORMALS=[
+ {light:[0,0,1,1.10],heavy:[1,0,1,1.12]}, // Akari: balanced staff
+ {light:[1,0,-1,1.15],heavy:[2,2,-2,1.20]}, // Hiyori: longer, gentler reach
+ {light:[-2,-2,0,1.02],heavy:[-2,-3,-1,1.04]}, // Ren: swift chaining
+ {light:[1,1,0,1.05],heavy:[2,2,1,1.11]}, // Soma: deliberate ice reach
+ {light:[0,0,1,1.08],heavy:[1,1,2,1.12]}, // Lyria: powerful sword
+ {light:[2,0,-1,1.18],heavy:[3,2,-1,1.26]}, // Aurene: holy staff zoning
+] as const;
+export function attackData(f:Pick<Fighter,'move'|'attackChain'>&Partial<Pick<Fighter,'hero'>>){
+ const base=isNormal(f.move)?CHAIN_MOVES[f.move][chainStep(f)]:MOVES[f.move||'light'];
+ const tweak=isNormal(f.move)&&f.hero!==undefined&&f.hero>=6?NEW_NORMALS[f.hero-6]?.[f.move]:undefined;
+ return tweak?{...base,wind:Math.max(4,base.wind+tweak[0]),recover:Math.max(8,base.recover+tweak[1]),damage:Math.max(1,base.damage+tweak[2]),reach:base.reach*tweak[3]}:base;
+}
 export function moveDuration(f:Fighter){const m=attackData(f);return f.move==='skill'?SPECIALS[f.hero].duration:f.move==='assist'?(pairProfile(f.hero,f.ally)?.duration??0):f.move?m.wind+m.active+m.recover:0;}
 export function resetChain(f:Fighter){f.attackChain=0;f.confirmed=false;f.chainBuffered=false;}
 export function beginChain(f:Fighter,stage=0){f.attackChain=stage;f.confirmed=false;f.chainBuffered=false;}
@@ -138,7 +150,7 @@ function duelThrow(s:Match,a:Fighter,b:Fighter,side:0|1){
 }
 function attack(s:Match,a:Fighter,b:Fighter,side:0|1){const id=a.move;if(id==='throw'){duelThrow(s,a,b,side);return;}if(!id||id==='dodge'||(id!=='skill'&&id!=='assist'&&a.hit)||a.grabbed||a.throwVelocity||b.hp<=0)return;const d=attackData(a);let strike=-1,damageBase=d.damage,reach=ROSTER[a.hero].reach*d.reach,finishing=false;
  if(id==='skill'){const profile=SPECIALS[a.hero];strike=profile.strikes.findIndex((v,i)=>a.age>=v.at&&a.age<v.at+v.window&&!(a.skillHitMask&(1<<i)));if(strike<0)return;const v=profile.strikes[strike];damageBase=v.damage;reach=v.travel?Math.min(v.reach,.8+(a.age-v.at)*v.travel):v.reach;finishing=strike===profile.strikes.length-1;}else if(id==='assist'){const profile=pairProfile(a.hero,a.ally);if(!profile)return;strike=profile.strikes.findIndex((v,i)=>a.age>=v.at&&a.age<v.at+v.window&&!(a.skillHitMask&(1<<i)));if(strike<0)return;const v=profile.strikes[strike];damageBase=v.damage;reach=pairReach(v,a.age);finishing=strike===profile.strikes.length-1;if((b.x-a.x)*a.face<-.12)return;}else if(a.age<d.wind||a.age>=d.wind+d.active)return;
- if(Math.abs(a.x-b.x)>reach||Math.abs(a.z-b.z)>(id==='assist'?(pairProfile(a.hero,a.ally)?.strikes[strike].lane??.24)*2.2:.57)||Math.abs(a.y-b.y)>.88||b.move==='dodge'&&b.age<16)return;a.hit=true;if(strike>=0)a.skillHitMask|=1<<strike;const counter=!!b.move&&b.age<(b.move==='skill'?SPECIALS[b.hero].wind:MOVES[b.move].wind);const block=b.guard;const parry=block&&b.guardAge<=5;const damage=parry?0:Math.round(damageBase*(id==='assist'?(ROSTER[a.hero].power+ROSTER[a.ally].power)/2:ROSTER[a.hero].power)*(block?.2:counter?1.25:1));b.hp=clamp(b.hp-damage,0,100);b.meter=clamp(b.meter+(block?5:9),0,100);a.meter=clamp(a.meter+(id==='skill'||id==='assist'?(finishing?5:0):(block?3:8)),0,100);if(parry){a.move=null;a.throwing=false;resetChain(a);cancelDash(a);a.stun=18;a.pose='hurt';s.freeze=5;signal(s,'parry',(1-side) as 0|1,b.x,b.y+1);return;}if(!block){a.confirmed=true;a.combo=a.comboUntil>0?a.combo+1:1;a.comboUntil=90;b.move=null;b.throwing=false;b.queued=null;resetChain(b);cancelDash(b);b.stun=id==='skill'||id==='assist'?(finishing?36:20):d.stun;b.pose='hurt';b.x=clamp(b.x+a.face*(id==='heavy'?(chainStep(a)===1?.44:.23):id==='skill'?(finishing?.35:.06):id==='assist'?(pairProfile(a.hero,a.ally)?.strikes[strike]?.knock??.10):.16),-5,5);if(id==='heavy'||id==='skill'&&finishing&&a.hero===3||id==='assist'&&finishing&&pairProfile(a.hero,a.ally)?.style==='launcher'){b.vy=(id==='heavy'&&chainStep(a)===1?.135:.095)+(a.hero===3?.025:0);}s.freeze=id==='skill'||id==='assist'?(finishing?12:5):id==='light'?4:8;}else{a.confirmed=false;a.chainBuffered=false;b.stun=7;s.freeze=3;}signal(s,block?'block':id==='assist'?'assist':id==='skill'?'skill':id==='heavy'?'launch':'hit',side,b.x,b.y+1.15);}
+ if(Math.abs(a.x-b.x)>reach||Math.abs(a.z-b.z)>(id==='assist'?(pairProfile(a.hero,a.ally)?.strikes[strike].lane??.24)*2.2:.57)||Math.abs(a.y-b.y)>.88||b.move==='dodge'&&b.age<16)return;a.hit=true;if(strike>=0)a.skillHitMask|=1<<strike;const counter=!!b.move&&b.age<(b.move==='skill'?SPECIALS[b.hero].wind:MOVES[b.move].wind);const block=b.guard;const parry=block&&b.guardAge<=5;const damage=parry?0:Math.round(damageBase*(id==='assist'?(ROSTER[a.hero].power+ROSTER[a.ally].power)/2:ROSTER[a.hero].power)*(block?.2:counter?1.25:1));b.hp=clamp(b.hp-damage,0,100);b.meter=clamp(b.meter+(block?5:9),0,100);a.meter=clamp(a.meter+(id==='skill'||id==='assist'?(finishing?5:0):(block?3:8)),0,100);if(parry){a.move=null;a.throwing=false;resetChain(a);cancelDash(a);a.stun=18;a.pose='hurt';s.freeze=5;signal(s,'parry',(1-side) as 0|1,b.x,b.y+1);return;}if(!block){a.confirmed=true;a.combo=a.comboUntil>0?a.combo+1:1;a.comboUntil=90;b.move=null;b.throwing=false;b.queued=null;resetChain(b);cancelDash(b);b.stun=id==='skill'||id==='assist'?(finishing?36+(id==='skill'?(SPECIALS[a.hero].bonusStun??0):0):20):d.stun;if(id==='skill'&&finishing&&SPECIALS[a.hero].heal)a.hp=Math.min(100,a.hp+SPECIALS[a.hero].heal!);b.pose='hurt';b.x=clamp(b.x+a.face*(id==='heavy'?(chainStep(a)===1?.44:.23):id==='skill'?(finishing?.35:.06):id==='assist'?(pairProfile(a.hero,a.ally)?.strikes[strike]?.knock??.10):.16),-5,5);if(id==='heavy'||id==='skill'&&finishing&&(a.hero===3||SPECIALS[a.hero].launch)||id==='assist'&&finishing&&pairProfile(a.hero,a.ally)?.style==='launcher'){b.vy=(id==='heavy'&&chainStep(a)===1?.135:.095)+(a.hero===3?.025:0);}s.freeze=id==='skill'||id==='assist'?(finishing?12:5):id==='light'?4:8;}else{a.confirmed=false;a.chainBuffered=false;b.stun=7;s.freeze=3;}signal(s,block?'block':id==='assist'?'assist':id==='skill'?'skill':id==='heavy'?'launch':'hit',side,b.x,b.y+1.15);}
 function end(s:Match){const [a,b]=s.fighters;const w=a.hp===b.hp?2:a.hp>b.hp?0:1;s.winner=w;if(w!==2)s.fighters[w].wins++;s.phase='round';s.phaseTicks=105;signal(s,'ko',w===1?1:0,0);}
 export function step(s:Match,input:Input={},directionTap?:number){if(s.phase==='result')return;if(s.phase==='ready'){if(--s.phaseTicks<=0)s.phase='fight';return;}if(s.phase==='round'){if(--s.phaseTicks<=0){if(s.solo||s.fighters.some(f=>f.wins>=2)||s.round>=3){s.phase='result';s.winner=s.fighters[0].wins===s.fighters[1].wins?2:s.fighters[0].wins>s.fighters[1].wins?0:1;return;}s.round++;s.fighters=s.fighters.map((f,i)=>({...fighter(f.hero,f.ally,i?1.55:-1.55,i?-1:1),wins:f.wins})) as Match['fighters'];s.remaining=90*60;s.cpuGuard=0;s.cpuWait=0;s.phase='ready';s.phaseTicks=72;signal(s,'round',0,0); }return;}if(s.freeze>0){observeNormalInput(s.fighters[0],input);--s.freeze;return;}s.ticks++;if(!s.training)s.remaining--;const [a,b]=s.fighters;if(s.solo)input={...input,assist:false};const response=cpu(s),oldA=a.move,oldB=b.move;tickF(s,a,b,input,0,directionTap);tickF(s,b,a,response,1);if(a.move==='skill'&&oldA!=='skill'){s.freeze=Math.max(s.freeze,10);signal(s,'super',0,a.x,a.y+1);}else if(b.move==='skill'&&oldB!=='skill'){s.freeze=Math.max(s.freeze,10);signal(s,'super',1,b.x,b.y+1);}if(a.move==='assist'&&oldA!=='assist'){s.freeze=Math.max(s.freeze,22);signal(s,'pair-start',0,a.x,a.y+1);}else if(b.move==='assist'&&oldB!=='assist'){s.freeze=Math.max(s.freeze,22);signal(s,'pair-start',1,b.x,b.y+1);}if(Math.abs(a.z-b.z)<.55&&a.y<.15&&b.y<.15&&Math.abs(a.x-b.x)<.62){let mid=(a.x+b.x)/2;mid=clamp(mid,-4.69,4.69);const face=a.face;a.x=mid-face*.31;b.x=mid+face*.31;}
 attack(s,a,b,0);attack(s,b,a,1);if(s.training){if(a.hp<=0)a.hp=100;if(b.hp<=0){b.hp=100;b.x=clamp(a.x+2*a.face,-4.5,4.5)}a.meter=Math.max(a.meter,50);}else if((a.hp<=0||b.hp<=0||s.remaining<=0)&&!(a.hp<=0&&a.throwVelocity)&&!(b.hp<=0&&b.throwVelocity))end(s);}

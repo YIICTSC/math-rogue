@@ -1,16 +1,19 @@
 import * as T from 'three';
 import {assetUrl} from '../../utils/assetPaths';
 import {MOVES,SPECIALS,attackData,chainStep,walkFrame,type Fighter} from './engine';
-export const SPRITE_IDS=['warrior','assassin','mage','dodgeball','caretaker','bard'] as const;
+import {HERO_SLUGS} from './roster';
+export const SPRITE_IDS=HERO_SLUGS;
 const SUPER_FRAMES:readonly (readonly number[])[]=[
  [0,9,18,26,32,43,54,67],[0,7,14,22,28,36,48,59],[0,7,15,23,29,32,45,62],
- [0,7,17,26,34,46,54,67],[0,7,14,24,34,41,53,65],[0,7,15,23,31,41,49,65]
+ [0,7,17,26,34,46,54,67],[0,7,14,24,34,41,53,65],[0,7,15,23,31,41,49,65],
+ [0,8,14,25,36,49,64,79],[0,10,19,34,49,61,70,81],[0,4,8,17,26,35,44,55],
+ [0,12,23,35,43,55,65,80],[0,8,16,34,50,65,71,82],[0,12,24,36,45,57,66,83]
 ];
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 function attackFrame(age:number,wind:number,active:number,recover:number){return age<wind*.55?0:age<wind?1:age<wind+active+recover*.12?2:3;}
 export function spriteFrame(f:Fighter,ticks:number):number{
  if(f.hp<=0)return 26;
- if(f.pose==='hurt')return 24+(f.stun>22?1:f.stun>12?2:f.stun>5?0:3);
+ if(f.pose==='hurt')return 24+(f.stun>22?1:f.stun>12?(f.hero>=6?1:2):f.stun>5?0:3);
  if(f.move==='skill'){const bounds=SUPER_FRAMES[f.hero];let i=0;while(i<7&&f.age>=bounds[i+1])i++;return 40+i;}
  if(f.move==='assist')return 28+attackFrame(f.age,MOVES.assist.wind,MOVES.assist.active,MOVES.assist.recover);
  if(f.move==='throw')return 64+(f.age<4?0:f.age<MOVES.throw.wind?1:f.age<MOVES.throw.wind+9?2:3);
@@ -43,7 +46,7 @@ export class SpriteRig{
   this.sprite.visible=true;
   const aerial=f.move==='skill'&&SPECIALS[f.hero].style==='skyline'&&f.age>=15&&f.age<57?Math.max(0,Math.sin((f.age-15)/42*Math.PI)*.85):f.move==='skill'&&f.hero===0&&f.age>=43&&f.age<55?Math.max(0,Math.sin((f.age-43)/12*Math.PI)*.45):0;
   this.sprite.position.y=f.hp<=0?.12:aerial;
-  this.material.rotation=f.hp<=0?face*1.25:0;
+  this.material.rotation=f.hp<=0&&f.hero<6?face*1.25:0;
  }
  get currentFrame(){return this.frame;}
  get currentFacing(){return this.face;}

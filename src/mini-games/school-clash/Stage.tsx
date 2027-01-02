@@ -20,7 +20,7 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
   const el=host.current!;let renderer:T.WebGLRenderer;
   try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch{return mountCanvasDuel(el,state,arena,language,onReady);}
   const small=el.clientWidth<=900;renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.2:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.domElement.dataset.modelRevision=SpriteRig.revision;renderer.domElement.dataset.duelRenderer='webgl';renderer.domElement.dataset.fighterRoster=state.current.fighters.map(f=>f.hero+':'+f.ally).join(',');el.appendChild(renderer.domElement);const superFx=new SuperEffects(el,language);
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.domElement.dataset.modelRevision=SpriteRig.revision;renderer.domElement.dataset.duelRenderer='webgl';renderer.domElement.dataset.fighterRoster=state.current.fighters.map(f=>f.hero+':'+f.ally).join(',');el.appendChild(renderer.domElement);renderer.domElement.dataset.fighterRosterCount=String(ROSTER.length);const superFx=new SuperEffects(el,language,state.current.fighters.map(f=>f.hero));
   const scene=new T.Scene(), night=arena===1, sky=night?0x283d67:0xf0bba0;scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,18,43);
   // Cel-rendered characters use a directional key, cool fill and back rim.
   // No real-time environment map or expensive full-screen post-processing.
@@ -95,8 +95,16 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
    // A traveling pulse uses the same measured reach as its hit test; the art
    // atlas remains the required two-character action, never synthesized fallback.
    const surface=document.createElement('canvas');surface.width=512;surface.height=160;const ctx=surface.getContext('2d')!,colors=pairProfile(f.hero,f.ally)?.colors??['#ffd584','#fff8cc'];const grd=ctx.createLinearGradient(0,80,512,80);grd.addColorStop(0,colors[0]+'00');grd.addColorStop(.30,colors[0]+'90');grd.addColorStop(.78,colors[1]);grd.addColorStop(1,'#fffbe7');ctx.fillStyle=grd;ctx.beginPath();ctx.moveTo(0,80);ctx.quadraticCurveTo(330,4,502,40);ctx.quadraticCurveTo(522,80,502,120);ctx.quadraticCurveTo(330,156,0,80);ctx.fill();ctx.strokeStyle='#fff9da';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(126,80);ctx.quadraticCurveTo(362,56,506,80);ctx.stroke();const beamTexture=new T.CanvasTexture(surface);beamTexture.colorSpace=T.SRGBColorSpace;const beam=new T.Sprite(new T.SpriteMaterial({map:beamTexture,transparent:true,depthWrite:false,toneMapped:false}));beam.visible=false;scene.add(beam);
-   const ready=loadPairAssets(f.hero,f.ally).then(a=>{texture.image=a.sheet;texture.needsUpdate=true;});
-   return {texture,material,sprite,wave,beam,beamTexture,ready};
+   const extent={left:-2.2,right:2.2};
+   const ready=loadPairAssets(f.hero,f.ally).then(a=>{texture.image=a.sheet;texture.needsUpdate=true;
+    // Measure the actual transparent art once (all eight cels); don't zoom
+    // out for empty pixels around the generated bodies.
+    try{const mask=document.createElement('canvas');mask.width=512;mask.height=192;const mc=mask.getContext('2d')!;
+    mc.drawImage(a.sheet,0,0,512,192);const alpha=mc.getImageData(0,0,512,192).data;
+    let min=128,max=-1;for(let y=0;y<192;y++)for(let x=0;x<512;x++)if(alpha[(y*512+x)*4+3]>40){const local=x%128;min=Math.min(min,local);max=Math.max(max,local);}
+    if(max>=min){extent.left=(min/128-.5)*4.4-.10;extent.right=((max+1)/128-.5)*4.4+.10;}}catch{/* Keep the conservative premeasured quad bounds if a browser denies pixel reads. */}
+   });
+   return {texture,material,sprite,wave,beam,beamTexture,extent,ready};
   });
   const hit=new T.Group(),sparks:Array<T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>>=[];
   for(let i=0;i<18;i++){const s=new T.Mesh(new T.BoxGeometry(.06,.49,.045),new T.MeshBasicMaterial({color:i%3===0?0xffffff:0xffc557,transparent:true,depthWrite:false}));hit.add(s);sparks.push(s);}scene.add(hit);hit.visible=false;
@@ -132,9 +140,18 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
    }
    const atk=s.fighters.find(f=>f.move&&f.move!=='dodge'&&f.age>=MOVES[f.move].wind-2&&f.age<MOVES[f.move].wind+MOVES[f.move].active);
    if(atk){const move=atk.move!;trail.visible=move==='heavy'||move==='assist'||move==='throw';trail.position.set(atk.x+atk.face*.53,atk.y+1.36,.15);trail.rotation.set(move==='heavy'?.3:0,.12,atk.face*(.4+atk.age*.13));trail.scale.setScalar(move==='skill'?1.4:1);trail.material.color.set(ROSTER[atk.hero].color);trail.material.opacity=.78;}
-   shake*=.86;zoom*=.91;rot*=.90;const dist=Math.abs(s.fighters[0].x-s.fighters[1].x);viewX+=((s.fighters[0].x+s.fighters[1].x)/2-viewX)*.12;
-   const portrait=camera.aspect<.86;const minZ=portrait?5.5:7.4;const z=Math.max(minZ,(dist+(portrait?1.43:1.90))/(2*Math.tan(camera.fov*Math.PI/360)*camera.aspect));
-   camera.position.set(viewX+Math.sin(t/37)*shake+rot,2.12+Math.min(.65,dist*.085)+Math.cos(t/28)*shake,z-zoom);camera.lookAt(viewX,portrait?1.12:1.17,0);
+   shake*=.86;zoom*=.91;rot*=.90;const dist=Math.abs(s.fighters[0].x-s.fighters[1].x),duoActive=s.fighters.some(f=>f.move==='assist'&&f.hp>0&&!!pairProfile(f.hero,f.ally));
+   // A duo sheet is 4.4 world units wide, much wider than one fighter. Fit
+   // that actual geometry instead of framing only the two lead centers on
+   // a narrow phone; leave the normal combat camera completely unchanged.
+   const bounds=s.fighters.map((f,i)=>{const e=pairRigs[i]?.extent,face=f.pairFace??f.face;if(!duoActive||f.move!=='assist'||!e)return [f.x-.83,f.x+.83];return face===1?[f.x+e.left,f.x+e.right]:[f.x-e.right,f.x-e.left];});
+   const left=Math.min(...bounds.map(b=>b[0])),right=Math.max(...bounds.map(b=>b[1]));
+   const center=duoActive?(left+right)/2:(s.fighters[0].x+s.fighters[1].x)/2;
+   viewX+=(center-viewX)*(duoActive?.25:.12);
+   const portrait=camera.aspect<.86;const minZ=portrait?5.5:7.4;const visibleWidth=duoActive?right-left+(portrait?.25:.65):dist+(portrait?1.43:1.90);
+   const z=Math.max(minZ,visibleWidth/(2*Math.tan(camera.fov*Math.PI/360)*camera.aspect));
+   camera.position.set(viewX+Math.sin(t/37)*shake+rot*(duoActive&&portrait?.3:1),2.12+Math.min(.65,dist*.085)+Math.cos(t/28)*shake,z-zoom*(duoActive&&portrait?.1:1));camera.lookAt(viewX,portrait?1.12:1.17,0);
+   renderer.domElement.dataset.pairCameraFit=duoActive?'1':'0';
    renderer.render(scene,camera);superFx.draw(s,(x,y,z)=>{const v=new T.Vector3(x,y,z).project(camera);return{x:(v.x+1)*el.clientWidth/2,y:(1-v.y)*el.clientHeight/2};});frame=requestAnimationFrame(loop);
   }
   let disposed=false;Promise.all([...players.map(p=>p.model.loaded),...pairRigs.map(p=>p?.ready??Promise.resolve()),superFx.loaded]).then(()=>{if(!disposed){onReady(true);frame=requestAnimationFrame(loop);}}).catch(()=>{if(!disposed)onReady(false,'assets');});

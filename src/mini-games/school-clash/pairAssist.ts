@@ -1,8 +1,10 @@
 /** Original two-person tournament techniques. Canonical A/B identity is independent of
  * controller lead order. All values are fixed-step ticks, not animation callbacks. */
-export const PAIR_IDS=['warrior','assassin','mage','dodgeball','caretaker','bard'] as const;
+import {HERO_SLUGS} from './roster.ts';
+import {createExpandedPairProfiles} from './expandedPairProfiles.ts';
+export const PAIR_IDS=HERO_SLUGS;
 export type PairStrike={at:number;window:number;damage:number;reach:number;travel?:number;lane?:number;knock?:number};
-export type PairProfile={id:string;members:readonly [number,number];name:readonly [string,string,string];style:'combo'|'wave'|'launcher'|'spiral';duration:number;cost:number;advance:number;strikes:readonly PairStrike[];colors:readonly [string,string];lines:readonly [string,string]};
+export type PairProfile={id:string;members:readonly [number,number];name:readonly [string,string,string];style:'combo'|'wave'|'launcher'|'spiral';duration:number;cost:number;advance:number;strikes:readonly PairStrike[];colors:readonly [string,string];lines:readonly [string,string];captions?:readonly [readonly [string,string,string],readonly [string,string,string]];composed?:boolean};
 const hit=(at:number,damage:number,reach:number,window=5,knock=.10,lane=.24):PairStrike=>({at,damage,reach,window,knock,lane});
 const wave=(at:number,damage:number,reach:number,travel=.22,lane=.38):PairStrike=>({at,damage,reach,travel,window:24,knock:.22,lane});
 // A speech is played first, B follows its actual completion. The finisher is staged
@@ -28,6 +30,7 @@ export const PAIR_ASSISTS:readonly PairProfile[]=[
  pair(3,4,['翠天ジャンプ','Verdant Sky Leap','すいてん ジャンプ'],'launcher',[hit(27,8,1.8),hit(45,10,2.1,7,.18),hit(64,15,2.65,9,.45,.35)],['#ffca53','#78f8a0'],['高く、もっと高く！','翠風で支えます！'],36),
  pair(3,5,['爆拍フィニッシュ','Beatburst Finish','ばくはく フィニッシュ'],'combo',[hit(26,6,1.85),hit(38,7,2),hit(51,7,2.25),wave(65,15,4.2,.23,.32)],['#ffca53','#ff87ce'],['ラストパスだ！','フィナーレ、行くよ！'],28),
  pair(4,5,['花響シンフォニー','Blossom Symphony','かきょう シンフォニー'],'spiral',[wave(29,7,3.0,.15,.40),wave(46,8,3.8,.18,.44),wave(64,16,5.1,.23,.48)],['#78f8a0','#ff87ce'],['花の光を、あなたに！','響き合わせよう！']),
+ ...createExpandedPairProfiles(),
 ];
 const lookup=new Map(PAIR_ASSISTS.map(p=>[p.id,p]));
 export function pairProfile(hero:number,ally:number):PairProfile|null{if(!Number.isInteger(hero)||!Number.isInteger(ally)||hero===ally)return null;return lookup.get(PAIR_IDS[Math.min(hero,ally)]+'-'+PAIR_IDS[Math.max(hero,ally)])??null;}
@@ -62,6 +65,7 @@ const PAIR_SUBTITLE_LOCALES:Record<string,readonly [readonly [string,string],rea
 };
 export function pairSubtitle(p:PairProfile,line:0|1,lang:number):string{
  if(lang===0)return p.lines[line];
+ if(p.captions)return p.captions[line][lang===2?2:1];
  const locale=PAIR_SUBTITLE_LOCALES[p.id];
  return locale?.[lang===2?1:0][line]??p.lines[line];
 }

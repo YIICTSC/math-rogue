@@ -1,3 +1,4 @@
+import {isClashHero} from './roster.ts';
 import {readSchoolRpg} from './schoolRpg.ts';
 import {battleHp,battleFocus} from './schoolRpgBattle.ts';
 import {chapterRoute,storyGates,waveCount,stageLength,type StoryState} from './storyEngine.ts';
@@ -7,7 +8,7 @@ export function readRogueCheckpoint(raw:string|null,career:Career):StoryState|nu
  try{const s=JSON.parse(raw||'null'),r=s?.rogue;
   if(!r||typeof r.nonce!=='string'||career.settled.includes(r.nonce)||r.finished||!['opening','intro','route','reward','clear','rival','ending','play'].includes(s.phase)||!validNarrative(s))return null;
   const numbers=[s.stage,s.wave,s.hero,s.ally,s.player?.hp,s.player?.meter,s.player?.x,s.player?.z,s.score,s.tick,s.lives,s.seed,r.seed,r.coins,r.earned,r.parries];
-  if(numbers.some(x=>typeof x!=='number'||!Number.isFinite(x))||s.stage<0||s.stage>2||s.wave<0||s.wave>waveCount(s)||s.hero<0||s.hero>5||s.ally<0||s.ally>5||s.hero===s.ally||r.coins<0||r.earned<0||s.score<0||s.player.hp<1||s.player.z<.1||s.player.z>.9||s.player.meter<0||s.player.meter>battleFocus(s))return null;
+  if(numbers.some(x=>typeof x!=='number'||!Number.isFinite(x))||s.stage<0||s.stage>2||s.wave<0||s.wave>waveCount(s)||!isClashHero(s.hero)||!isClashHero(s.ally)||s.hero===s.ally||s.player.hero!==s.hero||s.player.ally!==s.ally||r.coins<0||r.earned<0||s.score<0||s.player.hp<1||s.player.z<.1||s.player.z>.9||s.player.meter<0||s.player.meter>battleFocus(s))return null;
   if(!Array.isArray(s.foes)||!Array.isArray(s.drops)||!Array.isArray(r.path)||r.path.length>9||!Array.isArray(r.offers)||r.offers.some((v:unknown)=>!PERKS.some(x=>x.id===v))||new Set(r.offers).size!==r.offers.length)return null;
   if(r.cadence!==undefined&&r.cadence!=='chapter'&&r.cadence!=='expedition')return null;
   if(chapterRoute(r)&&(r.path.length>3||r.path.some((v:any,i:number)=>v.wave!==0||v.stage!==i)))return null;
@@ -25,7 +26,7 @@ export function readRogueCheckpoint(raw:string|null,career:Career):StoryState|nu
  * roguelite states lack a narrative object, and retain their original cadence. */
 function validNarrative(s:StoryState){
  if(s.player?.pairCooldown!==undefined&&(!Number.isInteger(s.player.pairCooldown)||s.player.pairCooldown<0||s.player.pairCooldown>300))return false;
- if(s.rpgSide!==undefined)return false;
+if(s.rpgSide!==undefined||!isClashHero(s.hero)||!isClashHero(s.ally)||s.hero===s.ally||s.player?.hero!==s.hero||s.player?.ally!==s.ally)return false;
  if(s.rpg!==undefined){const r=readSchoolRpg(s.rpg);if(!r||r.encounter||r.mode!==(s.rogue?'rogue':'story')||s.narrative&&r.completed.length!==s.narrative.won)return false;s.rpg=r;}
  const n=s.narrative;
  if(!n)return !['opening','rival','ending'].includes(s.phase);

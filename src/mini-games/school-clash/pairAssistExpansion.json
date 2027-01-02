@@ -1,0 +1,1481 @@
+[
+  {
+    "id": "warrior-akari",
+    "members": [
+      0,
+      6
+    ],
+    "name": [
+      "暁星ブレイズ",
+      "Dawnstar Blaze",
+      "ぎょうせい ブレイズ"
+    ],
+    "style": "combo",
+    "lines": [
+      "星まで届くぞ！",
+      "星の光を重ねるよ！"
+    ],
+    "captions": [
+      [
+        "星まで届くぞ！",
+        "Reach the stars!",
+        "ほしまで とどくぞ！"
+      ],
+      [
+        "星の光を重ねるよ！",
+        "I'll layer on starlight!",
+        "ほしの ひかりを かさねるよ！"
+      ]
+    ]
+  },
+  {
+    "id": "assassin-akari",
+    "members": [
+      1,
+      6
+    ],
+    "name": [
+      "影星ステップ",
+      "Shadowstar Step",
+      "えいせい ステップ"
+    ],
+    "style": "combo",
+    "lines": [
+      "影をたどって。",
+      "星の道を照らすよ！"
+    ],
+    "captions": [
+      [
+        "影をたどって。",
+        "Follow the shadows.",
+        "かげを たどって。"
+      ],
+      [
+        "星の道を照らすよ！",
+        "I'll light the starry path!",
+        "ほしの みちを てらすよ！"
+      ]
+    ]
+  },
+  {
+    "id": "mage-akari",
+    "members": [
+      2,
+      6
+    ],
+    "name": [
+      "星晶プリズム",
+      "Starcrystal Prism",
+      "せいしょう プリズム"
+    ],
+    "style": "wave",
+    "lines": [
+      "光の角度、合わせます！",
+      "願いを結んで、放つ！"
+    ],
+    "captions": [
+      [
+        "光の角度、合わせます！",
+        "Aligning the light angles!",
+        "ひかりの かくど、あわせます！"
+      ],
+      [
+        "願いを結んで、放つ！",
+        "Bind our wishes and release!",
+        "ねがいを むすんで、はなつ！"
+      ]
+    ]
+  },
+  {
+    "id": "dodgeball-akari",
+    "members": [
+      3,
+      6
+    ],
+    "name": [
+      "流星ダンク",
+      "Meteor Dunk",
+      "りゅうせい ダンク"
+    ],
+    "style": "launcher",
+    "lines": [
+      "星まで跳ぶぞ！",
+      "流れ星に力を！"
+    ],
+    "captions": [
+      [
+        "星まで跳ぶぞ！",
+        "I'll leap to the stars!",
+        "ほしまで とぶぞ！"
+      ],
+      [
+        "流れ星に力を！",
+        "Give power to the shooting star!",
+        "ながれぼしに ちからを！"
+      ]
+    ]
+  },
+  {
+    "id": "caretaker-akari",
+    "members": [
+      4,
+      6
+    ],
+    "name": [
+      "星芽ヴェール",
+      "Starseed Veil",
+      "せいが ヴェール"
+    ],
+    "style": "spiral",
+    "lines": [
+      "星の芽を育てよう！",
+      "光よ、咲いて！"
+    ],
+    "captions": [
+      [
+        "星の芽を育てよう！",
+        "Let's grow a star bud!",
+        "ほしの めを そだてよう！"
+      ],
+      [
+        "光よ、咲いて！",
+        "Light, bloom!",
+        "ひかりよ、さいて！"
+      ]
+    ]
+  },
+  {
+    "id": "bard-akari",
+    "members": [
+      5,
+      6
+    ],
+    "name": [
+      "星響アンセム",
+      "Star Anthem",
+      "せいきょう アンセム"
+    ],
+    "style": "wave",
+    "lines": [
+      "星の拍子で！",
+      "願いを響かせるよ！"
+    ],
+    "captions": [
+      [
+        "星の拍子で！",
+        "To the beat of the stars!",
+        "ほしの ひょうしで！"
+      ],
+      [
+        "願いを響かせるよ！",
+        "I'll make our wishes resonate!",
+        "ねがいを ひびかせるよ！"
+      ]
+    ]
+  },
+  {
+    "id": "warrior-hiyori",
+    "members": [
+      0,
+      7
+    ],
+    "name": [
+      "朝花スパイラル",
+      "Dawnflower Spiral",
+      "あさばな スパイラル"
+    ],
+    "style": "spiral",
+    "lines": [
+      "花の道を開くぞ！",
+      "花よ、守って！"
+    ],
+    "captions": [
+      [
+        "花の道を開くぞ！",
+        "I'll open a road of flowers!",
+        "はなの みちを ひらくぞ！"
+      ],
+      [
+        "花よ、守って！",
+        "Flowers, protect us!",
+        "はなよ、まもって！"
+      ]
+    ]
+  },
+  {
+    "id": "assassin-hiyori",
+    "members": [
+      1,
+      7
+    ],
+    "name": [
+      "影花の舞",
+      "Shadow Blossom Dance",
+      "かげばなの まい"
+    ],
+    "style": "combo",
+    "lines": [
+      "静かに花をつなぐ。",
+      "花びらに願いを。"
+    ],
+    "captions": [
+      [
+        "静かに花をつなぐ。",
+        "Quietly link the blossoms.",
+        "しずかに はなを つなぐ。"
+      ],
+      [
+        "花びらに願いを。",
+        "A wish for every petal.",
+        "はなびらに ねがいを。"
+      ]
+    ]
+  },
+  {
+    "id": "mage-hiyori",
+    "members": [
+      2,
+      7
+    ],
+    "name": [
+      "花晶リアクション",
+      "Bloomcrystal Reaction",
+      "かしょう リアクション"
+    ],
+    "style": "wave",
+    "lines": [
+      "花色反応、開始！",
+      "花の光を集めるね！"
+    ],
+    "captions": [
+      [
+        "花色反応、開始！",
+        "Flower-color reaction, begin!",
+        "はないろ はんのう、かいし！"
+      ],
+      [
+        "花の光を集めるね！",
+        "I'll gather the flowers' light!",
+        "はなの ひかりを あつめるね！"
+      ]
+    ]
+  },
+  {
+    "id": "dodgeball-hiyori",
+    "members": [
+      3,
+      7
+    ],
+    "name": [
+      "花天アリウープ",
+      "Blossom Alley-oop",
+      "かてん アリウープ"
+    ],
+    "style": "launcher",
+    "lines": [
+      "高く投げるぞ！",
+      "花の追い風を！"
+    ],
+    "captions": [
+      [
+        "高く投げるぞ！",
+        "I'll throw it high!",
+        "たかく なげるぞ！"
+      ],
+      [
+        "花の追い風を！",
+        "A tailwind of flowers!",
+        "はなの おいかぜを！"
+      ]
+    ]
+  },
+  {
+    "id": "caretaker-hiyori",
+    "members": [
+      4,
+      7
+    ],
+    "name": [
+      "命花共鳴",
+      "Life Blossom Resonance",
+      "いのちはな きょうめい"
+    ],
+    "style": "spiral",
+    "lines": [
+      "命の力を合わせて！",
+      "優しい花、開いて！"
+    ],
+    "captions": [
+      [
+        "命の力を合わせて！",
+        "Combine the power of life!",
+        "いのちの ちからを あわせて！"
+      ],
+      [
+        "優しい花、開いて！",
+        "Gentle flowers, open!",
+        "やさしい はな、ひらいて！"
+      ]
+    ]
+  },
+  {
+    "id": "bard-hiyori",
+    "members": [
+      5,
+      7
+    ],
+    "name": [
+      "花音セレナーデ",
+      "Flower Serenade",
+      "かおん セレナーデ"
+    ],
+    "style": "wave",
+    "lines": [
+      "花咲く音を届ける！",
+      "心に花を咲かせて。"
+    ],
+    "captions": [
+      [
+        "花咲く音を届ける！",
+        "Deliver the sound of blossoms!",
+        "はなさく おとを とどける！"
+      ],
+      [
+        "心に花を咲かせて。",
+        "Let flowers bloom in our hearts.",
+        "こころに はなを さかせて。"
+      ]
+    ]
+  },
+  {
+    "id": "warrior-ren",
+    "members": [
+      0,
+      8
+    ],
+    "name": [
+      "暁風連刃",
+      "Dawnwind Twin Strike",
+      "ぎょうふう れんじん"
+    ],
+    "style": "combo",
+    "lines": [
+      "俺が踏み込む！",
+      "風の刃を重ねる！"
+    ],
+    "captions": [
+      [
+        "俺が踏み込む！",
+        "I'm charging in!",
+        "おれが ふみこむ！"
+      ],
+      [
+        "風の刃を重ねる！",
+        "I'll add my wind blades!",
+        "かぜの やいばを かさねる！"
+      ]
+    ]
+  },
+  {
+    "id": "assassin-ren",
+    "members": [
+      1,
+      8
+    ],
+    "name": [
+      "影風フラッシュ",
+      "Shadowwind Flash",
+      "かげかぜ フラッシュ"
+    ],
+    "style": "combo",
+    "lines": [
+      "影の隙を狙う。",
+      "風より速く行くぞ！"
+    ],
+    "captions": [
+      [
+        "影の隙を狙う。",
+        "Watch the gap in the shadows.",
+        "かげの すきを ねらう。"
+      ],
+      [
+        "風より速く行くぞ！",
+        "Faster than the wind!",
+        "かぜより はやく いくぞ！"
+      ]
+    ]
+  },
+  {
+    "id": "mage-ren",
+    "members": [
+      2,
+      8
+    ],
+    "name": [
+      "蒼風屈折波",
+      "Azure Refraction",
+      "そうふう くっせつは"
+    ],
+    "style": "wave",
+    "lines": [
+      "風圧、計測完了！",
+      "蒼い風で道を開く！"
+    ],
+    "captions": [
+      [
+        "風圧、計測完了！",
+        "Wind pressure measured!",
+        "ふうあつ、けいそく かんりょう！"
+      ],
+      [
+        "蒼い風で道を開く！",
+        "Open a path with azure wind!",
+        "あおい かぜで みちを ひらく！"
+      ]
+    ]
+  },
+  {
+    "id": "dodgeball-ren",
+    "members": [
+      3,
+      8
+    ],
+    "name": [
+      "蒼天リレー",
+      "Skywind Relay",
+      "そうてん リレー"
+    ],
+    "style": "launcher",
+    "lines": [
+      "全力パスだ！",
+      "風に乗せて決める！"
+    ],
+    "captions": [
+      [
+        "全力パスだ！",
+        "Full-power pass!",
+        "ぜんりょく パスだ！"
+      ],
+      [
+        "風に乗せて決める！",
+        "I'll ride the wind and finish it!",
+        "かぜに のせて きめる！"
+      ]
+    ]
+  },
+  {
+    "id": "caretaker-ren",
+    "members": [
+      4,
+      8
+    ],
+    "name": [
+      "翠蒼ウィンド",
+      "Verdant Azure Wind",
+      "すいそう ウィンド"
+    ],
+    "style": "spiral",
+    "lines": [
+      "追い風を合わせよう！",
+      "蒼風よ、守り抜け！"
+    ],
+    "captions": [
+      [
+        "追い風を合わせよう！",
+        "Combine our tailwinds!",
+        "おいかぜを あわせよう！"
+      ],
+      [
+        "蒼風よ、守り抜け！",
+        "Azure wind, protect us to the end!",
+        "そうふうよ、まもりぬけ！"
+      ]
+    ]
+  },
+  {
+    "id": "bard-ren",
+    "members": [
+      5,
+      8
+    ],
+    "name": [
+      "風響ハーモニー",
+      "Wind Harmony",
+      "ふうきょう ハーモニー"
+    ],
+    "style": "wave",
+    "lines": [
+      "風の拍に乗って！",
+      "響きごと吹き抜けろ！"
+    ],
+    "captions": [
+      [
+        "風の拍に乗って！",
+        "Ride the rhythm of the wind!",
+        "かぜの はくに のって！"
+      ],
+      [
+        "響きごと吹き抜けろ！",
+        "Sweep through with every echo!",
+        "ひびきごと ふきぬけろ！"
+      ]
+    ]
+  },
+  {
+    "id": "warrior-soma",
+    "members": [
+      0,
+      9
+    ],
+    "name": [
+      "暁氷ブレイク",
+      "Dawnfrost Break",
+      "ぎょうひょう ブレイク"
+    ],
+    "style": "launcher",
+    "lines": [
+      "氷を突き破るぞ！",
+      "氷律、解放せよ！"
+    ],
+    "captions": [
+      [
+        "氷を突き破るぞ！",
+        "I'll break through the ice!",
+        "こおりを つきやぶるぞ！"
+      ],
+      [
+        "氷律、解放せよ！",
+        "Frost Order, release!",
+        "ひょうりつ、かいほうせよ！"
+      ]
+    ]
+  },
+  {
+    "id": "assassin-soma",
+    "members": [
+      1,
+      9
+    ],
+    "name": [
+      "氷影シークエンス",
+      "Frostshadow Sequence",
+      "ひょうえい シークエンス"
+    ],
+    "style": "combo",
+    "lines": [
+      "影を刻むよ。",
+      "氷律の順序、確定！"
+    ],
+    "captions": [
+      [
+        "影を刻むよ。",
+        "I'll carve the shadows.",
+        "かげを きざむよ。"
+      ],
+      [
+        "氷律の順序、確定！",
+        "Frost Order sequence confirmed!",
+        "ひょうりつの じゅんじょ、かくてい！"
+      ]
+    ]
+  },
+  {
+    "id": "mage-soma",
+    "members": [
+      2,
+      9
+    ],
+    "name": [
+      "氷晶ハーモニクス",
+      "Frost Crystal Harmonics",
+      "ひょうしょう ハーモニクス"
+    ],
+    "style": "wave",
+    "lines": [
+      "結晶位相、一致！",
+      "氷律計画、実行！"
+    ],
+    "captions": [
+      [
+        "結晶位相、一致！",
+        "Crystal phases matched!",
+        "けっしょう いそう、いっち！"
+      ],
+      [
+        "氷律計画、実行！",
+        "Execute Frost Order!",
+        "ひょうりつ けいかく、じっこう！"
+      ]
+    ]
+  },
+  {
+    "id": "dodgeball-soma",
+    "members": [
+      3,
+      9
+    ],
+    "name": [
+      "氷天スマッシュ",
+      "Frost Sky Smash",
+      "ひょうてん スマッシュ"
+    ],
+    "style": "launcher",
+    "lines": [
+      "氷上でも全力だ！",
+      "軌道を確定する！"
+    ],
+    "captions": [
+      [
+        "氷上でも全力だ！",
+        "Full power even on ice!",
+        "ひょうじょうでも ぜんりょくだ！"
+      ],
+      [
+        "軌道を確定する！",
+        "I'll calculate the trajectory!",
+        "きどうを かくていする！"
+      ]
+    ]
+  },
+  {
+    "id": "caretaker-soma",
+    "members": [
+      4,
+      9
+    ],
+    "name": [
+      "冬翠の輪",
+      "Winter Verdant Ring",
+      "とうすいの わ"
+    ],
+    "style": "spiral",
+    "lines": [
+      "冬芽も守りたい！",
+      "氷律、防護開始！"
+    ],
+    "captions": [
+      [
+        "冬芽も守りたい！",
+        "I want to protect winter buds too!",
+        "ふゆめも まもりたい！"
+      ],
+      [
+        "氷律、防護開始！",
+        "Frost Order, defense begin!",
+        "ひょうりつ、ぼうご かいし！"
+      ]
+    ]
+  },
+  {
+    "id": "bard-soma",
+    "members": [
+      5,
+      9
+    ],
+    "name": [
+      "氷律ビート",
+      "Frost Order Beat",
+      "ひょうりつ ビート"
+    ],
+    "style": "wave",
+    "lines": [
+      "冷たいリズムも踊る！",
+      "拍子、正確に合わせる！"
+    ],
+    "captions": [
+      [
+        "冷たいリズムも踊る！",
+        "Dance to the icy rhythm!",
+        "つめたい リズムも おどる！"
+      ],
+      [
+        "拍子、正確に合わせる！",
+        "Synchronize the beat precisely!",
+        "ひょうし、せいかくに あわせる！"
+      ]
+    ]
+  },
+  {
+    "id": "warrior-lyria",
+    "members": [
+      0,
+      10
+    ],
+    "name": [
+      "暁紋クロス",
+      "Dawncrest Cross",
+      "ぎょうもん クロス"
+    ],
+    "style": "combo",
+    "lines": [
+      "剣に続くぞ！",
+      "星紋一閃、合わせます！"
+    ],
+    "captions": [
+      [
+        "剣に続くぞ！",
+        "I'll follow your blade!",
+        "つるぎに つづくぞ！"
+      ],
+      [
+        "星紋一閃、合わせます！",
+        "Combining the star-mark slash!",
+        "せいもん いっせん、あわせます！"
+      ]
+    ]
+  },
+  {
+    "id": "assassin-lyria",
+    "members": [
+      1,
+      10
+    ],
+    "name": [
+      "銀影クロス",
+      "Silver Shadow Cross",
+      "ぎんえい クロス"
+    ],
+    "style": "combo",
+    "lines": [
+      "銀の影に入るよ。",
+      "星剣で道を開きます！"
+    ],
+    "captions": [
+      [
+        "銀の影に入るよ。",
+        "Into the silver shadows.",
+        "ぎんの かげに はいるよ。"
+      ],
+      [
+        "星剣で道を開きます！",
+        "I'll open a path with my star sword!",
+        "せいけんで みちを ひらきます！"
+      ]
+    ]
+  },
+  {
+    "id": "mage-lyria",
+    "members": [
+      2,
+      10
+    ],
+    "name": [
+      "星剣プリズム",
+      "Starblade Prism",
+      "せいけん プリズム"
+    ],
+    "style": "wave",
+    "lines": [
+      "星紋の光、収束！",
+      "グランドクロス、放ちます！"
+    ],
+    "captions": [
+      [
+        "星紋の光、収束！",
+        "Focus the star-mark light!",
+        "せいもんの ひかり、しゅうそく！"
+      ],
+      [
+        "グランドクロス、放ちます！",
+        "Grand Cross, release!",
+        "グランドクロス、はなちます！"
+      ]
+    ]
+  },
+  {
+    "id": "dodgeball-lyria",
+    "members": [
+      3,
+      10
+    ],
+    "name": [
+      "星剣スカイ",
+      "Starblade Skyline",
+      "せいけん スカイ"
+    ],
+    "style": "launcher",
+    "lines": [
+      "星空まで跳べ！",
+      "天極の一閃です！"
+    ],
+    "captions": [
+      [
+        "星空まで跳べ！",
+        "Leap to the starry sky!",
+        "ほしぞらまで とべ！"
+      ],
+      [
+        "天極の一閃です！",
+        "Behold the celestial slash!",
+        "てんきょくの いっせんです！"
+      ]
+    ]
+  },
+  {
+    "id": "caretaker-lyria",
+    "members": [
+      4,
+      10
+    ],
+    "name": [
+      "翠星の誓い",
+      "Verdant Star Oath",
+      "すいせいの ちかい"
+    ],
+    "style": "spiral",
+    "lines": [
+      "星の剣を支えます！",
+      "星護りの輪、展開！"
+    ],
+    "captions": [
+      [
+        "星の剣を支えます！",
+        "I'll support the star sword!",
+        "ほしの つるぎを ささえます！"
+      ],
+      [
+        "星護りの輪、展開！",
+        "Star-guard circle, deploy!",
+        "ほしまもりの わ、てんかい！"
+      ]
+    ]
+  },
+  {
+    "id": "bard-lyria",
+    "members": [
+      5,
+      10
+    ],
+    "name": [
+      "星紋シンフォニー",
+      "Starcrest Symphony",
+      "せいもん シンフォニー"
+    ],
+    "style": "wave",
+    "lines": [
+      "星紋に音を重ねる！",
+      "星冠の響きを！"
+    ],
+    "captions": [
+      [
+        "星紋に音を重ねる！",
+        "Layer music over the star mark!",
+        "せいもんに おとを かさねる！"
+      ],
+      [
+        "星冠の響きを！",
+        "Let the star crown ring!",
+        "せいかんの ひびきを！"
+      ]
+    ]
+  },
+  {
+    "id": "warrior-aurene",
+    "members": [
+      0,
+      11
+    ],
+    "name": [
+      "暁光ブレイカー",
+      "Dawnlight Breaker",
+      "ぎょうこう ブレイカー"
+    ],
+    "style": "combo",
+    "lines": [
+      "光まで突き進む！",
+      "曙光よ、道を照らして！"
+    ],
+    "captions": [
+      [
+        "光まで突き進む！",
+        "Push forward into the light!",
+        "ひかりまで つきすすむ！"
+      ],
+      [
+        "曙光よ、道を照らして！",
+        "Dawn light, guide our path!",
+        "しょこうよ、みちを てらして！"
+      ]
+    ]
+  },
+  {
+    "id": "assassin-aurene",
+    "members": [
+      1,
+      11
+    ],
+    "name": [
+      "灯影ミラージュ",
+      "Lanternshadow Mirage",
+      "とうえい ミラージュ"
+    ],
+    "style": "combo",
+    "lines": [
+      "灯火の影を使おう。",
+      "光の加護を重ねます！"
+    ],
+    "captions": [
+      [
+        "灯火の影を使おう。",
+        "Use the shadows cast by lamps.",
+        "ともしびの かげを つかおう。"
+      ],
+      [
+        "光の加護を重ねます！",
+        "I'll add my holy protection!",
+        "ひかりの かごを かさねます！"
+      ]
+    ]
+  },
+  {
+    "id": "mage-aurene",
+    "members": [
+      2,
+      11
+    ],
+    "name": [
+      "聖晶ルミナリア",
+      "Holy Crystal Luminaria",
+      "せいしょう ルミナリア"
+    ],
+    "style": "wave",
+    "lines": [
+      "光量、最大です！",
+      "聖光よ、満ちて！"
+    ],
+    "captions": [
+      [
+        "光量、最大です！",
+        "Light intensity at maximum!",
+        "こうりょう、さいだいです！"
+      ],
+      [
+        "聖光よ、満ちて！",
+        "Holy light, fill the field!",
+        "せいこうよ、みちて！"
+      ]
+    ]
+  },
+  {
+    "id": "dodgeball-aurene",
+    "members": [
+      3,
+      11
+    ],
+    "name": [
+      "陽光ジャンプ",
+      "Sunlight Jump",
+      "ようこう ジャンプ"
+    ],
+    "style": "launcher",
+    "lines": [
+      "太陽まで行くぞ！",
+      "曙光の槍、導いて！"
+    ],
+    "captions": [
+      [
+        "太陽まで行くぞ！",
+        "We're going all the way to the sun!",
+        "たいようまで いくぞ！"
+      ],
+      [
+        "曙光の槍、導いて！",
+        "Spear of dawn, guide us!",
+        "しょこうの やり、みちびいて！"
+      ]
+    ]
+  },
+  {
+    "id": "caretaker-aurene",
+    "members": [
+      4,
+      11
+    ],
+    "name": [
+      "朝露の祝福",
+      "Morning Dew Blessing",
+      "あさつゆの しゅくふく"
+    ],
+    "style": "spiral",
+    "lines": [
+      "命を照らそう！",
+      "慈愛の光を重ねます。"
+    ],
+    "captions": [
+      [
+        "命を照らそう！",
+        "Let's illuminate life!",
+        "いのちを てらそう！"
+      ],
+      [
+        "慈愛の光を重ねます。",
+        "I'll add the light of compassion.",
+        "じあいの ひかりを かさねます。"
+      ]
+    ]
+  },
+  {
+    "id": "bard-aurene",
+    "members": [
+      5,
+      11
+    ],
+    "name": [
+      "曙光コーラス",
+      "Dawnlight Chorus",
+      "しょこう コーラス"
+    ],
+    "style": "wave",
+    "lines": [
+      "祝祭の音を響かせる！",
+      "夜明けの福音を！"
+    ],
+    "captions": [
+      [
+        "祝祭の音を響かせる！",
+        "I'll ring out the festival music!",
+        "しゅくさいの おとを ひびかせる！"
+      ],
+      [
+        "夜明けの福音を！",
+        "The blessing of dawn!",
+        "よあけの ふくいんを！"
+      ]
+    ]
+  },
+  {
+    "id": "akari-hiyori",
+    "members": [
+      6,
+      7
+    ],
+    "name": [
+      "星花ブルーム",
+      "Starflower Bloom",
+      "せいか ブルーム"
+    ],
+    "style": "spiral",
+    "lines": [
+      "星の願いをつなぐよ！",
+      "命花よ、咲き誇って！"
+    ],
+    "captions": [
+      [
+        "星の願いをつなぐよ！",
+        "I'll link the wishes of the stars!",
+        "ほしの ねがいを つなぐよ！"
+      ],
+      [
+        "命花よ、咲き誇って！",
+        "Flower of life, bloom proudly!",
+        "いのちはなよ、さきほこって！"
+      ]
+    ]
+  },
+  {
+    "id": "akari-ren",
+    "members": [
+      6,
+      8
+    ],
+    "name": [
+      "星風ストーム",
+      "Starwind Storm",
+      "せいふう ストーム"
+    ],
+    "style": "combo",
+    "lines": [
+      "流れ星を放つよ！",
+      "蒼風で追い打ちだ！"
+    ],
+    "captions": [
+      [
+        "流れ星を放つよ！",
+        "I'll launch a shooting star!",
+        "ながれぼしを はなつよ！"
+      ],
+      [
+        "蒼風で追い打ちだ！",
+        "Azure wind, follow it up!",
+        "そうふうで おいうちだ！"
+      ]
+    ]
+  },
+  {
+    "id": "akari-soma",
+    "members": [
+      6,
+      9
+    ],
+    "name": [
+      "星氷クラウン",
+      "Starfrost Crown",
+      "せいひょう クラウン"
+    ],
+    "style": "wave",
+    "lines": [
+      "星の力を集める！",
+      "氷の力を解放！"
+    ],
+    "captions": [
+      [
+        "星の力を集める！",
+        "Gathering the power of the stars!",
+        "ほしの ちからを あつめる！"
+      ],
+      [
+        "氷の力を解放！",
+        "Release the power of ice!",
+        "こおりの ちからを かいほう！"
+      ]
+    ]
+  },
+  {
+    "id": "akari-lyria",
+    "members": [
+      6,
+      10
+    ],
+    "name": [
+      "双星グランドクロス",
+      "Twin-Star Grand Cross",
+      "そうせい グランドクロス"
+    ],
+    "style": "wave",
+    "lines": [
+      "二つの星をつなぐよ！",
+      "天極の星剣、交差！"
+    ],
+    "captions": [
+      [
+        "二つの星をつなぐよ！",
+        "I'll link our two stars!",
+        "ふたつの ほしを つなぐよ！"
+      ],
+      [
+        "天極の星剣、交差！",
+        "Celestial star sword, cross!",
+        "てんきょくの せいけん、こうさ！"
+      ]
+    ]
+  },
+  {
+    "id": "akari-aurene",
+    "members": [
+      6,
+      11
+    ],
+    "name": [
+      "星陽ハレーション",
+      "Starsun Halation",
+      "せいよう ハレーション"
+    ],
+    "style": "wave",
+    "lines": [
+      "星を輝かせるよ！",
+      "聖日の光を合わせます！"
+    ],
+    "captions": [
+      [
+        "星を輝かせるよ！",
+        "I'll make the stars shine!",
+        "ほしを かがやかせるよ！"
+      ],
+      [
+        "聖日の光を合わせます！",
+        "Combining the holy sunlight!",
+        "せいじつの ひかりを あわせます！"
+      ]
+    ]
+  },
+  {
+    "id": "hiyori-ren",
+    "members": [
+      7,
+      8
+    ],
+    "name": [
+      "花風ダンス",
+      "Flowerwind Dance",
+      "かふう ダンス"
+    ],
+    "style": "spiral",
+    "lines": [
+      "花びらを風に乗せて！",
+      "蒼風よ、花を導け！"
+    ],
+    "captions": [
+      [
+        "花びらを風に乗せて！",
+        "Put the petals on the wind!",
+        "はなびらを かぜに のせて！"
+      ],
+      [
+        "蒼風よ、花を導け！",
+        "Azure wind, guide the blossoms!",
+        "そうふうよ、はなを みちびけ！"
+      ]
+    ]
+  },
+  {
+    "id": "hiyori-soma",
+    "members": [
+      7,
+      9
+    ],
+    "name": [
+      "氷花ガーデン",
+      "Frostflower Garden",
+      "ひょうか ガーデン"
+    ],
+    "style": "spiral",
+    "lines": [
+      "氷の花を咲かせるね。",
+      "氷律、花を守れ！"
+    ],
+    "captions": [
+      [
+        "氷の花を咲かせるね。",
+        "I'll make an ice flower bloom.",
+        "こおりの はなを さかせるね。"
+      ],
+      [
+        "氷律、花を守れ！",
+        "Frost Order, protect the flowers!",
+        "ひょうりつ、はなを まもれ！"
+      ]
+    ]
+  },
+  {
+    "id": "hiyori-lyria",
+    "members": [
+      7,
+      10
+    ],
+    "name": [
+      "花剣ヴェール",
+      "Flowerblade Veil",
+      "かけん ヴェール"
+    ],
+    "style": "combo",
+    "lines": [
+      "花の輪で支えるよ！",
+      "星紋の剣で切り開きます！"
+    ],
+    "captions": [
+      [
+        "花の輪で支えるよ！",
+        "I'll support you with a flower ring!",
+        "はなの わで ささえるよ！"
+      ],
+      [
+        "星紋の剣で切り開きます！",
+        "I'll carve the path with my star-mark sword!",
+        "せいもんの つるぎで きりひらきます！"
+      ]
+    ]
+  },
+  {
+    "id": "hiyori-aurene",
+    "members": [
+      7,
+      11
+    ],
+    "name": [
+      "光花セレブレーション",
+      "Lightflower Celebration",
+      "こうか セレブレーション"
+    ],
+    "style": "spiral",
+    "lines": [
+      "やさしい花の光を！",
+      "祝福よ、花を照らして！"
+    ],
+    "captions": [
+      [
+        "やさしい花の光を！",
+        "The gentle light of flowers!",
+        "やさしい はなの ひかりを！"
+      ],
+      [
+        "祝福よ、花を照らして！",
+        "Blessing, illuminate the flowers!",
+        "しゅくふくよ、はなを てらして！"
+      ]
+    ]
+  },
+  {
+    "id": "ren-soma",
+    "members": [
+      8,
+      9
+    ],
+    "name": [
+      "氷風オーダー",
+      "Frostwind Order",
+      "ひょうふう オーダー"
+    ],
+    "style": "combo",
+    "lines": [
+      "風を巻き起こす！",
+      "氷律の刃、実行！"
+    ],
+    "captions": [
+      [
+        "風を巻き起こす！",
+        "I'll raise the winds!",
+        "かぜを まきおこす！"
+      ],
+      [
+        "氷律の刃、実行！",
+        "Execute the Frost Order blade!",
+        "ひょうりつの やいば、じっこう！"
+      ]
+    ]
+  },
+  {
+    "id": "ren-lyria",
+    "members": [
+      8,
+      10
+    ],
+    "name": [
+      "星風ブレード",
+      "Starwind Blade",
+      "せいふう ブレード"
+    ],
+    "style": "combo",
+    "lines": [
+      "蒼風でつなぐぞ！",
+      "星剣の一閃です！"
+    ],
+    "captions": [
+      [
+        "蒼風でつなぐぞ！",
+        "I'll link up with azure wind!",
+        "そうふうで つなぐぞ！"
+      ],
+      [
+        "星剣の一閃です！",
+        "A slash of my star sword!",
+        "せいけんの いっせんです！"
+      ]
+    ]
+  },
+  {
+    "id": "ren-aurene",
+    "members": [
+      8,
+      11
+    ],
+    "name": [
+      "蒼陽セイクリッド",
+      "Azure Sun Sacred",
+      "そうよう セイクリッド"
+    ],
+    "style": "wave",
+    "lines": [
+      "蒼風よ、道を開け！",
+      "曙光の槍、放ちます！"
+    ],
+    "captions": [
+      [
+        "蒼風よ、道を開け！",
+        "Azure wind, open the path!",
+        "そうふうよ、みちを ひらけ！"
+      ],
+      [
+        "曙光の槍、放ちます！",
+        "Spear of dawn, release!",
+        "しょこうの やり、はなちます！"
+      ]
+    ]
+  },
+  {
+    "id": "soma-lyria",
+    "members": [
+      9,
+      10
+    ],
+    "name": [
+      "氷星クロス",
+      "Froststar Cross",
+      "ひょうせい クロス"
+    ],
+    "style": "wave",
+    "lines": [
+      "氷律の陣、完成！",
+      "グランドクロス、いきます！"
+    ],
+    "captions": [
+      [
+        "氷律の陣、完成！",
+        "Frost Order formation complete!",
+        "ひょうりつの じん、かんせい！"
+      ],
+      [
+        "グランドクロス、いきます！",
+        "Grand Cross, here we go!",
+        "グランドクロス、いきます！"
+      ]
+    ]
+  },
+  {
+    "id": "soma-aurene",
+    "members": [
+      9,
+      11
+    ],
+    "name": [
+      "氷光ルミナス",
+      "Frostlight Luminous",
+      "ひょうこう ルミナス"
+    ],
+    "style": "wave",
+    "lines": [
+      "氷の光路を確定！",
+      "聖日の光、重ねます！"
+    ],
+    "captions": [
+      [
+        "氷の光路を確定！",
+        "Ice light path confirmed!",
+        "こおりの こうろを かくてい！"
+      ],
+      [
+        "聖日の光、重ねます！",
+        "I'll combine the holy sunlight!",
+        "せいじつの ひかり、かさねます！"
+      ]
+    ]
+  },
+  {
+    "id": "lyria-aurene",
+    "members": [
+      10,
+      11
+    ],
+    "name": [
+      "星冠聖光の誓い",
+      "Star-Crown Sacred Oath",
+      "せいかん せいこうの ちかい"
+    ],
+    "style": "wave",
+    "lines": [
+      "星冠の誓いを！",
+      "曙光の祝福を合わせます！"
+    ],
+    "captions": [
+      [
+        "星冠の誓いを！",
+        "For the oath of the star crown!",
+        "せいかんの ちかいを！"
+      ],
+      [
+        "曙光の祝福を合わせます！",
+        "I'll join the blessings of dawn!",
+        "しょこうの しゅくふくを あわせます！"
+      ]
+    ]
+  }
+]

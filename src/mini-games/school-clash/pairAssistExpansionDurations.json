@@ -1,0 +1,206 @@
+{
+  "warrior-akari": [
+    2.04,
+    2.64
+  ],
+  "assassin-akari": [
+    1.88,
+    2.48
+  ],
+  "mage-akari": [
+    2.36,
+    2.92
+  ],
+  "dodgeball-akari": [
+    1.64,
+    2.32
+  ],
+  "caretaker-akari": [
+    2.32,
+    2.12
+  ],
+  "bard-akari": [
+    2.08,
+    2.48
+  ],
+  "warrior-hiyori": [
+    2.32,
+    1.84
+  ],
+  "assassin-hiyori": [
+    2.72,
+    2.08
+  ],
+  "mage-hiyori": [
+    2.28,
+    2.16
+  ],
+  "dodgeball-hiyori": [
+    1.68,
+    1.76
+  ],
+  "caretaker-hiyori": [
+    2.6,
+    2.28
+  ],
+  "bard-hiyori": [
+    2.84,
+    2.52
+  ],
+  "warrior-ren": [
+    1.68,
+    2.44
+  ],
+  "assassin-ren": [
+    2.08,
+    2.48
+  ],
+  "mage-ren": [
+    2.44,
+    2.8
+  ],
+  "dodgeball-ren": [
+    1.48,
+    2.36
+  ],
+  "caretaker-ren": [
+    2.08,
+    2.84
+  ],
+  "bard-ren": [
+    2.48,
+    2.4
+  ],
+  "warrior-soma": [
+    2.2,
+    2.6
+  ],
+  "assassin-soma": [
+    2.04,
+    2.68
+  ],
+  "mage-soma": [
+    2.4,
+    2.64
+  ],
+  "dodgeball-soma": [
+    2.12,
+    2.36
+  ],
+  "caretaker-soma": [
+    2.04,
+    2.72
+  ],
+  "bard-soma": [
+    2.6,
+    2.6
+  ],
+  "warrior-lyria": [
+    2.36,
+    2.52
+  ],
+  "assassin-lyria": [
+    2.36,
+    2.32
+  ],
+  "mage-lyria": [
+    2.72,
+    2.44
+  ],
+  "dodgeball-lyria": [
+    1.76,
+    1.72
+  ],
+  "caretaker-lyria": [
+    2.44,
+    2.32
+  ],
+  "bard-lyria": [
+    2.76,
+    1.88
+  ],
+  "warrior-aurene": [
+    2.2,
+    3
+  ],
+  "assassin-aurene": [
+    2.32,
+    2.6
+  ],
+  "mage-aurene": [
+    2,
+    2.68
+  ],
+  "dodgeball-aurene": [
+    1.68,
+    3
+  ],
+  "caretaker-aurene": [
+    1.92,
+    2.96
+  ],
+  "bard-aurene": [
+    2.8,
+    2.28
+  ],
+  "akari-hiyori": [
+    2.64,
+    2.8
+  ],
+  "akari-ren": [
+    2.36,
+    2.32
+  ],
+  "akari-soma": [
+    2.32,
+    2.32
+  ],
+  "akari-lyria": [
+    2.64,
+    2.52
+  ],
+  "akari-aurene": [
+    2.36,
+    2.92
+  ],
+  "hiyori-ren": [
+    2.32,
+    3.2
+  ],
+  "hiyori-soma": [
+    2.44,
+    2.64
+  ],
+  "hiyori-lyria": [
+    2.04,
+    2.56
+  ],
+  "hiyori-aurene": [
+    2.24,
+    3.1
+  ],
+  "ren-soma": [
+    2.12,
+    2.68
+  ],
+  "ren-lyria": [
+    2.36,
+    1.84
+  ],
+  "ren-aurene": [
+    2.88,
+    2.84
+  ],
+  "soma-lyria": [
+    2.52,
+    2.36
+  ],
+  "soma-aurene": [
+    2.32,
+    3.2
+  ],
+  "lyria-aurene": [
+    1.8,
+    3
+  ]
+}

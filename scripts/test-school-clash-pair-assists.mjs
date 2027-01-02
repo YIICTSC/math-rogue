@@ -29,7 +29,7 @@ for(const p of PAIR_ASSISTS){
   results.push({id:p.id,hero,duelHits:damage.length,duelDamage:damage.reduce((x,y)=>x+y,0),storyDamage:old-rich.foes[0].hp,rogueDamage:500-rogue.foes[0].hp});
  }
 }
-assert.equal(ids.size,15);assert.equal(paths.size,60);assert.equal(profiles.size,15);assert.equal(pairProfile(0,0),null);assert.equal(pairProfile(-1,2),null);
+assert.equal(ids.size,66);assert.equal(paths.size,264);assert.equal(profiles.size,66);assert.equal(pairProfile(0,0),null);assert.equal(pairProfile(-1,2),null);
 console.log(JSON.stringify({pairs:ids.size,ordered:results.length,duelReal:true,storyRpgReal:true,roguePerkReal:true,soloAssistRejected:true,assets:paths.size,results}));
 const p=PAIR_ASSISTS[0],poor=createMatch([0,1],[2,3],0,true);poor.phase='fight';poor.fighters[0].meter=34;
 step(poor,{assist:true});assert.notEqual(poor.fighters[0].move,'assist');for(let n=0;n<35;n++)step(poor,{assist:true});assert.notEqual(poor.fighters[0].move,'assist','held insufficient request never repeats');

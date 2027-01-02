@@ -1,3 +1,4 @@
+import {isSchoolClashVoicePath,isCrossoverBattleVoicePath} from './schoolClashVoicePath';
 import {isElementaryProtagonist} from '../three/protagonistCatalog';
 import type {IslandActionCue} from '../mini-games/gakuro-island/islandActionFeedback';
 import { PIXEL_RPG_MUSIC, PIXEL_RPG_MUSIC_FALLBACKS, type PixelRpgTrack } from '../mini-games/pixel-rpg/music';
@@ -2409,6 +2410,7 @@ class AudioService {
       generation: number,
       waitForCompletion = false,
       startDeadline = Infinity,
+      htmlStartTimeoutMs = 1500,
   ) {
       this.init();
       if (!this.ctx || !this.sfxGain || this.isMuted) return false;
@@ -2421,7 +2423,7 @@ class AudioService {
       // Keep the pre-2026-09-20 playback behavior as the primary path. Voice
       // clips played through HTMLAudioElement bypass the WebAudio master delay,
       // so they start immediately and stay dry instead of gaining an echo.
-      const htmlStarted = await this.playHtmlSfx(name, paths, maxDurationMs, overlap, generation, startDeadline);
+      const htmlStarted = await this.playHtmlSfx(name, paths, maxDurationMs, overlap, generation, startDeadline, 1, undefined, htmlStartTimeoutMs);
       if (htmlStarted) return true;
       if (!canPlay()) return false;
 
@@ -3503,22 +3505,26 @@ class AudioService {
       if(!this.canPlayConversationVoice())return;
       this.init();
       for(const path of paths){
-          if(!/^(?:sfx\/school-clash-voices\/(?:warrior|assassin|mage|dodgeball|caretaker|bard)\/(?:ready|jump|super|assist|win)|sfx\/high-school-voices\/(?:WARRIOR|ASSASSIN|MAGE|DODGEBALL|CARETAKER|BARD)\/(?:attack|block|damage|defeat)-[1-5]|sfx\/school-clash-pair-stories\/(?:warrior|assassin|mage|dodgeball|caretaker|bard)-(?:warrior|assassin|mage|dodgeball|caretaker|bard)-(?:opening|ending)-[12]|sfx\/school-clash-pair-assists\/(?:warrior|assassin|mage|dodgeball|caretaker|bard)-(?:warrior|assassin|mage|dodgeball|caretaker|bard)-[ab])\.ogg$/.test(path))continue;
+          if(!isSchoolClashVoicePath(path))continue;
           const url=versionBgmPath(assetUrl(path));
           void this.loadVoiceBuffer('high-school-voice-clash-'+path,[url]);
       }
   }
   public async playSchoolClashVoice(path:string,priority:number):Promise<boolean> {
-      if(!/^(?:sfx\/school-clash-voices\/(?:warrior|assassin|mage|dodgeball|caretaker|bard)\/(?:ready|jump|super|assist|win)|sfx\/high-school-voices\/(?:WARRIOR|ASSASSIN|MAGE|DODGEBALL|CARETAKER|BARD)\/(?:attack|block|damage|defeat)-[1-5]|sfx\/school-clash-pair-stories\/(?:warrior|assassin|mage|dodgeball|caretaker|bard)-(?:warrior|assassin|mage|dodgeball|caretaker|bard)-(?:opening|ending)-[12]|sfx\/school-clash-pair-assists\/(?:warrior|assassin|mage|dodgeball|caretaker|bard)-(?:warrior|assassin|mage|dodgeball|caretaker|bard)-[ab])\.ogg$/.test(path)||!this.canPlayConversationVoice())return false;
+      if(!isSchoolClashVoicePath(path)||!this.canPlayConversationVoice())return false;
       if(this.clashVoiceLane&&priority<=this.clashVoiceLane.priority)return false;
       this.stopSchoolClashVoice();
       const name='high-school-voice-clash-'+path;
       const generation=(this.sfxPlaybackGenerations.get(name)??0)+1;
       this.sfxPlaybackGenerations.set(name,generation);
-      const max=path.includes('school-clash-pair-stories')?12000:path.includes('school-clash-pair-assists')?5200:path.includes('school-clash-voices')?4300:2800;
-      const lane={name,priority,timer:setTimeout(()=>{if(this.clashVoiceLane===lane)this.stopSchoolClashVoice();},max+450)};
+      const story=path.includes('school-clash-pair-stories');
+      const max=story?12000:path.includes('school-clash-pair-assists')?5200:isCrossoverBattleVoicePath(path)?6000:path.includes('school-clash-voices')?4300:2800;
+      // Story dialogue may wait for a cold mobile audio decoder/network. Unlike
+      // hit/assist calls, a late spoken line is still appropriate before Next.
+      const startBudget=story?8000:priority>=3?1000:480;
+      const lane={name,priority,timer:setTimeout(()=>{if(this.clashVoiceLane===lane)this.stopSchoolClashVoice();},max+(story?startBudget:0)+450)};
       this.clashVoiceLane=lane;
-      return this.playVoiceFile(name,[versionBgmPath(assetUrl(path))],max,false,generation,true,performance.now()+(priority>=3?1000:480)).then(played=>{
+      return this.playVoiceFile(name,[versionBgmPath(assetUrl(path))],max,false,generation,true,performance.now()+startBudget,story?6500:1500).then(played=>{
           if(this.clashVoiceLane===lane)this.stopSchoolClashVoice();
           return played;
       }).catch(()=>{if(this.clashVoiceLane===lane)this.stopSchoolClashVoice();return false;});

@@ -7,7 +7,8 @@ import {rivalOrder,rivalRelation,portraitPairPath,pairVoicePath,RIVAL_IDS} from 
 import {createStory,createRogueStory,advanceStory,resolveRival,chooseRogueRoute,chooseRogueReward,stepStory,waveCount} from '../src/mini-games/school-clash/storyEngine.ts';
 import {emptyCareer,rank,maxHp} from '../src/mini-games/school-clash/rogueEngine.ts';
 import {readRogueCheckpoint,readClassicCheckpoint} from '../src/mini-games/school-clash/rogueSave.ts';
-const scripts=JSON.parse(readFileSync('src/mini-games/school-clash/pairDialogue.json','utf8')),c=emptyCareer(),images=new Set(),voices=new Set(),lines=new Set();
+const expanded=process.env.CLASH_EXPANDED_CAMPAIGN==='1';
+const scripts={...JSON.parse(readFileSync('src/mini-games/school-clash/pairDialogue.json','utf8')),...JSON.parse(readFileSync('src/mini-games/school-clash/pairDialogueExpansion.json','utf8'))},c=emptyCareer(),images=new Set(),voices=new Set(),lines=new Set();
 function ai(s){const [a,b]=s.fighters,d=Math.abs(a.x-b.x),dir=b.x<a.x?{left:true}:{right:true},reach=ROSTER[a.hero].reach;
  if(a.stun||a.grabbed||a.throwVelocity)return{};
  if(a.move){if(chainWindow(a))return a.normalHeld?{}:{[a.move]:true};return{};}
@@ -20,7 +21,7 @@ function ai(s){const [a,b]=s.fighters,d=Math.abs(a.x-b.x),dir=b.x<a.x?{left:true
 function play(s){const before=structuredClone(s);let n=0;for(;n++<22000&&s.phase!=='result';){step(s,{...ai(s),assist:true});assert.ok(s.fighters.every(f=>f.move!=='assist'));}assert.equal(s.phase,'result');assert.equal(s.round,1);assert.ok(s.event.id>4);return s.winner;}
 function belt(s){const p=s.player,foes=s.foes.filter(x=>x.hp>0);if(!foes.length)return{right:true};const e=foes.sort((a,b)=>Math.abs(a.x-p.x)+Math.abs(a.z-p.z)*170-(Math.abs(b.x-p.x)+Math.abs(b.z-p.z)*170))[0],dx=e.x-p.x,dz=e.z-p.z;if(p.move||p.stun>0)return{};const dir=dx<0?{left:true}:{right:true};if(Math.abs(dz)>.105)return{...(Math.abs(dx)>75?dir:{}),[dz>0?'down':'up']:true};if(Math.abs(dx)>73||((dx<0&&p.face>0)||(dx>0&&p.face<0)))return dir;if(e.pose==='wind'&&p.hp<35)return{guard:true};if(p.meter>=40&&foes.length>1)return{skill:true};return{light:true};}
 let duelWins=0,duels=0,fullRuns=0,restore=0,lossRetry=0;
-for(let hero=0;hero<6;hero++)for(let ally=0;ally<6;ally++){if(hero===ally)continue;
+for(let hero=expanded?6:0;hero<(expanded?12:6);hero++)for(let ally=0;ally<(expanded?12:6);ally++){if(hero===ally||expanded&&ally!==hero-6&&ally!==(hero===11?6:hero+1))continue;
  const order=rivalOrder(hero,ally);assert.equal(order.length,3);assert.equal(new Set(order).size,3);assert.ok(order.every(x=>x!==hero&&x!==ally&&rivalRelation(hero,x).length===3));
  for(const scene of ['opening','ending']){images.add(portraitPairPath(hero,ally,scene));const entry=scripts[RIVAL_IDS[hero]+'-'+RIVAL_IDS[ally]][scene];assert.equal(entry.length,2);for(let j=0;j<2;j++){assert.ok(entry[j].length===3&&entry[j].every(x=>typeof x==='string'&&x.length>8));voices.add(pairVoicePath(hero,ally,scene,j));lines.add(entry[j][0]);}}
  for(let chapter=0;chapter<3;chapter++){const m=createSoloMatch(hero,order[chapter],0,chapter,12837+hero*13+ally*31);assert.equal(m.solo,true);assert.equal(m.fighters[0].hero,hero);assert.equal(m.fighters[1].hero,order[chapter]);const result=play(m);duels++;if(result===0)duelWins++;}
@@ -42,15 +43,15 @@ for(let hero=0;hero<6;hero++)for(let ally=0;ally<6;ally++){if(hero===ally)contin
   assert.equal(s.phase,'win',JSON.stringify({hero,ally,rogue,stage:s.stage,wave:s.wave}));assert.equal(s.narrative.won,3);assert.deepEqual(s.rpg.completed,[0,1,2]);assert.ok(s.rpg.level>=5);assert.ok(s.rpg.xp>200);assert.deepEqual(receipt,['stage0','rival'+order[0],'stage1','rival'+order[1],'stage2','rival'+order[2]]);assert.equal(waves,rogue?18:15);assert.equal(routes,rogue?3:0);assert.equal(perks,rogue?6:0);fullRuns++;
  }
 }
-assert.equal(images.size,30);assert.equal(voices.size,120);assert.equal(lines.size,120);assert.equal(fullRuns,60);
-assert.ok(duelWins>=75,'easy CPU should be beatable: '+duelWins+'/'+duels);
+assert.equal(images.size,expanded?24:30);assert.equal(voices.size,expanded?48:120);assert.equal(lines.size,expanded?48:120);assert.equal(fullRuns,expanded?24:60);
+assert.ok(duelWins>=(expanded?30:75),'easy CPU should be beatable: '+duelWins+'/'+duels);
 const malformed=createRogueStory(0,1,0,42,'bad',c,true);malformed.phase='rival';assert.equal(readRogueCheckpoint(JSON.stringify(malformed),c),null);
 const defeat=createRogueStory(0,1,0,42,'defeat',c,true);defeat.phase='rival';defeat.wave=waveCount(defeat);assert.ok(resolveRival(defeat,rivalOrder(0,1)[0],1));assert.equal(defeat.phase,'lose');
-for(let hero=0;hero<6;hero++){
+for(let hero=expanded?6:0;hero<(expanded?12:6);hero++){
  const duel=createMatch([hero,(hero+1)%6],[(hero+2)%6,(hero+3)%6],0,true);for(let i=0;i<90;i++)step(duel);
  const frames=new Set();for(let i=0;i<200;i++){step(duel,{left:true});if(duel.fighters[0].pose==='walk'){frames.add(walkFrame(duel.fighters[0].walkAge));assert.equal(duel.fighters[0].walkFace,-1);}}assert.equal(duel.fighters[0].pose,'idle');assert.equal(duel.fighters[0].walkAge,0);
  for(let i=0;i<200;i++){step(duel,{right:true});if(duel.fighters[0].pose==='walk'){frames.add(walkFrame(duel.fighters[0].walkAge));assert.equal(duel.fighters[0].walkFace,1);}}assert.equal(frames.size,8);
  const s=createStory(hero,(hero+1)%6,0);advanceStory(s);const beltFrames=new Set();for(let i=0;i<200;i++){stepStory(s,{right:true});if(s.player.pose==='walk'&&!s.player.dashActive)beltFrames.add(walkFrame(s.player.walkAge));}assert.equal(beltFrames.size,8);
 }
 for(const cadence of [undefined,'chapter','expedition']){const old=createRogueStory(0,1,0,42,'old',c);old.rogue.cadence=cadence;advanceStory(old);assert.deepEqual(readRogueCheckpoint(JSON.stringify(old),c),JSON.parse(JSON.stringify(old)));}
-console.log('PASS',fullRuns,'full belt campaigns with exact three rival phases,',restore,'exact checkpoint restores,',lossRetry,'loss/retry deductions,',duelWins+'/'+duels,'actual deterministic solo CPU victories. 30 ordered pair scripts, 30 distinct scene images, 120 voices, 120 unique JA lines; old saves preserved.');
+console.log('PASS',fullRuns,'full belt campaigns with exact three rival phases,',restore,'exact checkpoint restores,',lossRetry,'loss/retry deductions,',duelWins+'/'+duels,'actual deterministic solo CPU victories.',images.size,'distinct scene images,',voices.size,'voices,',lines.size,'unique JA lines; old saves preserved.');

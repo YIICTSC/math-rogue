@@ -1,0 +1,6 @@
+/** Exact local dry voice paths for School Clash. No arbitrary names, paths, or
+ * remote URLs can enter the conversation-priority lane. Original six legacy
+ * sound paths stay unchanged; crossover fighters have all nine dedicated cues. */
+const pattern=/^(?:sfx\/school-clash-voices\/(?:warrior|assassin|mage|dodgeball|caretaker|bard)\/(?:ready|jump|super|assist|win)|sfx\/school-clash-voices\/(?:akari|hiyori|ren|soma|lyria|aurene)\/(?:ready|jump|attack|block|damage|super|assist|win|defeat)|sfx\/high-school-voices\/(?:WARRIOR|ASSASSIN|MAGE|DODGEBALL|CARETAKER|BARD)\/(?:attack|block|damage|defeat)-[1-5]|sfx\/school-clash-pair-stories\/(?:warrior|assassin|mage|dodgeball|caretaker|bard|akari|hiyori|ren|soma|lyria|aurene)-(?:warrior|assassin|mage|dodgeball|caretaker|bard|akari|hiyori|ren|soma|lyria|aurene)-(?:opening|ending)-[12]|sfx\/school-clash-pair-assists\/(?:warrior|assassin|mage|dodgeball|caretaker|bard|akari|hiyori|ren|soma|lyria|aurene)-(?:warrior|assassin|mage|dodgeball|caretaker|bard|akari|hiyori|ren|soma|lyria|aurene)-[ab])\.ogg$/;
+export const isSchoolClashVoicePath=(path:string):boolean => pattern.test(path);
+export const isCrossoverBattleVoicePath=(path:string):boolean => /^sfx\/school-clash-voices\/(?:akari|hiyori|ren|soma|lyria|aurene)\//.test(path)&&isSchoolClashVoicePath(path);

@@ -9,6 +9,15 @@ export async function skipPair(page,expected='opening',proof,name){
  const info=await pair.evaluate(el=>({lead:+el.dataset.pairLead,ally:+el.dataset.pairAlly,img:el.querySelector('img').currentSrc,w:el.querySelector('img').naturalWidth,h:el.querySelector('img').naturalHeight,dialogue:el.querySelector('.clash-pair-dialogue').innerText}));
  assert.ok(info.w>=600&&info.h>=300&&info.lead!==info.ally&&info.dialogue.length>10);
  if(proof&&name){const shot=await pair.evaluate(el=>{const img=el.querySelector('img'),c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);return {png:c.toDataURL('image/png'),hud:el.innerText,pairLine:el.dataset.pairLine};});await writeFile(proof+'/'+name+'-'+expected+'.png',Buffer.from(shot.png.split(',')[1],'base64'));delete shot.png;await writeFile(proof+'/'+name+'-'+expected+'.json',JSON.stringify({info,...shot},null,2));}
+ if(process.env.CLASH_EXPANDED_CAMPAIGN_BROWSER==='1'){
+  // New character campaign is not considered complete until its actual
+  // opening/ending A and B audio have progressed and ended, with no preset
+  // localStorage shortcuts. The old muted campaign tests remain unchanged.
+  const receipt=await page.waitForFunction(scene=>{const files=(window.expandedStoryVoiceProof??[]).filter(a=>a.src.includes('school-clash-pair-stories/')&&a.src.includes('-'+scene+'-'));return [1,2].every(i=>files.some(a=>a.src.includes('-'+i+'.ogg')&&a.progress>.08&&a.ended));},expected,{timeout:45000}).catch(async error=>{console.error('Actual pair voice completion',JSON.stringify(await page.evaluate(()=>({rows:window.expandedStoryVoiceProof??[],scene:document.querySelector('[data-pair-scene]')?.dataset,visible:!document.hidden}))));throw error;});
+  assert.ok(receipt);
+  const played=await page.evaluate(scene=>(window.expandedStoryVoiceProof??[]).filter(a=>a.src.includes('school-clash-pair-stories/')&&a.src.includes('-'+scene+'-')),expected);
+  if(proof&&name)await writeFile(proof+'/'+name+'-'+expected+'-actual-audio.json',JSON.stringify(played,null,2));
+ }
  await pair.locator('[data-pair-skip]').click();
  return info;
 }
@@ -21,8 +30,9 @@ export async function captureDuelCanvas(page){
 }
 export async function playRival(page,story,stage,proof,name,mobile=false){
  const rival=+(await story.getAttribute('data-story-rival')),winsBefore=+(await story.getAttribute('data-rival-wins')),match=page.locator('[data-school-clash="match"][data-solo-rival="'+rival+'"]');
- assert.equal(winsBefore,stage);const storageKey=await story.getAttribute('data-story-rogue')==='true'?'school-clash-rogue-run:v1':'school-clash-classic-run:v1';
- const saved=await page.evaluate(k=>localStorage.getItem(k),storageKey);const cp=JSON.parse(saved);assert.equal(cp.phase,'rival');assert.equal(cp.stage,stage);assert.equal(cp.narrative.won,stage);
+ assert.equal(winsBefore,stage);const portraits=await story.locator('.clash-rival-preview .rival-face').evaluateAll(async faces=>Promise.all(faces.map(async face=>{const url=getComputedStyle(face).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];if(!url)throw Error('Missing rival portrait');const im=new Image();im.src=url;await im.decode();return {path:url,width:im.naturalWidth,height:im.naturalHeight,single:face.dataset.portraitSingle==='true'};})));assert.equal(portraits.length,2);assert.ok(portraits.every(p=>p.width>=100&&p.height>=100));assert.equal(portraits[1].single,rival>=6);
+ const storageKey=await story.getAttribute('data-story-rogue')==='true'?'school-clash-rogue-run:v1':'school-clash-classic-run:v1';
+ const saved=await page.evaluate(k=>localStorage.getItem(k),storageKey);const cp=JSON.parse(saved);assert.equal(portraits[0].single,cp.hero>=6);assert.equal(cp.phase,'rival');assert.equal(cp.stage,stage);assert.equal(cp.narrative.won,stage);
  await writeFile(proof+'/'+name+'-'+stage+'-checkpoint.json',saved);
  await story.locator('[data-rival-start]').click();
  await match.waitFor({timeout:90000});

@@ -7,7 +7,7 @@ const base=process.env.CLASH_QA_BASE||'http://127.0.0.1:5189/',proof=process.env
 if(external&&(base!=='https://yiictsc.github.io/math-rogue/'||!/^[a-f0-9]{40}$/.test(process.env.CONFIRMED_PUBLISHED_SHA||'')))throw Error('Public test only after verified deploy');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'],proxy:external&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});
 try{
- for(const [width,height,mode,move] of [[1200,720,'duel','light'],[1200,720,'duel','heavy'],[390,844,'story','light'],[844,390,'story','heavy']]){
+ for(const [width,height,mode,move,hero,ally] of (process.env.CLASH_EXPANDED_COMBOS_BROWSER==='1'?[[1200,720,'duel','light',6,0],[1200,720,'duel','heavy',10,0],[390,844,'story','light',7,4],[844,390,'story','heavy',8,1]]:[[1200,720,'duel','light'],[1200,720,'duel','heavy'],[390,844,'story','light'],[844,390,'story','heavy']]).filter(x=>!process.env.CLASH_COMBO_HERO||x[4]===+process.env.CLASH_COMBO_HERO)){
   const page=await browser.newPage({viewport:{width,height},locale:'ja-JP',hasTouch:width<1000,isMobile:width<1000,serviceWorkers:'block',ignoreHTTPSErrors:true}),errors=[];
   page.on('pageerror',e=>errors.push(String(e)));await page.addInitScript(()=>{localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');localStorage.setItem('pixel_spire_clear_count_v1','6');localStorage.setItem('pixel_spire_app_settings_v1',JSON.stringify({bgmMode:'NEW',bgmVolume:0,seVolume:0,voiceVolume:0}));});
   await page.goto(base+(external?'?adminDebug=1':'?adminDebug=1&gamepadTestScreen=MINI_GAME_SELECT'),{waitUntil:'domcontentloaded',timeout:180000});
@@ -16,7 +16,8 @@ try{
   for(let k=0;k<3;k++){const modal=page.locator('.app-modal-overlay').first();if(!await modal.isVisible())break;const b=modal.getByRole('button',{name:/わかった！|Got it!|OK|閉じる/}).first();if(!await b.count())break;await b.click();}
   if(external)await page.getByRole('button',{name:/^(?:ミニゲーム|Mini[ -]?Games?)$/i}).click({timeout:120000});
   const entry=page.locator('[data-mini-game-id="SCHOOL_CLASH"]'),setup=page.locator('[data-school-clash="setup"]');await entry.waitFor({timeout:150000});if(await grade.isVisible())await grade.locator('[data-gamepad-zone=student-grade-options]').first().click();await entry.click();await setup.waitFor({timeout:60000});
-  const duel=mode==='duel',root=page.locator(duel?'[data-school-clash="match"]':'[data-school-clash="story"][data-story-rogue="true"]'),name=width+'-'+height+'-'+mode+'-'+move;
+  if(hero!==undefined){for(const [slot,h]of [[0,hero],[1,ally]]){await setup.locator('[data-team-slot="'+slot+'"]').click();await setup.locator('[data-roster="'+h+'"]').click();}}
+  const duel=mode==='duel',root=page.locator(duel?'[data-school-clash="match"]':'[data-school-clash="story"][data-story-rogue="true"]'),name=width+'-'+height+'-'+mode+'-'+move+(hero!==undefined?'-hero'+hero:'');
   if(duel){await setup.getByRole('button',{name:/^(練習|Training)$/}).click();await root.waitFor();await page.waitForFunction(()=>document.querySelector('[data-model-ready]')?.dataset.modelReady==='true'&&document.querySelector('[data-match-phase]')?.dataset.matchPhase==='fight',{},{timeout:90000});
    await page.keyboard.down('KeyD');try{await page.waitForFunction(()=>{const a=document.querySelector('[data-player-x]');return Math.abs(+a.dataset.playerX-+a.dataset.cpuX)<.78;},null,{timeout:30000});}finally{await page.keyboard.up('KeyD');}
   }else{

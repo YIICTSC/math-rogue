@@ -1,0 +1,2654 @@
+{
+  "akari-warrior": {
+    "opening": [
+      [
+        "赤いリボンが手がかり！星の光で導くよ！",
+        "The red ribbon is our clue! My starlight will guide us!",
+        "あかい リボンが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "赤いリボンを見つけよう。正面は任せろ！",
+        "Let us find the red ribbon. Leave the front to me!",
+        "あかい リボンを みつけよう。しょうめんは まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "星灯りの門に帰れた！願いが届いたね！",
+        "We made it back to the starlit gate! Our wish came true!",
+        "ほしあかりの もんに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "星灯りの門でお祝い。二人で守ったな！",
+        "Let us celebrate at the starlit gate. We protected it together!",
+        "ほしあかりの もんで おいわい。ふたりで まもったな！"
+      ]
+    ]
+  },
+  "warrior-akari": {
+    "opening": [
+      [
+        "赤いリボンが手がかり！俺が道を開く！",
+        "The red ribbon is our clue! I will clear the way!",
+        "あかい リボンが てがかり！おれが みちを ひらく！"
+      ],
+      [
+        "赤いリボンを見つけよう。願いをつなごう！",
+        "Let us find the red ribbon. Let us connect our wishes!",
+        "あかい リボンを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星灯りの門に帰れた！お前のおかげだ！",
+        "We made it back to the starlit gate! It is thanks to you!",
+        "ほしあかりの もんに かえれた！おまえの おかげだ！"
+      ],
+      [
+        "星灯りの門でお祝い。一緒に輝こう！",
+        "Let us celebrate at the starlit gate. Let us shine together!",
+        "ほしあかりの もんで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "akari-assassin": {
+    "opening": [
+      [
+        "星形の足跡が手がかり！星の光で導くよ！",
+        "The star-shaped footprints is our clue! My starlight will guide us!",
+        "ほしがたの あしあとが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "星形の足跡を見つけよう。死角は僕に任せて。",
+        "Let us find the star-shaped footprints. Leave blind spots to me.",
+        "ほしがたの あしあとを みつけよう。しかくは ぼくに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "影絵の舞台に帰れた！願いが届いたね！",
+        "We made it back to the shadow-play stage! Our wish came true!",
+        "かげえの ぶたいに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "影絵の舞台でお祝い。二人なら見失わないね。",
+        "Let us celebrate at the shadow-play stage. Together, we never lose the way.",
+        "かげえの ぶたいで おいわい。ふたりなら みうしなわないね。"
+      ]
+    ]
+  },
+  "assassin-akari": {
+    "opening": [
+      [
+        "星形の足跡が手がかり！僕が先を読む。",
+        "The star-shaped footprints is our clue! I will read the path.",
+        "ほしがたの あしあとが てがかり！ぼくが さきを よむ。"
+      ],
+      [
+        "星形の足跡を見つけよう。願いをつなごう！",
+        "Let us find the star-shaped footprints. Let us connect our wishes!",
+        "ほしがたの あしあとを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "影絵の舞台に帰れた！君の一手が光ったよ。",
+        "We made it back to the shadow-play stage! Your move shone.",
+        "かげえの ぶたいに かえれた！きみの いってが ひかったよ。"
+      ],
+      [
+        "影絵の舞台でお祝い。一緒に輝こう！",
+        "Let us celebrate at the shadow-play stage. Let us shine together!",
+        "かげえの ぶたいで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "akari-mage": {
+    "opening": [
+      [
+        "光るチョークが手がかり！星の光で導くよ！",
+        "The glowing chalk is our clue! My starlight will guide us!",
+        "ひかる チョークが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "光るチョークを見つけよう。分析は私に任せて。",
+        "Let us find the glowing chalk. Leave analysis to me.",
+        "ひかる チョークを みつけよう。ぶんせきは わたしに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "光の実験展示に帰れた！願いが届いたね！",
+        "We made it back to the light experiment! Our wish came true!",
+        "ひかりの じっけん てんじに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "光の実験展示でお祝い。実験は大成功ですね。",
+        "Let us celebrate at the light experiment. The experiment was a success.",
+        "ひかりの じっけん てんじで おいわい。じっけんは だいせいこうですね。"
+      ]
+    ]
+  },
+  "mage-akari": {
+    "opening": [
+      [
+        "光るチョークが手がかり！手順を組み立てます。",
+        "The glowing chalk is our clue! I will plan our steps.",
+        "ひかる チョークが てがかり！てじゅんを くみたてます。"
+      ],
+      [
+        "光るチョークを見つけよう。願いをつなごう！",
+        "Let us find the glowing chalk. Let us connect our wishes!",
+        "ひかる チョークを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "光の実験展示に帰れた！見事な反応でした。",
+        "We made it back to the light experiment! That was an excellent reaction.",
+        "ひかりの じっけん てんじに かえれた！みごとな はんのうでした。"
+      ],
+      [
+        "光の実験展示でお祝い。一緒に輝こう！",
+        "Let us celebrate at the light experiment. Let us shine together!",
+        "ひかりの じっけん てんじで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "akari-dodgeball": {
+    "opening": [
+      [
+        "赤いボールが手がかり！星の光で導くよ！",
+        "The red ball is our clue! My starlight will guide us!",
+        "あかい ボールが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "赤いボールを見つけよう。ここは俺に任せろ！",
+        "Let us find the red ball. Leave this to me!",
+        "あかい ボールを みつけよう。ここは おれに まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "星のシュート大会に帰れた！願いが届いたね！",
+        "We made it back to the star shootout! Our wish came true!",
+        "ほしの シュートたいかいに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "星のシュート大会でお祝い。次も一緒にいこうぜ！",
+        "Let us celebrate at the star shootout. Let’s go together next time!",
+        "ほしの シュートたいかいで おいわい。つぎも いっしょに いこうぜ！"
+      ]
+    ]
+  },
+  "dodgeball-akari": {
+    "opening": [
+      [
+        "赤いボールが手がかり！全力で追いかける！",
+        "The red ball is our clue! I will sprint after it!",
+        "あかい ボールが てがかり！ぜんりょくで おいかける！"
+      ],
+      [
+        "赤いボールを見つけよう。願いをつなごう！",
+        "Let us find the red ball. Let us connect our wishes!",
+        "あかい ボールを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星のシュート大会に帰れた！最高の勝負だった！",
+        "We made it back to the star shootout! That was the best match!",
+        "ほしの シュートたいかいに かえれた！さいこうの しょうぶだった！"
+      ],
+      [
+        "星のシュート大会でお祝い。一緒に輝こう！",
+        "Let us celebrate at the star shootout. Let us shine together!",
+        "ほしの シュートたいかいで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "akari-caretaker": {
+    "opening": [
+      [
+        "星の種が手がかり！星の光で導くよ！",
+        "The star-shaped seed is our clue! My starlight will guide us!",
+        "ほしの たねが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "星の種を見つけよう。周りは見ているよ。",
+        "Let us find the star-shaped seed. I will watch our surroundings.",
+        "ほしの たねを みつけよう。まわりは みているよ。"
+      ]
+    ],
+    "ending": [
+      [
+        "星花の庭に帰れた！願いが届いたね！",
+        "We made it back to the starflower garden! Our wish came true!",
+        "ほしばなの にわに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "星花の庭でお祝い。優しい時間だね。",
+        "Let us celebrate at the starflower garden. This is a gentle moment.",
+        "ほしばなの にわで おいわい。やさしい じかんだね。"
+      ]
+    ]
+  },
+  "caretaker-akari": {
+    "opening": [
+      [
+        "星の種が手がかり！一緒に探そうね。",
+        "The star-shaped seed is our clue! Let us look together.",
+        "ほしの たねが てがかり！いっしょに さがそうね。"
+      ],
+      [
+        "星の種を見つけよう。願いをつなごう！",
+        "Let us find the star-shaped seed. Let us connect our wishes!",
+        "ほしの たねを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星花の庭に帰れた！無事でよかったね。",
+        "We made it back to the starflower garden! I am glad we are safe.",
+        "ほしばなの にわに かえれた！ぶじで よかったね。"
+      ],
+      [
+        "星花の庭でお祝い。一緒に輝こう！",
+        "Let us celebrate at the starflower garden. Let us shine together!",
+        "ほしばなの にわで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "akari-bard": {
+    "opening": [
+      [
+        "星模様の楽譜が手がかり！星の光で導くよ！",
+        "The star-pattern score is our clue! My starlight will guide us!",
+        "ほしもようの がくふが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "星模様の楽譜を見つけよう。息を合わせよう！",
+        "Let us find the star-pattern score. Let’s match our rhythm!",
+        "ほしもようの がくふを みつけよう。いきを あわせよう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星空の合唱に帰れた！願いが届いたね！",
+        "We made it back to the starlight chorus! Our wish came true!",
+        "ほしぞらの がっしょうに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "星空の合唱でお祝い。二人の番組は成功！",
+        "Let us celebrate at the starlight chorus. Our show was a success!",
+        "ほしぞらの がっしょうで おいわい。ふたりの ばんぐみは せいこう！"
+      ]
+    ]
+  },
+  "bard-akari": {
+    "opening": [
+      [
+        "星模様の楽譜が手がかり！物語の始まりだよ！",
+        "The star-pattern score is our clue! The story begins!",
+        "ほしもようの がくふが てがかり！ものがたりの はじまりだよ！"
+      ],
+      [
+        "星模様の楽譜を見つけよう。願いをつなごう！",
+        "Let us find the star-pattern score. Let us connect our wishes!",
+        "ほしもようの がくふを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星空の合唱に帰れた！最高のフィナーレ！",
+        "We made it back to the starlight chorus! What a finale!",
+        "ほしぞらの がっしょうに かえれた！さいこうの フィナーレ！"
+      ],
+      [
+        "星空の合唱でお祝い。一緒に輝こう！",
+        "Let us celebrate at the starlight chorus. Let us shine together!",
+        "ほしぞらの がっしょうで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "hiyori-warrior": {
+    "opening": [
+      [
+        "折れた花飾りが手がかり！大切に探していこう。",
+        "The broken flower ornament is our clue! Let us search with care.",
+        "おれた はなかざりが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "折れた花飾りを見つけよう。正面は任せろ！",
+        "Let us find the broken flower ornament. Leave the front to me!",
+        "おれた はなかざりを みつけよう。しょうめんは まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "花の門に帰れた！心が温かくなったよ。",
+        "We made it back to the flower gate! My heart feels warm.",
+        "はなの もんに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "花の門でお祝い。二人で守ったな！",
+        "Let us celebrate at the flower gate. We protected it together!",
+        "はなの もんで おいわい。ふたりで まもったな！"
+      ]
+    ]
+  },
+  "warrior-hiyori": {
+    "opening": [
+      [
+        "折れた花飾りが手がかり！俺が道を開く！",
+        "The broken flower ornament is our clue! I will clear the way!",
+        "おれた はなかざりが てがかり！おれが みちを ひらく！"
+      ],
+      [
+        "折れた花飾りを見つけよう。私も支えるからね。",
+        "Let us find the broken flower ornament. I will support you too.",
+        "おれた はなかざりを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "花の門に帰れた！お前のおかげだ！",
+        "We made it back to the flower gate! It is thanks to you!",
+        "はなの もんに かえれた！おまえの おかげだ！"
+      ],
+      [
+        "花の門でお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the flower gate. Smiles have bloomed.",
+        "はなの もんで おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "hiyori-assassin": {
+    "opening": [
+      [
+        "白い花びらが手がかり！大切に探していこう。",
+        "The white petal is our clue! Let us search with care.",
+        "しろい はなびらが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "白い花びらを見つけよう。死角は僕に任せて。",
+        "Let us find the white petal. Leave blind spots to me.",
+        "しろい はなびらを みつけよう。しかくは ぼくに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "静かな花園に帰れた！心が温かくなったよ。",
+        "We made it back to the quiet flower garden! My heart feels warm.",
+        "しずかな はなぞのに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "静かな花園でお祝い。二人なら見失わないね。",
+        "Let us celebrate at the quiet flower garden. Together, we never lose the way.",
+        "しずかな はなぞので おいわい。ふたりなら みうしなわないね。"
+      ]
+    ]
+  },
+  "assassin-hiyori": {
+    "opening": [
+      [
+        "白い花びらが手がかり！僕が先を読む。",
+        "The white petal is our clue! I will read the path.",
+        "しろい はなびらが てがかり！ぼくが さきを よむ。"
+      ],
+      [
+        "白い花びらを見つけよう。私も支えるからね。",
+        "Let us find the white petal. I will support you too.",
+        "しろい はなびらを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "静かな花園に帰れた！君の一手が光ったよ。",
+        "We made it back to the quiet flower garden! Your move shone.",
+        "しずかな はなぞのに かえれた！きみの いってが ひかったよ。"
+      ],
+      [
+        "静かな花園でお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the quiet flower garden. Smiles have bloomed.",
+        "しずかな はなぞので おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "hiyori-mage": {
+    "opening": [
+      [
+        "花色の試験管が手がかり！大切に探していこう。",
+        "The flower-coloured test tube is our clue! Let us search with care.",
+        "はないろの しけんかんが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "花色の試験管を見つけよう。分析は私に任せて。",
+        "Let us find the flower-coloured test tube. Leave analysis to me.",
+        "はないろの しけんかんを みつけよう。ぶんせきは わたしに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "花の研究展示に帰れた！心が温かくなったよ。",
+        "We made it back to the flower science display! My heart feels warm.",
+        "はなの けんきゅう てんじに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "花の研究展示でお祝い。実験は大成功ですね。",
+        "Let us celebrate at the flower science display. The experiment was a success.",
+        "はなの けんきゅう てんじで おいわい。じっけんは だいせいこうですね。"
+      ]
+    ]
+  },
+  "mage-hiyori": {
+    "opening": [
+      [
+        "花色の試験管が手がかり！手順を組み立てます。",
+        "The flower-coloured test tube is our clue! I will plan our steps.",
+        "はないろの しけんかんが てがかり！てじゅんを くみたてます。"
+      ],
+      [
+        "花色の試験管を見つけよう。私も支えるからね。",
+        "Let us find the flower-coloured test tube. I will support you too.",
+        "はないろの しけんかんを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "花の研究展示に帰れた！見事な反応でした。",
+        "We made it back to the flower science display! That was an excellent reaction.",
+        "はなの けんきゅう てんじに かえれた！みごとな はんのうでした。"
+      ],
+      [
+        "花の研究展示でお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the flower science display. Smiles have bloomed.",
+        "はなの けんきゅう てんじで おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "hiyori-dodgeball": {
+    "opening": [
+      [
+        "花の応援札が手がかり！大切に探していこう。",
+        "The flower cheering card is our clue! Let us search with care.",
+        "はなの おうえんふだが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "花の応援札を見つけよう。ここは俺に任せろ！",
+        "Let us find the flower cheering card. Leave this to me!",
+        "はなの おうえんふだを みつけよう。ここは おれに まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "花の応援席に帰れた！心が温かくなったよ。",
+        "We made it back to the flower cheering stand! My heart feels warm.",
+        "はなの おうえんせきに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "花の応援席でお祝い。次も一緒にいこうぜ！",
+        "Let us celebrate at the flower cheering stand. Let’s go together next time!",
+        "はなの おうえんせきで おいわい。つぎも いっしょに いこうぜ！"
+      ]
+    ]
+  },
+  "dodgeball-hiyori": {
+    "opening": [
+      [
+        "花の応援札が手がかり！全力で追いかける！",
+        "The flower cheering card is our clue! I will sprint after it!",
+        "はなの おうえんふだが てがかり！ぜんりょくで おいかける！"
+      ],
+      [
+        "花の応援札を見つけよう。私も支えるからね。",
+        "Let us find the flower cheering card. I will support you too.",
+        "はなの おうえんふだを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "花の応援席に帰れた！最高の勝負だった！",
+        "We made it back to the flower cheering stand! That was the best match!",
+        "はなの おうえんせきに かえれた！さいこうの しょうぶだった！"
+      ],
+      [
+        "花の応援席でお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the flower cheering stand. Smiles have bloomed.",
+        "はなの おうえんせきで おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "hiyori-caretaker": {
+    "opening": [
+      [
+        "押し花の栞が手がかり！大切に探していこう。",
+        "The pressed-flower bookmark is our clue! Let us search with care.",
+        "おしばなの しおりが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "押し花の栞を見つけよう。周りは見ているよ。",
+        "Let us find the pressed-flower bookmark. I will watch our surroundings.",
+        "おしばなの しおりを みつけよう。まわりは みているよ。"
+      ]
+    ],
+    "ending": [
+      [
+        "ハーブの温室に帰れた！心が温かくなったよ。",
+        "We made it back to the herb greenhouse! My heart feels warm.",
+        "ハーブの おんしつに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "ハーブの温室でお祝い。優しい時間だね。",
+        "Let us celebrate at the herb greenhouse. This is a gentle moment.",
+        "ハーブの おんしつで おいわい。やさしい じかんだね。"
+      ]
+    ]
+  },
+  "caretaker-hiyori": {
+    "opening": [
+      [
+        "押し花の栞が手がかり！一緒に探そうね。",
+        "The pressed-flower bookmark is our clue! Let us look together.",
+        "おしばなの しおりが てがかり！いっしょに さがそうね。"
+      ],
+      [
+        "押し花の栞を見つけよう。私も支えるからね。",
+        "Let us find the pressed-flower bookmark. I will support you too.",
+        "おしばなの しおりを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "ハーブの温室に帰れた！無事でよかったね。",
+        "We made it back to the herb greenhouse! I am glad we are safe.",
+        "ハーブの おんしつに かえれた！ぶじで よかったね。"
+      ],
+      [
+        "ハーブの温室でお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the herb greenhouse. Smiles have bloomed.",
+        "ハーブの おんしつで おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "hiyori-bard": {
+    "opening": [
+      [
+        "花の便箋が手がかり！大切に探していこう。",
+        "The flower stationery is our clue! Let us search with care.",
+        "はなの びんせんが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "花の便箋を見つけよう。息を合わせよう！",
+        "Let us find the flower stationery. Let’s match our rhythm!",
+        "はなの びんせんを みつけよう。いきを あわせよう！"
+      ]
+    ],
+    "ending": [
+      [
+        "花咲く音楽会に帰れた！心が温かくなったよ。",
+        "We made it back to the blossom concert! My heart feels warm.",
+        "はなさく おんがくかいに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "花咲く音楽会でお祝い。二人の番組は成功！",
+        "Let us celebrate at the blossom concert. Our show was a success!",
+        "はなさく おんがくかいで おいわい。ふたりの ばんぐみは せいこう！"
+      ]
+    ]
+  },
+  "bard-hiyori": {
+    "opening": [
+      [
+        "花の便箋が手がかり！物語の始まりだよ！",
+        "The flower stationery is our clue! The story begins!",
+        "はなの びんせんが てがかり！ものがたりの はじまりだよ！"
+      ],
+      [
+        "花の便箋を見つけよう。私も支えるからね。",
+        "Let us find the flower stationery. I will support you too.",
+        "はなの びんせんを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "花咲く音楽会に帰れた！最高のフィナーレ！",
+        "We made it back to the blossom concert! What a finale!",
+        "はなさく おんがくかいに かえれた！さいこうの フィナーレ！"
+      ],
+      [
+        "花咲く音楽会でお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the blossom concert. Smiles have bloomed.",
+        "はなさく おんがくかいで おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "ren-warrior": {
+    "opening": [
+      [
+        "風で飛ぶ地図が手がかり！俺が風を読んで進む。",
+        "The windblown map is our clue! I will read the wind and lead.",
+        "かぜで とぶ ちずが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "風で飛ぶ地図を見つけよう。正面は任せろ！",
+        "Let us find the windblown map. Leave the front to me!",
+        "かぜで とぶ ちずを みつけよう。しょうめんは まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "風の旗に帰れた！お前がいて助かった。",
+        "We made it back to the wind banner! I am glad you were there.",
+        "かぜの はたに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "風の旗でお祝い。二人で守ったな！",
+        "Let us celebrate at the wind banner. We protected it together!",
+        "かぜの はたで おいわい。ふたりで まもったな！"
+      ]
+    ]
+  },
+  "warrior-ren": {
+    "opening": [
+      [
+        "風で飛ぶ地図が手がかり！俺が道を開く！",
+        "The windblown map is our clue! I will clear the way!",
+        "かぜで とぶ ちずが てがかり！おれが みちを ひらく！"
+      ],
+      [
+        "風で飛ぶ地図を見つけよう。背中は俺が守る。",
+        "Let us find the windblown map. I will guard your back.",
+        "かぜで とぶ ちずを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "風の旗に帰れた！お前のおかげだ！",
+        "We made it back to the wind banner! It is thanks to you!",
+        "かぜの はたに かえれた！おまえの おかげだ！"
+      ],
+      [
+        "風の旗でお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the wind banner. Let us walk home side by side.",
+        "かぜの はたで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "ren-assassin": {
+    "opening": [
+      [
+        "風鈴の音が手がかり！俺が風を読んで進む。",
+        "The wind chime is our clue! I will read the wind and lead.",
+        "ふうりんの おとが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "風鈴の音を見つけよう。死角は僕に任せて。",
+        "Let us find the wind chime. Leave blind spots to me.",
+        "ふうりんの おとを みつけよう。しかくは ぼくに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "風鈴の小道に帰れた！お前がいて助かった。",
+        "We made it back to the wind-chime lane! I am glad you were there.",
+        "ふうりんの こみちに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "風鈴の小道でお祝い。二人なら見失わないね。",
+        "Let us celebrate at the wind-chime lane. Together, we never lose the way.",
+        "ふうりんの こみちで おいわい。ふたりなら みうしなわないね。"
+      ]
+    ]
+  },
+  "assassin-ren": {
+    "opening": [
+      [
+        "風鈴の音が手がかり！僕が先を読む。",
+        "The wind chime is our clue! I will read the path.",
+        "ふうりんの おとが てがかり！ぼくが さきを よむ。"
+      ],
+      [
+        "風鈴の音を見つけよう。背中は俺が守る。",
+        "Let us find the wind chime. I will guard your back.",
+        "ふうりんの おとを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "風鈴の小道に帰れた！君の一手が光ったよ。",
+        "We made it back to the wind-chime lane! Your move shone.",
+        "ふうりんの こみちに かえれた！きみの いってが ひかったよ。"
+      ],
+      [
+        "風鈴の小道でお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the wind-chime lane. Let us walk home side by side.",
+        "ふうりんの こみちで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "ren-mage": {
+    "opening": [
+      [
+        "曲がった紙飛行機が手がかり！俺が風を読んで進む。",
+        "The bent paper airplane is our clue! I will read the wind and lead.",
+        "まがった かみひこうきが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "曲がった紙飛行機を見つけよう。分析は私に任せて。",
+        "Let us find the bent paper airplane. Leave analysis to me.",
+        "まがった かみひこうきを みつけよう。ぶんせきは わたしに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "風の実験展示に帰れた！お前がいて助かった。",
+        "We made it back to the wind experiment! I am glad you were there.",
+        "かぜの じっけん てんじに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "風の実験展示でお祝い。実験は大成功ですね。",
+        "Let us celebrate at the wind experiment. The experiment was a success.",
+        "かぜの じっけん てんじで おいわい。じっけんは だいせいこうですね。"
+      ]
+    ]
+  },
+  "mage-ren": {
+    "opening": [
+      [
+        "曲がった紙飛行機が手がかり！手順を組み立てます。",
+        "The bent paper airplane is our clue! I will plan our steps.",
+        "まがった かみひこうきが てがかり！てじゅんを くみたてます。"
+      ],
+      [
+        "曲がった紙飛行機を見つけよう。背中は俺が守る。",
+        "Let us find the bent paper airplane. I will guard your back.",
+        "まがった かみひこうきを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "風の実験展示に帰れた！見事な反応でした。",
+        "We made it back to the wind experiment! That was an excellent reaction.",
+        "かぜの じっけん てんじに かえれた！みごとな はんのうでした。"
+      ],
+      [
+        "風の実験展示でお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the wind experiment. Let us walk home side by side.",
+        "かぜの じっけん てんじで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "ren-dodgeball": {
+    "opening": [
+      [
+        "青いリストバンドが手がかり！俺が風を読んで進む。",
+        "The blue wristband is our clue! I will read the wind and lead.",
+        "あおい リストバンドが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "青いリストバンドを見つけよう。ここは俺に任せろ！",
+        "Let us find the blue wristband. Leave this to me!",
+        "あおい リストバンドを みつけよう。ここは おれに まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "風のリレーに帰れた！お前がいて助かった。",
+        "We made it back to the wind relay! I am glad you were there.",
+        "かぜの リレーに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "風のリレーでお祝い。次も一緒にいこうぜ！",
+        "Let us celebrate at the wind relay. Let’s go together next time!",
+        "かぜの リレーで おいわい。つぎも いっしょに いこうぜ！"
+      ]
+    ]
+  },
+  "dodgeball-ren": {
+    "opening": [
+      [
+        "青いリストバンドが手がかり！全力で追いかける！",
+        "The blue wristband is our clue! I will sprint after it!",
+        "あおい リストバンドが てがかり！ぜんりょくで おいかける！"
+      ],
+      [
+        "青いリストバンドを見つけよう。背中は俺が守る。",
+        "Let us find the blue wristband. I will guard your back.",
+        "あおい リストバンドを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "風のリレーに帰れた！最高の勝負だった！",
+        "We made it back to the wind relay! That was the best match!",
+        "かぜの リレーに かえれた！さいこうの しょうぶだった！"
+      ],
+      [
+        "風のリレーでお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the wind relay. Let us walk home side by side.",
+        "かぜの リレーで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "ren-caretaker": {
+    "opening": [
+      [
+        "飛んだ羽根が手がかり！俺が風を読んで進む。",
+        "The fallen feather is our clue! I will read the wind and lead.",
+        "とんだ はねが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "飛んだ羽根を見つけよう。周りは見ているよ。",
+        "Let us find the fallen feather. I will watch our surroundings.",
+        "とんだ はねを みつけよう。まわりは みているよ。"
+      ]
+    ],
+    "ending": [
+      [
+        "鳥の観察会に帰れた！お前がいて助かった。",
+        "We made it back to the birdwatching display! I am glad you were there.",
+        "とりの かんさつかいに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "鳥の観察会でお祝い。優しい時間だね。",
+        "Let us celebrate at the birdwatching display. This is a gentle moment.",
+        "とりの かんさつかいで おいわい。やさしい じかんだね。"
+      ]
+    ]
+  },
+  "caretaker-ren": {
+    "opening": [
+      [
+        "飛んだ羽根が手がかり！一緒に探そうね。",
+        "The fallen feather is our clue! Let us look together.",
+        "とんだ はねが てがかり！いっしょに さがそうね。"
+      ],
+      [
+        "飛んだ羽根を見つけよう。背中は俺が守る。",
+        "Let us find the fallen feather. I will guard your back.",
+        "とんだ はねを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "鳥の観察会に帰れた！無事でよかったね。",
+        "We made it back to the birdwatching display! I am glad we are safe.",
+        "とりの かんさつかいに かえれた！ぶじで よかったね。"
+      ],
+      [
+        "鳥の観察会でお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the birdwatching display. Let us walk home side by side.",
+        "とりの かんさつかいで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "ren-bard": {
+    "opening": [
+      [
+        "風の音の録音が手がかり！俺が風を読んで進む。",
+        "The recording of the wind is our clue! I will read the wind and lead.",
+        "かぜの おとの ろくおんが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "風の音の録音を見つけよう。息を合わせよう！",
+        "Let us find the recording of the wind. Let’s match our rhythm!",
+        "かぜの おとの ろくおんを みつけよう。いきを あわせよう！"
+      ]
+    ],
+    "ending": [
+      [
+        "風の放送劇に帰れた！お前がいて助かった。",
+        "We made it back to the wind radio play! I am glad you were there.",
+        "かぜの ほうそうげきに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "風の放送劇でお祝い。二人の番組は成功！",
+        "Let us celebrate at the wind radio play. Our show was a success!",
+        "かぜの ほうそうげきで おいわい。ふたりの ばんぐみは せいこう！"
+      ]
+    ]
+  },
+  "bard-ren": {
+    "opening": [
+      [
+        "風の音の録音が手がかり！物語の始まりだよ！",
+        "The recording of the wind is our clue! The story begins!",
+        "かぜの おとの ろくおんが てがかり！ものがたりの はじまりだよ！"
+      ],
+      [
+        "風の音の録音を見つけよう。背中は俺が守る。",
+        "Let us find the recording of the wind. I will guard your back.",
+        "かぜの おとの ろくおんを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "風の放送劇に帰れた！最高のフィナーレ！",
+        "We made it back to the wind radio play! What a finale!",
+        "かぜの ほうそうげきに かえれた！さいこうの フィナーレ！"
+      ],
+      [
+        "風の放送劇でお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the wind radio play. Let us walk home side by side.",
+        "かぜの ほうそうげきで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "soma-warrior": {
+    "opening": [
+      [
+        "時計の破片が手がかり！順序を確認しよう。",
+        "The clock fragment is our clue! Let us confirm the order.",
+        "とけいの はへんが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "時計の破片を見つけよう。正面は任せろ！",
+        "Let us find the clock fragment. Leave the front to me!",
+        "とけいの はへんを みつけよう。しょうめんは まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "時計広場に帰れた！君との連携は確かだ。",
+        "We made it back to the clock plaza! Our cooperation is sound.",
+        "とけい ひろばに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "時計広場でお祝い。二人で守ったな！",
+        "Let us celebrate at the clock plaza. We protected it together!",
+        "とけい ひろばで おいわい。ふたりで まもったな！"
+      ]
+    ]
+  },
+  "warrior-soma": {
+    "opening": [
+      [
+        "時計の破片が手がかり！俺が道を開く！",
+        "The clock fragment is our clue! I will clear the way!",
+        "とけいの はへんが てがかり！おれが みちを ひらく！"
+      ],
+      [
+        "時計の破片を見つけよう。計画は私が整える。",
+        "Let us find the clock fragment. I will arrange the plan.",
+        "とけいの はへんを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "時計広場に帰れた！お前のおかげだ！",
+        "We made it back to the clock plaza! It is thanks to you!",
+        "とけい ひろばに かえれた！おまえの おかげだ！"
+      ],
+      [
+        "時計広場でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the clock plaza. On schedule. Impressive.",
+        "とけい ひろばで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "soma-assassin": {
+    "opening": [
+      [
+        "番号札が手がかり！順序を確認しよう。",
+        "The numbered ticket is our clue! Let us confirm the order.",
+        "ばんごうふだが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "番号札を見つけよう。死角は僕に任せて。",
+        "Let us find the numbered ticket. Leave blind spots to me.",
+        "ばんごうふだを みつけよう。しかくは ぼくに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "謎解き回廊に帰れた！君との連携は確かだ。",
+        "We made it back to the puzzle corridor! Our cooperation is sound.",
+        "なぞとき かいろうに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "謎解き回廊でお祝い。二人なら見失わないね。",
+        "Let us celebrate at the puzzle corridor. Together, we never lose the way.",
+        "なぞとき かいろうで おいわい。ふたりなら みうしなわないね。"
+      ]
+    ]
+  },
+  "assassin-soma": {
+    "opening": [
+      [
+        "番号札が手がかり！僕が先を読む。",
+        "The numbered ticket is our clue! I will read the path.",
+        "ばんごうふだが てがかり！ぼくが さきを よむ。"
+      ],
+      [
+        "番号札を見つけよう。計画は私が整える。",
+        "Let us find the numbered ticket. I will arrange the plan.",
+        "ばんごうふだを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "謎解き回廊に帰れた！君の一手が光ったよ。",
+        "We made it back to the puzzle corridor! Your move shone.",
+        "なぞとき かいろうに かえれた！きみの いってが ひかったよ。"
+      ],
+      [
+        "謎解き回廊でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the puzzle corridor. On schedule. Impressive.",
+        "なぞとき かいろうで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "soma-mage": {
+    "opening": [
+      [
+        "氷の結晶が手がかり！順序を確認しよう。",
+        "The ice crystal is our clue! Let us confirm the order.",
+        "こおりの けっしょうが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "氷の結晶を見つけよう。分析は私に任せて。",
+        "Let us find the ice crystal. Leave analysis to me.",
+        "こおりの けっしょうを みつけよう。ぶんせきは わたしに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "結晶実験室に帰れた！君との連携は確かだ。",
+        "We made it back to the crystal laboratory! Our cooperation is sound.",
+        "けっしょう じっけんしつに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "結晶実験室でお祝い。実験は大成功ですね。",
+        "Let us celebrate at the crystal laboratory. The experiment was a success.",
+        "けっしょう じっけんしつで おいわい。じっけんは だいせいこうですね。"
+      ]
+    ]
+  },
+  "mage-soma": {
+    "opening": [
+      [
+        "氷の結晶が手がかり！手順を組み立てます。",
+        "The ice crystal is our clue! I will plan our steps.",
+        "こおりの けっしょうが てがかり！てじゅんを くみたてます。"
+      ],
+      [
+        "氷の結晶を見つけよう。計画は私が整える。",
+        "Let us find the ice crystal. I will arrange the plan.",
+        "こおりの けっしょうを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "結晶実験室に帰れた！見事な反応でした。",
+        "We made it back to the crystal laboratory! That was an excellent reaction.",
+        "けっしょう じっけんしつに かえれた！みごとな はんのうでした。"
+      ],
+      [
+        "結晶実験室でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the crystal laboratory. On schedule. Impressive.",
+        "けっしょう じっけんしつで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "soma-dodgeball": {
+    "opening": [
+      [
+        "競技の記録表が手がかり！順序を確認しよう。",
+        "The sports score sheet is our clue! Let us confirm the order.",
+        "きょうぎの きろくひょうが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "競技の記録表を見つけよう。ここは俺に任せろ！",
+        "Let us find the sports score sheet. Leave this to me!",
+        "きょうぎの きろくひょうを みつけよう。ここは おれに まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "記録の競技会に帰れた！君との連携は確かだ。",
+        "We made it back to the sports records event! Our cooperation is sound.",
+        "きろくの きょうぎかいに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "記録の競技会でお祝い。次も一緒にいこうぜ！",
+        "Let us celebrate at the sports records event. Let’s go together next time!",
+        "きろくの きょうぎかいで おいわい。つぎも いっしょに いこうぜ！"
+      ]
+    ]
+  },
+  "dodgeball-soma": {
+    "opening": [
+      [
+        "競技の記録表が手がかり！全力で追いかける！",
+        "The sports score sheet is our clue! I will sprint after it!",
+        "きょうぎの きろくひょうが てがかり！ぜんりょくで おいかける！"
+      ],
+      [
+        "競技の記録表を見つけよう。計画は私が整える。",
+        "Let us find the sports score sheet. I will arrange the plan.",
+        "きょうぎの きろくひょうを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "記録の競技会に帰れた！最高の勝負だった！",
+        "We made it back to the sports records event! That was the best match!",
+        "きろくの きょうぎかいに かえれた！さいこうの しょうぶだった！"
+      ],
+      [
+        "記録の競技会でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the sports records event. On schedule. Impressive.",
+        "きろくの きょうぎかいで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "soma-caretaker": {
+    "opening": [
+      [
+        "霜のついた葉が手がかり！順序を確認しよう。",
+        "The frosted leaf is our clue! Let us confirm the order.",
+        "しもの ついた はが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "霜のついた葉を見つけよう。周りは見ているよ。",
+        "Let us find the frosted leaf. I will watch our surroundings.",
+        "しもの ついた はを みつけよう。まわりは みているよ。"
+      ]
+    ],
+    "ending": [
+      [
+        "冬芽の展示に帰れた！君との連携は確かだ。",
+        "We made it back to the winter bud display! Our cooperation is sound.",
+        "ふゆめの てんじに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "冬芽の展示でお祝い。優しい時間だね。",
+        "Let us celebrate at the winter bud display. This is a gentle moment.",
+        "ふゆめの てんじで おいわい。やさしい じかんだね。"
+      ]
+    ]
+  },
+  "caretaker-soma": {
+    "opening": [
+      [
+        "霜のついた葉が手がかり！一緒に探そうね。",
+        "The frosted leaf is our clue! Let us look together.",
+        "しもの ついた はが てがかり！いっしょに さがそうね。"
+      ],
+      [
+        "霜のついた葉を見つけよう。計画は私が整える。",
+        "Let us find the frosted leaf. I will arrange the plan.",
+        "しもの ついた はを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "冬芽の展示に帰れた！無事でよかったね。",
+        "We made it back to the winter bud display! I am glad we are safe.",
+        "ふゆめの てんじに かえれた！ぶじで よかったね。"
+      ],
+      [
+        "冬芽の展示でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the winter bud display. On schedule. Impressive.",
+        "ふゆめの てんじで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "soma-bard": {
+    "opening": [
+      [
+        "時間割の切れ端が手がかり！順序を確認しよう。",
+        "The timetable scrap is our clue! Let us confirm the order.",
+        "じかんわりの きれはしが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "時間割の切れ端を見つけよう。息を合わせよう！",
+        "Let us find the timetable scrap. Let’s match our rhythm!",
+        "じかんわりの きれはしを みつけよう。いきを あわせよう！"
+      ]
+    ],
+    "ending": [
+      [
+        "定刻の舞台に帰れた！君との連携は確かだ。",
+        "We made it back to the punctual stage! Our cooperation is sound.",
+        "ていこくの ぶたいに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "定刻の舞台でお祝い。二人の番組は成功！",
+        "Let us celebrate at the punctual stage. Our show was a success!",
+        "ていこくの ぶたいで おいわい。ふたりの ばんぐみは せいこう！"
+      ]
+    ]
+  },
+  "bard-soma": {
+    "opening": [
+      [
+        "時間割の切れ端が手がかり！物語の始まりだよ！",
+        "The timetable scrap is our clue! The story begins!",
+        "じかんわりの きれはしが てがかり！ものがたりの はじまりだよ！"
+      ],
+      [
+        "時間割の切れ端を見つけよう。計画は私が整える。",
+        "Let us find the timetable scrap. I will arrange the plan.",
+        "じかんわりの きれはしを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "定刻の舞台に帰れた！最高のフィナーレ！",
+        "We made it back to the punctual stage! What a finale!",
+        "ていこくの ぶたいに かえれた！さいこうの フィナーレ！"
+      ],
+      [
+        "定刻の舞台でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the punctual stage. On schedule. Impressive.",
+        "ていこくの ぶたいで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "lyria-warrior": {
+    "opening": [
+      [
+        "星紋の徽章が手がかり！星紋を頼りに進みます！",
+        "The star crest badge is our clue! I will follow the star crest!",
+        "せいもんの きしょうが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "星紋の徽章を見つけよう。正面は任せろ！",
+        "Let us find the star crest badge. Leave the front to me!",
+        "せいもんの きしょうを みつけよう。しょうめんは まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "星剣の演舞に帰れた！あなたと勝ち取れました！",
+        "We made it back to the starblade performance! We earned it together!",
+        "せいけんの えんぶに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "星剣の演舞でお祝い。二人で守ったな！",
+        "Let us celebrate at the starblade performance. We protected it together!",
+        "せいけんの えんぶで おいわい。ふたりで まもったな！"
+      ]
+    ]
+  },
+  "warrior-lyria": {
+    "opening": [
+      [
+        "星紋の徽章が手がかり！俺が道を開く！",
+        "The star crest badge is our clue! I will clear the way!",
+        "せいもんの きしょうが てがかり！おれが みちを ひらく！"
+      ],
+      [
+        "星紋の徽章を見つけよう。剣で道を守ります！",
+        "Let us find the star crest badge. My sword will guard our path!",
+        "せいもんの きしょうを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "星剣の演舞に帰れた！お前のおかげだ！",
+        "We made it back to the starblade performance! It is thanks to you!",
+        "せいけんの えんぶに かえれた！おまえの おかげだ！"
+      ],
+      [
+        "星剣の演舞でお祝い。星に誓った約束です。",
+        "Let us celebrate at the starblade performance. We kept our oath to the stars.",
+        "せいけんの えんぶで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  },
+  "lyria-assassin": {
+    "opening": [
+      [
+        "銀の足跡が手がかり！星紋を頼りに進みます！",
+        "The silver footprints is our clue! I will follow the star crest!",
+        "ぎんの あしあとが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "銀の足跡を見つけよう。死角は僕に任せて。",
+        "Let us find the silver footprints. Leave blind spots to me.",
+        "ぎんの あしあとを みつけよう。しかくは ぼくに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "星影の回廊に帰れた！あなたと勝ち取れました！",
+        "We made it back to the starlight corridor! We earned it together!",
+        "ほしかげの かいろうに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "星影の回廊でお祝い。二人なら見失わないね。",
+        "Let us celebrate at the starlight corridor. Together, we never lose the way.",
+        "ほしかげの かいろうで おいわい。ふたりなら みうしなわないね。"
+      ]
+    ]
+  },
+  "assassin-lyria": {
+    "opening": [
+      [
+        "銀の足跡が手がかり！僕が先を読む。",
+        "The silver footprints is our clue! I will read the path.",
+        "ぎんの あしあとが てがかり！ぼくが さきを よむ。"
+      ],
+      [
+        "銀の足跡を見つけよう。剣で道を守ります！",
+        "Let us find the silver footprints. My sword will guard our path!",
+        "ぎんの あしあとを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "星影の回廊に帰れた！君の一手が光ったよ。",
+        "We made it back to the starlight corridor! Your move shone.",
+        "ほしかげの かいろうに かえれた！きみの いってが ひかったよ。"
+      ],
+      [
+        "星影の回廊でお祝い。星に誓った約束です。",
+        "Let us celebrate at the starlight corridor. We kept our oath to the stars.",
+        "ほしかげの かいろうで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  },
+  "lyria-mage": {
+    "opening": [
+      [
+        "古い星図が手がかり！星紋を頼りに進みます！",
+        "The old star chart is our clue! I will follow the star crest!",
+        "ふるい せいずが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "古い星図を見つけよう。分析は私に任せて。",
+        "Let us find the old star chart. Leave analysis to me.",
+        "ふるい せいずを みつけよう。ぶんせきは わたしに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "星図の展示に帰れた！あなたと勝ち取れました！",
+        "We made it back to the star chart exhibit! We earned it together!",
+        "せいずの てんじに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "星図の展示でお祝い。実験は大成功ですね。",
+        "Let us celebrate at the star chart exhibit. The experiment was a success.",
+        "せいずの てんじで おいわい。じっけんは だいせいこうですね。"
+      ]
+    ]
+  },
+  "mage-lyria": {
+    "opening": [
+      [
+        "古い星図が手がかり！手順を組み立てます。",
+        "The old star chart is our clue! I will plan our steps.",
+        "ふるい せいずが てがかり！てじゅんを くみたてます。"
+      ],
+      [
+        "古い星図を見つけよう。剣で道を守ります！",
+        "Let us find the old star chart. My sword will guard our path!",
+        "ふるい せいずを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "星図の展示に帰れた！見事な反応でした。",
+        "We made it back to the star chart exhibit! That was an excellent reaction.",
+        "せいずの てんじに かえれた！みごとな はんのうでした。"
+      ],
+      [
+        "星図の展示でお祝い。星に誓った約束です。",
+        "Let us celebrate at the star chart exhibit. We kept our oath to the stars.",
+        "せいずの てんじで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  },
+  "lyria-dodgeball": {
+    "opening": [
+      [
+        "星形のメダルが手がかり！星紋を頼りに進みます！",
+        "The star-shaped medal is our clue! I will follow the star crest!",
+        "ほしがたの メダルが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "星形のメダルを見つけよう。ここは俺に任せろ！",
+        "Let us find the star-shaped medal. Leave this to me!",
+        "ほしがたの メダルを みつけよう。ここは おれに まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "星紋の競技会に帰れた！あなたと勝ち取れました！",
+        "We made it back to the star crest tournament! We earned it together!",
+        "せいもんの きょうぎかいに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "星紋の競技会でお祝い。次も一緒にいこうぜ！",
+        "Let us celebrate at the star crest tournament. Let’s go together next time!",
+        "せいもんの きょうぎかいで おいわい。つぎも いっしょに いこうぜ！"
+      ]
+    ]
+  },
+  "dodgeball-lyria": {
+    "opening": [
+      [
+        "星形のメダルが手がかり！全力で追いかける！",
+        "The star-shaped medal is our clue! I will sprint after it!",
+        "ほしがたの メダルが てがかり！ぜんりょくで おいかける！"
+      ],
+      [
+        "星形のメダルを見つけよう。剣で道を守ります！",
+        "Let us find the star-shaped medal. My sword will guard our path!",
+        "ほしがたの メダルを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "星紋の競技会に帰れた！最高の勝負だった！",
+        "We made it back to the star crest tournament! That was the best match!",
+        "せいもんの きょうぎかいに かえれた！さいこうの しょうぶだった！"
+      ],
+      [
+        "星紋の競技会でお祝い。星に誓った約束です。",
+        "Let us celebrate at the star crest tournament. We kept our oath to the stars.",
+        "せいもんの きょうぎかいで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  },
+  "lyria-caretaker": {
+    "opening": [
+      [
+        "紫の小花が手がかり！星紋を頼りに進みます！",
+        "The tiny violet blossom is our clue! I will follow the star crest!",
+        "むらさきの こばなが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "紫の小花を見つけよう。周りは見ているよ。",
+        "Let us find the tiny violet blossom. I will watch our surroundings.",
+        "むらさきの こばなを みつけよう。まわりは みているよ。"
+      ]
+    ],
+    "ending": [
+      [
+        "星草の庭に帰れた！あなたと勝ち取れました！",
+        "We made it back to the stargrass garden! We earned it together!",
+        "ほしくさの にわに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "星草の庭でお祝い。優しい時間だね。",
+        "Let us celebrate at the stargrass garden. This is a gentle moment.",
+        "ほしくさの にわで おいわい。やさしい じかんだね。"
+      ]
+    ]
+  },
+  "caretaker-lyria": {
+    "opening": [
+      [
+        "紫の小花が手がかり！一緒に探そうね。",
+        "The tiny violet blossom is our clue! Let us look together.",
+        "むらさきの こばなが てがかり！いっしょに さがそうね。"
+      ],
+      [
+        "紫の小花を見つけよう。剣で道を守ります！",
+        "Let us find the tiny violet blossom. My sword will guard our path!",
+        "むらさきの こばなを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "星草の庭に帰れた！無事でよかったね。",
+        "We made it back to the stargrass garden! I am glad we are safe.",
+        "ほしくさの にわに かえれた！ぶじで よかったね。"
+      ],
+      [
+        "星草の庭でお祝い。星に誓った約束です。",
+        "Let us celebrate at the stargrass garden. We kept our oath to the stars.",
+        "ほしくさの にわで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  },
+  "lyria-bard": {
+    "opening": [
+      [
+        "銀の鈴が手がかり！星紋を頼りに進みます！",
+        "The silver bell is our clue! I will follow the star crest!",
+        "ぎんの すずが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "銀の鈴を見つけよう。息を合わせよう！",
+        "Let us find the silver bell. Let’s match our rhythm!",
+        "ぎんの すずを みつけよう。いきを あわせよう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星鈴の舞台に帰れた！あなたと勝ち取れました！",
+        "We made it back to the starbell stage! We earned it together!",
+        "せいれいの ぶたいに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "星の鈴の舞台でお祝い。二人の番組は成功！",
+        "Let us celebrate at the star-bell stage. Our show was a success!",
+        "ほしの すずの ぶたいで おいわい。ふたりの ばんぐみは せいこう！"
+      ]
+    ]
+  },
+  "bard-lyria": {
+    "opening": [
+      [
+        "銀の鈴が手がかり！物語の始まりだよ！",
+        "The silver bell is our clue! The story begins!",
+        "ぎんの すずが てがかり！ものがたりの はじまりだよ！"
+      ],
+      [
+        "銀の鈴を見つけよう。剣で道を守ります！",
+        "Let us find the silver bell. My sword will guard our path!",
+        "ぎんの すずを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "星鈴の舞台に帰れた！最高のフィナーレ！",
+        "We made it back to the starbell stage! What a finale!",
+        "せいれいの ぶたいに かえれた！さいこうの フィナーレ！"
+      ],
+      [
+        "星鈴の舞台でお祝い。星に誓った約束です。",
+        "Let us celebrate at the starbell stage. We kept our oath to the stars.",
+        "せいれいの ぶたいで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  },
+  "aurene-warrior": {
+    "opening": [
+      [
+        "金の飾り紐が手がかり！曙光が道を照らします。",
+        "The gold cord is our clue! Dawnlight will illuminate the way.",
+        "きんの かざりひもが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "金の飾り紐を見つけよう。正面は任せろ！",
+        "Let us find the gold cord. Leave the front to me!",
+        "きんの かざりひもを みつけよう。しょうめんは まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "曙光の門に帰れた！祝福が届きましたね。",
+        "We made it back to the daybreak gate! Our blessing has reached us.",
+        "しょこうの もんに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "曙光の門でお祝い。二人で守ったな！",
+        "Let us celebrate at the daybreak gate. We protected it together!",
+        "しょこうの もんで おいわい。ふたりで まもったな！"
+      ]
+    ]
+  },
+  "warrior-aurene": {
+    "opening": [
+      [
+        "金の飾り紐が手がかり！俺が道を開く！",
+        "The gold cord is our clue! I will clear the way!",
+        "きんの かざりひもが てがかり！おれが みちを ひらく！"
+      ],
+      [
+        "金の飾り紐を見つけよう。祈りを力に変えましょう。",
+        "Let us find the gold cord. Let us turn prayer into strength.",
+        "きんの かざりひもを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "曙光の門に帰れた！お前のおかげだ！",
+        "We made it back to the daybreak gate! It is thanks to you!",
+        "しょこうの もんに かえれた！おまえの おかげだ！"
+      ],
+      [
+        "曙光の門でお祝い。二人に光がありますように。",
+        "Let us celebrate at the daybreak gate. May light shine on us both.",
+        "しょこうの もんで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "aurene-assassin": {
+    "opening": [
+      [
+        "小さな灯火が手がかり！曙光が道を照らします。",
+        "The small lantern is our clue! Dawnlight will illuminate the way.",
+        "ちいさな ともしびが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "小さな灯火を見つけよう。死角は僕に任せて。",
+        "Let us find the small lantern. Leave blind spots to me.",
+        "ちいさな ともしびを みつけよう。しかくは ぼくに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "灯火の小道に帰れた！祝福が届きましたね。",
+        "We made it back to the lantern lane! Our blessing has reached us.",
+        "ともしびの こみちに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "灯火の小道でお祝い。二人なら見失わないね。",
+        "Let us celebrate at the lantern lane. Together, we never lose the way.",
+        "ともしびの こみちで おいわい。ふたりなら みうしなわないね。"
+      ]
+    ]
+  },
+  "assassin-aurene": {
+    "opening": [
+      [
+        "小さな灯火が手がかり！僕が先を読む。",
+        "The small lantern is our clue! I will read the path.",
+        "ちいさな ともしびが てがかり！ぼくが さきを よむ。"
+      ],
+      [
+        "小さな灯火を見つけよう。祈りを力に変えましょう。",
+        "Let us find the small lantern. Let us turn prayer into strength.",
+        "ちいさな ともしびを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "灯火の小道に帰れた！君の一手が光ったよ。",
+        "We made it back to the lantern lane! Your move shone.",
+        "ともしびの こみちに かえれた！きみの いってが ひかったよ。"
+      ],
+      [
+        "灯火の小道でお祝い。二人に光がありますように。",
+        "Let us celebrate at the lantern lane. May light shine on us both.",
+        "ともしびの こみちで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "aurene-mage": {
+    "opening": [
+      [
+        "黄色いガラスが手がかり！曙光が道を照らします。",
+        "The yellow glass is our clue! Dawnlight will illuminate the way.",
+        "きいろい ガラスが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "黄色いガラスを見つけよう。分析は私に任せて。",
+        "Let us find the yellow glass. Leave analysis to me.",
+        "きいろい ガラスを みつけよう。ぶんせきは わたしに まかせて。"
+      ]
+    ],
+    "ending": [
+      [
+        "光の窓辺に帰れた！祝福が届きましたね。",
+        "We made it back to the luminous window! Our blessing has reached us.",
+        "ひかりの まどべに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "光の窓辺でお祝い。実験は大成功ですね。",
+        "Let us celebrate at the luminous window. The experiment was a success.",
+        "ひかりの まどべで おいわい。じっけんは だいせいこうですね。"
+      ]
+    ]
+  },
+  "mage-aurene": {
+    "opening": [
+      [
+        "黄色いガラスが手がかり！手順を組み立てます。",
+        "The yellow glass is our clue! I will plan our steps.",
+        "きいろい ガラスが てがかり！てじゅんを くみたてます。"
+      ],
+      [
+        "黄色いガラスを見つけよう。祈りを力に変えましょう。",
+        "Let us find the yellow glass. Let us turn prayer into strength.",
+        "きいろい ガラスを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "光の窓辺に帰れた！見事な反応でした。",
+        "We made it back to the luminous window! That was an excellent reaction.",
+        "ひかりの まどべに かえれた！みごとな はんのうでした。"
+      ],
+      [
+        "光の窓辺でお祝い。二人に光がありますように。",
+        "Let us celebrate at the luminous window. May light shine on us both.",
+        "ひかりの まどべで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "aurene-dodgeball": {
+    "opening": [
+      [
+        "金色の笛が手がかり！曙光が道を照らします。",
+        "The gold whistle is our clue! Dawnlight will illuminate the way.",
+        "きんいろの ふえが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "金色の笛を見つけよう。ここは俺に任せろ！",
+        "Let us find the gold whistle. Leave this to me!",
+        "きんいろの ふえを みつけよう。ここは おれに まかせろ！"
+      ]
+    ],
+    "ending": [
+      [
+        "陽光の競技会に帰れた！祝福が届きましたね。",
+        "We made it back to the sunlight tournament! Our blessing has reached us.",
+        "ようこうの きょうぎかいに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "陽光の競技会でお祝い。次も一緒にいこうぜ！",
+        "Let us celebrate at the sunlight tournament. Let’s go together next time!",
+        "ようこうの きょうぎかいで おいわい。つぎも いっしょに いこうぜ！"
+      ]
+    ]
+  },
+  "dodgeball-aurene": {
+    "opening": [
+      [
+        "金色の笛が手がかり！全力で追いかける！",
+        "The gold whistle is our clue! I will sprint after it!",
+        "きんいろの ふえが てがかり！ぜんりょくで おいかける！"
+      ],
+      [
+        "金色の笛を見つけよう。祈りを力に変えましょう。",
+        "Let us find the gold whistle. Let us turn prayer into strength.",
+        "きんいろの ふえを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "陽光の競技会に帰れた！最高の勝負だった！",
+        "We made it back to the sunlight tournament! That was the best match!",
+        "ようこうの きょうぎかいに かえれた！さいこうの しょうぶだった！"
+      ],
+      [
+        "陽光の競技会でお祝い。二人に光がありますように。",
+        "Let us celebrate at the sunlight tournament. May light shine on us both.",
+        "ようこうの きょうぎかいで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "aurene-caretaker": {
+    "opening": [
+      [
+        "朝露の草が手がかり！曙光が道を照らします。",
+        "The dew-covered grass is our clue! Dawnlight will illuminate the way.",
+        "あさつゆの くさが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "朝露の草を見つけよう。周りは見ているよ。",
+        "Let us find the dew-covered grass. I will watch our surroundings.",
+        "あさつゆの くさを みつけよう。まわりは みているよ。"
+      ]
+    ],
+    "ending": [
+      [
+        "朝露の花壇に帰れた！祝福が届きましたね。",
+        "We made it back to the dew garden! Our blessing has reached us.",
+        "あさつゆの かだんに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "朝露の花壇でお祝い。優しい時間だね。",
+        "Let us celebrate at the dew garden. This is a gentle moment.",
+        "あさつゆの かだんで おいわい。やさしい じかんだね。"
+      ]
+    ]
+  },
+  "caretaker-aurene": {
+    "opening": [
+      [
+        "朝露の草が手がかり！一緒に探そうね。",
+        "The dew-covered grass is our clue! Let us look together.",
+        "あさつゆの くさが てがかり！いっしょに さがそうね。"
+      ],
+      [
+        "朝露の草を見つけよう。祈りを力に変えましょう。",
+        "Let us find the dew-covered grass. Let us turn prayer into strength.",
+        "あさつゆの くさを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "朝露の花壇に帰れた！無事でよかったね。",
+        "We made it back to the dew garden! I am glad we are safe.",
+        "あさつゆの かだんに かえれた！ぶじで よかったね。"
+      ],
+      [
+        "朝露の花壇でお祝い。二人に光がありますように。",
+        "Let us celebrate at the dew garden. May light shine on us both.",
+        "あさつゆの かだんで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "aurene-bard": {
+    "opening": [
+      [
+        "祝祭の鐘が手がかり！曙光が道を照らします。",
+        "The festival bell is our clue! Dawnlight will illuminate the way.",
+        "しゅくさいの かねが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "祝祭の鐘を見つけよう。息を合わせよう！",
+        "Let us find the festival bell. Let’s match our rhythm!",
+        "しゅくさいの かねを みつけよう。いきを あわせよう！"
+      ]
+    ],
+    "ending": [
+      [
+        "曙光の合唱に帰れた！祝福が届きましたね。",
+        "We made it back to the dawn chorus! Our blessing has reached us.",
+        "しょこうの がっしょうに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "夜明けの合唱でお祝い。二人の番組は成功！",
+        "Let us celebrate with the dawn chorus. Our show was a success!",
+        "よあけの がっしょうで おいわい。ふたりの ばんぐみは せいこう！"
+      ]
+    ]
+  },
+  "bard-aurene": {
+    "opening": [
+      [
+        "祝祭の鐘が手がかり！物語の始まりだよ！",
+        "The festival bell is our clue! The story begins!",
+        "しゅくさいの かねが てがかり！ものがたりの はじまりだよ！"
+      ],
+      [
+        "祝祭の鐘を見つけよう。祈りを力に変えましょう。",
+        "Let us find the festival bell. Let us turn prayer into strength.",
+        "しゅくさいの かねを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "曙光の合唱に帰れた！最高のフィナーレ！",
+        "We made it back to the dawn chorus! What a finale!",
+        "しょこうの がっしょうに かえれた！さいこうの フィナーレ！"
+      ],
+      [
+        "曙光の合唱でお祝い。二人に光がありますように。",
+        "Let us celebrate at the dawn chorus. May light shine on us both.",
+        "しょこうの がっしょうで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "akari-hiyori": {
+    "opening": [
+      [
+        "星と花の栞が手がかり！星の光で導くよ！",
+        "The star-and-flower bookmark is our clue! My starlight will guide us!",
+        "ほしと はなの しおりが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "星と花の栞を見つけよう。私も支えるからね。",
+        "Let us find the star-and-flower bookmark. I will support you too.",
+        "ほしと はなの しおりを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "星花のアーチに帰れた！願いが届いたね！",
+        "We made it back to the star-flower arch! Our wish came true!",
+        "ほしばなの アーチに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "星花のアーチでお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the star-flower arch. Smiles have bloomed.",
+        "ほしばなの アーチで おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "hiyori-akari": {
+    "opening": [
+      [
+        "星と花の栞が手がかり！大切に探していこう。",
+        "The star-and-flower bookmark is our clue! Let us search with care.",
+        "ほしと はなの しおりが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "星と花の栞を見つけよう。願いをつなごう！",
+        "Let us find the star-and-flower bookmark. Let us connect our wishes!",
+        "ほしと はなの しおりを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星花のアーチに帰れた！心が温かくなったよ。",
+        "We made it back to the star-flower arch! My heart feels warm.",
+        "ほしばなの アーチに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "星花のアーチでお祝い。一緒に輝こう！",
+        "Let us celebrate at the star-flower arch. Let us shine together!",
+        "ほしばなの アーチで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "akari-ren": {
+    "opening": [
+      [
+        "流れ星の札が手がかり！星の光で導くよ！",
+        "The shooting-star card is our clue! My starlight will guide us!",
+        "ながれぼしの ふだが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "流れ星の札を見つけよう。背中は俺が守る。",
+        "Let us find the shooting-star card. I will guard your back.",
+        "ながれぼしの ふだを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "星風の灯籠に帰れた！願いが届いたね！",
+        "We made it back to the starwind lanterns! Our wish came true!",
+        "ほしかぜの とうろうに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "星風の灯籠でお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the starwind lanterns. Let us walk home side by side.",
+        "ほしかぜの とうろうで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "ren-akari": {
+    "opening": [
+      [
+        "流れ星の札が手がかり！俺が風を読んで進む。",
+        "The shooting-star card is our clue! I will read the wind and lead.",
+        "ながれぼしの ふだが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "流れ星の札を見つけよう。願いをつなごう！",
+        "Let us find the shooting-star card. Let us connect our wishes!",
+        "ながれぼしの ふだを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星風の灯籠に帰れた！お前がいて助かった。",
+        "We made it back to the starwind lanterns! I am glad you were there.",
+        "ほしかぜの とうろうに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "星風の灯籠でお祝い。一緒に輝こう！",
+        "Let us celebrate at the starwind lanterns. Let us shine together!",
+        "ほしかぜの とうろうで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "akari-soma": {
+    "opening": [
+      [
+        "星の時計が手がかり！星の光で導くよ！",
+        "The star clock is our clue! My starlight will guide us!",
+        "ほしの とけいが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "星の時計を見つけよう。計画は私が整える。",
+        "Let us find the star clock. I will arrange the plan.",
+        "ほしの とけいを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "星時計の広場に帰れた！願いが届いたね！",
+        "We made it back to the star-clock plaza! Our wish came true!",
+        "ほしどけいの ひろばに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "星時計の広場でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the star-clock plaza. On schedule. Impressive.",
+        "ほしどけいの ひろばで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "soma-akari": {
+    "opening": [
+      [
+        "星の時計が手がかり！順序を確認しよう。",
+        "The star clock is our clue! Let us confirm the order.",
+        "ほしの とけいが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "星の時計を見つけよう。願いをつなごう！",
+        "Let us find the star clock. Let us connect our wishes!",
+        "ほしの とけいを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星時計の広場に帰れた！君との連携は確かだ。",
+        "We made it back to the star-clock plaza! Our cooperation is sound.",
+        "ほしどけいの ひろばに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "星時計の広場でお祝い。一緒に輝こう！",
+        "Let us celebrate at the star-clock plaza. Let us shine together!",
+        "ほしどけいの ひろばで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "akari-lyria": {
+    "opening": [
+      [
+        "二つの星紋が手がかり！星の光で導くよ！",
+        "The two star crests is our clue! My starlight will guide us!",
+        "ふたつの せいもんが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "二つの星紋を見つけよう。剣で道を守ります！",
+        "Let us find the two star crests. My sword will guard our path!",
+        "ふたつの せいもんを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "星冠の舞台に帰れた！願いが届いたね！",
+        "We made it back to the star-crown stage! Our wish came true!",
+        "せいかんの ぶたいに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "星冠の舞台でお祝い。星に誓った約束です。",
+        "Let us celebrate at the star-crown stage. We kept our oath to the stars.",
+        "せいかんの ぶたいで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  },
+  "lyria-akari": {
+    "opening": [
+      [
+        "二つの星紋が手がかり！星紋を頼りに進みます！",
+        "The two star crests is our clue! I will follow the star crest!",
+        "ふたつの せいもんが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "二つの星紋を見つけよう。願いをつなごう！",
+        "Let us find the two star crests. Let us connect our wishes!",
+        "ふたつの せいもんを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星冠の舞台に帰れた！あなたと勝ち取れました！",
+        "We made it back to the star-crown stage! We earned it together!",
+        "せいかんの ぶたいに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "星冠の舞台でお祝い。一緒に輝こう！",
+        "Let us celebrate at the star-crown stage. Let us shine together!",
+        "せいかんの ぶたいで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "akari-aurene": {
+    "opening": [
+      [
+        "星と太陽の札が手がかり！星の光で導くよ！",
+        "The star and sun card is our clue! My starlight will guide us!",
+        "ほしと たいようの ふだが てがかり！ほしの ひかりで みちびくよ！"
+      ],
+      [
+        "星と太陽の札を見つけよう。祈りを力に変えましょう。",
+        "Let us find the star and sun card. Let us turn prayer into strength.",
+        "ほしと たいようの ふだを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "星陽の祝祭に帰れた！願いが届いたね！",
+        "We made it back to the star-sun festival! Our wish came true!",
+        "せいようの しゅくさいに かえれた！ねがいが とどいたね！"
+      ],
+      [
+        "星陽の祝祭でお祝い。二人に光がありますように。",
+        "Let us celebrate at the star-sun festival. May light shine on us both.",
+        "せいようの しゅくさいで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "aurene-akari": {
+    "opening": [
+      [
+        "星と太陽の札が手がかり！曙光が道を照らします。",
+        "The star and sun card is our clue! Dawnlight will illuminate the way.",
+        "ほしと たいようの ふだが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "星と太陽の札を見つけよう。願いをつなごう！",
+        "Let us find the star and sun card. Let us connect our wishes!",
+        "ほしと たいようの ふだを みつけよう。ねがいを つなごう！"
+      ]
+    ],
+    "ending": [
+      [
+        "星陽の祝祭に帰れた！祝福が届きましたね。",
+        "We made it back to the star-sun festival! Our blessing has reached us.",
+        "せいようの しゅくさいに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "星陽の祝祭でお祝い。一緒に輝こう！",
+        "Let us celebrate at the star-sun festival. Let us shine together!",
+        "せいようの しゅくさいで おいわい。いっしょに かがやこう！"
+      ]
+    ]
+  },
+  "hiyori-ren": {
+    "opening": [
+      [
+        "舞い散る花びらが手がかり！大切に探していこう。",
+        "The scattering petals is our clue! Let us search with care.",
+        "まいちる はなびらが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "舞い散る花びらを見つけよう。背中は俺が守る。",
+        "Let us find the scattering petals. I will guard your back.",
+        "まいちる はなびらを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "花風のアーチに帰れた！心が温かくなったよ。",
+        "We made it back to the flowerwind arch! My heart feels warm.",
+        "はなかぜの アーチに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "花風のアーチでお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the flowerwind arch. Let us walk home side by side.",
+        "はなかぜの アーチで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "ren-hiyori": {
+    "opening": [
+      [
+        "舞い散る花びらが手がかり！俺が風を読んで進む。",
+        "The scattering petals is our clue! I will read the wind and lead.",
+        "まいちる はなびらが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "舞い散る花びらを見つけよう。私も支えるからね。",
+        "Let us find the scattering petals. I will support you too.",
+        "まいちる はなびらを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "花風のアーチに帰れた！お前がいて助かった。",
+        "We made it back to the flowerwind arch! I am glad you were there.",
+        "はなかぜの アーチに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "花風のアーチでお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the flowerwind arch. Smiles have bloomed.",
+        "はなかぜの アーチで おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "hiyori-soma": {
+    "opening": [
+      [
+        "氷の花が手がかり！大切に探していこう。",
+        "The ice flower is our clue! Let us search with care.",
+        "こおりの はなが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "氷の花を見つけよう。計画は私が整える。",
+        "Let us find the ice flower. I will arrange the plan.",
+        "こおりの はなを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "氷花の展示に帰れた！心が温かくなったよ。",
+        "We made it back to the ice-flower exhibit! My heart feels warm.",
+        "ひょうかの てんじに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "氷花の展示でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the ice-flower exhibit. On schedule. Impressive.",
+        "ひょうかの てんじで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "soma-hiyori": {
+    "opening": [
+      [
+        "氷の花が手がかり！順序を確認しよう。",
+        "The ice flower is our clue! Let us confirm the order.",
+        "こおりの はなが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "氷の花を見つけよう。私も支えるからね。",
+        "Let us find the ice flower. I will support you too.",
+        "こおりの はなを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "氷花の展示に帰れた！君との連携は確かだ。",
+        "We made it back to the ice-flower exhibit! Our cooperation is sound.",
+        "ひょうかの てんじに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "氷花の展示でお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the ice-flower exhibit. Smiles have bloomed.",
+        "ひょうかの てんじで おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "hiyori-lyria": {
+    "opening": [
+      [
+        "花紋の小箱が手がかり！大切に探していこう。",
+        "The flower crest box is our clue! Let us search with care.",
+        "かもんの こばこが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "花紋の小箱を見つけよう。剣で道を守ります！",
+        "Let us find the flower crest box. My sword will guard our path!",
+        "かもんの こばこを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "花剣の演舞に帰れた！心が温かくなったよ。",
+        "We made it back to the flowerblade performance! My heart feels warm.",
+        "はなけんの えんぶに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "花剣の演舞でお祝い。星に誓った約束です。",
+        "Let us celebrate at the flowerblade performance. We kept our oath to the stars.",
+        "はなけんの えんぶで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  },
+  "lyria-hiyori": {
+    "opening": [
+      [
+        "花紋の小箱が手がかり！星紋を頼りに進みます！",
+        "The flower crest box is our clue! I will follow the star crest!",
+        "かもんの こばこが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "花紋の小箱を見つけよう。私も支えるからね。",
+        "Let us find the flower crest box. I will support you too.",
+        "かもんの こばこを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "花と剣の演舞に帰れた！あなたと勝ち取れました！",
+        "We made it back to the flower and sword performance! We earned it together!",
+        "はなと けんの えんぶに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "花剣の演舞でお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the flowerblade performance. Smiles have bloomed.",
+        "はなけんの えんぶで おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "hiyori-aurene": {
+    "opening": [
+      [
+        "しおれた花の招待状が手がかり！大切に探していこう。",
+        "The wilted-flower invitation is our clue! Let us search with care.",
+        "しおれた はなの しょうたいじょうが てがかり！たいせつに さがして いこう。"
+      ],
+      [
+        "しおれた花の招待状を見つけよう。祈りを力に変えましょう。",
+        "Let us find the wilted-flower invitation. Let us turn prayer into strength.",
+        "しおれた はなの しょうたいじょうを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "花と光の庭に帰れた！心が温かくなったよ。",
+        "We made it back to the garden of flowers and light! My heart feels warm.",
+        "はなと ひかりの にわに かえれた！こころが あたたかく なったよ。"
+      ],
+      [
+        "花と光の庭でお祝い。二人に光がありますように。",
+        "Let us celebrate at the garden of flowers and light. May light shine on us both.",
+        "はなと ひかりの にわで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "aurene-hiyori": {
+    "opening": [
+      [
+        "しおれた花の招待状が手がかり！曙光が道を照らします。",
+        "The wilted-flower invitation is our clue! Dawnlight will illuminate the way.",
+        "しおれた はなの しょうたいじょうが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "しおれた花の招待状を見つけよう。私も支えるからね。",
+        "Let us find the wilted-flower invitation. I will support you too.",
+        "しおれた はなの しょうたいじょうを みつけよう。わたしも ささえるからね。"
+      ]
+    ],
+    "ending": [
+      [
+        "花と光の庭に帰れた！祝福が届きましたね。",
+        "We made it back to the garden of flowers and light! Our blessing has reached us.",
+        "はなと ひかりの にわに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "花と光の庭でお祝い。笑顔が咲いたね。",
+        "Let us celebrate at the garden of flowers and light. Smiles have bloomed.",
+        "はなと ひかりの にわで おいわい。えがおが さいたね。"
+      ]
+    ]
+  },
+  "ren-soma": {
+    "opening": [
+      [
+        "氷の紋章が手がかり！俺が風を読んで進む。",
+        "The ice crest is our clue! I will read the wind and lead.",
+        "こおりの もんしょうが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "氷の紋章を見つけよう。計画は私が整える。",
+        "Let us find the ice crest. I will arrange the plan.",
+        "こおりの もんしょうを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "氷風の広場に帰れた！お前がいて助かった。",
+        "We made it back to the frostwind plaza! I am glad you were there.",
+        "ひょうふうの ひろばに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "氷風の広場でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the frostwind plaza. On schedule. Impressive.",
+        "ひょうふうの ひろばで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "soma-ren": {
+    "opening": [
+      [
+        "氷の紋章が手がかり！順序を確認しよう。",
+        "The ice crest is our clue! Let us confirm the order.",
+        "こおりの もんしょうが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "氷の紋章を見つけよう。背中は俺が守る。",
+        "Let us find the ice crest. I will guard your back.",
+        "こおりの もんしょうを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "氷風の広場に帰れた！君との連携は確かだ。",
+        "We made it back to the frostwind plaza! Our cooperation is sound.",
+        "ひょうふうの ひろばに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "氷風の広場でお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the frostwind plaza. Let us walk home side by side.",
+        "ひょうふうの ひろばで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "ren-lyria": {
+    "opening": [
+      [
+        "風に乗る星図が手がかり！俺が風を読んで進む。",
+        "The star chart on the wind is our clue! I will read the wind and lead.",
+        "かぜに のる せいずが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "風に乗る星図を見つけよう。剣で道を守ります！",
+        "Let us find the star chart on the wind. My sword will guard our path!",
+        "かぜに のる せいずを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "星風の演舞に帰れた！お前がいて助かった。",
+        "We made it back to the starwind performance! I am glad you were there.",
+        "ほしかぜの えんぶに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "星風の演舞でお祝い。星に誓った約束です。",
+        "Let us celebrate at the starwind performance. We kept our oath to the stars.",
+        "ほしかぜの えんぶで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  },
+  "lyria-ren": {
+    "opening": [
+      [
+        "風に乗る星図が手がかり！星紋を頼りに進みます！",
+        "The star chart on the wind is our clue! I will follow the star crest!",
+        "かぜに のる せいずが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "風に乗る星図を見つけよう。背中は俺が守る。",
+        "Let us find the star chart on the wind. I will guard your back.",
+        "かぜに のる せいずを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "星風の演舞に帰れた！あなたと勝ち取れました！",
+        "We made it back to the starwind performance! We earned it together!",
+        "ほしかぜの えんぶに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "星風の演舞でお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the starwind performance. Let us walk home side by side.",
+        "ほしかぜの えんぶで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "ren-aurene": {
+    "opening": [
+      [
+        "陽だまりの旗が手がかり！俺が風を読んで進む。",
+        "The sunlit flag is our clue! I will read the wind and lead.",
+        "ひだまりの はたが てがかり！おれが かぜを よんで すすむ。"
+      ],
+      [
+        "陽だまりの旗を見つけよう。祈りを力に変えましょう。",
+        "Let us find the sunlit flag. Let us turn prayer into strength.",
+        "ひだまりの はたを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "風と光の舞台に帰れた！お前がいて助かった。",
+        "We made it back to the wind-and-light stage! I am glad you were there.",
+        "かぜと ひかりの ぶたいに かえれた！おまえが いて たすかった。"
+      ],
+      [
+        "風と光の舞台でお祝い。二人に光がありますように。",
+        "Let us celebrate at the wind-and-light stage. May light shine on us both.",
+        "かぜと ひかりの ぶたいで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "aurene-ren": {
+    "opening": [
+      [
+        "陽だまりの旗が手がかり！曙光が道を照らします。",
+        "The sunlit flag is our clue! Dawnlight will illuminate the way.",
+        "ひだまりの はたが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "陽だまりの旗を見つけよう。背中は俺が守る。",
+        "Let us find the sunlit flag. I will guard your back.",
+        "ひだまりの はたを みつけよう。せなかは おれが まもる。"
+      ]
+    ],
+    "ending": [
+      [
+        "風と光の舞台に帰れた！祝福が届きましたね。",
+        "We made it back to the wind-and-light stage! Our blessing has reached us.",
+        "かぜと ひかりの ぶたいに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "風と光の舞台でお祝い。今日は並んで帰ろう。",
+        "Let us celebrate at the wind-and-light stage. Let us walk home side by side.",
+        "かぜと ひかりの ぶたいで おいわい。きょうは ならんで かえろう。"
+      ]
+    ]
+  },
+  "soma-lyria": {
+    "opening": [
+      [
+        "凍った星紋が手がかり！順序を確認しよう。",
+        "The frozen star crest is our clue! Let us confirm the order.",
+        "こおった せいもんが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "凍った星紋を見つけよう。剣で道を守ります！",
+        "Let us find the frozen star crest. My sword will guard our path!",
+        "こおった せいもんを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "氷星の展示に帰れた！君との連携は確かだ。",
+        "We made it back to the froststar exhibition! Our cooperation is sound.",
+        "ひょうせいの てんじに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "氷星の展示でお祝い。星に誓った約束です。",
+        "Let us celebrate at the froststar exhibition. We kept our oath to the stars.",
+        "ひょうせいの てんじで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  },
+  "lyria-soma": {
+    "opening": [
+      [
+        "凍った星紋が手がかり！星紋を頼りに進みます！",
+        "The frozen star crest is our clue! I will follow the star crest!",
+        "こおった せいもんが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "凍った星紋を見つけよう。計画は私が整える。",
+        "Let us find the frozen star crest. I will arrange the plan.",
+        "こおった せいもんを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "氷星の展示に帰れた！あなたと勝ち取れました！",
+        "We made it back to the froststar exhibition! We earned it together!",
+        "ひょうせいの てんじに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "氷星の展示でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the froststar exhibition. On schedule. Impressive.",
+        "ひょうせいの てんじで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "soma-aurene": {
+    "opening": [
+      [
+        "曙光の時計が手がかり！順序を確認しよう。",
+        "The dawn clock is our clue! Let us confirm the order.",
+        "しょこうの とけいが てがかり！じゅんじょを かくにんしよう。"
+      ],
+      [
+        "曙光の時計を見つけよう。祈りを力に変えましょう。",
+        "Let us find the dawn clock. Let us turn prayer into strength.",
+        "しょこうの とけいを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "光時計の広場に帰れた！君との連携は確かだ。",
+        "We made it back to the light-clock plaza! Our cooperation is sound.",
+        "ひかりどけいの ひろばに かえれた！きみとの れんけいは たしかだ。"
+      ],
+      [
+        "光時計の広場でお祝い。二人に光がありますように。",
+        "Let us celebrate at the light-clock plaza. May light shine on us both.",
+        "ひかりどけいの ひろばで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "aurene-soma": {
+    "opening": [
+      [
+        "曙光の時計が手がかり！曙光が道を照らします。",
+        "The dawn clock is our clue! Dawnlight will illuminate the way.",
+        "しょこうの とけいが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "曙光の時計を見つけよう。計画は私が整える。",
+        "Let us find the dawn clock. I will arrange the plan.",
+        "しょこうの とけいを みつけよう。けいかくは わたしが ととのえる。"
+      ]
+    ],
+    "ending": [
+      [
+        "光時計の広場に帰れた！祝福が届きましたね。",
+        "We made it back to the light-clock plaza! Our blessing has reached us.",
+        "ひかりどけいの ひろばに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "光時計の広場でお祝い。予定通り、見事だ。",
+        "Let us celebrate at the light-clock plaza. On schedule. Impressive.",
+        "ひかりどけいの ひろばで おいわい。よていどおり、みごとだ。"
+      ]
+    ]
+  },
+  "lyria-aurene": {
+    "opening": [
+      [
+        "星冠の小鈴が手がかり！星紋を頼りに進みます！",
+        "The star-crown bell is our clue! I will follow the star crest!",
+        "せいかんの こすずが てがかり！せいもんを たよりに すすみます！"
+      ],
+      [
+        "星冠の小鈴を見つけよう。祈りを力に変えましょう。",
+        "Let us find the star-crown bell. Let us turn prayer into strength.",
+        "せいかんの こすずを みつけよう。いのりを ちからに かえましょう。"
+      ]
+    ],
+    "ending": [
+      [
+        "星と聖光の舞台に帰れた！あなたと勝ち取れました！",
+        "We made it back to the star and holy light stage! We earned it together!",
+        "ほしと せいこうの ぶたいに かえれた！あなたと かちとれました！"
+      ],
+      [
+        "星と聖光の舞台でお祝い。二人に光がありますように。",
+        "Let us celebrate at the star and holy light stage. May light shine on us both.",
+        "ほしと せいこうの ぶたいで おいわい。ふたりに ひかりが ありますように。"
+      ]
+    ]
+  },
+  "aurene-lyria": {
+    "opening": [
+      [
+        "星冠の小鈴が手がかり！曙光が道を照らします。",
+        "The star-crown bell is our clue! Dawnlight will illuminate the way.",
+        "せいかんの こすずが てがかり！しょこうが みちを てらします。"
+      ],
+      [
+        "星の小鈴を見つけよう。剣で道を守ります！",
+        "Let us find the little star bell. My sword will guard our path!",
+        "ほしの こすずを みつけよう。けんで みちを まもります！"
+      ]
+    ],
+    "ending": [
+      [
+        "星と聖光の舞台に帰れた！祝福が届きましたね。",
+        "We made it back to the star and holy light stage! Our blessing has reached us.",
+        "ほしと せいこうの ぶたいに かえれた！しゅくふくが とどきましたね。"
+      ],
+      [
+        "星と聖光の舞台でお祝い。星に誓った約束です。",
+        "Let us celebrate at the star and holy light stage. We kept our oath to the stars.",
+        "ほしと せいこうの ぶたいで おいわい。ほしに ちかった やくそくです。"
+      ]
+    ]
+  }
+}
