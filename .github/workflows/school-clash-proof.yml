@@ -65,6 +65,7 @@ jobs:
             sleep 1
           done
           node scripts/test-school-clash-sprites-browser.mjs
+          node scripts/test-school-clash-facing-browser.mjs
           node scripts/test-school-clash-browser.mjs
           node scripts/test-school-clash-cpu-browser.mjs
           node scripts/test-school-clash-audio-browser.mjs

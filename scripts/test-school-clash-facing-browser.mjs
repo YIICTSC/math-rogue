@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+const base=process.env.CLASH_QA_BASE||'http://127.0.0.1:5189/',proof=process.env.CLASH_QA_PROOF||'/tmp/clash-facing-proof';await mkdir(proof,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'],proxy:process.env.CLASH_PUBLIC==='1'&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});
+try{for(const [width,height,team] of [[1200,720,[2,0,4,1]],[390,844,[4,1,2,0]],[844,390,[2,1,4,0]]]){
+ const page=await browser.newPage({viewport:{width,height},locale:'ja-JP',hasTouch:width<1000,isMobile:width<1000,serviceWorkers:'block',ignoreHTTPSErrors:true}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ if(process.env.CLASH_PUBLIC==='1')await page.addInitScript(()=>{localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');localStorage.setItem('pixel_spire_clear_count_v1','6');});
+ await page.goto(base+(process.env.CLASH_PUBLIC==='1'?'?adminDebug=1':'?adminDebug=1&gamepadTestScreen=MINI_GAME_SELECT'),{waitUntil:'domcontentloaded',timeout:180000});
+ await page.locator('#startup-status').waitFor({state:'hidden',timeout:120000});
+ const grade=page.locator('[data-gamepad-initial-scope=student-grade]');await grade.waitFor({timeout:7000}).catch(()=>{});if(await grade.isVisible().catch(()=>false))await grade.locator('[data-gamepad-zone=student-grade-options]').first().click();
+ const intro=page.locator('.app-modal-overlay').first();for(let i=0;i<3&&await intro.isVisible().catch(()=>false);i++){const ok=intro.getByRole('button',{name:/わかった！|Got it!|OK|閉じる/}).first();if(!await ok.count())break;await ok.click();}
+ if(process.env.CLASH_PUBLIC==='1')await page.getByRole('button',{name:/^(?:ミニゲーム|Mini[ -]?Games?)$/i}).click({timeout:120000});
+ const e=page.locator('[data-mini-game-id="SCHOOL_CLASH"]'),setup=page.locator('[data-school-clash="setup"]');
+ for(let i=0;i<3;i++){if(await setup.isVisible())break;await e.waitFor({timeout:150000});assert.match(await e.getAttribute('title'),/2D/);if(await grade.isVisible().catch(()=>false))await grade.locator('[data-gamepad-zone=student-grade-options]').first().click();await page.locator('#startup-status').waitFor({state:'hidden',timeout:120000});await e.click({timeout:60000});try{await setup.waitFor({timeout:20000});break;}catch(err){if(i===2||!await e.isVisible())throw err;}}
+ for(let i=0;i<4;i++){await setup.locator(`[data-team-slot="${i}"]`).click();await setup.locator(`[data-roster="${team[i]}"]`).click();}
+ await setup.getByRole('button',{name:/^(練習|Training)$/}).click();const m=page.locator('[data-school-clash="match"]'),cv=m.locator('canvas[data-model-revision="clash-original-art-2d-v6-facing"]');await cv.waitFor({timeout:90000});await page.waitForFunction(()=>document.querySelector('[data-school-clash="match"]')?.getAttribute('data-model-ready')==='true');await page.waitForFunction(()=>document.querySelector('[data-match-phase]')?.getAttribute('data-match-phase')==='fight');
+ await page.waitForFunction(()=>{const c=document.querySelector('canvas[data-sprite-facing]');return c?.getAttribute('data-sprite-facing')==='1,-1'&&c?.getAttribute('data-sprite-uv')==='0.25,-0.25';});
+ assert.equal(await cv.getAttribute('data-fighter-roster'),`${team[0]}:${team[1]},${team[2]}:${team[3]}`);await page.screenshot({path:`${proof}/facing-${width}-initial.png`});
+ await page.keyboard.down('KeyD');try{await page.waitForFunction(()=>{const n=document.querySelector('[data-school-clash="match"]');return +n.getAttribute('data-cpu-x')-+n.getAttribute('data-player-x')<.81;},null,{timeout:90000});await page.keyboard.press('KeyW');await page.waitForFunction(()=>{const n=document.querySelector('[data-school-clash="match"]');return +n.getAttribute('data-player-x')-+n.getAttribute('data-cpu-x')>.30;},null,{timeout:90000});}finally{await page.keyboard.up('KeyD');}
+ await page.waitForFunction(()=>{const c=document.querySelector('canvas[data-sprite-facing]');return c?.getAttribute('data-sprite-facing')==='-1,1'&&c?.getAttribute('data-sprite-uv')==='-0.25,0.25';},null,{timeout:90000});
+ await page.waitForFunction(()=>document.querySelector('[data-school-clash="match"]')?.getAttribute('data-player-pose')==='idle',null,{timeout:90000});await page.screenshot({path:`${proof}/facing-${width}-swapped.png`});assert.deepEqual(errors,[]);console.log('PASS opposite facing and real jump crossover',width,height,team,await cv.getAttribute('data-sprite-facing'),await cv.getAttribute('data-sprite-uv'));await page.close();
+}}finally{await browser.close();}

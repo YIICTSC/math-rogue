@@ -22,7 +22,7 @@ export function spriteFrame(f:Fighter,ticks:number):number{
  return Math.floor(ticks/13)%4;
 }
 export class SpriteRig{
- static revision='clash-original-art-2d-v6';
+ static revision='clash-original-art-2d-v6-facing';
  readonly root=new T.Group(); readonly sprite:T.Sprite; readonly texture:T.Texture; readonly material:T.SpriteMaterial;
  readonly loaded:Promise<void>;private frame=-1;private face=0;private disposed=false;
  constructor(hero:number,support=false){
@@ -42,5 +42,7 @@ export class SpriteRig{
   this.material.rotation=f.hp<=0?face*1.25:0;
  }
  get currentFrame(){return this.frame;}
+ get currentFacing(){return this.face;}
+ get currentUV(){return this.texture.repeat.x;}
  dispose(){this.disposed=true;this.material.dispose();this.texture.dispose();}
 }

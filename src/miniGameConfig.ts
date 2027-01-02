@@ -156,8 +156,8 @@ const MINI_GAME_RUSH_GAME: MiniGameConfig = {
 
 const SCHOOL_CLASH_DEBUG_GAME: MiniGameConfig = {
   id: 'SCHOOL_CLASH', name: '放課後 CLASH', titleLines: ['放課後 CLASH'],
-  description: '二人の仲間で挑む学園対抗3D格闘。', screen: GameScreen.MINI_GAME_SCHOOL_CLASH, threshold: 0,
-  typeLabel: 'DEBUG · 3D', typeColor: 'bg-red-950', glowColor: 'rgba(255,174,76,.55)', icon: Zap, clearAction: () => {},
+  description: '原画の2Dアニメーションで挑む学園対抗格闘。', screen: GameScreen.MINI_GAME_SCHOOL_CLASH, threshold: 0,
+  typeLabel: 'DEBUG · 2D', typeColor: 'bg-red-950', glowColor: 'rgba(255,174,76,.55)', icon: Zap, clearAction: () => {},
 };
 export const DEBUG_MINI_GAMES = [SCHOOL_CLASH_DEBUG_GAME, INSIDE_LINE_DEBUG_GAME, WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
 

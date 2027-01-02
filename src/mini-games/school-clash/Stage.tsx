@@ -102,7 +102,7 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
   }
   function loop(t:number){
    const dt=Math.min(.05,(t-last)/1000);last=t;const s=state.current;
-   players.forEach((_,i)=>animatePlayer(i,s.fighters[i],dt,s));renderer.domElement.dataset.spriteFrames=players.map(p=>p.model.currentFrame).join(',');
+   players.forEach((_,i)=>animatePlayer(i,s.fighters[i],dt,s));renderer.domElement.dataset.spriteFrames=players.map(p=>p.model.currentFrame).join(',');renderer.domElement.dataset.spriteFacing=players.map(p=>p.model.currentFacing).join(',');renderer.domElement.dataset.spriteUv=players.map(p=>p.model.currentUV).join(',');
    if(s.event.id!==evId){evId=s.event.id;lastEvent=s.event.kind;evAt=t;shake=lastEvent==='skill'||lastEvent==='ko'?.20:lastEvent==='assist'?.15:lastEvent==='hit'||lastEvent==='launch'?.10:.045;if(lastEvent==='skill'||lastEvent==='assist'||lastEvent==='throw')zoom=.62;if(lastEvent==='super')zoom=.42;if(lastEvent==='assist')rot=.36;}
    const age=(t-evAt)/1000, visible=evAt>0&&age<.38&&lastEvent!=='jump'&&lastEvent!=='round'&&lastEvent!=='super';
    hit.visible=shock.visible=visible;barrier.visible=visible&&(lastEvent==='block'||lastEvent==='parry');

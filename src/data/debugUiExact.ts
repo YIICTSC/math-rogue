@@ -36,7 +36,7 @@ import { CRAFT_ENGLISH, CRAFT_HIRAGANA } from '../mini-games/gakuro-craft/copy';
 import {MEDIA_ENGLISH,MEDIA_HIRAGANA} from '../components/miniGameMediaCopy';
 export const ENGLISH_DEBUG_UI_EXACT: Record<string, string> = {
   "放課後 CLASH": "After School CLASH",
-  "二人の仲間で挑む学園対抗3D格闘。": "Two-person teams in a 3D school fighting tournament.",
+  "原画の2Dアニメーションで挑む学園対抗格闘。": "School team combat with hand-drawn 2D animation.",
   "知識の旅人と失われた世界": "Knowledge Travelers and the Lost World",
   "敵キャラ": "Enemies",
   "ビルダー": "Builder",
@@ -471,7 +471,7 @@ export const ENGLISH_DEBUG_UI_EXACT: Record<string, string> = {
 
 export const HIRAGANA_DEBUG_UI_EXACT: Record<string, string> = {
   "放課後 CLASH": "ほうかご CLASH",
-  "二人の仲間で挑む学園対抗3D格闘。": "ふたりの なかまで いどむ がくえんたいこう 3Dかくとう。",
+  "原画の2Dアニメーションで挑む学園対抗格闘。": "げんがの 2Dアニメーションで いどむ がくえんたいこう かくとう。",
   "知識の旅人と失われた世界": "ちしきの たびびとと うしなわれた せかい",
   "敵キャラ": "てきキャラ",
   "ビルダー": "ビルダー",
