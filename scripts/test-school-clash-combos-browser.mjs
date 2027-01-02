@@ -1,3 +1,4 @@
+import {skipPair} from './school-clash-rival-driver.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -18,7 +19,7 @@ try{
   if(duel){await setup.getByRole('button',{name:/^(練習|Training)$/}).click();await root.waitFor();await page.waitForFunction(()=>document.querySelector('[data-model-ready]')?.dataset.modelReady==='true'&&document.querySelector('[data-match-phase]')?.dataset.matchPhase==='fight',{},{timeout:90000});
    await page.keyboard.down('KeyD');try{await page.waitForFunction(()=>{const a=document.querySelector('[data-player-x]');return Math.abs(+a.dataset.playerX-+a.dataset.cpuX)<.78;},null,{timeout:30000});}finally{await page.keyboard.up('KeyD');}
   }else{
-   await setup.locator('select').last().selectOption('0');await setup.locator('[data-clash-rogue-start]').click();await root.locator('[data-rogue-start]').waitFor({timeout:90000});await root.locator('[data-rogue-seed]').fill('12831');await root.locator('[data-rogue-start]').click();await root.locator('[data-rogue-route="street"]').click();
+   await setup.locator('select').last().selectOption('0');await setup.locator('[data-clash-rogue-start]').click();await root.locator('[data-rogue-start]').waitFor({timeout:90000});await root.locator('[data-rogue-seed]').fill('12831');await root.locator('[data-rogue-start]').click();await skipPair(page);await root.locator('[data-rogue-route="street"]').click();
    const ready=()=>root.evaluate(el=>({phase:el.dataset.storyPhase,x:+el.dataset.storyX,z:+el.dataset.storyZ,face:+el.dataset.storyFace,foes:JSON.parse(el.dataset.storyRivals),hp:+el.dataset.storyHp,chain:+el.dataset.storyChain,move:el.dataset.storyMove,score:+el.dataset.storyScore}));const cdp=await page.context().newCDPSession(page);
    const controls={};for(const k of ['right','left','up','down',move]){const b=await root.locator('[data-story-input="'+k+'"]').boundingBox();assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=width+1&&b.y+b.height<=height+1);controls[k]={x:b.x+b.width/2,y:b.y+b.height/2};}
    const hold=async(keys,ms)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:keys.map((k,id)=>({...controls[k],id}))});await page.waitForTimeout(ms);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};

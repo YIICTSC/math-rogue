@@ -76,14 +76,14 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
   }
   const object=new T.Object3D(),geo=new T.BoxGeometry(1,1,1);
   for(const [color,items] of boxes){const group=new T.InstancedMesh(geo,standard(color),items.length);items.forEach((it,i)=>{object.position.copy(it.pos);object.scale.copy(it.scale);object.updateMatrix();group.setMatrixAt(i,object.matrix);});group.receiveShadow=true;group.castShadow=true;scene.add(group);}
-  const logo=sign(night?'STARLIGHT COURT':'AFTER SCHOOL CLASH',night?'NIGHT LEAGUE  /  SCHOOL FESTIVAL':'BATTLE FESTIVAL  /  TEAM TOURNAMENT',night?'#25364f':'#984447',night?'#cbf2ff':'#fff1c8');
+  const logo=sign(night?'STARLIGHT COURT':'AFTER SCHOOL CLASH',night?'NIGHT LEAGUE  /  SCHOOL FESTIVAL':state.current.solo?'BATTLE FESTIVAL  /  ONE ON ONE':'BATTLE FESTIVAL  /  TEAM TOURNAMENT',night?'#25364f':'#984447',night?'#cbf2ff':'#fff1c8');
   const plaque=new T.Mesh(new T.PlaneGeometry(4.2,.93),new T.MeshBasicMaterial({map:logo,toneMapped:false}));plaque.position.set(0,night?2.26:2.91,night?-4.8:-4.87);scene.add(plaque);
   const players=state.current.fighters.map((f,i)=>{
    const model=new SpriteRig(f.hero);scene.add(model.root);
    const ring=new T.Mesh(new T.RingGeometry(.35,.41,48),new T.MeshBasicMaterial({color:i?0x54d8fa:0xffb24d,transparent:true,opacity:.96,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;scene.add(ring);
    const shadow=new T.Mesh(new T.CircleGeometry(.46,32),new T.MeshBasicMaterial({color:0x19162a,transparent:true,opacity:.23,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);return{model,ring,shadow};
   });
-  const support=state.current.fighters.map(f=>{const m=new SpriteRig(f.ally,true);scene.add(m.root);m.root.visible=false;return m;});
+  const support=state.current.solo?[]:state.current.fighters.map(f=>{const m=new SpriteRig(f.ally,true);scene.add(m.root);m.root.visible=false;return m;});
   const hit=new T.Group(),sparks:Array<T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>>=[];
   for(let i=0;i<18;i++){const s=new T.Mesh(new T.BoxGeometry(.06,.49,.045),new T.MeshBasicMaterial({color:i%3===0?0xffffff:0xffc557,transparent:true,depthWrite:false}));hit.add(s);sparks.push(s);}scene.add(hit);hit.visible=false;
   const shock=new T.Mesh(new T.RingGeometry(.35,.42,48),new T.MeshBasicMaterial({color:0xffef9a,transparent:true,side:T.DoubleSide,depthWrite:false}));scene.add(shock);shock.visible=false;
@@ -98,7 +98,7 @@ export default function Stage({state,arena,language=0,onReady}:{state:MutableRef
    p.ring.position.set(f.x,.027,f.z);p.ring.scale.setScalar(f.move==='dodge'?1.2:1);
    p.shadow.position.set(f.x,.024,f.z);p.shadow.scale.setScalar(Math.max(.6,1-f.y*.24));
    const ally=support[i], show=f.move==='assist'&&f.age>=7&&f.age<42;
-   ally.root.visible=show;if(show){const entry=T.MathUtils.smoothstep(f.age,7,16),exit=T.MathUtils.smoothstep(f.age,32,42);ally.root.position.set(f.x-f.face*(1.8-1.1*entry+1.2*exit),f.y,-.60);ally.animate({...f,move:'assist',age:Math.max(0,f.age-5)},s.ticks);}
+   if(!ally)return;ally.root.visible=show;if(show){const entry=T.MathUtils.smoothstep(f.age,7,16),exit=T.MathUtils.smoothstep(f.age,32,42);ally.root.position.set(f.x-f.face*(1.8-1.1*entry+1.2*exit),f.y,-.60);ally.animate({...f,move:'assist',age:Math.max(0,f.age-5)},s.ticks);}
   }
   function loop(t:number){
    const dt=Math.min(.05,(t-last)/1000);last=t;const s=state.current;

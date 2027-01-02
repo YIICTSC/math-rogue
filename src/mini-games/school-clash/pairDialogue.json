@@ -1,0 +1,782 @@
+{
+  "warrior-assassin": {
+    "opening": [
+      [
+        "招待状を奪われた。俺は正面を破る！",
+        "They took our invitation. I'll break through the front!",
+        "しょうたいじょうを うばわれた。おれは しょうめんを やぶる！"
+      ],
+      [
+        "なら死角は僕に任せて。二人なら道が開く。",
+        "Then leave the blind spots to me. Together we'll open a path.",
+        "なら しかくは ぼくに まかせて。ふたりなら みちが ひらく。"
+      ]
+    ],
+    "ending": [
+      [
+        "帰ってきたぞ。あの速さ、頼もしかった！",
+        "We're back! Your speed really saved us.",
+        "かえってきたぞ。あの はやさ、たのもしかった！"
+      ],
+      [
+        "君のまっすぐさもね。今日だけは目立とうか。",
+        "So did your directness. Shall we stand out for once?",
+        "きみの まっすぐさもね。きょうだけは めだとうか。"
+      ]
+    ]
+  },
+  "warrior-mage": {
+    "opening": [
+      [
+        "招待状は取り返す。作戦はあるか、会長？",
+        "We're taking back the invitation. Got a plan, Captain?",
+        "しょうたいじょうは とりかえす。さくせんは あるか、かいちょう？"
+      ],
+      [
+        "騒ぎの中心を分析したよ。君が先陣、私が支援だね。",
+        "I've analyzed the trouble. You lead, I'll support.",
+        "さわぎの ちゅうしんを ぶんせきしたよ。きみが せんじん、わたしが しえんだね。"
+      ]
+    ],
+    "ending": [
+      [
+        "計算通りだったか？ 俺は楽しかったぜ！",
+        "Did it go according to plan? I had a blast!",
+        "けいさんどおりだったか？ おれは たのしかったぜ！"
+      ],
+      [
+        "予測以上だよ。今夜の花火も観測しよう！",
+        "Beyond expectations. Let's observe tonight's fireworks!",
+        "よそくいじょうだよ。こんやの はなびも かんそくしよう！"
+      ]
+    ]
+  },
+  "warrior-dodgeball": {
+    "opening": [
+      [
+        "エース、招待状を取り返す競争だ！",
+        "Ace, it's a race to get the invitation back!",
+        "エース、しょうたいじょうを とりかえす きょうそうだ！"
+      ],
+      [
+        "いいね！ でも今回は勝負より連携を優先だ。",
+        "Sounds great! But teamwork comes before rivalry this time.",
+        "いいね！ でも こんかいは しょうぶより れんけいを ゆうせんだ。"
+      ]
+    ],
+    "ending": [
+      [
+        "最後まで走り切ったな、相棒！",
+        "We ran all the way, buddy!",
+        "さいごまで はしりきったな、あいぼう！"
+      ],
+      [
+        "ナイスアシスト！ 祭りでも勝利のハイタッチだ！",
+        "Nice assist! Victory high five at the festival!",
+        "ナイスアシスト！ まつりでも しょうりの ハイタッチだ！"
+      ]
+    ]
+  },
+  "warrior-caretaker": {
+    "opening": [
+      [
+        "先輩、招待状がない。すぐ追いかけよう！",
+        "Senior, the invitation's gone. Let's chase them now!",
+        "せんぱい、しょうたいじょうが ない。すぐ おいかけよう！"
+      ],
+      [
+        "焦らずにね。みんなが無事に帰れるように進もう。",
+        "Don't rush. Let's make sure everyone comes home safely.",
+        "あせらずにね。みんなが ぶじに かえれるように すすもう。"
+      ]
+    ],
+    "ending": [
+      [
+        "先輩のおかげで全員戻ってこられた。",
+        "Thanks to you, everyone made it back.",
+        "せんぱいの おかげで ぜんいん もどってこられた。"
+      ],
+      [
+        "よく頑張ったね。今夜はゆっくり楽しもう。",
+        "You did well. Let's enjoy tonight at our own pace.",
+        "よく がんばったね。こんやは ゆっくり たのしもう。"
+      ]
+    ]
+  },
+  "warrior-bard": {
+    "opening": [
+      [
+        "放送部！ 招待状の手掛かり、聞こえたか？",
+        "Broadcast club! Hear any clues about the invitation?",
+        "ほうそうぶ！ しょうたいじょうの てがかり、きこえたか？"
+      ],
+      [
+        "もちろん！ 二人の突撃を実況したいくらい！",
+        "Of course! I'd love to narrate our charge!",
+        "もちろん！ ふたりの とつげきを じっきょうしたいくらい！"
+      ]
+    ],
+    "ending": [
+      [
+        "これで祭りは開けるな。俺たちの出番だ！",
+        "The festival's back on. It's our turn!",
+        "これで まつりは ひらけるな。おれたちの でばんだ！"
+      ],
+      [
+        "勝利の生放送、始めるよ！ まず二人で乾杯！",
+        "Victory live broadcast starts now! First, a toast!",
+        "しょうりの なまほうそう、はじめるよ！ まず ふたりで かんぱい！"
+      ]
+    ]
+  },
+  "assassin-warrior": {
+    "opening": [
+      [
+        "招待状を追うなら、僕は裏道を読む。",
+        "If we chase the invitation, I'll scout the back roads.",
+        "しょうたいじょうを おうなら、ぼくは うらみちを よむ。"
+      ],
+      [
+        "俺は正面を引き受ける。ついてこい！",
+        "I'll handle the front. Follow me!",
+        "おれは しょうめんを ひきうける。ついてこい！"
+      ]
+    ],
+    "ending": [
+      [
+        "まぶしいやつだね。君となら遠回りも悪くない。",
+        "You're dazzling. Even the long way's fine with you.",
+        "まぶしい やつだね。きみとなら とおまわりも わるくない。"
+      ],
+      [
+        "たまには寄り道しようぜ。祭りはここからだ！",
+        "Let's take a detour for once. The festival starts here!",
+        "たまには よりみち しようぜ。まつりは ここからだ！"
+      ]
+    ]
+  },
+  "assassin-mage": {
+    "opening": [
+      [
+        "怪しい足跡を見つけた。君なら解読できる？",
+        "Found suspicious footprints. Can you decipher them?",
+        "あやしい あしあとを みつけた。きみなら かいどくできる？"
+      ],
+      [
+        "もちろん。招待状の行方を仮説で絞ろう。",
+        "Of course. Let's narrow down the invitation's location.",
+        "もちろん。しょうたいじょうの ゆくえを かせつで しぼろう。"
+      ]
+    ],
+    "ending": [
+      [
+        "推理と足運び、いい組み合わせだった。",
+        "Your deductions and my footsteps made a good team.",
+        "すいりと あしはこび、いい くみあわせだった。"
+      ],
+      [
+        "実証成功！ 次は文化祭を楽しむ実験だね。",
+        "Hypothesis confirmed! Next is the festival fun experiment.",
+        "じっしょう せいこう！ つぎは ぶんかさいを たのしむ じっけんだね。"
+      ]
+    ]
+  },
+  "assassin-dodgeball": {
+    "opening": [
+      [
+        "速さだけの勝負じゃない。招待状を追うよ。",
+        "This isn't just about speed. Let's find the invitation.",
+        "はやさだけの しょうぶじゃない。しょうたいじょうを おうよ。"
+      ],
+      [
+        "おう！ 君が抜けた隙間へ全力で飛び込む！",
+        "Yeah! I'll charge through the openings you make!",
+        "おう！ きみが ぬけた すきまへ ぜんりょくで とびこむ！"
+      ]
+    ],
+    "ending": [
+      [
+        "君の踏み込みを見て、僕も攻め方を変えたよ。",
+        "Watching you charge in taught me a new way to attack.",
+        "きみの ふみこみを みて、ぼくも せめかたを かえたよ。"
+      ],
+      [
+        "最高のコンビだったな。次は屋台を攻略だ！",
+        "We were a great combo. Now let's conquer the stalls!",
+        "さいこうの コンビだったな。つぎは やたいを こうりゃくだ！"
+      ]
+    ]
+  },
+  "assassin-caretaker": {
+    "opening": [
+      [
+        "先輩、足音を立てずに招待状を探そう。",
+        "Senior, let's look for the invitation quietly.",
+        "せんぱい、あしおとを たてずに しょうたいじょうを さがそう。"
+      ],
+      [
+        "いいよ。途中で困っている人も見過ごさないでね。",
+        "Sure. Don't overlook anyone in need along the way.",
+        "いいよ。とちゅうで こまっている ひとも みすごさないでね。"
+      ]
+    ],
+    "ending": [
+      [
+        "目立たずに守るのも、強さなんだね。",
+        "Protecting quietly is a kind of strength too.",
+        "めだたずに まもるのも、つよさなんだね。"
+      ],
+      [
+        "そうだね。今日は二人で堂々と祭りを歩こう。",
+        "Yes. Today let's walk proudly through the festival together.",
+        "そうだね。きょうは ふたりで どうどうと まつりを あるこう。"
+      ]
+    ]
+  },
+  "assassin-bard": {
+    "opening": [
+      [
+        "招待状の行方、校内の噂を集められる？",
+        "Can you gather campus rumors about the invitation?",
+        "しょうたいじょうの ゆくえ、こうないの うわさを あつめられる？"
+      ],
+      [
+        "任せて！ 音のない場所まで聞き込んでくる！",
+        "Leave it to me! I'll listen even in the quiet corners!",
+        "まかせて！ おとの ない ばしょまで ききこんでくる！"
+      ]
+    ],
+    "ending": [
+      [
+        "君の情報網には驚いた。助かったよ。",
+        "Your information network surprised me. Thanks.",
+        "きみの じょうほうもうには おどろいた。たすかったよ。"
+      ],
+      [
+        "君の活躍も秘密にしないよ！ 特別番組にしよう！",
+        "I won't keep your achievements secret! Let's make a special show!",
+        "きみの かつやくも ひみつに しないよ！ とくべつばんぐみに しよう！"
+      ]
+    ]
+  },
+  "mage-warrior": {
+    "opening": [
+      [
+        "招待状盗難の原因を突き止める。力を貸して！",
+        "I'll find out who took the invitation. Lend me your strength!",
+        "しょうたいじょう とうなんの げんいんを つきとめる。ちからを かして！"
+      ],
+      [
+        "理屈は後だ！ 会長、俺と一緒に突破しよう。",
+        "Theory can wait! Captain, let's break through together.",
+        "りくつは あとだ！ かいちょう、おれと いっしょに とっぱしよう。"
+      ]
+    ],
+    "ending": [
+      [
+        "君の大胆さは計算式に収まらないね。",
+        "Your audacity won't fit any equation.",
+        "きみの だいたんさは けいさんしきに おさまらないね。"
+      ],
+      [
+        "褒め言葉として受け取るぜ！ 祭りに行こう！",
+        "I'll take that as a compliment! To the festival!",
+        "ほめことばとして うけとるぜ！ まつりに いこう！"
+      ]
+    ]
+  },
+  "mage-assassin": {
+    "opening": [
+      [
+        "招待状を探すには、静かな観察役が必要だ。",
+        "Finding the invitation needs a quiet observer.",
+        "しょうたいじょうを さがすには、しずかな かんさつやくが ひつようだ。"
+      ],
+      [
+        "僕のことだね。君の予想を裏から確かめるよ。",
+        "That's me. I'll test your theory from the shadows.",
+        "ぼくの ことだね。きみの よそうを うらから たしかめるよ。"
+      ]
+    ],
+    "ending": [
+      [
+        "君の観察結果がなければ、答えは出なかった。",
+        "Without your observations, I'd never have found the answer.",
+        "きみの かんさつけっかが なければ、こたえは でなかった。"
+      ],
+      [
+        "じゃあ次は答えのない屋台巡りをしようか。",
+        "Then let's wander the stalls with no answer to find.",
+        "じゃあ つぎは こたえのない やたいめぐりを しようか。"
+      ]
+    ]
+  },
+  "mage-dodgeball": {
+    "opening": [
+      [
+        "招待状奪還に向け、運動量の協力を頼みたい！",
+        "For recovering the invitation, I need your athletic force!",
+        "しょうたいじょう だっかんに むけ、うんどうりょうの きょうりょくを たのみたい！"
+      ],
+      [
+        "要するに全力疾走だな！ 受けて立つぞ。",
+        "Basically, run at full speed! I'm in.",
+        "ようするに ぜんりょくしっそうだな！ うけてたつぞ。"
+      ]
+    ],
+    "ending": [
+      [
+        "君の記録、測定上限を超えていたよ！",
+        "Your performance exceeded my measuring range!",
+        "きみの きろく、そくてい じょうげんを こえていたよ！"
+      ],
+      [
+        "会長の頭脳と俺の脚で新記録だ！",
+        "Your brains and my legs set a new record!",
+        "かいちょうの ずのうと おれの あしで しんきろくだ！"
+      ]
+    ]
+  },
+  "mage-caretaker": {
+    "opening": [
+      [
+        "先輩、招待状の捜索を共同研究にしませんか？",
+        "Senior, shall we make finding the invitation a joint study?",
+        "せんぱい、しょうたいじょうの そうさくを きょうどうけんきゅうに しませんか？"
+      ],
+      [
+        "いいね。生き物を傷つけない作戦なら賛成だよ。",
+        "Good idea. I'm in if our plan harms no living things.",
+        "いいね。いきものを きずつけない さくせんなら さんせいだよ。"
+      ]
+    ],
+    "ending": [
+      [
+        "研究と配慮、両方で成功できました。",
+        "We succeeded with both study and care.",
+        "けんきゅうと はいりょ、りょうほうで せいこうできました。"
+      ],
+      [
+        "研究室の外にも面白い発見があったね。",
+        "There were wonderful discoveries outside the lab too.",
+        "けんきゅうしつの そとにも おもしろい はっけんが あったね。"
+      ]
+    ]
+  },
+  "mage-bard": {
+    "opening": [
+      [
+        "周波数から情報を得よう。放送部、手伝って！",
+        "Let's gather information through sound frequencies. Help me!",
+        "しゅうはすうから じょうほうを えよう。ほうそうぶ、てつだって！"
+      ],
+      [
+        "招待状を探す特番ね！ 現場の音は任せて！",
+        "A special show to find the invitation! Leave the live sound to me!",
+        "しょうたいじょうを さがす とくばんね！ げんばの おとは まかせて！"
+      ]
+    ],
+    "ending": [
+      [
+        "音響分析が勝因だったよ。良い研究になった。",
+        "The sound analysis won it. That was a fine study.",
+        "おんきょうぶんせきが しょういんだったよ。いい けんきゅうに なった。"
+      ],
+      [
+        "じゃあ成功の音を録ろう！ 拍手、せーの！",
+        "Let's record the sound of success! Clap, ready, go!",
+        "じゃあ せいこうの おとを とろう！ はくしゅ、せーの！"
+      ]
+    ]
+  },
+  "dodgeball-warrior": {
+    "opening": [
+      [
+        "反逆の高校生！ 招待状奪還の試合、始めるぞ！",
+        "Rebel! Our invitation recovery match starts now!",
+        "はんぎゃくの こうこうせい！ しょうたいじょう だっかんの しあい、はじめるぞ！"
+      ],
+      [
+        "おう、相手の守りを二人で崩そうぜ！",
+        "Yeah, let's break their defense together!",
+        "おう、あいての まもりを ふたりで くずそうぜ！"
+      ]
+    ],
+    "ending": [
+      [
+        "まるで決勝戦だった。相棒、最高だ！",
+        "That felt like a championship final. You rock, buddy!",
+        "まるで けっしょうせんだった。あいぼう、さいこうだ！"
+      ],
+      [
+        "勝った後は腹ごしらえだな！",
+        "After a victory, it's time to eat!",
+        "かった あとは はらごしらえだな！"
+      ]
+    ]
+  },
+  "dodgeball-assassin": {
+    "opening": [
+      [
+        "転入生、招待状を奪った奴に追いつこう！",
+        "Transfer Student, let's catch whoever took the invitation!",
+        "てんにゅうせい、しょうたいじょうを うばった やつに おいつこう！"
+      ],
+      [
+        "走るだけじゃ駄目。最短のルートを選ぼう。",
+        "Running alone won't do. Let's choose the shortest route.",
+        "はしるだけじゃ だめ。さいたんの ルートを えらぼう。"
+      ]
+    ],
+    "ending": [
+      [
+        "君のルート選び、見事だったな！",
+        "Your route selection was brilliant!",
+        "きみの ルートえらび、みごとだったな！"
+      ],
+      [
+        "君の体力もね。屋台でも競争する？",
+        "So was your stamina. Shall we race through the stalls?",
+        "きみの たいりょくもね。やたいでも きょうそうする？"
+      ]
+    ]
+  },
+  "dodgeball-mage": {
+    "opening": [
+      [
+        "会長！ 招待状を取り返すまでの作戦を頼む！",
+        "Captain! I need a strategy to recover the invitation!",
+        "かいちょう！ しょうたいじょうを とりかえすまでの さくせんを たのむ！"
+      ],
+      [
+        "相手の動きを予測しよう。君なら実行できる。",
+        "Let's predict their movements. You can execute the plan.",
+        "あいての うごきを よそくしよう。きみなら じっこうできる。"
+      ]
+    ],
+    "ending": [
+      [
+        "計画とパワーの合わせ技、バッチリだった！",
+        "Brains plus power worked perfectly!",
+        "けいかくと パワーの あわせわざ、バッチリだった！"
+      ],
+      [
+        "再現性も十分だね。お祭りで記念写真を撮ろう。",
+        "And reliably so. Let's take a festival photo.",
+        "さいげんせいも じゅうぶんだね。おまつりで きねんしゃしんを とろう。"
+      ]
+    ]
+  },
+  "dodgeball-caretaker": {
+    "opening": [
+      [
+        "先輩、招待状は俺が追う。後ろを頼む！",
+        "Senior, I'll chase the invitation. Cover my back!",
+        "せんぱい、しょうたいじょうは おれが おう。うしろを たのむ！"
+      ],
+      [
+        "もちろん。無理な突進はしない約束だよ。",
+        "Of course. Promise me you won't charge recklessly.",
+        "もちろん。むりな とっしんは しない やくそくだよ。"
+      ]
+    ],
+    "ending": [
+      [
+        "先輩の声で冷静になれた。ありがとう！",
+        "Your words kept me cool. Thank you!",
+        "せんぱいの こえで れいせいに なれた。ありがとう！"
+      ],
+      [
+        "いいチームだったね。ご褒美においしいものを。",
+        "We were a good team. Let's reward ourselves with a treat.",
+        "いい チームだったね。ごほうびに おいしいものを。"
+      ]
+    ]
+  },
+  "dodgeball-bard": {
+    "opening": [
+      [
+        "放送部、招待状探しの応援をお願い！",
+        "Broadcast Club, keep me cheered on while we find the invitation!",
+        "ほうそうぶ、しょうたいじょうさがしの おうえんを おねがい！"
+      ],
+      [
+        "応援だけじゃないよ！ 一緒に戦う実況だ！",
+        "More than cheering! I'll fight and commentate!",
+        "おうえんだけじゃないよ！ いっしょに たたかう じっきょうだ！"
+      ]
+    ],
+    "ending": [
+      [
+        "最後の声援、力が湧いたぜ！",
+        "Your final cheer gave me strength!",
+        "さいごの せいえん、ちからが わいたぜ！"
+      ],
+      [
+        "勝利インタビューです！ 二人で最高のポーズ！",
+        "Victory interview! Let's strike our best pose together!",
+        "しょうり インタビューです！ ふたりで さいこうの ポーズ！"
+      ]
+    ]
+  },
+  "caretaker-warrior": {
+    "opening": [
+      [
+        "君の行動力が必要なの。招待状を取り返そう。",
+        "We need your initiative. Let's recover the invitation.",
+        "きみの こうどうりょくが ひつようなの。しょうたいじょうを とりかえそう。"
+      ],
+      [
+        "先輩の指示なら任せてくれ！",
+        "If you're guiding me, count me in!",
+        "せんぱいの しじなら まかせてくれ！"
+      ]
+    ],
+    "ending": [
+      [
+        "君もみんなも無事で、本当に良かった。",
+        "I'm so glad you and everyone else are safe.",
+        "きみも みんなも ぶじで、ほんとうに よかった。"
+      ],
+      [
+        "先輩、もう心配なし！ 今日は楽しもうぜ。",
+        "Senior, no more worries! Let's have fun today.",
+        "せんぱい、もう しんぱいなし！ きょうは たのしもうぜ。"
+      ]
+    ]
+  },
+  "caretaker-assassin": {
+    "opening": [
+      [
+        "転入生、招待状を探す道を教えてくれる？",
+        "Transfer Student, can you show me where to look?",
+        "てんにゅうせい、しょうたいじょうを さがす みちを おしえてくれる？"
+      ],
+      [
+        "先輩の歩幅に合わせるよ。静かな道を選ぼう。",
+        "I'll match your stride. Let's take a quiet route.",
+        "せんぱいの ほはばに あわせるよ。しずかな みちを えらぼう。"
+      ]
+    ],
+    "ending": [
+      [
+        "一人で背負わなくてもいいって伝えたかった。",
+        "I wanted you to know you needn't carry everything alone.",
+        "ひとりで せおわなくても いいって つたえたかった。"
+      ],
+      [
+        "伝わったよ。今夜は先輩と過ごしたいな。",
+        "I understood. I'd like to spend tonight with you, Senior.",
+        "つたわったよ。こんやは せんぱいと すごしたいな。"
+      ]
+    ]
+  },
+  "caretaker-mage": {
+    "opening": [
+      [
+        "招待状探し、観察の得意な会長と組みたいな。",
+        "I'd like to look for the invitation with our observant captain.",
+        "しょうたいじょうさがし、かんさつの とくいな かいちょうと くみたいな。"
+      ],
+      [
+        "生物の知恵と化学の知識を合わせましょう！",
+        "Let's combine biological wisdom and chemical knowledge!",
+        "せいぶつの ちえと かがくの ちしきを あわせましょう！"
+      ]
+    ],
+    "ending": [
+      [
+        "知識が誰かのためになるのは嬉しいね。",
+        "It's lovely when knowledge helps someone.",
+        "ちしきが だれかの ためになるのは うれしいね。"
+      ],
+      [
+        "先輩と次の共同展示も考えたいです！",
+        "I'd like to plan our next joint exhibit too!",
+        "せんぱいと つぎの きょうどうてんじも かんがえたいです！"
+      ]
+    ]
+  },
+  "caretaker-dodgeball": {
+    "opening": [
+      [
+        "エース、みんなの招待状を取り返すのを手伝って。",
+        "Ace, help me get everyone's invitation back.",
+        "エース、みんなの しょうたいじょうを とりかえすのを てつだって。"
+      ],
+      [
+        "当然！ 一人も置いていかないチーム戦だ！",
+        "Of course! A team game that leaves nobody behind!",
+        "とうぜん！ ひとりも おいていかない チームせんだ！"
+      ]
+    ],
+    "ending": [
+      [
+        "最後まで仲間を守ったね。大したものだよ。",
+        "You protected our friends to the end. I'm impressed.",
+        "さいごまで なかまを まもったね。たいしたものだよ。"
+      ],
+      [
+        "先輩と組めて良かった！ ご褒美は焼きそばだ！",
+        "I'm glad we teamed up! Yakisoba for the reward!",
+        "せんぱいと くめて よかった！ ごほうびは やきそばだ！"
+      ]
+    ]
+  },
+  "caretaker-bard": {
+    "opening": [
+      [
+        "放送で招待状の紛失を知らせてくれる？",
+        "Would you announce the missing invitation?",
+        "ほうそうで しょうたいじょうの ふんしつを しらせてくれる？"
+      ],
+      [
+        "先輩と一緒に探す生中継にしよう！",
+        "Let's do a live report while we search together, Senior!",
+        "せんぱいと いっしょに さがす なまちゅうけいに しよう！"
+      ]
+    ],
+    "ending": [
+      [
+        "君の明るい声がみんなを元気にしたよ。",
+        "Your cheerful voice lifted everyone's spirits.",
+        "きみの あかるい こえが みんなを げんきに したよ。"
+      ],
+      [
+        "先輩の優しさも届けたいな。今夜、特別放送ね！",
+        "I want to share your kindness too. A special broadcast tonight!",
+        "せんぱいの やさしさも とどけたいな。こんや、とくべつほうそうね！"
+      ]
+    ]
+  },
+  "bard-warrior": {
+    "opening": [
+      [
+        "緊急放送！ 招待状が奪われた！ 出動お願い！",
+        "Emergency broadcast! The invitation was stolen! Calling for action!",
+        "きんきゅうほうそう！ しょうたいじょうが うばわれた！ しゅつどう おねがい！"
+      ],
+      [
+        "放送部長と俺で、最高の見せ場を作ろう！",
+        "Director and me, let's put on a great show!",
+        "ほうそうぶちょうと おれで、さいこうの みせばを つくろう！"
+      ]
+    ],
+    "ending": [
+      [
+        "ただいま！ 奪還成功のニュースをお届け！",
+        "We're back! Breaking news, invitation recovered!",
+        "ただいま！ だっかんせいこうの ニュースを おとどけ！"
+      ],
+      [
+        "俺たちの勝利だ！ 祭りを始めようぜ！",
+        "Our victory! Let's get the festival started!",
+        "おれたちの しょうりだ！ まつりを はじめようぜ！"
+      ]
+    ]
+  },
+  "bard-assassin": {
+    "opening": [
+      [
+        "転入生！ 招待状捜索に、君の足を貸して！",
+        "Transfer Student! Lend me your feet for the search!",
+        "てんにゅうせい！ しょうたいじょう そうさくに、きみの あしを かして！"
+      ],
+      [
+        "実況は静かにね。僕が先に確かめてくる。",
+        "Keep the commentary quiet. I'll check ahead.",
+        "じっきょうは しずかにね。ぼくが さきに たしかめてくる。"
+      ]
+    ],
+    "ending": [
+      [
+        "君の足音、最後まで聞こえなかった！",
+        "I never heard your footsteps the whole time!",
+        "きみの あしおと、さいごまで きこえなかった！"
+      ],
+      [
+        "今日は聞こえるように拍手するよ。お疲れさま。",
+        "Today I'll make sure you hear my applause. Well done.",
+        "きょうは きこえるように はくしゅするよ。おつかれさま。"
+      ]
+    ]
+  },
+  "bard-mage": {
+    "opening": [
+      [
+        "会長、招待状事件の謎解き番組を始めよう！",
+        "Captain, let's start an invitation mystery show!",
+        "かいちょう、しょうたいじょうじけんの なぞときばんぐみを はじめよう！"
+      ],
+      [
+        "データを集めてから結論を出すんだよ。",
+        "Gather the data before drawing conclusions.",
+        "データを あつめてから けつろんを だすんだよ。"
+      ]
+    ],
+    "ending": [
+      [
+        "証拠も結論もバッチリ！ 番組大成功！",
+        "Evidence and conclusions complete! The show was a hit!",
+        "しょうこも けつろんも バッチリ！ ばんぐみ だいせいこう！"
+      ],
+      [
+        "誤差ゼロに近いね。今夜は成功を祝おう。",
+        "Almost zero error. Let's celebrate tonight.",
+        "ごさ ゼロに ちかいね。こんやは せいこうを いわおう。"
+      ]
+    ]
+  },
+  "bard-dodgeball": {
+    "opening": [
+      [
+        "エース！ 招待状奪還を、二人の競技にしよう！",
+        "Ace! Recovering the invitation is our two-player sport!",
+        "エース！ しょうたいじょう だっかんを、ふたりの きょうぎに しよう！"
+      ],
+      [
+        "楽勝さ！ 君のリズムに合わせて攻めるぞ！",
+        "Easy! I'll attack to your rhythm!",
+        "らくしょうさ！ きみの リズムに あわせて せめるぞ！"
+      ]
+    ],
+    "ending": [
+      [
+        "選手兼実況、完走です！ 最後に一言どうぞ！",
+        "Player-commentator finished! Any final words?",
+        "せんしゅけん じっきょう、かんそうです！ さいごに ひとこと どうぞ！"
+      ],
+      [
+        "二人とも優勝だ！ 屋台に全力で突入だ！",
+        "We're both champions! Full speed to the food stalls!",
+        "ふたりとも ゆうしょうだ！ やたいに ぜんりょくで とつにゅうだ！"
+      ]
+    ]
+  },
+  "bard-caretaker": {
+    "opening": [
+      [
+        "生物部の先輩、招待状を探す番組に出演して！",
+        "Biology Senior, join my invitation search show!",
+        "せいぶつぶの せんぱい、しょうたいじょうを さがす ばんぐみに しゅつえんして！"
+      ],
+      [
+        "もちろん。みんなが安心できる、優しい番組にね。",
+        "Of course. Make it a kind show that reassures everyone.",
+        "もちろん。みんなが あんしんできる、やさしい ばんぐみにね。"
+      ]
+    ],
+    "ending": [
+      [
+        "先輩とだから笑顔で終われたよ。ありがとう！",
+        "We ended smiling because of you, Senior. Thank you!",
+        "せんぱいと だから えがおで おわれたよ。ありがとう！"
+      ],
+      [
+        "こちらこそ。灯りを眺めながら、少し休もう。",
+        "Thank you too. Let's rest while watching the lights.",
+        "こちらこそ。あかりを ながめながら、すこし やすもう。"
+      ]
+    ]
+  }
+}

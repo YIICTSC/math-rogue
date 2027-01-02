@@ -1,3 +1,4 @@
+import {freshNarrative,rivalOrder,type Narrative} from './rivalCampaign.ts';
 import {ROSTER,SPECIALS,MOVES,attackData,chainStep,beginChain,resetChain,canChain,isNormal,observeNormalInput,cancelDash,updateDash,type Move,type Pose,type Fighter} from './engine.ts';
 import {newRogue,routeOptions,offerPerks,rank,perm,maxHp,routeDef,ROUTES,PERKS,type RouteId,type PerkId,type Career,type RogueState} from './rogueEngine.ts';
 export const STORY_STAGES=[
@@ -21,24 +22,37 @@ export type StoryInput={left?:boolean;right?:boolean;up?:boolean;down?:boolean;j
 export type StoryActor=Fighter&{invuln:number;cooldown:number;lastMask:number;comboIndex:number;grabId?:number;};
 export type Rival={id:number;kind:0|1|2;hp:number;maxHp:number;x:number;z:number;face:1|-1;pose:'idle'|'walk'|'wind'|'attack'|'hurt'|'down';age:number;cooldown:number;stun:number;dead:number;elite?:boolean;grabbed?:boolean;height?:number;flight?:{vx:number;vy:number;direction:1|-1;age:number;hitIds:number[]};};
 export type StorySignal={id:number;kind:'hit'|'hurt'|'block'|'special'|'assist'|'jump'|'pickup'|'wave'|'boss'|'clear'|'defeat'|'continue'|'parry'|'elite'|'throw'|'throw-hit';x:number;z:number};
-export type StoryState={stage:number;wave:number;phase:'intro'|'play'|'clear'|'win'|'lose'|'route'|'reward';tick:number;player:StoryActor;foes:Rival[];drops:{x:number;z:number;kind:'heal'|'meter'}[];lock:boolean;gate:number;score:number;lives:number;combo:number;comboTime:number;event:StorySignal;seed:number;freeze:number;difficulty:number;hero:number;ally:number;continues:number;rogue?:RogueState};
+export type StoryState={stage:number;wave:number;phase:'opening'|'intro'|'play'|'clear'|'rival'|'ending'|'win'|'lose'|'route'|'reward';tick:number;player:StoryActor;foes:Rival[];drops:{x:number;z:number;kind:'heal'|'meter'}[];lock:boolean;gate:number;score:number;lives:number;combo:number;comboTime:number;event:StorySignal;seed:number;freeze:number;difficulty:number;hero:number;ally:number;continues:number;narrative?:Narrative;rogue?:RogueState};
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 function actor(hero:number,ally:number):StoryActor{return {hero,ally,hp:100,meter:50,x:80,z:0.55,y:0,vy:0,face:1,pose:'idle',move:null,age:0,hit:false,skillHitMask:0,stun:0,combo:0,comboUntil:0,guard:false,guardAge:0,queued:null,wins:0,invuln:0,cooldown:0,lastMask:0,comboIndex:0};}
-export function createStory(hero:number,ally:number,difficulty=1):StoryState{return {stage:0,wave:0,phase:'intro',tick:0,player:actor(hero,ally),foes:[],drops:[],lock:false,gate:0,score:0,lives:2,combo:0,comboTime:0,event:{id:0,kind:'wave',x:0,z:0},seed:12837,freeze:0,difficulty:clamp(difficulty,0,2),hero,ally,continues:2};}
-export function createRogueStory(hero:number,ally:number,difficulty:number,seed:number,nonce:string,career:Career):StoryState{
- const s=createStory(hero,ally,difficulty);s.rogue=newRogue(seed,nonce,career);s.seed=seed>>>0;s.player.hp=maxHp(s.rogue);s.player.meter=Math.min(100,50+perm(s.rogue,'start')*10);s.lives=perm(s.rogue,'stock');s.continues=0;return s;
+export function createStory(hero:number,ally:number,difficulty=1,narrative=false):StoryState{return {stage:0,wave:0,phase:narrative?'opening':'intro',...(narrative?{narrative:freshNarrative()}:{}),tick:0,player:actor(hero,ally),foes:[],drops:[],lock:false,gate:0,score:0,lives:2,combo:0,comboTime:0,event:{id:0,kind:'wave',x:0,z:0},seed:12837,freeze:0,difficulty:clamp(difficulty,0,2),hero,ally,continues:2};}
+export function createRogueStory(hero:number,ally:number,difficulty:number,seed:number,nonce:string,career:Career,narrative=false):StoryState{
+ const s=createStory(hero,ally,difficulty,narrative);s.rogue=newRogue(seed,nonce,career);s.seed=seed>>>0;s.player.hp=maxHp(s.rogue);s.player.meter=Math.min(100,50+perm(s.rogue,'start')*10);s.lives=perm(s.rogue,'stock');s.continues=0;return s;
 }
 export function chooseRogueRoute(s:StoryState,id:RouteId){const r=s.rogue;if(!r||s.phase!=='route'||(chapterRoute(r)&&(s.wave!==0||r.route!==null))||!routeOptions(r,s.stage,s.wave).includes(id))return false;const route=ROUTES.find(x=>x.id===id)!;if(route.cost>r.coins)return false;r.route=id;r.coins-=route.cost;s.player.hp=clamp(s.player.hp+route.heal,1,maxHp(r));s.player.meter=clamp(s.player.meter+route.meter,0,100);r.path.push({stage:s.stage,wave:s.wave,route:id});r.guardHeld=false;r.perfectWindow=0;s.phase='play';return true;}
 export function chooseRogueReward(s:StoryState,id:PerkId){const r=s.rogue;if(!r||s.phase!=='reward'||!r.offers.includes(id)||!PERKS.some(p=>p.id===id))return false;
  if(id==='snack')s.player.hp=Math.min(maxHp(r),s.player.hp+35);else if(id==='battery')s.player.meter=100;else if(id==='cash')r.coins+=8;else{r.ranks[id]=Math.min(3,rank(r,id)+1);if(id==='heart')s.player.hp=Math.min(maxHp(r),s.player.hp+15);}
  r.offers=[];if(!chapterRoute(r)||s.wave>=waveCount(s))r.route=null;r.guardHeld=false;r.perfectWindow=0;s.combo=s.comboTime=0;s.player.move=null;resetChain(s.player);s.player.stun=0;s.player.guard=false;
- s.phase=s.wave>=waveCount(s)?(s.stage===2?'win':'clear'):chapterRoute(r)?'play':'route';if(s.wave>=waveCount(s))event(s,'clear');return true;
+ s.phase=s.wave>=waveCount(s)?(s.narrative||s.stage<2?'clear':'win'):chapterRoute(r)?'play':'route';if(s.wave>=waveCount(s))event(s,'clear');return true;
 }
 function event(s:StoryState,kind:StorySignal['kind'],x=s.player.x,z=s.player.z){s.event={id:s.event.id+1,kind,x,z};}
 export function advanceStory(s:StoryState){
+ if(s.phase==='opening'){s.phase='intro';return;}
+ if(s.phase==='ending'){s.phase='win';return;}
  if(s.phase==='intro'){s.phase=s.rogue?'route':'play';return;}
- if(s.phase==='clear'){s.stage++;s.wave=0;s.lock=false;s.gate=0;s.foes=[];s.drops=[];s.player={...actor(s.hero,s.ally),hp:Math.min(maxHp(s.rogue),s.player.hp+(s.rogue?s.rogue.cadence==='expedition'?25:15:30)),meter:Math.max(s.rogue?25:50,s.player.meter)};s.phase='intro';s.freeze=0;s.combo=s.comboTime=0;return;}
+ if(s.phase==='clear'&&s.narrative){s.phase='rival';return;}
+ if(s.phase==='clear'){nextStage(s);return;}
  if(s.phase==='lose'&&s.continues>0){s.continues--;s.wave=0;s.lock=false;s.gate=0;s.foes=[];s.drops=[];s.player=actor(s.hero,s.ally);s.lives=2;s.phase='intro';s.freeze=0;s.combo=s.comboTime=0;event(s,'continue');}
+}
+function nextStage(s:StoryState){s.stage++;s.wave=0;s.lock=false;s.gate=0;s.foes=[];s.drops=[];s.player={...actor(s.hero,s.ally),hp:Math.min(maxHp(s.rogue),s.player.hp+(s.rogue?s.rogue.cadence==='expedition'?25:15:30)),meter:Math.max(s.rogue?25:50,s.player.meter)};s.phase='intro';s.freeze=0;s.combo=s.comboTime=0;}
+/** A solo defeat spends reserve stock (or a classic continue) and retries only the duel.
+ * Winning is committed once, then chapter transition happens atomically. */
+export function resolveRival(s:StoryState,rival:number,winner:0|1|2){
+ const n=s.narrative;if(!n||s.phase!=='rival'||n.won!==s.stage||s.wave!==waveCount(s)||s.lock||s.foes.some(e=>e.hp>0)||rivalOrder(s.hero,s.ally)[s.stage]!==rival)return false;
+ if(winner===2){n.attempt++;return true;}
+ if(winner===1){if(s.lives>0){s.lives--;n.attempt++;return true;}if(!s.rogue&&s.continues>0){s.continues--;n.attempt++;return true;}s.phase='lose';event(s,'defeat');return true;}
+ n.won++;n.attempt=0;s.score+=s.stage===2?1200:600;if(s.rogue){s.rogue.coins+=s.stage===2?4:2;s.rogue.earned++;}
+ if(s.stage===2){s.phase='ending';event(s,'clear');}else nextStage(s);return true;
 }
 const random=(s:StoryState)=>{s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296;};
 function spawn(s:StoryState){
@@ -97,7 +111,7 @@ function playerAttack(s:StoryState){
  }
 }
 function updatePlayer(s:StoryState,i:StoryInput,pressed=0,directionTap?:number){
- const p=s.player,r=s.rogue;observeNormalInput(p,i,pressed);
+ const p=s.player,r=s.rogue,oldX=p.x,oldZ=p.z,oldFace=p.face;observeNormalInput(p,i,pressed);
  if(r){if(r.perfectWindow>0)r.perfectWindow--;if(i.guard&&!r.guardHeld&&!p.move&&p.stun===0)r.perfectWindow=7+rank(r,'parry')*3;r.guardHeld=!!i.guard;}
  if(p.invuln>0)p.invuln--;
  if(p.stun>0){p.stun--;resetChain(p);cancelDash(p);cancelGrab(s);p.pose='hurt';}
@@ -118,6 +132,7 @@ function updatePlayer(s:StoryState,i:StoryInput,pressed=0,directionTap?:number){
  }
  p.y=Math.max(0,p.y+p.vy);if(p.y>0)p.vy-=.57;else p.vy=0;
  p.x=clamp(p.x,24,s.lock?Math.min(stageLength(s)-20,s.gate+340):stageLength(s)-20);p.z=clamp(p.z,.10,.90);
+ if(p.pose==='walk'&&!p.dashActive){const dist=Math.hypot(p.x-oldX,(p.z-oldZ)*270);if(dist<.001){p.pose='idle';p.walkAge=0;}else p.walkAge=(oldFace===p.face?p.walkAge||0:0)+dist/4.8;}else p.walkAge=0;
 }
 function updateRival(s:StoryState,e:Rival){const p=s.player;if(e.grabbed||updateThrown(s,e))return;if(e.hp<=0){e.dead=Math.max(0,e.dead-1);return;}if(e.stun>0){e.stun--;e.pose='hurt';return;}e.face=e.x<p.x?1:-1;let dx=p.x-e.x;const dz=p.z-e.z,boss=e.kind===2,elite=!!e.elite;
  if(e.pose==='wind'){e.age++;const wind=boss?(s.stage===0?28:s.stage===1?20:34):elite?22:e.kind===1?13:19;if(elite&&e.age>=wind-5&&e.age<wind&&Math.abs(dx)>70&&Math.abs(dx)<155){e.x=clamp(e.x+Math.sign(dx)*6,20,stageLength(s)-20);dx=p.x-e.x;}if(e.age>=wind){e.pose='attack';e.age=0;const reach=boss?(s.stage===2?178:128):elite?128:86;if(Math.abs(dx)<reach&&Math.abs(dz)<(boss?.29:elite?.24:.18)&&p.y<34&&p.invuln<=0){if(s.rogue&&p.guard&&s.rogue.perfectWindow>0){const r=s.rogue;r.perfectWindow=0;r.parries++;p.invuln=28;p.meter=Math.min(100,p.meter+12);e.stun=34;e.cooldown=65;hitEnemy(s,e,12+6*rank(r,'parry'),16);for(const q of s.foes)if(q!==e&&q.hp>0&&Math.abs(p.x-q.x)<115&&Math.abs(p.z-q.z)<.24&&rank(r,'burst')>0)hitEnemy(s,q,rank(r,'burst')*9,10);event(s,'parry',p.x,p.z);return;}
@@ -145,7 +160,7 @@ export function stepStory(s:StoryState,i:StoryInput={},pressed=0,directionTap?:n
    if(!chapter||last||s.wave===(exp?3:2)){r.offers=offerPerks(r,s.stage,s.wave-1);s.phase='reward';}
    else{r.offers=[];s.phase='play';}
    event(s,'wave');
-  }else if(last){s.phase=s.stage===2?'win':'clear';event(s,'clear');}
+  }else if(last){s.phase=s.narrative||s.stage<2?'clear':'win';event(s,'clear');}
   else{s.drops.push({x:s.gate+225,z:.55,kind:'heal'});s.player.meter=Math.min(100,s.player.meter+20);event(s,'wave');}
  }
  s.foes=s.foes.filter(e=>e.hp>0||e.dead>0||!!e.flight);

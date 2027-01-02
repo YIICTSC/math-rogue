@@ -4,8 +4,10 @@ on:
     paths:
       - 'src/mini-games/school-clash/**'
       - 'scripts/test-school-clash*.mjs'
+      - 'scripts/school-clash-rival-driver.mjs'
       - 'public/sprites/school-clash/**'
       - 'public/sfx/school-clash-voices/**'
+      - 'public/sfx/school-clash-pair-stories/**'
       - 'assets/school-clash/**'
       - 'scripts/verify-school-clash-voices.py'
       - 'src/services/audioService.ts'
@@ -15,8 +17,10 @@ on:
     paths:
       - 'src/mini-games/school-clash/**'
       - 'scripts/test-school-clash*.mjs'
+      - 'scripts/school-clash-rival-driver.mjs'
       - 'public/sprites/school-clash/**'
       - 'public/sfx/school-clash-voices/**'
+      - 'public/sfx/school-clash-pair-stories/**'
       - 'assets/school-clash/**'
       - 'scripts/verify-school-clash-voices.py'
       - 'src/services/audioService.ts'
@@ -27,7 +31,7 @@ permissions:
 jobs:
   gameplay:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,6 +43,7 @@ jobs:
             public/sprites/after-school-poker/portraits
             public/sprites/school-clash
             public/sfx/school-clash-voices
+            public/sfx/school-clash-pair-stories
             public/sfx/high-school-voices
             assets/school-clash
             public/web-audio/bgm-new/high-school
@@ -60,11 +65,14 @@ jobs:
           node --experimental-strip-types scripts/test-school-clash-rogue.mjs
           node --experimental-strip-types scripts/test-school-clash-combos.mjs
           node --experimental-strip-types scripts/test-school-clash-expedition-motion.mjs
+          node --experimental-strip-types scripts/test-school-clash-rival-campaign.mjs
           node scripts/test-school-clash-story-art.mjs
           python3 scripts/verify-school-clash-voices.py
           node scripts/test-school-clash-sprite-atlas.mjs
           node scripts/test-school-clash-combo-atlas.mjs
           node scripts/test-school-clash-motion-atlas.mjs
+          node scripts/test-school-clash-walk-atlas.mjs
+          node scripts/test-school-clash-pair-assets.mjs
           node scripts/test-school-clash-vfx-atlas.mjs
           NODE_OPTIONS=--max-old-space-size=3072 pnpm exec tsc --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom,dom.iterable --jsx react-jsx --allowImportingTsExtensions src/vite-env.d.ts src/mini-games/school-clash/SchoolClash.tsx
       - run: pnpm exec playwright install --with-deps chromium
@@ -92,8 +100,10 @@ jobs:
           node scripts/test-school-clash-audio-browser.mjs
           node scripts/test-school-clash-story-browser.mjs
           node scripts/test-school-clash-rogue-browser.mjs
+          node scripts/test-school-clash-rival-mobile-browser.mjs
           node scripts/test-school-clash-combos-browser.mjs
           node scripts/test-school-clash-motion-browser.mjs
+          node scripts/test-school-clash-pair-browser.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:

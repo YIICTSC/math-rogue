@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {assetUrl} from '../../utils/assetPaths';
-import {MOVES,SPECIALS,attackData,chainStep,type Fighter} from './engine';
+import {MOVES,SPECIALS,attackData,chainStep,walkFrame,type Fighter} from './engine';
 export const SPRITE_IDS=['warrior','assassin','mage','dodgeball','caretaker','bard'] as const;
 const SUPER_FRAMES:readonly (readonly number[])[]=[
  [0,9,18,26,32,43,54,67],[0,7,14,22,28,36,48,59],[0,7,15,23,29,32,45,62],
@@ -20,26 +20,26 @@ export function spriteFrame(f:Fighter,ticks:number):number{
  if(f.pose==='guard')return 20+(f.guardAge<4?0:f.guardAge<9?1:2);
  if(f.dashActive)return 60+((f.dashAge||0)<4?0:1+Math.floor((f.dashAge||0)/5)%2);
  if((f.dashBrake||0)>0)return 63;
- if(f.pose==='walk')return 4+Math.floor(ticks/6)%4;
+ if(f.pose==='walk')return walkFrame(f.walkAge??ticks);
  return Math.floor(ticks/13)%4;
 }
 export class SpriteRig{
- static revision='clash-original-art-2d-v12-expedition-motion';
- readonly root=new T.Group(); readonly sprite:T.Sprite; readonly texture:T.Texture; readonly comboTexture:T.Texture;readonly motionTexture:T.Texture; readonly material:T.SpriteMaterial;
+ static revision='clash-original-art-2d-v13-pair-rivals';
+ readonly root=new T.Group(); readonly sprite:T.Sprite; readonly texture:T.Texture; readonly comboTexture:T.Texture;readonly motionTexture:T.Texture;readonly walkTexture:T.Texture; readonly material:T.SpriteMaterial;
  readonly loaded:Promise<void>;private frame=-1;private face=0;private disposed=false;
  constructor(hero:number,support=false){
   const load=(name:string)=>{let resolve!:()=>void,reject!:(err:unknown)=>void;const ready=new Promise<void>((a,b)=>{resolve=a;reject=b;});
    const texture=new T.TextureLoader().load(assetUrl(`sprites/school-clash/${name}.webp`),()=>{if(!this.disposed)resolve();},undefined,reject);
    texture.colorSpace=T.SRGBColorSpace;texture.minFilter=T.LinearFilter;texture.magFilter=T.LinearFilter;texture.generateMipmaps=false;return {texture,ready};};
-  const base=load(SPRITE_IDS[hero]),combo=load(SPRITE_IDS[hero]+'-combo'),motion=load(SPRITE_IDS[hero]+'-dash-throw');this.texture=base.texture;this.comboTexture=combo.texture;this.motionTexture=motion.texture;
-  this.loaded=Promise.all([base.ready,combo.ready,motion.ready]).then(()=>{});
+  const base=load(SPRITE_IDS[hero]),combo=load(SPRITE_IDS[hero]+'-combo'),motion=load(SPRITE_IDS[hero]+'-dash-throw'),walk=load(SPRITE_IDS[hero]+'-walk');this.texture=base.texture;this.comboTexture=combo.texture;this.motionTexture=motion.texture;this.walkTexture=walk.texture;
+  this.loaded=Promise.all([base.ready,combo.ready,motion.ready,walk.ready]).then(()=>{});
   this.material=new T.SpriteMaterial({map:this.texture,transparent:true,alphaTest:.06,depthWrite:false,toneMapped:false});
   this.sprite=new T.Sprite(this.material);this.sprite.center.set(.5,8/256);this.sprite.scale.setScalar(support?2.12:2.52);this.sprite.visible=false;
   this.root.add(this.sprite);
  }
  animate(f:Fighter,ticks:number){
-  const n=spriteFrame(f,ticks),face=f.face;
-  if(n!==this.frame||face!==this.face){const motion=n>=60,combo=n>=48&&!motion,frame=motion?n-60:combo?n-48:n,atlas=motion?this.motionTexture:combo?this.comboTexture:this.texture,rows=motion?2:combo?3:12,col=frame%4,row=Math.floor(frame/4);this.material.map=atlas;atlas.repeat.set(face/4,1/rows);atlas.offset.set((col+(face<0?1:0))/4,1-(row+1)/rows);this.frame=n;this.face=face;}
+  const n=spriteFrame(f,ticks),face=(n>=68||n>=60&&n<=63)?f.walkFace??f.face:f.face;
+  if(n!==this.frame||face!==this.face){const walk=n>=68,motion=n>=60&&!walk,combo=n>=48&&!motion&&!walk,frame=walk?n-68:motion?n-60:combo?n-48:n,atlas=walk?this.walkTexture:motion?this.motionTexture:combo?this.comboTexture:this.texture,rows=walk||motion?2:combo?3:12,col=frame%4,row=Math.floor(frame/4);this.material.map=atlas;atlas.repeat.set(face/4,1/rows);atlas.offset.set((col+(face<0?1:0))/4,1-(row+1)/rows);this.frame=n;this.face=face;}
   this.sprite.visible=true;
   const aerial=f.move==='skill'&&SPECIALS[f.hero].style==='skyline'&&f.age>=15&&f.age<57?Math.max(0,Math.sin((f.age-15)/42*Math.PI)*.85):f.move==='skill'&&f.hero===0&&f.age>=43&&f.age<55?Math.max(0,Math.sin((f.age-43)/12*Math.PI)*.45):0;
   this.sprite.position.y=f.hp<=0?.12:aerial;
@@ -48,5 +48,5 @@ export class SpriteRig{
  get currentFrame(){return this.frame;}
  get currentFacing(){return this.face;}
  get currentUV(){return this.material.map?.repeat.x??0;}
- dispose(){this.disposed=true;this.material.dispose();this.texture.dispose();this.comboTexture.dispose();this.motionTexture.dispose();}
+ dispose(){this.disposed=true;this.material.dispose();this.texture.dispose();this.comboTexture.dispose();this.motionTexture.dispose();this.walkTexture.dispose();}
 }
