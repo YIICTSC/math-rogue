@@ -4,6 +4,7 @@ import {validBusinessAccounts} from './businessAccounts';
 import {validMarketJournal} from './marketJournal';
 import {validBeacons} from './dungeonBeacon';
 import {validDungeonSupplies} from './dungeonSupply';
+import {validDungeonSurveys} from './dungeonSurvey';
 import {ruinLayout,ruinFloor} from './ruinSystems';
 import {validRevisits} from './dungeonRevisit';
 import {heroVoiceFor,validFrontierHeroVoice} from './heroVoiceSettings';
@@ -203,6 +204,7 @@ function validSlot(slot: Adventure) {
     !validExpandedDungeonRecords(slot) ||
     !validBeacons(slot,validAddress) ||
     !validDungeonSupplies(slot,validAddress) ||
+    !validDungeonSurveys(slot,validAddress) ||
     !validRevisits(slot,validAddress) ||
     !slot.workshop ||
     !Object.entries(slot.workshop).every(([key,home]) => home && validCityLand(home,key,slot,validAddress) && (home.visits===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validHomeVisits(home.visits,slot.knownTowns[key],slot.time,slot)) && (home.lodging===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&validLodging(home.lodging,slot.knownTowns[key],slot.time,home,slot.guestContacts)) && (home.shop===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validShop(home.shop,slot.knownTowns[key],slot.time,home)) && (home.artisanOrder===undefined||Object.hasOwn(slot.knownTowns,key)&&validAddress(slot.knownTowns[key])&&addressKey(slot.knownTowns[key])===key&&validArtisanProgress(home.artisanOrder,slot.knownTowns[key],slot.time)) && integer(home.level, 1, MAX_HOME_LEVEL) &&

@@ -1665,3 +1665,26 @@
 .sa-supply-quantity{display:flex;align-items:center;justify-content:center;gap:18px}
 .sa-supply-quantity button{min-width:44px;min-height:40px}
 .sa-supply-transfers button{display:flex;align-items:center;justify-content:center}
+
+/* W166 optional field survey progress and compact objective sheet. */
+.sa-survey-hud{display:flex;align-items:center;gap:3px;font-size:.62em;color:#a7ead0;line-height:1.18;white-space:normal;}
+.sa-survey-hud[data-survey-hud=return]{color:#fbd480}
+.sa-app .sa-screen-dialog:has([data-dungeon-survey]){
+ position:fixed;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+ width:min(620px,calc(100% - max(8px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right))));
+ max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));margin:auto;box-sizing:border-box;
+}
+.sa-dungeon-survey{grid-column:1/-1;display:grid;gap:7px;min-width:0;border:1px solid #467363;border-radius:8px;padding:8px;}
+.sa-dungeon-survey h3{display:flex;align-items:center;gap:6px;margin:0}
+.sa-dungeon-survey p{margin:0}
+.sa-survey-options{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.sa-survey-options button{min-width:0;display:grid;gap:4px;white-space:normal;text-align:start;padding:7px;}
+.sa-survey-options button span{font-size:.8rem;line-height:1.3}
+.sa-survey-options button small{font-size:.75rem;color:#f4ce86}
+.sa-survey-status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.sa-survey-bars{display:grid;gap:4px}
+.sa-survey-bars>div{display:flex;align-items:center;gap:5px}
+.sa-survey-bars progress{min-width:40px;width:100%;max-width:140px;margin-inline-start:auto;accent-color:#8bf1cf}
+.sa-survey-return{color:#fbd480;font-weight:bold}
+.sa-dungeon-survey button{min-height:40px}
+.sa-dungeon-survey > small{display:block;margin-block:4px;line-height:1.3}

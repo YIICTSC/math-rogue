@@ -1,6 +1,7 @@
 import { carveBattlePassage } from './frontierWorld';
 import { itineraryPath } from './dungeonItinerary';
 import { applyDungeonSupply } from './dungeonSupply';
+import { applyDungeonSurvey, markDungeonSurveyWalk } from './dungeonSurvey';
 import { fallHazard, pushDestination, FALL_NAMES, heightAt } from './battleElevation';
 import { commandPartySupport, commandPartyReposition } from './partyTactics';
 import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
@@ -378,6 +379,7 @@ function step(s: Adventure, d: Delve, direction: Extract<Action, { type: 'move' 
   d.previous = d.cell;
   d.cell = next;
   mapCell(s);
+  markDungeonSurveyWalk(s,next);
   d.threat++;
   const effects = circuitEffects(s);
   if (s.character.calling !== 'scout' || d.threat % 2 === 0) {
@@ -1338,6 +1340,7 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
   }
   if (action.type==='place-dungeon-beacon') return placeBeacon(s,action);
   if (action.type==='dungeon-supply') return applyDungeonSupply(s,action);
+  if (action.type==='dungeon-survey') return applyDungeonSurvey(s,action);
   if (action.type==='plan-dungeon-revisit') return planRevisit(s,action);
   if (action.type === 'auto-walk' || action.type === 'dungeon-itinerary') {
     if(action.type==='dungeon-itinerary'&&action.revision!==s.revision)return false;

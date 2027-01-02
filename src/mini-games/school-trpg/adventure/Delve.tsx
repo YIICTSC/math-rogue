@@ -3,6 +3,7 @@ import {beaconCoverage,beaconHere,beaconSite} from './dungeonBeacon';
 import {revisitOptions,revisitRecord,revisitSample} from './dungeonRevisit';
 import {DungeonItinerary} from './ItineraryPanel';
 import {DungeonSupplyPanel} from './DungeonSupplyPanel';
+import {DungeonSurveyHud,DungeonSurveyPanel} from './DungeonSurveyPanel';
 import {supplyHere} from './dungeonSupply';
 import {itineraryGoals} from './dungeonItinerary';
 import {useFieldKeys} from './FieldPad';
@@ -612,7 +613,7 @@ export default function DelveView({
       data-dungeon-layout={floor.layout?.style} data-dungeon-size={floor.layout?floor.layout.width+"×"+floor.layout.height:undefined} data-party-turn={animating || undefined} inert={ending || undefined}>
       <header className="sa-delve-head">
         <h1>
-          {surface ? <>{t(town.name)} <strong>{t(['野外戦闘','Field battle','やがいせんとう'])}</strong></> : <>{t(biome.ruin)} <strong>B{d.floor}</strong>{floor.layout&&<small className="sa-dungeon-extent">{floor.layout.width}×{floor.layout.height}</small>}</>}
+          {surface ? <>{t(town.name)} <strong>{t(['野外戦闘','Field battle','やがいせんとう'])}</strong></> : <>{t(biome.ruin)} <strong>B{d.floor}</strong>{floor.layout&&<small className="sa-dungeon-extent">{floor.layout.width}×{floor.layout.height}</small>}<DungeonSurveyHud s={s} t={t}/></>}
         </h1>
         {manual&&battle&&<span className="sa-tactical-turn-short" data-tactical-turn={battle.turn}
           aria-label={t(['戦術戦闘・手番','Tactical combat · Turn','せんじゅつせんとう・てばん'])+' '+battle.turn}>
@@ -857,6 +858,7 @@ export default function DelveView({
                   send({ type: 'auto-walk', target });
                 }}
               />
+              {!surface&&!battle&&<DungeonSurveyPanel s={s} t={t} send={send} compact/>}
               {itinerary&&<DungeonItinerary s={s} t={t} send={a=>{const ok=send(a);if(ok)setSheet(null);return ok}} goals={itineraries} route={itinerary} choose={setItineraryChoice}/>}
               <LabyrinthMap s={s} floor={floor} t={t} layout={layout} itinerary={itinerary} />
               <div className="sa-stack">
@@ -994,6 +996,7 @@ export default function DelveView({
                   </div>
                 </section>
               )}
+              {!surface&&<DungeonSurveyPanel s={s} t={t} send={send} goMap={()=>{setItineraryChoice(ENTRY_CELL);setSheet('map')}}/>}
               {!surface&&<DungeonSupplyPanel s={s} t={t} send={send}/>}
               {!surface&&<section className="sa-find" data-dungeon-beacon={beacon===undefined?'empty':'placed'}>
                 <h3>☀ {t(['探索灯標','Route lantern','たんさく とうひょう'])}</h3>
