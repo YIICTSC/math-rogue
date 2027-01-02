@@ -45,7 +45,30 @@ try {
   // Control simulation time for the coast/brake measurements. A busy CI
   // worker can deliver RAF and Playwright RPCs late, or pause for longer
   // than the real background guard, neither of which is a coast distance.
-  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+150));
+  const idleBefore=await car();
+  const deadline=await page.evaluate(()=>Date.now()+150);
+  // Optional regression injection delays only the Node→browser pause RPC,
+  // before any driving input. It reproduces the exact busy-worker race.
+  const rpcDelay=Number(process.env.EARTH_DRIVE_CLOCK_RPC_DELAY_MS||0);
+  if(rpcDelay>0)await new Promise(resolve=>setTimeout(resolve,rpcDelay));
+  let recoveredClockRace=false;
+  try {
+    await page.clock.pauseAt(deadline);
+  } catch(error) {
+    if(!String(error).includes('Cannot fast-forward to the past'))throw error;
+    // Playwright pauses the real-time timer before checking the requested
+    // absolute timestamp. Read the now-paused clock, rather than reusing the
+    // stale value or resuming an uncontrolled simulation.
+    recoveredClockRace=true;
+    await page.clock.pauseAt(await page.evaluate(()=>Date.now()+150));
+  }
+  if(rpcDelay>=300)assert(recoveredClockRace,'Delayed pause RPC must exercise the old race');
+  const frozen=await page.evaluate(()=>[Date.now(),performance.now()]);
+  await page.waitForTimeout(100);
+  assert.deepEqual(await page.evaluate(()=>[Date.now(),performance.now()]),frozen,'Simulation clock stays paused across real RPC delays');
+  assert.equal((await car()).x,idleBefore.x,'Clock preparation must not move the parked vehicle');
+  assert.equal(await pace(),0,'Clock preparation must not accelerate the parked vehicle');
+  console.log('Controlled vehicle clock paused; recovered stale deadline:',recoveredClockRace);
   await page.keyboard.down('w');
   await page.clock.runFor(1050);
   const forward=(await car()).x;
