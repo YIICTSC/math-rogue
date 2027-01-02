@@ -31,8 +31,10 @@ export function revisitCost(s:Adventure,mode:RevisitMode):Good|null{
 export function revisitOptions(s:Adventure){
  const d=s.delve;
  if(!d||d.surface||d.encounter||s.hp<=0||revisitRecord(s))return [];
- const seen=s.floors[floorKey(s.location,d.floor)]?.seen??[];
- const branches=revisitBranches(s.location,d.floor,d.cell,seen,s.floors[floorKey(s.location,d.floor)]?.layoutVersion).filter(q=>terrainAt(s,q.target,d.floor)==='floor');
+ const record=s.floors[floorKey(s.location,d.floor)],seen=record?.seen??[];
+ const marked=(cell:number)=>record?.waymarks?.some(mark=>mark.cell===cell);
+ if(marked(d.cell))return [];
+ const branches=revisitBranches(s.location,d.floor,d.cell,seen,s.floors[floorKey(s.location,d.floor)]?.layoutVersion).filter(q=>terrainAt(s,q.target,d.floor)==='floor'&&!marked(q.target));
  if(terrainAt(s,d.cell,d.floor)!=='floor'||branches.length<2)return [];
  return REVISIT_MODES.map((mode,index)=>{
   const cost=revisitCost(s,mode);

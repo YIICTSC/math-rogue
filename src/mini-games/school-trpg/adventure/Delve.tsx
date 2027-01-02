@@ -4,8 +4,10 @@ import {revisitOptions,revisitRecord,revisitSample} from './dungeonRevisit';
 import {DungeonItinerary} from './ItineraryPanel';
 import {DungeonSupplyPanel} from './DungeonSupplyPanel';
 import {DungeonSurveyHud,DungeonSurveyPanel} from './DungeonSurveyPanel';
+import {DungeonWaymarkPanel} from './DungeonWaymarkPanel';
+import {WAYMARK_COLORS,WAYMARK_NAMES,WAYMARK_SYMBOLS,waymarkAt,type WaymarkKind} from './dungeonWaymark';
 import {supplyHere} from './dungeonSupply';
-import {itineraryGoals} from './dungeonItinerary';
+import {itineraryGoals,itineraryPath} from './dungeonItinerary';
 import {useFieldKeys} from './FieldPad';
 import {FoeIntelPanel} from './FoeIntelView';
 import {FORMATIONS} from './journeyState';
@@ -174,6 +176,7 @@ function LabyrinthMap({ s, floor, t, layout, itinerary }: { s: Adventure; floor:
           const here = i === d.cell;
           const route=record.revisit;
           const routeArrow=route&&i===route.source?arrows[[0,1,2,3].find(dir=>neighbor(i,dir)===route.target)??0]:route&&i===route.target?(route.claimedAt!==undefined?'✓':route.mode==='rest'?'＋':'◇'):'';
+          const mark=seen.has(i)?record.waymarks?.find(m=>m.cell===i):undefined;
           const fixture = i === record.beacon ? '☀' : i === record.supplyCache?.cell ? '▣' : i === layout.device ? '⚙' : i === layout.inscription ? '◈' : '';
           const shortcut = powered && i === layout.shortcut;
           return (
@@ -192,18 +195,22 @@ function LabyrinthMap({ s, floor, t, layout, itinerary }: { s: Adventure; floor:
               }
               data-revisit-cell={route&&i===route.source?'source':route&&i===route.target?'target':undefined}
               data-revisit-arrow={routeArrow||undefined}
+              data-waymark-map={mark?.kind}
+              title={mark?t(WAYMARK_NAMES[mark.kind]):undefined}
               data-itinerary-map={itinerary?.goal===i?'goal':itinerary?.path.includes(i)?'path':undefined}
-              style={itinerary?.goal===i?{background:'#ba8035',color:'#fff',outline:'1px solid #ffdda1',outlineOffset:'-1px'}:itinerary?.path.includes(i)?{background:'#256d61',outline:'1px solid #8bf1cf',outlineOffset:'-1px'}:routeArrow?{position:'relative',outline:'1px solid #96f4d2',outlineOffset:'-1px'}:undefined}
+              style={itinerary?.goal===i?{background:'#ba8035',color:'#fff',outline:'1px solid #ffdda1',outlineOffset:'-1px',position:mark?'relative':undefined}:itinerary?.path.includes(i)?{background:'#256d61',outline:'1px solid #8bf1cf',outlineOffset:'-1px',position:mark?'relative':undefined}:routeArrow?{position:'relative',outline:'1px solid #96f4d2',outlineOffset:'-1px'}:mark?{position:'relative',outline:'1px solid '+WAYMARK_COLORS[mark.kind],outlineOffset:'-1px'}:undefined}
               data-feature={
                 seen.has(i) && feature && !record.cleared.includes(i) ? feature : undefined
               }
               data-fixture={mapped.has(i) && (fixture || shortcut) ? (shortcut ? 'shortcut' : fixture) : undefined}
             >
               {routeArrow&&<b aria-hidden="true" style={{position:'absolute',top:here||fixture?0:'50%',right:here||fixture?0:'50%',transform:here||fixture?'none':'translate(50%,-50%)',lineHeight:1,fontSize:here||fixture?'9px':'12px',color:here?'#163f32':'#a8ffdb',textShadow:here?'none':'0 1px 1px #06121d'}}>{routeArrow}</b>}
+              {mark&&here&&<b className="sa-waymark-map-current" style={{color:WAYMARK_COLORS[mark.kind]}}>{WAYMARK_SYMBOLS[mark.kind]}</b>}
               {here
                 ? arrows[d.direction]
                 : seen.has(i) && feature && !record.cleared.includes(i)
                   ? SYMBOLS[feature]
+                  : mark?WAYMARK_SYMBOLS[mark.kind]
                   : mapped.has(i) && fixture
                     ? fixture
                   : i === ENTRY_CELL
@@ -217,6 +224,7 @@ function LabyrinthMap({ s, floor, t, layout, itinerary }: { s: Adventure; floor:
         {t(['入口', 'Entrance'])} ↑ · {t(['守護者', 'Guardian'])} ♜ · {t(['階段', 'Stairs'])} ↓
       </small>
       {record.revisit&&<small style={{display:'block',color:'#96f4d2',marginTop:3}} data-revisit-map={record.revisit.claimedAt!==undefined?'claimed':'planned'}>{t(['再訪調査路','Revisit route','さいほう ちょうさろ'])} · {record.revisit.mode==='rest'?t(['休息','Rest','きゅうそく']):t(['採取','Sample','さいしゅ'])} {record.revisit.claimedAt!==undefined?'✓':'→'} · {t(['矢印から印のマスへ','Arrow to marked tile','やじるしから しるしの マスへ'])}</small>}
+      {record.waymarks?.map(mark=><small key={mark.kind} data-waymark-legend={mark.kind} style={{color:WAYMARK_COLORS[mark.kind]}}> {WAYMARK_SYMBOLS[mark.kind]} · {t(WAYMARK_NAMES[mark.kind])} </small>)}
       {record.supplyCache&&<small data-supply-map>▣ {t(['補給箱','Supply cache','ほきゅうばこ'])}</small>}
       {record.beacon!==undefined&&<small data-beacon-map>{'☀ '+t(['探索灯標','Route lantern','たんさく とうひょう'])}</small>}
       {mapped.has(layout.device) || mapped.has(layout.inscription) ? <small className="sa-map-fixture-key">⚙ {t(['仕掛け', 'Mechanism', 'しかけ'])} · ◈ {t(['刻印', 'Inscription', 'こくいん'])}</small> : null}
@@ -494,6 +502,9 @@ export default function DelveView({
     if (setting === 'channel' && i === layout.shortcut) return 'shortcut';
     return undefined;
   };
+  const markAt=(i:number):WaymarkKind|undefined=>surface?undefined:waymarkAt(s,i)?.kind;
+  const explorationPath=(target:number)=>markAt(target)?itineraryPath(s,target):plannedWalk(s,target);
+  const explorationWalk=(target:number)=>send(markAt(target)?{type:'dungeon-itinerary',goal:target,revision:s.revision}:{type:'auto-walk',target});
   const beacon=beaconHere(s), coverage=beaconCoverage(s), site=beaconSite(s);
   const fixture =
     surface ? null : d.cell === layout.device ? 'device' : d.cell === layout.inscription ? 'inscription' : null;
@@ -681,15 +692,15 @@ export default function DelveView({
         ) : battle ? (
           <AutomaticQuarterBattle s={s} floor={floor} t={t} target={target} select={setPicked} cue={cue} showStats={showStats}/>
         ) : (
-          quarter && !battle && sheet!=='map' ? <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting} litCells={coverage}
+          quarter && !battle && sheet!=='map' ? <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} waymarksAt={markAt} circuit={setting} litCells={coverage}
             key={d.floor}
             field={{portrait:s.character.portrait,direction:d.direction,exit:()=>setQuarter(false),
               step:target=>{if(!blocked) send({type:'move',direction:'forward',target})},
               retreat}}
             floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
             seen={recordFor(s,d.floor).seen} cleared={recordFor(s,d.floor).cleared}
-            plan={target=>plannedWalk(s,target)}
-            walk={target=>{if(!blocked && !animating) send({type:'auto-walk',target})}}
+            plan={explorationPath}
+            walk={target=>{if(!blocked && !animating) explorationWalk(target)}}
           /> : <DungeonScene
             s={s}
             floor={floor}
@@ -852,14 +863,14 @@ export default function DelveView({
               <button type="button" style={{gridColumn:'1/-1'}} onClick={()=>{setQuarter(true);setSheet(null)}}>
                 {t(['斜め視点で探索','Explore in isometric view','ななめから たんさく'])}
               </button>
-              <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} circuit={setting} litCells={coverage}
+              <QuarterSurvey biome={town.biome} landmarksAt={landmarksAt} waymarksAt={markAt} circuit={setting} litCells={coverage}
                 floor={floor} cell={d.cell} t={t} terrain={terrain} forecast={forecast} scouted={scouted}
                 seen={recordFor(s, d.floor).seen}
                 cleared={recordFor(s, d.floor).cleared}
-                plan={(target) => plannedWalk(s, target)}
+                plan={explorationPath}
                 walk={(target) => {
                   setSheet(null);
-                  send({ type: 'auto-walk', target });
+                  explorationWalk(target);
                 }}
               />
               {!surface&&!battle&&<DungeonSurveyPanel s={s} t={t} send={send} compact/>}
@@ -1002,6 +1013,7 @@ export default function DelveView({
               )}
               {!surface&&<DungeonSurveyPanel s={s} t={t} send={send} goMap={()=>{setItineraryChoice(ENTRY_CELL);setSheet('map')}}/>}
               {!surface&&<DungeonSupplyPanel s={s} t={t} send={send}/>}
+              {!surface&&<DungeonWaymarkPanel s={s} t={t} send={send} goMap={cell=>{setItineraryChoice(cell);setSheet('map')}}/>}
               {!surface&&<section className="sa-find" data-dungeon-beacon={beacon===undefined?'empty':'placed'}>
                 <h3>☀ {t(['探索灯標','Route lantern','たんさく とうひょう'])}</h3>
                 <p className="sa-hint">{t(['この階に1基。周囲の通路へ入ると灯りの消耗−1。敵・罠・時間・消耗以外の危険はそのまま。','One per floor. Entering nearby passages spends one less lamp light; enemies, traps, time and other hazards remain.','このかいに 1こ。まわりの みちで あかりの へり −1。てき・わな・じかん・ほかの きけんは そのまま。'])}</p>

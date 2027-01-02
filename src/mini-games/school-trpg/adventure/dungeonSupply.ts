@@ -29,7 +29,7 @@ export function supplyStatus(s:Adventure){
  const cache=record.supplyCache;
  const floor=generateFloor(s.location,d.floor,2);
  const dry=terrainAt(s,d.cell,d.floor,fieldFloor(s))==='floor';
- const site=eligible(s.location,d.floor,d.cell,floor)&&record.seen.includes(d.cell)&&record.beacon!==d.cell&&dry;
+ const site=eligible(s.location,d.floor,d.cell,floor)&&record.seen.includes(d.cell)&&record.beacon!==d.cell&&!record.waymarks?.some(mark=>mark.cell===d.cell)&&dry;
  return {cache,site,canBuild:!cache&&site&&s.goods.timber>=SUPPLY_TIMBER&&s.goods.ore>=SUPPLY_ORE,atCache:!!cache&&cache.cell===d.cell&&dry};
 }
 export function applyDungeonSupply(s:Adventure,a:DungeonSupplyAction){

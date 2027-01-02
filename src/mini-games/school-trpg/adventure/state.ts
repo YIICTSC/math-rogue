@@ -141,7 +141,7 @@ export type Friend = {
   travelMemory?: import('./companionTravel').CompanionMemory;
   creature?: number;
 };
-export type DungeonRecord = { layoutVersion?:2; seen: number[]; cleared: number[]; inspected: number[]; beacon?:number; revisit?:import("./dungeonRevisit").DungeonRevisit; supplyCache?:import("./dungeonSupply").DungeonSupply; survey?:import("./dungeonSurvey").DungeonSurvey };
+export type DungeonRecord = { layoutVersion?:2; seen: number[]; cleared: number[]; inspected: number[]; beacon?:number; revisit?:import("./dungeonRevisit").DungeonRevisit; supplyCache?:import("./dungeonSupply").DungeonSupply; survey?:import("./dungeonSurvey").DungeonSurvey; waymarks?:import("./dungeonWaymark").DungeonWaymark[] };
 export type Enemy = {
   template: number;
   hp: number;
@@ -325,6 +325,7 @@ export type Action =
   | import('./dungeonRevisit').DungeonRevisitAction
   | import('./dungeonSupply').DungeonSupplyAction
   | import('./dungeonSurvey').DungeonSurveyAction
+  | import('./dungeonWaymark').DungeonWaymarkAction
   | { type: 'auto-walk'; target?: number }
   | { type: 'dungeon-itinerary'; goal:number; revision:number }
   | { type: 'tactical-step'; cell: number }

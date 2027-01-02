@@ -18,6 +18,7 @@ export function itineraryGoals(s:Adventure){
  const paths=pathsFrom(d.cell,(next,from)=>dry(next)&&(!blocked(next))&&(!blocked(from)||(from===d.cell&&next===d.previous)));
  const goals=[ENTRY_CELL,...r.seen.filter(cell=>cell!==ENTRY_CELL&&floor.features[cell]&&(!cleared.has(cell)||floor.features[cell]==='stairs'))];
  if(r.supplyCache&&seen.has(r.supplyCache.cell))goals.push(r.supplyCache.cell);
+ for(const mark of r.waymarks??[])if(seen.has(mark.cell))goals.push(mark.cell);
  const effects=circuitEffects(s),condition=ruinCondition(s.location,d.floor);
  return [...new Set(goals)].map(goal=>{
   const feature=floor.features[goal];
@@ -29,7 +30,7 @@ export function itineraryGoals(s:Adventure){
   for(const [i,cell] of path.slice(0,ITINERARY_STEPS).entries()){
    if(s.character.calling!=='scout'||(d.threat+i+1)%2===0)light=Math.max(0,light-Math.max(0,1+condition.light+(effects.light??0)-beaconDiscount(s,cell)));
   }
-  return {goal,feature,supply:r.supplyCache?.cell===goal,endpoint,approach,path,light,reachable:endpoint!==undefined};
+  return {goal,feature,supply:r.supplyCache?.cell===goal,waymark:r.waymarks?.find(mark=>mark.cell===goal)?.kind,endpoint,approach,path,light,reachable:endpoint!==undefined};
  }).sort((a,b)=>Number(b.reachable)-Number(a.reachable)||Number(a.goal!==ENTRY_CELL)-Number(b.goal!==ENTRY_CELL)||a.path.length-b.path.length||a.goal-b.goal);
 }
 export function itineraryPath(s:Adventure,goal:number){

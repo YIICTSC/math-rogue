@@ -1688,3 +1688,14 @@
 .sa-survey-return{color:#fbd480;font-weight:bold}
 .sa-dungeon-survey button{min-height:40px}
 .sa-dungeon-survey > small{display:block;margin-block:4px;line-height:1.3}
+
+/* Permanently registered explorer marks: purpose-coded, numbered and
+   positioned on the real map rather than free-text notes. */
+.sa-dungeon-waymark .sa-waymark-list{display:grid;gap:5px}
+.sa-dungeon-waymark .sa-waymark-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:7px;min-width:0;border:1px solid #385a58;border-radius:7px;padding:6px}
+.sa-dungeon-waymark .sa-waymark-chip{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--waymark-color);color:var(--waymark-color);border-radius:6px;font-weight:800;background:#1a3035}
+.sa-dungeon-waymark .sa-waymark-row>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.sa-dungeon-waymark .sa-waymark-row b{color:var(--waymark-color)}
+.sa-dungeon-waymark .sa-waymark-row button{min-width:44px;min-height:36px;max-width:126px;white-space:normal}
+.sa-waymark-map-current{position:absolute;right:0;top:0;font-size:9px;line-height:1;text-shadow:0 1px #07151b}
+@media(max-width:400px){.sa-dungeon-waymark .sa-waymark-row{gap:4px;padding:5px}.sa-dungeon-waymark .sa-waymark-row button{max-width:104px}}
