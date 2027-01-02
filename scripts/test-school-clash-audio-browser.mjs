@@ -33,7 +33,12 @@ try{
  await p.waitForFunction(()=>+document.querySelector('[data-cpu-hp]')?.getAttribute('data-cpu-hp')<100);
  await p.waitForFunction(n=>window.clashAudioProof.buffers.length>n||window.clashAudioProof.media.some(m=>/attack-effects\/impact\.ogg/.test(m.currentSrc||m.src)&&m.currentTime>0),startCount);
  assert.ok(files.some(x=>x.includes('attack-effects/impact.ogg')));
- await p.waitForFunction(()=>window.clashAudioProof.media.some(m=>/high-school-voices\/WARRIOR\/attack-[25]\.ogg/.test(m.currentSrc||m.src)&&m.currentTime>.03),null,{timeout:8000});
+ // The ready line outranks routine attack barks; perform further real attack inputs after its completion and cooldown.
+ const attackHeard=()=>p.evaluate(()=>window.clashAudioProof.media.some(m=>/high-school-voices\/WARRIOR\/attack-[25]\.ogg/.test(m.currentSrc||m.src)&&m.currentTime>.25));
+ for(let j=0;j<5&&!await attackHeard();j++){
+  await p.waitForTimeout(1450);await p.keyboard.press('KeyJ');await p.waitForTimeout(1200);
+ }
+ assert.ok(await attackHeard(),JSON.stringify(await p.evaluate(()=>window.clashAudioProof.media.map(m=>({src:m.currentSrc||m.src,time:m.currentTime,paused:m.paused,error:m.error?.message})))));
  const record=await p.evaluate(()=>({buffers:window.clashAudioProof.buffers,decoded:window.clashAudioProof.decoded,media:window.clashAudioProof.media.map(m=>({src:m.currentSrc||m.src,time:m.currentTime,duration:m.duration,volume:m.volume,paused:m.paused}))}));
  console.log('Existing BGM menu and battle progressing, impact file fetched and started',JSON.stringify({files,record}));
  await p.keyboard.press('KeyK');await p.waitForFunction(()=>document.querySelector('[data-event]')?.getAttribute('data-event')==='launch',null,{timeout:12000});await p.screenshot({path:proof+'/launcher.png'});

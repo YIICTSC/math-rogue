@@ -13,3 +13,17 @@ for(let i=0;i<6;i++){
 for(const hero of [2,5]){const s=match(hero,3.0);step(s,{skill:true});for(let t=0;t<130;t++)step(s);assert.ok(s.fighters[1].hp<100,`ranged ${hero}`);const d=match(hero,3.0);d.fighters[1].z=1;step(d,{skill:true});assert.equal(d.fighters[1].hp,100);}
 assert.equal(new Set(SPECIALS.map(p=>p.style)).size,6);
 console.log('Six unique supers, true HP-changing strikes, charge cost, out-of-range and wave reach:',JSON.stringify(hits));
+
+// A counter is a hit before the defender's actual move-specific first active frame;
+// the old generic skill wind must not classify two different supers identically.
+for(let defender=0;defender<6;defender++){
+ for(const [offset,expected] of [[-1,9],[0,7],[1,7]]){
+  const s=createMatch([0,1],[defender,(defender+1)%6],0,true);
+  for(let n=0;n<90;n++)step(s);
+  const [p,c]=s.fighters;
+  p.x=-.45;c.x=.45;p.move='light';p.pose='light';p.age=6;
+  c.move='skill';c.pose='skill';c.age=SPECIALS[defender].wind+offset-1;
+  step(s);assert.equal(100-c.hp,expected,`${SPECIALS[defender].style} defender active-frame offset=${offset}`);
+ }
+}
+console.log('All 18 actual super counter-hit boundary cases PASS');

@@ -35,11 +35,11 @@ export class ClashVoicePlan{
    else if(started&&move==='assist')emit(side,'assist',3,f.ally);
    else if(started&&(move==='light'||move==='heavy'||move==='throw')&&after.ticks-this.cooldown[side]>=70){this.cooldown[side]=after.ticks;emit(side,'attack',1);}
    else if(b.y===0&&f.y>0&&f.pose==='jump'&&after.ticks-this.cooldown[side]>=70){this.cooldown[side]=after.ticks;emit(side,'jump',1);}
-   if(f.hp<b.hp&&after.ticks-this.damageCooldown[side]>=85){this.damageCooldown[side]=after.ticks;if(!f.guard)emit(side,'damage',2);}
+   if(f.hp<b.hp&&after.ticks-this.damageCooldown[side]>=85){this.damageCooldown[side]=after.ticks;if(!f.guard)emit(side,'damage',1);}
   }
   if(after.event.id!==before.event&&(after.event.kind==='block'||after.event.kind==='parry')){
    const defender=after.event.kind==='parry'?after.event.side:(1-after.event.side) as 0|1;
-   if(after.ticks-this.cooldown[defender]>=70){this.cooldown[defender]=after.ticks;emit(defender,'block',2);}
+   if(after.ticks-this.cooldown[defender]>=70){this.cooldown[defender]=after.ticks;emit(defender,'block',1);}
   }
   return out.sort((a,b)=>b.priority-a.priority||a.side-b.side);
  }

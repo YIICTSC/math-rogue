@@ -18,7 +18,7 @@ for(let hero=0;hero<6;hero++){
  for(let i=0;i<200;i++)assert.ok(cue().every(c=>c.action!=='super'));
  const assist=cue({assist:true});assert.equal(assist[0]?.action,'assist');assert.equal(assist[0]?.hero,ally);
  for(let i=0;i<100;i++)cue();
- const b=voiceSnapshot(m);m.fighters[0].hp-=10;m.fighters[0].pose='hurt';m.ticks+=100;const hit=plan.observe(b,m);assert.equal(hit[0]?.action,'damage');
+ const b=voiceSnapshot(m);m.fighters[0].hp-=10;m.fighters[0].pose='hurt';m.ticks+=100;const hit=plan.observe(b,m);assert.equal(hit[0]?.action,'damage');assert.equal(hit[0]?.priority,a[0]?.priority,'a routine impact must not cut off a voiced attack');assert.ok(superCue[0].priority>hit[0].priority);
  const k=voiceSnapshot(m);m.phase='round';m.winner=1;m.fighters[0].hp=0;assert.equal(plan.observe(k,m)[0]?.action,'defeat');
  const r=voiceSnapshot(m);m.phase='result';assert.equal(plan.observe(r,m)[0]?.action,'win');assert.equal(plan.observe(r,m)[0]?.hero,enemy);
  for(const action of ['ready','jump','super','assist','win','attack','block','damage','defeat'])assert.ok(voicePath({hero,action,priority:1,side:0}));
