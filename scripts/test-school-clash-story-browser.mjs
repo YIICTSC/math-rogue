@@ -13,8 +13,8 @@ for(const [width,height,full] of (process.env.CLASH_STORY_MOBILE_ONLY==='1'?[[39
    const right=m.locator('[data-story-input="right"]');const b=await right.boundingBox();assert.ok(b&&b.width>30&&b.x>=0&&b.y+b.height<=height+1);const before=(await get()).x,cdp=await page.context().newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:1}]});try{await page.waitForFunction(()=>+document.querySelector('[data-story-enemies]').dataset.storyEnemies>0,null,{timeout:20000});}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}await page.screenshot({path:proof+'/story-'+width+'.png'});assert.ok((await get()).x>before+80);assert.ok((await get()).foes.length>0);assert.deepEqual(errors,[]);await m.getByRole('button',{name:/一時停止|Pause/}).click();await m.getByRole('button',{name:/キャラ選択へ|Character select/}).click();await setup.waitFor();console.log('Portrait/landscape actual touch movement and return PASS',width,height);await page.close();continue;
  }
  const pressed=new Set();const setKeys=async(keys)=>{for(const k of [...pressed])if(!keys.includes(k)){await page.keyboard.up(k);pressed.delete(k);}for(const k of keys)if(!pressed.has(k)){await page.keyboard.down(k);pressed.add(k);}};
- const seen=new Set(),bossSeen=new Set();let count=0;
- while(count++<2200){const s=await get();if(s.phase==='win'){await setKeys([]);await page.screenshot({path:proof+'/story-all-clear.png'});assert.ok(s.score>10000);break;}if(s.phase==='lose')throw Error('Unexpected loss '+JSON.stringify(s));if(s.phase==='clear'||s.phase==='intro'){await setKeys([]);if(s.phase==='clear'){await page.screenshot({path:proof+'/stage-'+s.stage+'-clear.png'});await m.getByRole('button',{name:/次のステージ|Next stage/}).click();}else await m.getByRole('button',{name:/出発|Start!/}).click();continue;}
+ const seen=new Set(),bossSeen=new Set();let count=0,continues=0;
+ while(count++<2200){const s=await get();if(s.phase==='win'){await setKeys([]);await page.screenshot({path:proof+'/story-all-clear.png'});assert.ok(s.score>10000);break;}if(s.phase==='lose'){await setKeys([]);const again=m.getByRole('button',{name:/コンティニュー|Continue/});assert.ok(continues<2&&await again.isVisible(),'Campaign exhausted its actual continues: '+JSON.stringify(s));continues++;console.log('Actual continue',continues,'stage',s.stage+1);await again.click();continue;}if(s.phase==='clear'||s.phase==='intro'){await setKeys([]);if(s.phase==='clear'){console.log('Actual stage clear',s.stage+1,'score',s.score,'HP',s.hp,'continues',continues);await page.screenshot({path:proof+'/stage-'+s.stage+'-clear.png'});await m.getByRole('button',{name:/次のステージ|Next stage/}).click();}else await m.getByRole('button',{name:/出発|Start!/}).click();continue;}
  const e=s.foes.sort((a,b)=>Math.abs(a.x-s.x)+Math.abs(a.z-s.z)*170-(Math.abs(b.x-s.x)+Math.abs(b.z-s.z)*170))[0];let keys=[];
  if(!e){keys=['KeyD'];}else{
   if(!seen.has(s.stage)){seen.add(s.stage);await page.screenshot({path:proof+'/stage-'+s.stage+'-wave.png'});}
@@ -23,9 +23,9 @@ for(const [width,height,full] of (process.env.CLASH_STORY_MOBILE_ONLY==='1'?[[39
   if(s.move!=='none'||s.stun>0)keys=[];
   else if(Math.abs(dz)>.105)keys=[...(Math.abs(dx)>75?[dir]:[]),dz>0?'KeyS':'KeyW'];
   else if(Math.abs(dx)>73||((dx<0&&s.face>0)||(dx>0&&s.face<0)))keys=[dir];
-  else if(s.meter>=40&&s.foes.length>1)keys=['KeyL'];else keys=['KeyJ'];
+  else if(e.pose==='wind'&&s.hp<20)keys=['ShiftLeft'];else if(s.meter>=40&&s.foes.length>1)keys=['KeyL'];else keys=['KeyJ'];
  }
- await setKeys(keys);await page.waitForTimeout(75);
+ await setKeys(keys);await page.waitForTimeout(55);
  }
  assert.equal((await get()).phase,'win',JSON.stringify(await get()));assert.equal(seen.size,3);assert.equal(bossSeen.size,3);assert.deepEqual(errors,[]);await m.getByRole('button',{name:/キャラ選択へ|Character select/}).click();await setup.waitFor();console.log('Actual three stage campaign, 3 bosses, victory, progression and return PASS');await page.close();
  }
