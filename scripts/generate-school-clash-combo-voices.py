@@ -123,11 +123,11 @@ with tempfile.TemporaryDirectory() as d:
             print('QA_CANDIDATE',key,'prior-'+str(prior_i),metrics,asr,flush=True)
         for attempt in range(8 if asr_model else 2):
             if candidates and max(c['asr']['similarity'] for c in candidates)>=.99:break
-            seed=20270104+int(hashlib.sha256((key+'/'+str(attempt)).encode()).hexdigest()[:7],16)
+            seed=20270106+int(hashlib.sha256((key+'/'+str(attempt)).encode()).hexdigest()[:7],16)
             tmpwav=temp/'line.wav'; tmpogg=temp/f'candidate-{attempt}.ogg'
             try:
                 result=runtime.synthesize(SamplingRequest(text=tag+line.get('reading',text),style_caption=caption,ref_wavs=refs,
-                    num_steps=4,seed=seed,max_seconds=5.0,split_long_text=False),log_fn=lambda msg:print(msg,flush=True))
+                    num_steps=4,seed=seed,max_seconds=5.0,duration_scale=1.08,split_long_text=False),log_fn=lambda msg:print(msg,flush=True))
                 save_wav(str(tmpwav),result.audio,result.sample_rate)
                 subprocess.run(['ffmpeg','-v','error','-y','-i',str(tmpwav),'-af','loudnorm=I=-18:TP=-1.5:LRA=7','-ac','1','-ar','24000','-c:a','libvorbis','-q:a','4',str(tmpogg)],check=True)
                 metrics=measure_audio(tmpogg)
