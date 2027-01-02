@@ -55,11 +55,15 @@ try {
   page.setDefaultTimeout(25000);
   await page.addInitScript(()=>{
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学1年',schoolYear:'2026',dailyAssignmentLanguageMode:'JAPANESE'}));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
     if(!localStorage.getItem('rpg-preferences-v1'))localStorage.setItem('rpg-preferences-v1',JSON.stringify({mapView:'2D',mapQuality:'low'}));
   });
   const openEarth=async()=>{
+    await page.locator('#startup-status').waitFor({state:'hidden',timeout:120000});
+    const notice=page.locator('[aria-labelledby="web-play-limit-title"]');
+    if(await notice.isVisible())await notice.getByRole('button',{name:'わかった！',exact:true}).click();
     await button('RPG').click({timeout:60000});
     const later=button('あとで');
     await page.locator('[data-game-title="rpg"]').or(later).first().waitFor();
