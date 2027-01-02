@@ -1,0 +1,627 @@
+{
+  "model": "Aratako/Irodori-TTS-v5-Small-MF",
+  "revision": "ee0d11b343646317a147f5ffc7afc01452ed309b",
+  "reference_variants": [
+    "attack-1",
+    "attack-2",
+    "attack-3",
+    "attack-4",
+    "attack-5",
+    "block-1",
+    "power-1",
+    "power-3",
+    "finish-1"
+  ],
+  "model_revision": "c11b228953b63bd2d6eaaa214045988ed954c42e",
+  "checkpoint_sha256": "0672748d5bde94c2a177e94a8cc78a3bdb1cc29ec518f57bf48cbd295a308b8f",
+  "heroes": {
+    "warrior": "若いクールな男子高校生。芯のある中低音、鋭く短い、反骨心のある熱い演技。",
+    "assassin": "静かで中性的な若い声。冷静、鋭いテンポ。",
+    "mage": "理知的で明瞭な若い女性。研究者らしい落ち着き、攻撃時は自信を持って力強く。",
+    "dodgeball": "爽やかで熱い男子高校生。スポーツ選手らしい張りのある声、短く軽快。",
+    "caretaker": "優しく温かな若い女性。芯の強さ、自然な明るさ、興奮しても過度に甲高くしない。",
+    "bard": "明るく通る若い女性。放送部らしく歯切れがよく、軽快、はきはきした演技。"
+  },
+  "lines": {
+    "warrior-assassin-opening-1.ogg": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "text": "招待状を奪われた。俺は正面を破る！"
+    },
+    "warrior-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "text": "なら死角は僕に任せて。二人なら道が開く。"
+    },
+    "warrior-assassin-ending-1.ogg": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "text": "帰ってきたぞ。あの速さ、頼もしかった！"
+    },
+    "warrior-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "text": "君のまっすぐさもね。今日だけは目立とうか。"
+    },
+    "warrior-mage-opening-1.ogg": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "text": "招待状は取り返す。作戦はあるか、会長？"
+    },
+    "warrior-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "phase": "opening",
+      "text": "騒ぎの中心を分析したよ。君が先陣、私が支援だね。"
+    },
+    "warrior-mage-ending-1.ogg": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "text": "計算通りだったか？ 俺は楽しかったぜ！"
+    },
+    "warrior-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "phase": "ending",
+      "text": "予測以上だよ。今夜の花火も観測しよう！"
+    },
+    "warrior-dodgeball-opening-1.ogg": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "text": "エース、招待状を取り返す競争だ！"
+    },
+    "warrior-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "text": "いいね！ でも今回は勝負より連携を優先だ。"
+    },
+    "warrior-dodgeball-ending-1.ogg": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "text": "最後まで走り切ったな、相棒！"
+    },
+    "warrior-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "text": "ナイスアシスト！ 祭りでも勝利のハイタッチだ！"
+    },
+    "warrior-caretaker-opening-1.ogg": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "text": "先輩、招待状がない。すぐ追いかけよう！"
+    },
+    "warrior-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "text": "焦らずにね。みんなが無事に帰れるように進もう。"
+    },
+    "warrior-caretaker-ending-1.ogg": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "text": "先輩のおかげで全員戻ってこられた。"
+    },
+    "warrior-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "text": "よく頑張ったね。今夜はゆっくり楽しもう。"
+    },
+    "warrior-bard-opening-1.ogg": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "text": "放送部！ 招待状の手掛かり、聞こえたか？"
+    },
+    "warrior-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "phase": "opening",
+      "text": "もちろん！ 二人の突撃を実況したいくらい！"
+    },
+    "warrior-bard-ending-1.ogg": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "text": "これで祭りは開けるな。俺たちの出番だ！"
+    },
+    "warrior-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "phase": "ending",
+      "text": "勝利の生放送、始めるよ！ まず二人で乾杯！"
+    },
+    "assassin-warrior-opening-1.ogg": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "text": "招待状を追うなら、僕は裏道を読む。"
+    },
+    "assassin-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "text": "俺は正面を引き受ける。ついてこい！"
+    },
+    "assassin-warrior-ending-1.ogg": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "text": "まぶしいやつだね。君となら遠回りも悪くない。"
+    },
+    "assassin-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "text": "たまには寄り道しようぜ。祭りはここからだ！"
+    },
+    "assassin-mage-opening-1.ogg": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "text": "怪しい足跡を見つけた。君なら解読できる？"
+    },
+    "assassin-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "phase": "opening",
+      "text": "もちろん。招待状の行方を仮説で絞ろう。"
+    },
+    "assassin-mage-ending-1.ogg": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "text": "推理と足運び、いい組み合わせだった。"
+    },
+    "assassin-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "phase": "ending",
+      "text": "実証成功！ 次は文化祭を楽しむ実験だね。"
+    },
+    "assassin-dodgeball-opening-1.ogg": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "text": "速さだけの勝負じゃない。招待状を追うよ。"
+    },
+    "assassin-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "text": "おう！ 君が抜けた隙間へ全力で飛び込む！"
+    },
+    "assassin-dodgeball-ending-1.ogg": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "text": "君の踏み込みを見て、僕も攻め方を変えたよ。"
+    },
+    "assassin-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "text": "最高のコンビだったな。次は屋台を攻略だ！"
+    },
+    "assassin-caretaker-opening-1.ogg": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "text": "先輩、足音を立てずに招待状を探そう。"
+    },
+    "assassin-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "text": "いいよ。途中で困っている人も見過ごさないでね。"
+    },
+    "assassin-caretaker-ending-1.ogg": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "text": "目立たずに守るのも、強さなんだね。"
+    },
+    "assassin-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "text": "そうだね。今日は二人で堂々と祭りを歩こう。"
+    },
+    "assassin-bard-opening-1.ogg": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "text": "招待状の行方、校内の噂を集められる？"
+    },
+    "assassin-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "phase": "opening",
+      "text": "任せて！ 音のない場所まで聞き込んでくる！"
+    },
+    "assassin-bard-ending-1.ogg": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "text": "君の情報網には驚いた。助かったよ。"
+    },
+    "assassin-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "phase": "ending",
+      "text": "君の活躍も秘密にしないよ！ 特別番組にしよう！"
+    },
+    "mage-warrior-opening-1.ogg": {
+      "speaker": "mage",
+      "phase": "opening",
+      "text": "招待状盗難の原因を突き止める。力を貸して！"
+    },
+    "mage-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "text": "理屈は後だ！ 会長、俺と一緒に突破しよう。"
+    },
+    "mage-warrior-ending-1.ogg": {
+      "speaker": "mage",
+      "phase": "ending",
+      "text": "君の大胆さは計算式に収まらないね。"
+    },
+    "mage-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "text": "褒め言葉として受け取るぜ！ 祭りに行こう！"
+    },
+    "mage-assassin-opening-1.ogg": {
+      "speaker": "mage",
+      "phase": "opening",
+      "text": "招待状を探すには、静かな観察役が必要だ。"
+    },
+    "mage-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "text": "僕のことだね。君の予想を裏から確かめるよ。"
+    },
+    "mage-assassin-ending-1.ogg": {
+      "speaker": "mage",
+      "phase": "ending",
+      "text": "君の観察結果がなければ、答えは出なかった。"
+    },
+    "mage-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "text": "じゃあ次は答えのない屋台巡りをしようか。"
+    },
+    "mage-dodgeball-opening-1.ogg": {
+      "speaker": "mage",
+      "phase": "opening",
+      "text": "招待状奪還に向け、運動量の協力を頼みたい！"
+    },
+    "mage-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "text": "要するに全力疾走だな！ 受けて立つぞ。"
+    },
+    "mage-dodgeball-ending-1.ogg": {
+      "speaker": "mage",
+      "phase": "ending",
+      "text": "君の記録、測定上限を超えていたよ！"
+    },
+    "mage-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "text": "会長の頭脳と俺の脚で新記録だ！"
+    },
+    "mage-caretaker-opening-1.ogg": {
+      "speaker": "mage",
+      "phase": "opening",
+      "text": "先輩、招待状の捜索を共同研究にしませんか？"
+    },
+    "mage-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "text": "いいね。生き物を傷つけない作戦なら賛成だよ。"
+    },
+    "mage-caretaker-ending-1.ogg": {
+      "speaker": "mage",
+      "phase": "ending",
+      "text": "研究と配慮、両方で成功できました。"
+    },
+    "mage-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "text": "研究室の外にも面白い発見があったね。"
+    },
+    "mage-bard-opening-1.ogg": {
+      "speaker": "mage",
+      "phase": "opening",
+      "text": "周波数から情報を得よう。放送部、手伝って！"
+    },
+    "mage-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "phase": "opening",
+      "text": "招待状を探す特番ね！ 現場の音は任せて！"
+    },
+    "mage-bard-ending-1.ogg": {
+      "speaker": "mage",
+      "phase": "ending",
+      "text": "音響分析が勝因だったよ。良い研究になった。"
+    },
+    "mage-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "phase": "ending",
+      "text": "じゃあ成功の音を録ろう！ 拍手、せーの！"
+    },
+    "dodgeball-warrior-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "text": "反逆の高校生！ 招待状奪還の試合、始めるぞ！"
+    },
+    "dodgeball-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "text": "おう、相手の守りを二人で崩そうぜ！"
+    },
+    "dodgeball-warrior-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "text": "まるで決勝戦だった。相棒、最高だ！"
+    },
+    "dodgeball-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "text": "勝った後は腹ごしらえだな！"
+    },
+    "dodgeball-assassin-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "text": "転入生、招待状を奪った奴に追いつこう！"
+    },
+    "dodgeball-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "text": "走るだけじゃ駄目。最短のルートを選ぼう。"
+    },
+    "dodgeball-assassin-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "text": "君のルート選び、見事だったな！"
+    },
+    "dodgeball-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "text": "君の体力もね。屋台でも競争する？"
+    },
+    "dodgeball-mage-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "text": "会長！ 招待状を取り返すまでの作戦を頼む！"
+    },
+    "dodgeball-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "phase": "opening",
+      "text": "相手の動きを予測しよう。君なら実行できる。"
+    },
+    "dodgeball-mage-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "text": "計画とパワーの合わせ技、バッチリだった！"
+    },
+    "dodgeball-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "phase": "ending",
+      "text": "再現性も十分だね。お祭りで記念写真を撮ろう。"
+    },
+    "dodgeball-caretaker-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "text": "先輩、招待状は俺が追う。後ろを頼む！"
+    },
+    "dodgeball-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "text": "もちろん。無理な突進はしない約束だよ。"
+    },
+    "dodgeball-caretaker-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "text": "先輩の声で冷静になれた。ありがとう！"
+    },
+    "dodgeball-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "text": "いいチームだったね。ご褒美においしいものを。"
+    },
+    "dodgeball-bard-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "text": "放送部、招待状探しの応援をお願い！"
+    },
+    "dodgeball-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "phase": "opening",
+      "text": "応援だけじゃないよ！ 一緒に戦う実況だ！"
+    },
+    "dodgeball-bard-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "text": "最後の声援、力が湧いたぜ！"
+    },
+    "dodgeball-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "phase": "ending",
+      "text": "勝利インタビューです！ 二人で最高のポーズ！"
+    },
+    "caretaker-warrior-opening-1.ogg": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "text": "君の行動力が必要なの。招待状を取り返そう。"
+    },
+    "caretaker-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "text": "先輩の指示なら任せてくれ！"
+    },
+    "caretaker-warrior-ending-1.ogg": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "text": "君もみんなも無事で、本当に良かった。"
+    },
+    "caretaker-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "text": "先輩、もう心配なし！ 今日は楽しもうぜ。"
+    },
+    "caretaker-assassin-opening-1.ogg": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "text": "転入生、招待状を探す道を教えてくれる？"
+    },
+    "caretaker-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "text": "先輩の歩幅に合わせるよ。静かな道を選ぼう。"
+    },
+    "caretaker-assassin-ending-1.ogg": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "text": "一人で背負わなくてもいいって伝えたかった。"
+    },
+    "caretaker-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "text": "伝わったよ。今夜は先輩と過ごしたいな。"
+    },
+    "caretaker-mage-opening-1.ogg": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "text": "招待状探し、観察の得意な会長と組みたいな。"
+    },
+    "caretaker-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "phase": "opening",
+      "text": "生物の知恵と化学の知識を合わせましょう！"
+    },
+    "caretaker-mage-ending-1.ogg": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "text": "知識が誰かのためになるのは嬉しいね。"
+    },
+    "caretaker-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "phase": "ending",
+      "text": "先輩と次の共同展示も考えたいです！"
+    },
+    "caretaker-dodgeball-opening-1.ogg": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "text": "エース、みんなの招待状を取り返すのを手伝って。"
+    },
+    "caretaker-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "text": "当然！ 一人も置いていかないチーム戦だ！"
+    },
+    "caretaker-dodgeball-ending-1.ogg": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "text": "最後まで仲間を守ったね。大したものだよ。"
+    },
+    "caretaker-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "text": "先輩と組めて良かった！ ご褒美は焼きそばだ！"
+    },
+    "caretaker-bard-opening-1.ogg": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "text": "放送で招待状の紛失を知らせてくれる？"
+    },
+    "caretaker-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "phase": "opening",
+      "text": "先輩と一緒に探す生中継にしよう！"
+    },
+    "caretaker-bard-ending-1.ogg": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "text": "君の明るい声がみんなを元気にしたよ。"
+    },
+    "caretaker-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "phase": "ending",
+      "text": "先輩の優しさも届けたいな。今夜、特別放送ね！"
+    },
+    "bard-warrior-opening-1.ogg": {
+      "speaker": "bard",
+      "phase": "opening",
+      "text": "緊急放送！ 招待状が奪われた！ 出動お願い！"
+    },
+    "bard-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "text": "放送部長と俺で、最高の見せ場を作ろう！"
+    },
+    "bard-warrior-ending-1.ogg": {
+      "speaker": "bard",
+      "phase": "ending",
+      "text": "ただいま！ 奪還成功のニュースをお届け！"
+    },
+    "bard-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "text": "俺たちの勝利だ！ 祭りを始めようぜ！"
+    },
+    "bard-assassin-opening-1.ogg": {
+      "speaker": "bard",
+      "phase": "opening",
+      "text": "転入生！ 招待状捜索に、君の足を貸して！"
+    },
+    "bard-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "text": "実況は静かにね。僕が先に確かめてくる。"
+    },
+    "bard-assassin-ending-1.ogg": {
+      "speaker": "bard",
+      "phase": "ending",
+      "text": "君の足音、最後まで聞こえなかった！"
+    },
+    "bard-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "text": "今日は聞こえるように拍手するよ。お疲れさま。"
+    },
+    "bard-mage-opening-1.ogg": {
+      "speaker": "bard",
+      "phase": "opening",
+      "text": "会長、招待状事件の謎解き番組を始めよう！"
+    },
+    "bard-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "phase": "opening",
+      "text": "データを集めてから結論を出すんだよ。"
+    },
+    "bard-mage-ending-1.ogg": {
+      "speaker": "bard",
+      "phase": "ending",
+      "text": "証拠も結論もバッチリ！ 番組大成功！"
+    },
+    "bard-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "phase": "ending",
+      "text": "誤差ゼロに近いね。今夜は成功を祝おう。"
+    },
+    "bard-dodgeball-opening-1.ogg": {
+      "speaker": "bard",
+      "phase": "opening",
+      "text": "エース！ 招待状奪還を、二人の競技にしよう！"
+    },
+    "bard-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "text": "楽勝さ！ 君のリズムに合わせて攻めるぞ！"
+    },
+    "bard-dodgeball-ending-1.ogg": {
+      "speaker": "bard",
+      "phase": "ending",
+      "text": "選手兼実況、完走です！ 最後に一言どうぞ！"
+    },
+    "bard-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "text": "二人とも優勝だ！ 屋台に全力で突入だ！"
+    },
+    "bard-caretaker-opening-1.ogg": {
+      "speaker": "bard",
+      "phase": "opening",
+      "text": "生物部の先輩、招待状を探す番組に出演して！"
+    },
+    "bard-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "text": "もちろん。みんなが安心できる、優しい番組にね。"
+    },
+    "bard-caretaker-ending-1.ogg": {
+      "speaker": "bard",
+      "phase": "ending",
+      "text": "先輩とだから笑顔で終われたよ。ありがとう！"
+    },
+    "bard-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "text": "こちらこそ。灯りを眺めながら、少し休もう。"
+    }
+  }
+}
