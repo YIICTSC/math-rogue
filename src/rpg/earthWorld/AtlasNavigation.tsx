@@ -75,10 +75,12 @@ export default function AtlasNavigation({world,player,languageMode,onClose,onWar
   }
   function remember(){
     if(marks.some(p=>Math.hypot(p.lat-selected.lat,p.lon-selected.lon)<.000001))return;
-    const next=[selected,...marks].slice(0,16);
+    storeMarks([selected,...marks].slice(0,16));
+  }
+  function storeMarks(next:GeoPoint[]){
     setMarks(next);
     try{localStorage.setItem(markKey,JSON.stringify(next));}
-    catch{/* The current session still keeps its bookmarks. */}
+    catch{setStatus(L('行き先の変更は今回のみ有効です。','Destination changes only apply to this session.','いきさきのへんこうは こんかいだけです。'));}
   }
   async function warp(x:number,z:number) {
     if(busy)return;
@@ -101,6 +103,7 @@ export default function AtlasNavigation({world,player,languageMode,onClose,onWar
         : column?.chunk.status==='unmapped' ? L('現在地の地物データなし','No map features here','いまのばしょのちぶつデータがありません')
         : column?.chunk.status==='failed' ? L('地物の取得が未完了','Feature download incomplete','ちぶつのよみこみがまだです')
         : L('現在地の地形を読み込み中','Loading local terrain','いまのばしょをよみこみちゅう')}</span>
+      {project.appearance==='photoreal'&&<a href="https://maps.gsi.go.jp/development/ichiran.html#seamlessphoto" target="_blank" rel="noreferrer">{L('国土地理院・全国最新写真（加工）','GSI Japan · aerial imagery (adapted)','こくどちりいん・こうくうしゃしん（かこう）')}</a>}
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
     </div>
     {world.creative&&<details>
@@ -143,7 +146,10 @@ export default function AtlasNavigation({world,player,languageMode,onClose,onWar
       <button>{L('入力した座標を地図に表示','Show entered coordinates','いれたざひょうをちずにだす')}</button>
       <button type="button" onClick={remember}>{L('行き先を記録','Bookmark destination','いきさきをおぼえる')}</button>
     </form>
-    {!!marks.length&&<div className="earth-atlas-chips" aria-label={L('記録した行き先','Saved destinations','おぼえたいきさき')}>{marks.map(p=><button key={p.lat+','+p.lon} onClick={()=>select(p,true)}>{p.lat.toFixed(5)}, {p.lon.toFixed(5)}</button>)}</div>}
+    {!!marks.length&&<div className="earth-atlas-chips" aria-label={L('記録した行き先','Saved destinations','おぼえたいきさき')}>{marks.map(p=><span className="earth-bookmark" key={p.lat+','+p.lon}>
+      <button onClick={()=>select(p,true)}>{p.lat.toFixed(5)}, {p.lon.toFixed(5)}</button>
+      <button className="earth-area-delete" aria-label={L('行き先を削除','Remove destination','いきさきをけす')+' '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)}
+        onClick={()=>storeMarks(marks.filter(mark=>mark!==p))}>×</button></span>)}</div>}
     <div className="earth-atlas-chips">
       <span>{L('行き先','Destination','いきさき')} {selected.lat.toFixed(6)}, {selected.lon.toFixed(6)} · X {Math.floor(target.x)}, Z {Math.floor(target.z)}</span>
       {world.creative&&<button disabled={busy} onClick={()=>void warp(Math.floor(target.x),Math.floor(target.z))}>{L('行き先へ移動','Travel to destination','いきさきへいく')}</button>}

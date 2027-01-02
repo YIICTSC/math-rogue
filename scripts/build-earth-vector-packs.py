@@ -157,7 +157,8 @@ def write_packs(handler, directory, source):
         (directory / f"{key}.geojson.gz").write_bytes(packed)
         manifest["regions"].append({"id": key, "bounds": handler.bounds[key], "center": AREAS[key],
                                     "file": f"{key}.geojson.gz", "bytes": len(packed), "counts": counts,
-                                    "sha256": hashlib.sha256(packed).hexdigest()})
+                                    "sha256": hashlib.sha256(packed).hexdigest(), "rawBytes": len(payload),
+                                    "rawSha256": hashlib.sha256(payload).hexdigest()})
         print(key, counts, len(packed), flush=True)
     (directory / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 

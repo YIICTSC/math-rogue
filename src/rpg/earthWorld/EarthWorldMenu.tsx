@@ -1,6 +1,6 @@
 import type {LocalEarthDraft} from './localWorld';
 import React, {lazy, Suspense, useEffect, useRef, useState} from 'react';
-import {ArrowLeft, Download, Globe2, MapPin} from 'lucide-react';
+import {ArrowLeft, Download, Globe2, MapPin, Camera, Boxes, Trash2} from 'lucide-react';
 import type {LanguageMode} from '../../types';
 import {assetUrl} from '../../utils/assetPaths';
 import {copy} from '../town/catalog';
@@ -54,6 +54,11 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const [layer,setLayer] = useState<'map'|'photo'|'relief'>('map');
   const [offline,setOffline] = useState(!navigator.onLine);
   const [saved,setSaved] = useState<EarthAtlasSummary[]>();
+  const [photo,setPhoto]=useState(false);
+  const previousView=useRef({style,scale,layer});
+  const [savedPhoto,setSavedPhoto]=useState<Record<string,boolean>>({});
+  const [deleteTarget,setDeleteTarget]=useState<EarthAtlasSummary>();
+  const photoLabel=L('フォトリアル','Photoreal','フォトリアル');
   const [restartTarget,setRestartTarget]=useState<EarthAtlasSummary>();
   const [saveNotice,setSaveNotice]=useState('');
   const [manifest,setManifest] = useState<VectorManifest>();
@@ -138,6 +143,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     setBusy(true);setMessage('');setSummary(undefined);setPending(undefined);setLastProgress({done:0,total:9});
     try {
       const project=makeEarthProject(name,position,size,quality,style,scale);
+      if(photo)project.appearance='photoreal';
       if(!startFromPin&&(point.lat.toFixed(7)!==position.lat.toFixed(7)||point.lon.toFixed(7)!==position.lon.toFixed(7)))select(position);
       const {openBrowserEarth}=await import('./atlasBrowser');
       const atlas=await openBrowserEarth(project,()=>{if(alive.current)setLastProgress({done:atlas.stream.chunks.size,total:(atlas.stream.startRadius*2+1)**2});},{offline,features:source?JSON.parse(source):undefined});
@@ -177,7 +183,9 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     setPreparingOnline(false);setMessage('');setBusy(true);
     try {
       const save=await readWorldSave(row.slot);
-      if(!save)throw new Error('Missing save');
+      if(!save?.world.earthProject)throw new Error('Missing save');
+      if(savedPhoto[row.slot]===true)save.world.earthProject.appearance='photoreal';
+      if(savedPhoto[row.slot]===false)delete save.world.earthProject.appearance;
       if(alive.current)onLaunch(online?{...save,earthOnline:true}:{...save,earthOffline:offline});
     } catch {if(alive.current)setMessage(L('保存データを開けませんでした。','Could not load the saved world.','ほぞんデータをひらけませんでした。'));}
     finally {if(alive.current)setBusy(false);}
@@ -231,6 +239,24 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       <button onClick={onClose}><ArrowLeft size={18}/>{L('RPGタイトルへ','RPG title','RPGタイトルへ')}</button>
       <h1><Globe2 size={27}/>{L('地球ワールド 2.0 β','Earth World 2.0 Beta','ちきゅうワールド 2.0 ベータ')}</h1>
     </header>
+    <section className="earth-atlas-controls earth-appearance">
+      <div className="earth-atlas-chips">
+        <h2>{L('新しいエリアの表示','New area style','あたらしいエリアのみため')}</h2>
+        <button aria-pressed={!photo} disabled={busy} onClick={()=>{if(photo){
+          setPhoto(false);setLayer(previousView.current.layer);setScale(previousView.current.scale);
+          setStyle(previousView.current.style);setPending(undefined);setSummary(undefined);
+        }}}><Boxes size={18}/>{L('通常','Normal','ふつう')}</button>
+        <button aria-pressed={photo} disabled={busy} onClick={()=>{
+          if(photo)return;
+          previousView.current={style,scale,layer};
+          setPhoto(true);setLayer('photo');setScale('real');setStyle('adventure');
+          setPending(undefined);setSummary(undefined);
+        }}><Camera size={18}/>{photoLabel}</button>
+      </div>
+      <p>{photo?L('実寸・探索モードがおすすめです。下の設定で飛行できる創造モードにも変更できます。','Try life size with exploration mode. Choose Creative below for flight.','じっすんで たんさく。したで そらをとべる そうぞうモードにも かえられます。'):
+        L('フォトリアルを選ぶと、実際の地形と街並みを3Dで冒険できます。','Choose Photoreal to explore real terrain and streets in 3D.','フォトリアルで ほんものの まちを 3Dで ぼうけんできます。')}</p>
+      <small>{L('航空写真は国内の対応地域で通信時に表示します。写真がない場所では地図から描画し、建物の外観は推定します。','Aerial imagery loads online in covered areas of Japan. Elsewhere the surface uses map data. Facades are estimated.','にほんの しゃしんがある ばしょでは つうしんして ひょうじします。ほかは ちずから つくります。たてものの みためは よそうです。')}</small>
+    </section>
     <section className="earth-atlas-controls" aria-labelledby="earth-online-rooms">
       <h2 id="earth-online-rooms">{L('オンラインで遊ぶ','Play online','オンラインであそぶ')}</h2>
       <div className="earth-atlas-chips">
@@ -246,16 +272,25 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       <h2 id="earth-saved-worlds">{L('保存したワールド','Saved worlds','ほぞんしたワールド')}</h2>
       {saved&&saved.length===0&&<p>{L('この端末に保存したワールドはまだありません。','No worlds are saved on this device yet.','このたんまつには まだ ほぞんしたワールドがありません。')}</p>}
       {saveNotice&&<p role="status">{saveNotice}</p>}
-      <ul className="earth-atlas-saves">{saved?.map(row=><li key={row.slot}><div><strong>{row.project.name}</strong><span>{row.project.size?`${row.project.size/1000} km × ${row.project.size/1000} km`:'∞'} · {row.project.scale==='real'?L('実寸','Life-size','じっすん'):L('通常','Normal','ふつう')} · {new Date(row.savedAt).toLocaleDateString()}</span></div>
+      <ul className="earth-atlas-saves">{saved?.map(row=><li key={row.slot}><div><strong>{row.project.name}</strong><span>{row.project.size?`${row.project.size/1000} km × ${row.project.size/1000} km`:'∞'} · {row.project.scale==='real'?L('実寸','Life-size','じっすん'):L('通常','Normal','ふつう')} · {new Date(row.savedAt).toLocaleDateString()}</span>
+        <label className="earth-atlas-check"><input type="checkbox" disabled={busy} checked={savedPhoto[row.slot]??(row.project.appearance==='photoreal')}
+          onChange={e=>setSavedPhoto({...savedPhoto,[row.slot]:e.target.checked})}/>{photoLabel}</label></div>
         <div className="rpg-local-save-primary-actions">
           <button disabled={busy} onClick={()=>void openSaved(row)}>{L('再開','Resume','さいかい')}</button>
           <button disabled={busy} onClick={()=>setRestartTarget(row)}>{L('はじめから','Start over','はじめから')}</button>
           <button disabled={busy||offline} onClick={()=>void openSaved(row,true)}>{L('共同建築','Build online','いっしょにつくる')}</button>
           <button disabled={busy} onClick={()=>void exportProject(row)}>{L('バックアップ','Back up','バックアップ')}</button>
         </div>
+        <button className="earth-area-delete" disabled={busy} onClick={()=>setDeleteTarget(row)}><Trash2 size={16}/>{L('エリアを削除','Delete area','エリアをけす')}</button>
       </li>)}</ul>
       <button disabled={busy} onClick={()=>setLegacy(true)}>{L('旧地域ワールドを開く','Open legacy regions','まえのちいきをひらく')}</button>
     </section>
+    {deleteTarget&&<LocalWorldDeleteDialog languageMode={languageMode} name={deleteTarget.project.name} slot={deleteTarget.slot} savedAt={deleteTarget.savedAt}
+      onClose={()=>setDeleteTarget(undefined)} onDeleted={()=>{
+        setSaved(rows=>rows?.filter(row=>row.slot!==deleteTarget.slot));
+        setSaveNotice(L('保存したエリアを削除しました。','Saved area deleted.','ほぞんした エリアを けしました。'));
+        setDeleteTarget(undefined);
+      }}/>}
     {restartTarget&&<LocalWorldDeleteDialog intent="restart" languageMode={languageMode} name={restartTarget.project.name} slot={restartTarget.slot} savedAt={restartTarget.savedAt}
       onClose={()=>setRestartTarget(undefined)} onDeleted={()=>{
         const {project,slot}=restartTarget;
@@ -264,6 +299,8 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
         preview.current?.close();preview.current=undefined;
         importEpoch.current++;setDraftEpoch(++restartEpoch.current);setSource(undefined);setBuild(null);
         select(project,project.name);
+        setPhoto(project.appearance==='photoreal');
+        setLayer(project.appearance==='photoreal'?'photo':'map');
         setSize(project.size);setQuality(project.quality);setScale(project.scale??'standard');setStyle(project.mode==='adventure'?'adventure':'creative');
         setSaveNotice(L('開始地点を選んで、新しいワールドを作れます。','Choose a starting point for your new world.','はじめるばしょをえらんで、あたらしいワールドをつくれます。'));
         requestAnimationFrame(()=>startPanel.current?.focus());

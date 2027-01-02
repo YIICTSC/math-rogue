@@ -1,3 +1,4 @@
+import {PhotoFace,type PhotoSurface} from './photoSurface';
 import {earthPaintCss} from './buildingPaint';
 import * as THREE from 'three';
 import type { World } from '../engine';
@@ -18,6 +19,11 @@ const sides = [
 const soil = '#85806a';
 
 class Surface {
+  private info?:number[];
+  private kind=0;
+  private base=0;
+  constructor(photo=false,private slopes?:Map<number,number>){if(photo)this.info=[];}
+  finishAs(kind:number,base=0){this.kind=kind;this.base=base;}
   private positions: number[] = [];
   private colors: number[] = [];
   private indices: number[] = [];
@@ -33,9 +39,14 @@ class Surface {
       this.shades.set(color, rgb);
     }
     for (const corner of corners) {
-      this.positions.push(...corner);
+      const [x,y,z]=corner;
+      const slope=this.kind===PhotoFace.ground||this.kind===PhotoFace.road
+        ? this.slopes?.get(z*(EARTH_CHUNK+1)+x):undefined;
+      this.positions.push(x,slope??y,z);
+      this.info?.push(this.kind,corner[1]-this.base);
       this.colors.push(...rgb);
     }
+    this.kind=0;this.base=0;
     this.indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
   }
   top(x: number, y: number, z: number, step: number, color: string, underside = false, depth = step) {
@@ -63,6 +74,7 @@ class Surface {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
+    if(this.info)g.setAttribute('photoInfo',new THREE.Float32BufferAttribute(this.info,2));
     g.setIndex(this.indices);
     g.computeVertexNormals();
     g.computeBoundingSphere();
@@ -83,7 +95,7 @@ function coarseBuildingShells(w:World,chunk:EarthChunk,dry:Surface){
  if(!chunk.building.some(Boolean))return;
  const left=chunk.cx*EARTH_CHUNK,front=chunk.cz*EARTH_CHUNK,edits=w.voxels?.edits??{};
  type Roof={height:number;tint:string};
- type Wall={bottom:number;top:number;tint:string};
+ type Wall={bottom:number;top:number;tint:string;style:number;base:number};
  const roofs:Array<Roof|undefined>=new Array(chunk.building.length);
  const walls:Array<Array<Wall|undefined>>=sides.map(()=>new Array(chunk.building.length));
  for(let i=0;i<chunk.building.length;i++){
@@ -103,7 +115,7 @@ function coarseBuildingShells(w:World,chunk:EarthChunk,dry:Surface){
    const adjacent=other?.chunk.roof[other.index];
    const neighborRoof=other?.chunk.building[other.index]&&other.chunk.base[other.index]<=base&&adjacent!==undefined&&edits[`${nx},${adjacent-1},${nz}`]!==null?adjacent:base;
    const bottom=Math.max(base,chunk.heights[i],neighborRoof);
-   if(bottom<roof)walls[index][i]={bottom,top:roof,tint};
+   if(bottom<roof)walls[index][i]={bottom,top:roof,tint,style:chunk.building[i],base};
   }
  }
  // Merge coplanar equal-colored rectangles only; no geometry is extended
@@ -120,6 +132,7 @@ function coarseBuildingShells(w:World,chunk:EarthChunk,dry:Surface){
    depth++;
   }
   for(let row=0;row<depth;row++)roofs.fill(undefined,(z+row)*EARTH_CHUNK+x,(z+row)*EARTH_CHUNK+x+width);
+  dry.finishAs(PhotoFace.roof);
   dry.top(x,first.height,z,width,first.tint,false,depth);
  }
  for(const [index,{side,dx}] of sides.entries())for(let axis=0;axis<EARTH_CHUNK;axis++){
@@ -131,17 +144,41 @@ function coarseBuildingShells(w:World,chunk:EarthChunk,dry:Surface){
    let count=1;
    while(offset+count<EARTH_CHUNK){
     const next=run[cell(offset+count)];
-    if(!next||next.bottom!==wall.bottom||next.top!==wall.top||next.tint!==wall.tint)break;
+    if(!next||(w.earthProject?.appearance&&(next.style!==wall.style||next.base!==wall.base))||next.bottom!==wall.bottom||next.top!==wall.top||next.tint!==wall.tint)break;
     count++;
    }
+   dry.finishAs(PhotoFace.wall+wall.style,wall.base);
    dry.side(side,dx?axis:offset,wall.bottom,wall.top,dx?offset:axis,1,wall.tint,count);
    offset+=count;
   }
  }
 
 }
+// Join single-metre elevation steps at a common half-height. Keep cliffs,
+// edited cells, bridge decks, rail, buildings and LOD seams at their exact
+// elevations. The same corner table collapses both ends of the old riser.
+function photoSlopes(w:World,chunk:EarthChunk){
+  const corners=new Map<number,number>();
+  const fixed=new Set(earthEditedBlocks(w,chunk.cx,chunk.cz).map(cell=>
+    (cell.z-chunk.cz*EARTH_CHUNK)*EARTH_CHUNK+cell.x-chunk.cx*EARTH_CHUNK));
+  for(let z=1;z<EARTH_CHUNK;z++)for(let x=1;x<EARTH_CHUNK;x++){
+    const i=z*EARTH_CHUNK+x;
+    let lo=Infinity,hi=-Infinity;
+    for(const n of [i,i-1,i-EARTH_CHUNK,i-EARTH_CHUNK-1]){
+      const y=chunk.heights[n];
+      if(y===MISSING_HEIGHT||chunk.water[n]!==MISSING_HEIGHT||chunk.building[n]||chunk.track[n]||
+         (chunk.deck[n]!==MISSING_HEIGHT&&chunk.deck[n]!==y)||chunk.cover[n]===EarthCover.marking||
+         chunk.cover[n]===EarthCover.pavement||fixed.has(n)){lo=-Infinity;break;}
+      lo=Math.min(y,lo);hi=Math.max(y,hi);
+    }
+    if(hi-lo===1)corners.set(z*(EARTH_CHUNK+1)+x,lo+.5);
+  }
+  return corners;
+}
+
 export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
-  const dry = new Surface(), wet = new Surface();
+  const photo=w.earthProject?.appearance==='photoreal';
+  const dry = new Surface(photo,photo&&step===1?photoSlopes(w,chunk):undefined), wet = new Surface();
   const left = chunk.cx * EARTH_CHUNK, front = chunk.cz * EARTH_CHUNK;
   const edits = w.voxels?.edits ?? {};
   for (let dz = 0; dz < EARTH_CHUNK; dz += step) for (let dx = 0; dx < EARTH_CHUNK; dx += step) {
@@ -154,6 +191,9 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
     const slab = grade !== MISSING_HEIGHT && grade !== height;
     const lower=chunk.roadBelow?.[i]??MISSING_HEIGHT;
     const clearLower=lower!==MISSING_HEIGHT;
+    if(photo&&!slab&&lake===MISSING_HEIGHT&&height===chunk.heights[i]&&!chunk.building[i]){
+      dry.finishAs(chunk.cover[i]===EarthCover.road?PhotoFace.road:PhotoFace.ground);
+    }
     dry.top(dx, height, dz, step, clearLower&&lower===height?'#4a5961':slab || lake !== MISSING_HEIGHT ? soil : tint);
     if(clearLower&&lower>height){
       dry.top(dx,lower,dz,step,'#4a5961');
@@ -164,7 +204,12 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
       const otherX = x + ox * step, otherZ = z + oz * step;
       const other = earthColumn(w, otherX, otherZ);
       const near = other ? floorSurface(w, otherX, otherZ, other.chunk.heights[other.index]) : height - 1;
-      if (near < height) dry.side(side, dx, near, height, dz, step, soil);
+      if (near < height) {
+        if(photo&&height-near===1&&height===chunk.heights[i]&&other&&near===other.chunk.heights[other.index]){
+          dry.finishAs(PhotoFace.ground);
+        }
+        dry.side(side, dx, near, height, dz, step, soil);
+      }
     }
     if (slab && grade > height) {
       dry.top(dx, grade, dz, step, tint);
@@ -243,6 +288,7 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
       const roofBlock = naturalEarthBlock(chunk, i, x, roof - 1, z,w.earthProject);
       if (roofBlock && edits[`${x},${roof - 1},${z}`] !== null) {
         const roofTint=earthPaintCss(chunk.paint?.[i*2+1])??VOXEL_COLORS[roofBlock];
+        dry.finishAs(PhotoFace.roof);
         dry.top(dx, roof, dz, step, roofTint);
         if(step===1&&w.earthProject?.designVersion===1&&!(chunk.walls[i]&EarthWalls.edge))for(const {side,dx:ox,dz:oz} of sides){
           if(!solid(blockAt(w,x+ox,roof-1,z+oz)))dry.side(side,dx,roof-1,roof,dz,1,roofTint);
@@ -261,10 +307,16 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
             const paint=storey%(w.earthProject?.scale==='real'?3:4)!==0&&block!=='glass'?earthPaintCss(chunk.paint?.[i*2]):undefined;
             const tint=y===roof-1?earthPaintCss(chunk.paint?.[i*2+1]):paint;
             const facade=tint??(detailed?earthFacadeTint(chunk.building[i],storey,block,VOXEL_COLORS[block]):VOXEL_COLORS[block]);
-            if (sameWall) {
+            if (sameWall || adjacent <= y || !other || !solid(blockAt(w, x + ox * step, y, z + oz * step))) {
+              dry.finishAs(PhotoFace.wall+chunk.building[i],base);
               dry.side(side, dx, y, Math.min(roof, y + stride), dz, step, facade);
-            } else if (adjacent <= y || !other || !solid(blockAt(w, x + ox * step, y, z + oz * step))) {
-              dry.side(side, dx, y, Math.min(roof, y + stride), dz, step, facade);
+              // Small projecting sills on visible exterior walls only.
+              if(photo&&detailed&&!sameWall&&other&&!other.chunk.building[other.index]&&
+                 (y===roof-1||storey>0&&storey%(w.earthProject?.scale==='real'?3:4)===0)){
+                const cap=y===roof-1;
+                dry.cuboid(dx+(ox>0?1:ox<0?-.12:0),cap?roof-.14:y,dz+(oz>0?1:oz<0?-.12:0),
+                  ox?.12:1,cap?.14:.09,oz?.12:1,cap?'#7b8385':'#a2a5a5');
+              }
             }
           }
         }
@@ -282,6 +334,17 @@ export function surfaceMesh(w: World, chunk: EarthChunk, step: number) {
       for(let y=ground;y<ground+cap;y++){
         const block=naturalEarthBlock(chunk,i,x,y,z,w.earthProject);
         if(!block||Object.hasOwn(edits,`${x},${y},${z}`))continue;
+        if(photo&&decoration?.kind==='lamp'){
+          if(y===ground+cap-1){
+            dry.cuboid(dx+.43,y,dz+.43,.14,.72,.14,'#4e585b');
+            dry.cuboid(dx+.30,y+.62,dz+.30,.40,.22,.40,'#f7e3af');
+            dry.cuboid(dx+.24,y+.84,dz+.24,.52,.07,.52,'#3f4b51');
+          }else{
+            if(y===ground)dry.cuboid(dx+.34,y,dz+.34,.32,.34,.32,'#4d5457');
+            dry.cuboid(dx+.43,y,dz+.43,.14,1,.14,'#485358');
+          }
+          continue;
+        }
         const color=VOXEL_COLORS[block];
         for(const {side,dx:ox,dz:oz} of sides)if(!solid(blockAt(w,x+ox,y,z+oz)))dry.side(side,dx,y,y+1,dz,1,color);
         if(!solid(blockAt(w,x,y+1,z)))dry.top(dx,y+1,dz,1,color);
@@ -316,7 +379,8 @@ export class EarthChunkMeshes {
   private covered = new Set<string>();
   /** The coarse terrain may be hidden only by meshes that have actually been built. */
   get coverage():ReadonlySet<string> {return this.covered;}
-  constructor(scene: THREE.Object3D, private low: boolean) {
+  constructor(scene: THREE.Object3D, private low: boolean,private photo?:PhotoSurface) {
+    photo?.apply(this.ground);
     this.group.name = 'Geographic chunks';
     scene.add(this.group);
   }
@@ -361,7 +425,11 @@ export class EarthChunkMeshes {
       const {dry,wet} = surfaceMesh(w,chunk,step);
       const group = new THREE.Group();
       group.position.set(chunk.cx*EARTH_CHUNK,0,chunk.cz*EARTH_CHUNK);
-      if (dry.faces) group.add(new THREE.Mesh(dry.geometry(),this.ground));
+      if (dry.faces) {
+        const mesh=new THREE.Mesh(dry.geometry(),this.ground);
+        mesh.castShadow=mesh.receiveShadow=!!this.photo&&step===1;
+        group.add(mesh);
+      }
       if (wet.faces) group.add(new THREE.Mesh(wet.geometry(),this.water));
       this.group.add(group);
       this.objects.set(name,{group,chunk,neighbours,edits,step,faces:dry.faces+wet.faces});

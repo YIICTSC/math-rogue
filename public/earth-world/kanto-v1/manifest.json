@@ -30,7 +30,9 @@
         "road": 2291,
         "water": 33
       },
-      "sha256": "93447b634de9806b85d9bb282079e30224a6a68a091eb7340ab180cbb5968c65"
+      "sha256": "93447b634de9806b85d9bb282079e30224a6a68a091eb7340ab180cbb5968c65",
+      "rawBytes": 1619932,
+      "rawSha256": "315e3eccdb9360985a2771b033638064f9882e7e516adf6acb2d38743827111c"
     },
     {
       "id": "narita",
@@ -55,7 +57,9 @@
         "rail": 123,
         "platform": 9
       },
-      "sha256": "9456e937e56e063ba44cfc9b8d8d6e8c208e3fd699c90176f4b48d597e352704"
+      "sha256": "9456e937e56e063ba44cfc9b8d8d6e8c208e3fd699c90176f4b48d597e352704",
+      "rawBytes": 7252759,
+      "rawSha256": "48be7e06b5899e718a3ffabdbdd3084e576d4da3b6419e15b87163e9188a402e"
     },
     {
       "id": "yokohama",
@@ -81,7 +85,9 @@
         "coast": 48,
         "platform": 29
       },
-      "sha256": "d4a265cd58a7b6cf42d0162e0ffc8d6ff5998e43ff45d68c6d989934bb12d19f"
+      "sha256": "d4a265cd58a7b6cf42d0162e0ffc8d6ff5998e43ff45d68c6d989934bb12d19f",
+      "rawBytes": 18352591,
+      "rawSha256": "a90a9ba627ad91b7ac02becf8e971ac5cc1a6da179ee9d4994095ca2bbc5f0be"
     },
     {
       "id": "tsukuba",
@@ -104,7 +110,9 @@
         "parking": 32,
         "water": 59
       },
-      "sha256": "97e52c7f2fbc56d96b17152da7e82b992cbd4cf9a57dc4635906a7b5de3e9541"
+      "sha256": "97e52c7f2fbc56d96b17152da7e82b992cbd4cf9a57dc4635906a7b5de3e9541",
+      "rawBytes": 472473,
+      "rawSha256": "6b98edeab31eadbb309346906fa57560f665b112ce3cfc925b198f9a64744246"
     },
     {
       "id": "kujukuri",
@@ -128,7 +136,9 @@
         "land": 25,
         "coast": 2
       },
-      "sha256": "a70d663e1672ec9042acc5fd727777c597d7f396ad09753d48269b5e61575f0c"
+      "sha256": "a70d663e1672ec9042acc5fd727777c597d7f396ad09753d48269b5e61575f0c",
+      "rawBytes": 362441,
+      "rawSha256": "00a75e8f618b61f8d4039867c577ba7d7880aab778b97a0596ecb7a9e51f63e8"
     }
   ]
 }

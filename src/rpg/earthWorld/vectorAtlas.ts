@@ -15,6 +15,7 @@ type Tags = Record<string, string | number | boolean | undefined>;
 type VectorPoint = EarthPoint & {height?:number};
 type Region = {
   id: string; bounds: Bounds; center: [number, number]; file: string; bytes: number; sha256: string;
+  rawBytes?: number; rawSha256?: string;
   counts: Partial<Record<VectorKind, number>>;
 };
 export type VectorManifest = {version: 1; source: {name: string; updated: string; copyright: string}; regions: Region[]};
@@ -42,7 +43,9 @@ export function readVectorManifest(raw: unknown): VectorManifest {
   for (const r of input.regions) {
     if (!/^[a-z0-9-]+$/.test(r.id) || r.file !== `${r.id}.geojson.gz` || !finiteBounds(r.bounds) ||
       !Array.isArray(r.center) || r.center.length !== 2 || !r.center.every(Number.isFinite) ||
-      !Number.isInteger(r.bytes) || r.bytes < 1 || r.bytes > MAX_PACK_BYTES || !/^[a-f0-9]{64}$/.test(r.sha256)) {
+      !Number.isInteger(r.bytes) || r.bytes < 1 || r.bytes > MAX_PACK_BYTES || !/^[a-f0-9]{64}$/.test(r.sha256) ||
+      ((r.rawBytes!==undefined||r.rawSha256!==undefined)&&
+        (typeof r.rawBytes!=='number'||!Number.isInteger(r.rawBytes)||r.rawBytes<1||r.rawBytes>EARTH_VECTOR_LIMIT||!/^[a-f0-9]{64}$/.test(r.rawSha256??'')))) {
       throw new Error('Invalid Earth vector region');
     }
   }
@@ -144,9 +147,12 @@ export class VectorIndex {
 }
 
 async function verifyPack(region: Region, bytes: Uint8Array<ArrayBuffer>) {
-  if (bytes.byteLength !== region.bytes) throw new Error('Incomplete Earth vector pack');
+  // Some hosts declare Content-Encoding: gzip for .geojson.gz. Fetch
+  // then returns the decoded body. Verify the exact representation received.
+  const packed=bytes[0]===0x1f&&bytes[1]===0x8b;
+  if (bytes.byteLength !== (packed?region.bytes:region.rawBytes)) throw new Error('Incomplete Earth vector pack');
   const digest = await crypto.subtle.digest('SHA-256', bytes);
-  if (Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('') !== region.sha256) {
+  if (Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('') !== (packed?region.sha256:region.rawSha256)) {
     throw new Error('Earth vector pack failed validation');
   }
 }
@@ -164,12 +170,18 @@ export class EarthVectorSource {
   manifest() {
     return this.index ??= (async () => {
       const cacheKey = EARTH_VECTOR_PATH + '/manifest.json';
-      const cached = await this.cache?.read(cacheKey).catch(() => undefined);
-      const data = cached ? new Uint8Array(cached) : await this.fetchAsset(cacheKey, 512 * 1024);
+      const indexKey=cacheKey+':with-raw-digests';
+      const cached = await this.cache?.read(indexKey).catch(() => undefined);
+      const legacy = !cached&&await this.cache?.read(cacheKey).catch(() => undefined);
+      if(this.offline&&legacy)return readVectorManifest(JSON.parse(new TextDecoder().decode(legacy)));
+      const data = cached ? new Uint8Array(cached) : await this.fetchAsset(cacheKey, 512 * 1024).catch(error=>{
+        if(legacy)return new Uint8Array(legacy);
+        throw error;
+      });
       const manifest = readVectorManifest(JSON.parse(new TextDecoder().decode(data)));
-      if (!cached) {
+      if (!cached&&manifest.regions.every(region=>region.rawSha256)) {
         this.packBytes += data.length;
-        await this.cache?.write(cacheKey, data.buffer).catch(() => {});
+        await this.cache?.write(indexKey, data.buffer).catch(() => {});
       }
       return manifest;
     })();
@@ -188,13 +200,14 @@ export class EarthVectorSource {
     }
     if (!data) {
       if (this.offline) throw new Error('Vector pack missing from offline storage');
-      data = await this.fetchAsset(file, MAX_PACK_BYTES);
+      data = await this.fetchAsset(file, Math.max(MAX_PACK_BYTES,region.rawBytes??0));
       this.packBytes += data.length;
       await verifyPack(region, data);
       await this.cache?.write(key, data.buffer).catch(() => {});
     }
-    const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const raw = await readBoundedBytes(stream, EARTH_VECTOR_LIMIT);
+    const raw = data[0]===0x1f&&data[1]===0x8b
+      ? await readBoundedBytes(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip')),EARTH_VECTOR_LIMIT)
+      : data;
     return new VectorIndex(this.project, JSON.parse(new TextDecoder().decode(raw)));
   }
 

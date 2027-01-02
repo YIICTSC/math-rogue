@@ -25,6 +25,7 @@ export type EarthProject = GeoPoint & {
   vectorVersion?: typeof EARTH_VECTOR_VERSION;
   designVersion?: 1;
   scale?: EarthScale;
+  appearance?: 'photoreal';
 };
 
 const DEG = Math.PI / 180;
@@ -43,11 +44,13 @@ export function readEarthProject(value: unknown): EarthProject | undefined {
     !EARTH_SIZES.includes(p.size) || !EARTH_QUALITIES.includes(p.quality) ||
     p.vectorVersion!==undefined&&p.vectorVersion!==EARTH_VECTOR_VERSION||
     p.designVersion!==undefined&&p.designVersion!==1||
+    p.appearance!==undefined&&p.appearance!=='photoreal'||
     p.scale!==undefined&&p.scale!=='standard'&&p.scale!=='real'||
     p.mode!==undefined&&p.mode!=='creative'&&p.mode!=='adventure'||
     !Number.isInteger(p.datum) || Math.abs(p.datum) > 9000) return undefined;
   return {version: 2, id: p.id, name: p.name, lat: p.lat, lon: wrap(p.lon), size: p.size,
     quality: p.quality, datum: p.datum, ...(p.mode?{mode:p.mode}:{}), dataVersion: EARTH_DATA_VERSION,
+    ...(p.appearance?{appearance:p.appearance}:{}),
     ...(p.scale==='real'?{scale:p.scale}:{}), ...(p.vectorVersion?{vectorVersion:p.vectorVersion}:{}), ...(p.designVersion?{designVersion:p.designVersion}:{})};
 }
 

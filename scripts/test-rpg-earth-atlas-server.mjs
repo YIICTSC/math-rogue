@@ -33,6 +33,7 @@ try{
   const {EarthChunks}=await loader.ssrLoadModule('/src/rpg/earthWorld/atlasRuntime.ts');
   const {applyEarthChunks}=await loader.ssrLoadModule('/src/rpg/earthWorld/atlasWire.ts');
   const project=makeEarthProject('Authority test',outsidePack?{lat:34.9853068888889,lon:135.758484111111}:{lat:35.72680876,lon:140.34310815});
+  project.appearance='photoreal';
   await eventually(async()=>{try{return (await fetch(`http://127.0.0.1:${port}/health`)).ok;}catch{return false;}});
   const connect=async(params)=>{
     const socket=new WebSocket(`ws://127.0.0.1:${port}/online`);
@@ -63,6 +64,7 @@ try{
   const guest=guests[0];
   action(host,{type:'rpg-start'});
   await eventually(()=>clients.every(client=>client.world.started&&client.chunks.size>8&&Object.keys(client.world.players).length===count));
+  assert.ok(clients.every(client=>client.world.earthProject.appearance==='photoreal'));
   if(outsidePack)await eventually(()=>clients.every(client=>[...client.chunks.values()].some(chunk=>chunk.status==='ready'&&chunk.track.some(Boolean))));
   const joinMs=Date.now()-startedAt;
   const position=host.world.players[host.id].position3D;

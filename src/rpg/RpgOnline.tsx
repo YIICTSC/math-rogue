@@ -272,6 +272,13 @@ export default function RpgOnline({
   const labEntry=useRef<HTMLButtonElement>(null);
   const world=sharedWorld?realmView(sharedWorld,sharedWorld.players[room.current?.selfId??'']?.realm?.id):null;
   const latest = useRef({ world, active });
+  // Enter the 3D view once per photo world. Manual view switches still work.
+  useEffect(()=>{
+    if(world?.earthProject?.appearance!=='photoreal')return;
+    const previous=prefs.mapView;
+    if(previous==='2D')updateRpgPreferences({mapView:'3D'});
+    return ()=>{if(previous==='2D')updateRpgPreferences({mapView:previous});};
+  },[world?.earthProject?.id]);
   const destination = useRef<{ x: number; y: number } | null>(null);
   const walkingRoute = useRef<Array<{x:number;y:number}>>([]);
   const labRoom=room.current;

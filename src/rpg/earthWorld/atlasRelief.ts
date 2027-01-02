@@ -56,7 +56,9 @@ export class EarthRelief {
   private sampled?: ReliefSampler;
   private selection = '';
   private coverage:ReadonlySet<string>=new Set();
-  constructor(private map:EarthProject, private low:boolean) {}
+  constructor(private map:EarthProject, private low:boolean,photo?:import('./photoSurface').PhotoSurface) {
+    photo?.apply(this.material,true);
+  }
   update(sample:ReliefSampler|undefined,x:number,z:number,coverage?:ReadonlySet<string>) {
     if(!sample)return;
     this.sampled=sample;

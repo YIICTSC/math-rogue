@@ -50,7 +50,7 @@ function App(){
  return <>
   <EarthWorldMenu languageMode="JAPANESE" onClose={()=>{}} onJoin={()=>setStart('joined')}
    onStart={(draft,online)=>setStart(JSON.stringify({kind:'atlas',project:draft.project,online}))}
-   onLaunch={save=>setStart(JSON.stringify({kind:'resume',name:save.world.earthProject?.name,online:save.earthOnline}))}
+   onLaunch={save=>setStart(JSON.stringify({kind:'resume',appearance:save.world.earthProject?.appearance,name:save.world.earthProject?.name,online:save.earthOnline}))}
    onNewLocal={draft=>setStart(JSON.stringify({kind:'legacy',lat:draft.terrain.lat,lon:draft.terrain.lon,build:draft.build}))}/>
   <output hidden data-testid="earth-restart-launch">{start}</output>
  </>;

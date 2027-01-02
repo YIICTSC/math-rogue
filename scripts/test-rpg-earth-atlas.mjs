@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {gunzipSync} from 'node:zlib';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'vite';
 
@@ -14,6 +15,13 @@ try {
   const demo=vectors.EARTH_DEMOS[0];
   const project=atlas.makeEarthProject('Tomisato test',demo);
   assert.equal(project.size,4000);assert.equal(project.designVersion,1);assert.equal(atlas.readEarthProject({...project,designVersion:undefined}).designVersion,undefined);assert.equal(atlas.readEarthProject({...project,designVersion:2}),undefined);
+  assert.equal(atlas.readEarthProject({...project,appearance:'photoreal'}).appearance,'photoreal');
+  assert.equal(atlas.readEarthProject({...project,appearance:'unsupported'}),undefined);
+  const {photoFrame}=await load('earthWorld/photoSurface');
+  const frame=photoFrame(project,0,0,18);
+  assert.equal(frame.left,233265);assert.equal(frame.top,103184);
+  assert.ok(frame.basis.x>0&&frame.basis.w>0);
+  assert.equal(photoFrame({...project,lat:48,lon:2},0,0,18),undefined);
   const design=await load('earthWorld/atlasDesign');
   assert.equal(design.earthRoofProfile({'roof:shape':'gabled'},1,8,3,.5,.5,true,false),8);
   assert.equal(design.earthRoofProfile({'roof:shape':'gabled'},1,8,3,.5,0,true,false),5);
@@ -124,6 +132,18 @@ try {
   assert.equal(mapped.state,'ready');
   assert.ok(mapped.features.some(shape=>shape.kind==='building'));
   assert.ok(mapped.features.some(shape=>shape.kind==='road'));
+  for(const corrupt of [false,true]){
+    const decoded=new vectors.EarthVectorSource(project,async path=>{
+      const file=await readFile(new URL(path.split('/').at(-1),packDir));
+      if(path.endsWith('.json'))return new Uint8Array(file);
+      const data=new Uint8Array(gunzipSync(file));
+      if(corrupt)data[100]^=1;
+      return data;
+    });
+    const tile=await decoded.chunk(0,0);
+    assert.equal(tile.state,corrupt?'failed':'ready');
+    if(!corrupt)assert.deepEqual(tile.features,mapped.features);
+  }
   const fallback=await packs.chunk(-10000,-10000);
   assert.equal(fallback.state,'unmapped');
 

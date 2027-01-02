@@ -97,3 +97,13 @@
 .earth-atlas-pin-action output { font-variant-numeric:tabular-nums; }
 .earth-atlas-saves li > .rpg-local-save-primary-actions { flex: 0 1 27rem; }
 .earth-atlas-saves .rpg-local-save-primary-actions > button { min-height:44px; box-sizing:border-box; }
+.earth-appearance .earth-atlas-chips { gap:.55rem; }
+.earth-appearance h2 { margin-right:.5rem; font-size:1.05rem; }
+.earth-appearance p { font-size:.92rem; color:#d4ece8; }
+.earth-atlas-saves .earth-atlas-check { margin-top:.25rem; cursor:pointer; }
+.earth-atlas button.earth-area-delete, .earth-atlas-dialog button.earth-area-delete {
+  min-height:44px; color:#ffd4ce; border-color:#996366; background:#412d35;
+}
+.earth-atlas button.earth-area-delete:hover, .earth-atlas-dialog button.earth-area-delete:hover { background:#723d46; }
+.earth-bookmark { display:inline-flex; align-items:stretch; gap:.25rem; }
+.earth-bookmark .earth-area-delete { min-width:44px; }

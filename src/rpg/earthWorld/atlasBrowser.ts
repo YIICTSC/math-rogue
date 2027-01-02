@@ -28,6 +28,7 @@ export async function openBrowserEarth(project: EarthProject, changed: () => voi
   }, {read: readVectorPack, write: writeVectorPack}, offline, options.features ? new VectorIndex(project, options.features) : undefined,tiles);
   const dataset = new EarthDataset(project, raster, vectors, stop.signal,options.localKhufu===true);
   const stream = new EarthStream(project, dataset.load, changed, () => dataset.bytes);
+  stream.chunks.offline = offline;
   stream.chunks.sampleRelief = async (x,z,signal) => {
     const {reliefSamplePoints}=await import('./atlasRelief');
     return raster.samplePoints(project,reliefSamplePoints(project,x,z),signal,true);

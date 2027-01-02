@@ -52,6 +52,7 @@ const removedKey=(slot:SaveSlot,save:RpgWorldSave):IDBValidKey=>[
 export async function deleteLocalWorldSave(slot:SaveSlot,expectedSavedAt:number):Promise<void>{
  if(!Number.isFinite(expectedSavedAt)||!(slot==='creative'||slot==='earth'||/^earth(?:-atlas)?:.+$/.test(slot)))throw Error('Invalid local-world slot');
  const db=await database();
+ let deletedProject:string|undefined;
  try{
   await new Promise<void>((resolve,reject)=>{
    const tx=db.transaction([STORE,EARTH_EDITS,EARTH_SOURCES],'readwrite');
@@ -63,6 +64,7 @@ export async function deleteLocalWorldSave(slot:SaveSlot,expectedSavedAt:number)
     store.delete(slot);
     if(saved.world.earthProject){
      const {id}=saved.world.earthProject;
+     deletedProject=id;
      tx.objectStore(EARTH_EDITS).delete(earthKeys(id));
      tx.objectStore(EARTH_SOURCES).delete(id);
     }
@@ -71,6 +73,8 @@ export async function deleteLocalWorldSave(slot:SaveSlot,expectedSavedAt:number)
    tx.onabort=()=>reject(tx.error??Error('Local save changed or is no longer available'));
   });
  }finally{db.close();}
+ // Only clear this project's local pins after the IndexedDB transaction commits.
+ if(deletedProject)try{localStorage.removeItem('rpg-earth-places:'+deletedProject);}catch{/* Storage unavailable. */}
 }
 
 function splitEarthEdits(world:World) {

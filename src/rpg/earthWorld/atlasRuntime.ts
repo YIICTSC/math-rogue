@@ -11,6 +11,7 @@ export class EarthChunks {
   pending = 0;
   bytes = 0;
   sampleRelief?:ReliefSampler;
+  offline = false;
   constructor(readonly project: EarthProject) {}
   get size() { return this.tiles.size; }
   get(cx: number, cz: number) { return this.tiles.get(earthChunkKey(cx, cz)); }

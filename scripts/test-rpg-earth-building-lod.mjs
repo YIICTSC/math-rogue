@@ -58,6 +58,17 @@ for(const step of [2,4]){
  assert(a.faces<265,'Far shell must remain bounded');
 }
 assert.deepEqual(new Wire.EarthChunkWriter().build(fixture.store,{x:0,z:0}),beforePacket);
+const photo=await setup({...project,appearance:'photoreal'},[[0,0,faces],[1,0,faces]]);
+for(const step of [1,2,4]){
+ const mesh=M.surfaceMesh(photo.w,photo.store.get(0,0),step),geometry=mesh.dry.geometry();
+ const info=geometry.getAttribute('photoInfo');
+ assert.equal(info.count,geometry.getAttribute('position').count);
+ const kinds=Array.from({length:info.count},(_,i)=>info.getX(i));
+ assert(kinds.includes(1)&&kinds.includes(3)&&kinds.some(kind=>kind>=10),'Photo ground, roofs, and facades survive LOD changes');
+ geometry.dispose();
+}
+assert.deepEqual(new Wire.EarthChunkWriter().build(photo.store,{x:0,z:0}),beforePacket,'Photoreal materials are visual only');
+console.log('PASS photoreal mesh attributes at three detail levels, terrain packets unchanged');
 const shared=new R.EarthChunks(project);
 assert(Wire.applyEarthChunks(shared,{x:0,z:0},beforePacket));
 const received=W.createEarthWorld(project);R.attachEarthChunks(received,shared);
