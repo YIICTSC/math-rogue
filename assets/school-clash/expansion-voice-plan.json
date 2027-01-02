@@ -18,174 +18,743 @@
     "aurene": "若い女性。温かみのある丸い中高音、穏やかで包み込む声。丁寧で優しい聖職者だが、戦う時には力強い意志がある。伸びやかで明瞭な声。"
   },
   "lines": {
-    "aurene-assist.ogg": {
-      "speaker": "aurene",
-      "text": "光の加護を！",
-      "path": "public/sfx/school-clash-voices/aurene/assist.ogg",
-      "tag": "[urgent, clear, supportive]",
-      "duration_scale": 1.12,
-      "phase": "combat"
+    "warrior-akari-a.ogg": {
+      "speaker": "warrior",
+      "text": "星まで届くぞ！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-akari-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "aurene-attack.ogg": {
-      "speaker": "aurene",
-      "text": "はっ！",
-      "path": "public/sfx/school-clash-voices/aurene/attack.ogg",
-      "tag": "[very short, sharp attack exertion]",
-      "seconds": 0.76,
-      "reading": "はっ！",
-      "expected_reading": "はっ",
-      "phase": "combat"
+    "warrior-akari-b.ogg": {
+      "speaker": "akari",
+      "text": "星の光を重ねるよ！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-akari-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "aurene-defeat.ogg": {
-      "speaker": "aurene",
-      "text": "祈りは、途切れません。",
-      "path": "public/sfx/school-clash-voices/aurene/defeat.ogg",
-      "tag": "[sad, quiet, defeated but resolute]",
-      "duration_scale": 1.12,
-      "phase": "combat"
+    "assassin-akari-a.ogg": {
+      "speaker": "assassin",
+      "text": "影をたどって。",
+      "path": "public/sfx/school-clash-pair-assists/assassin-akari-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "aurene-jump.ogg": {
-      "speaker": "aurene",
-      "text": "光よ！",
-      "path": "public/sfx/school-clash-voices/aurene/jump.ogg",
-      "tag": "[short, light, agile, exertion]",
-      "duration_scale": 1.12,
-      "reading": "ひかりよ！",
-      "expected_reading": "ひかりよ",
-      "phase": "combat"
+    "assassin-akari-b.ogg": {
+      "speaker": "akari",
+      "text": "星の道を照らすよ！",
+      "path": "public/sfx/school-clash-pair-assists/assassin-akari-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "aurene-super.ogg": {
-      "speaker": "aurene",
-      "text": "聖日の祝祭！曙光よ、照らして！",
-      "path": "public/sfx/school-clash-voices/aurene/super.ogg",
-      "tag": "[strong, bright, dramatic special attack]",
-      "reading": "せいじつの祝祭！しょこうよ、照らして！",
-      "expected_reading": "せいじつのしゅくさいしょこうよてらして",
-      "duration_scale": 1.12,
-      "phase": "combat"
+    "mage-akari-a.ogg": {
+      "speaker": "mage",
+      "text": "光の角度、合わせます！",
+      "path": "public/sfx/school-clash-pair-assists/mage-akari-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "aurene-win.ogg": {
-      "speaker": "aurene",
-      "text": "あなたに祝福を。",
-      "path": "public/sfx/school-clash-voices/aurene/win.ogg",
-      "tag": "[happy, relieved, triumphant]",
-      "duration_scale": 1.12,
-      "reading": "あなたに、祝福を。",
-      "phase": "combat"
+    "mage-akari-b.ogg": {
+      "speaker": "akari",
+      "text": "願いを結んで、放つ！",
+      "path": "public/sfx/school-clash-pair-assists/mage-akari-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "aurene-ready.ogg": {
-      "speaker": "aurene",
-      "text": "曙光の祝福を力にしましょう。",
-      "path": "public/sfx/school-clash-voices/aurene/ready.ogg",
-      "tag": "[clear, confident, ready for battle]",
-      "reading": "しょこうの祝福を、力にしましょう。",
-      "expected_reading": "しょこうのしゅくふくをちからにしましょう",
-      "duration_scale": 1.12,
-      "phase": "combat"
+    "dodgeball-akari-a.ogg": {
+      "speaker": "dodgeball",
+      "text": "星まで跳ぶぞ！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-akari-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "hiyori-attack.ogg": {
+    "dodgeball-akari-b.ogg": {
+      "speaker": "akari",
+      "text": "流れ星に力を！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-akari-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "caretaker-akari-a.ogg": {
+      "speaker": "caretaker",
+      "text": "星の芽を育てよう！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-akari-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "caretaker-akari-b.ogg": {
+      "speaker": "akari",
+      "text": "光よ、咲いて！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-akari-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "bard-akari-a.ogg": {
+      "speaker": "bard",
+      "text": "星の拍子で！",
+      "path": "public/sfx/school-clash-pair-assists/bard-akari-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "bard-akari-b.ogg": {
+      "speaker": "akari",
+      "text": "願いを響かせるよ！",
+      "path": "public/sfx/school-clash-pair-assists/bard-akari-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "warrior-hiyori-a.ogg": {
+      "speaker": "warrior",
+      "text": "花の道を開くぞ！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-hiyori-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "warrior-hiyori-b.ogg": {
       "speaker": "hiyori",
-      "text": "えいっ！",
-      "path": "public/sfx/school-clash-voices/hiyori/attack.ogg",
-      "tag": "[very short, sharp attack exertion]",
-      "seconds": 0.8,
-      "reading": "えい！",
-      "expected_reading": "えい",
-      "phase": "combat"
+      "text": "花よ、守って！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-hiyori-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "hiyori-assist.ogg": {
+    "assassin-hiyori-a.ogg": {
+      "speaker": "assassin",
+      "text": "静かに花をつなぐ。",
+      "path": "public/sfx/school-clash-pair-assists/assassin-hiyori-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "assassin-hiyori-b.ogg": {
       "speaker": "hiyori",
-      "text": "私が支えるからね。",
-      "path": "public/sfx/school-clash-voices/hiyori/assist.ogg",
-      "tag": "[urgent, clear, supportive]",
-      "duration_scale": 1.12,
-      "phase": "combat"
+      "text": "花びらに願いを。",
+      "path": "public/sfx/school-clash-pair-assists/assassin-hiyori-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "soma-attack.ogg": {
-      "speaker": "soma",
-      "text": "はっ！",
-      "path": "public/sfx/school-clash-voices/soma/attack.ogg",
-      "tag": "[very short, sharp attack exertion]",
-      "seconds": 0.8,
-      "reading": "はっ！",
-      "expected_reading": "はっ",
-      "phase": "combat"
+    "mage-hiyori-a.ogg": {
+      "speaker": "mage",
+      "text": "花色反応、開始！",
+      "path": "public/sfx/school-clash-pair-assists/mage-hiyori-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "soma-ready.ogg": {
-      "speaker": "soma",
-      "text": "秩序をもって勝利へ導こう。",
-      "path": "public/sfx/school-clash-voices/soma/ready.ogg",
-      "tag": "[clear, confident, ready for battle]",
-      "duration_scale": 1.12,
-      "reading": "ちつじょをもって、勝利へ導こう。",
-      "expected_reading": "ちつじょをもってしょうりへみちびこう",
-      "phase": "combat"
-    },
-    "soma-assist.ogg": {
-      "speaker": "soma",
-      "text": "援護の手順は私に。",
-      "path": "public/sfx/school-clash-voices/soma/assist.ogg",
-      "tag": "[urgent, clear, supportive]",
-      "duration_scale": 1.12,
-      "phase": "combat"
-    },
-    "soma-super.ogg": {
-      "speaker": "soma",
-      "text": "氷律起動！フロスト・オーダー！",
-      "path": "public/sfx/school-clash-voices/soma/super.ogg",
-      "tag": "[strong, bright, dramatic special attack]",
-      "reading": "ひょうりつ、起動！フロスト・オーダー！",
-      "expected_reading": "ひょうりつきどうふろすとおーだー",
-      "duration_scale": 1.12,
-      "phase": "combat"
-    },
-    "hiyori-aurene-opening-1.ogg": {
+    "mage-hiyori-b.ogg": {
       "speaker": "hiyori",
-      "text": "しおれた花の招待状が手がかり！大切に探していこう。",
-      "path": "public/sfx/school-clash-pair-stories/hiyori-aurene-opening-1.ogg",
-      "phase": "opening"
+      "text": "花の光を集めるね！",
+      "path": "public/sfx/school-clash-pair-assists/mage-hiyori-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "hiyori-aurene-opening-2.ogg": {
-      "speaker": "aurene",
-      "text": "しおれた花の招待状を見つけよう。祈りを力に変えましょう。",
-      "path": "public/sfx/school-clash-pair-stories/hiyori-aurene-opening-2.ogg",
-      "phase": "opening"
+    "dodgeball-hiyori-a.ogg": {
+      "speaker": "dodgeball",
+      "text": "高く投げるぞ！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-hiyori-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "aurene-hiyori-opening-1.ogg": {
-      "speaker": "aurene",
-      "text": "しおれた花の招待状が手がかり！曙光が道を照らします。",
-      "path": "public/sfx/school-clash-pair-stories/aurene-hiyori-opening-1.ogg",
-      "phase": "opening"
-    },
-    "aurene-hiyori-opening-2.ogg": {
+    "dodgeball-hiyori-b.ogg": {
       "speaker": "hiyori",
-      "text": "しおれた花の招待状を見つけよう。私も支えるからね。",
-      "path": "public/sfx/school-clash-pair-stories/aurene-hiyori-opening-2.ogg",
-      "phase": "opening"
+      "text": "花の追い風を！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-hiyori-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "ren-soma-opening-1.ogg": {
+    "caretaker-hiyori-a.ogg": {
+      "speaker": "caretaker",
+      "text": "命の力を合わせて！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-hiyori-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "caretaker-hiyori-b.ogg": {
+      "speaker": "hiyori",
+      "text": "優しい花、開いて！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-hiyori-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "bard-hiyori-a.ogg": {
+      "speaker": "bard",
+      "text": "花咲く音を届ける！",
+      "path": "public/sfx/school-clash-pair-assists/bard-hiyori-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "bard-hiyori-b.ogg": {
+      "speaker": "hiyori",
+      "text": "心に花を咲かせて。",
+      "path": "public/sfx/school-clash-pair-assists/bard-hiyori-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "warrior-ren-a.ogg": {
+      "speaker": "warrior",
+      "text": "俺が踏み込む！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-ren-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "warrior-ren-b.ogg": {
       "speaker": "ren",
-      "text": "氷の紋章が手がかり！俺が風を読んで進む。",
-      "path": "public/sfx/school-clash-pair-stories/ren-soma-opening-1.ogg",
-      "phase": "opening"
+      "text": "風の刃を重ねる！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-ren-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "ren-soma-opening-2.ogg": {
-      "speaker": "soma",
-      "text": "氷の紋章を見つけよう。計画は私が整える。",
-      "path": "public/sfx/school-clash-pair-stories/ren-soma-opening-2.ogg",
-      "phase": "opening"
+    "assassin-ren-a.ogg": {
+      "speaker": "assassin",
+      "text": "影の隙を狙う。",
+      "path": "public/sfx/school-clash-pair-assists/assassin-ren-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
     },
-    "soma-ren-opening-1.ogg": {
-      "speaker": "soma",
-      "text": "氷の紋章が手がかり！順序を確認しよう。",
-      "path": "public/sfx/school-clash-pair-stories/soma-ren-opening-1.ogg",
-      "phase": "opening"
-    },
-    "soma-ren-opening-2.ogg": {
+    "assassin-ren-b.ogg": {
       "speaker": "ren",
-      "text": "氷の紋章を見つけよう。背中は俺が守る。",
-      "path": "public/sfx/school-clash-pair-stories/soma-ren-opening-2.ogg",
-      "phase": "opening"
+      "text": "風より速く行くぞ！",
+      "path": "public/sfx/school-clash-pair-assists/assassin-ren-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "mage-ren-a.ogg": {
+      "speaker": "mage",
+      "text": "風圧、計測完了！",
+      "path": "public/sfx/school-clash-pair-assists/mage-ren-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "mage-ren-b.ogg": {
+      "speaker": "ren",
+      "text": "蒼い風で道を開く！",
+      "path": "public/sfx/school-clash-pair-assists/mage-ren-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "dodgeball-ren-a.ogg": {
+      "speaker": "dodgeball",
+      "text": "全力パスだ！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-ren-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "dodgeball-ren-b.ogg": {
+      "speaker": "ren",
+      "text": "風に乗せて決める！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-ren-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "caretaker-ren-a.ogg": {
+      "speaker": "caretaker",
+      "text": "追い風を合わせよう！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-ren-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "caretaker-ren-b.ogg": {
+      "speaker": "ren",
+      "text": "蒼風よ、守り抜け！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-ren-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "そうふうよ、守り抜け！"
+    },
+    "bard-ren-a.ogg": {
+      "speaker": "bard",
+      "text": "風の拍に乗って！",
+      "path": "public/sfx/school-clash-pair-assists/bard-ren-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "bard-ren-b.ogg": {
+      "speaker": "ren",
+      "text": "響きごと吹き抜けろ！",
+      "path": "public/sfx/school-clash-pair-assists/bard-ren-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "warrior-soma-a.ogg": {
+      "speaker": "warrior",
+      "text": "氷を突き破るぞ！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-soma-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "warrior-soma-b.ogg": {
+      "speaker": "soma",
+      "text": "氷律、解放せよ！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-soma-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "ひょうりつ、解放せよ！"
+    },
+    "assassin-soma-a.ogg": {
+      "speaker": "assassin",
+      "text": "影を刻むよ。",
+      "path": "public/sfx/school-clash-pair-assists/assassin-soma-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "assassin-soma-b.ogg": {
+      "speaker": "soma",
+      "text": "氷律の順序、確定！",
+      "path": "public/sfx/school-clash-pair-assists/assassin-soma-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "ひょうりつの順序、確定！"
+    },
+    "mage-soma-a.ogg": {
+      "speaker": "mage",
+      "text": "結晶位相、一致！",
+      "path": "public/sfx/school-clash-pair-assists/mage-soma-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "mage-soma-b.ogg": {
+      "speaker": "soma",
+      "text": "氷律計画、実行！",
+      "path": "public/sfx/school-clash-pair-assists/mage-soma-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "ひょうりつ計画、実行！"
+    },
+    "dodgeball-soma-a.ogg": {
+      "speaker": "dodgeball",
+      "text": "氷上でも全力だ！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-soma-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "dodgeball-soma-b.ogg": {
+      "speaker": "soma",
+      "text": "軌道を確定する！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-soma-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "caretaker-soma-a.ogg": {
+      "speaker": "caretaker",
+      "text": "冬芽も守りたい！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-soma-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "caretaker-soma-b.ogg": {
+      "speaker": "soma",
+      "text": "氷律、防護開始！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-soma-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "ひょうりつ、防護開始！"
+    },
+    "bard-soma-a.ogg": {
+      "speaker": "bard",
+      "text": "冷たいリズムも踊る！",
+      "path": "public/sfx/school-clash-pair-assists/bard-soma-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "bard-soma-b.ogg": {
+      "speaker": "soma",
+      "text": "拍子、正確に合わせる！",
+      "path": "public/sfx/school-clash-pair-assists/bard-soma-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "warrior-lyria-a.ogg": {
+      "speaker": "warrior",
+      "text": "剣に続くぞ！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-lyria-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "warrior-lyria-b.ogg": {
+      "speaker": "lyria",
+      "text": "星紋一閃、合わせます！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-lyria-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "せいもん一閃、合わせます！"
+    },
+    "assassin-lyria-a.ogg": {
+      "speaker": "assassin",
+      "text": "銀の影に入るよ。",
+      "path": "public/sfx/school-clash-pair-assists/assassin-lyria-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "assassin-lyria-b.ogg": {
+      "speaker": "lyria",
+      "text": "星剣で道を開きます！",
+      "path": "public/sfx/school-clash-pair-assists/assassin-lyria-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "mage-lyria-a.ogg": {
+      "speaker": "mage",
+      "text": "星紋の光、収束！",
+      "path": "public/sfx/school-clash-pair-assists/mage-lyria-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "せいもんの光、収束！"
+    },
+    "mage-lyria-b.ogg": {
+      "speaker": "lyria",
+      "text": "グランドクロス、放ちます！",
+      "path": "public/sfx/school-clash-pair-assists/mage-lyria-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "dodgeball-lyria-a.ogg": {
+      "speaker": "dodgeball",
+      "text": "星空まで跳べ！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-lyria-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "dodgeball-lyria-b.ogg": {
+      "speaker": "lyria",
+      "text": "天極の一閃です！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-lyria-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "caretaker-lyria-a.ogg": {
+      "speaker": "caretaker",
+      "text": "星の剣を支えます！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-lyria-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "caretaker-lyria-b.ogg": {
+      "speaker": "lyria",
+      "text": "星護りの輪、展開！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-lyria-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "bard-lyria-a.ogg": {
+      "speaker": "bard",
+      "text": "星紋に音を重ねる！",
+      "path": "public/sfx/school-clash-pair-assists/bard-lyria-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "せいもんに音を重ねる！"
+    },
+    "bard-lyria-b.ogg": {
+      "speaker": "lyria",
+      "text": "星冠の響きを！",
+      "path": "public/sfx/school-clash-pair-assists/bard-lyria-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "せいかんの響きを！"
+    },
+    "warrior-aurene-a.ogg": {
+      "speaker": "warrior",
+      "text": "光まで突き進む！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "warrior-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "曙光よ、道を照らして！",
+      "path": "public/sfx/school-clash-pair-assists/warrior-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "しょこうよ、道を照らして！"
+    },
+    "assassin-aurene-a.ogg": {
+      "speaker": "assassin",
+      "text": "灯火の影を使おう。",
+      "path": "public/sfx/school-clash-pair-assists/assassin-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "assassin-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "光の加護を重ねます！",
+      "path": "public/sfx/school-clash-pair-assists/assassin-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "mage-aurene-a.ogg": {
+      "speaker": "mage",
+      "text": "光量、最大です！",
+      "path": "public/sfx/school-clash-pair-assists/mage-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "mage-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "聖光よ、満ちて！",
+      "path": "public/sfx/school-clash-pair-assists/mage-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "dodgeball-aurene-a.ogg": {
+      "speaker": "dodgeball",
+      "text": "太陽まで行くぞ！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "dodgeball-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "曙光の槍、導いて！",
+      "path": "public/sfx/school-clash-pair-assists/dodgeball-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "しょこうの槍、導いて！"
+    },
+    "caretaker-aurene-a.ogg": {
+      "speaker": "caretaker",
+      "text": "命を照らそう！",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "caretaker-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "慈愛の光を重ねます。",
+      "path": "public/sfx/school-clash-pair-assists/caretaker-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "bard-aurene-a.ogg": {
+      "speaker": "bard",
+      "text": "祝祭の音を響かせる！",
+      "path": "public/sfx/school-clash-pair-assists/bard-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "bard-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "夜明けの福音を！",
+      "path": "public/sfx/school-clash-pair-assists/bard-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "akari-hiyori-a.ogg": {
+      "speaker": "akari",
+      "text": "星の願いをつなぐよ！",
+      "path": "public/sfx/school-clash-pair-assists/akari-hiyori-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "akari-hiyori-b.ogg": {
+      "speaker": "hiyori",
+      "text": "命花よ、咲き誇って！",
+      "path": "public/sfx/school-clash-pair-assists/akari-hiyori-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "いのちはなよ、咲き誇って！"
+    },
+    "akari-ren-a.ogg": {
+      "speaker": "akari",
+      "text": "流れ星を放つよ！",
+      "path": "public/sfx/school-clash-pair-assists/akari-ren-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "akari-ren-b.ogg": {
+      "speaker": "ren",
+      "text": "蒼風で追い打ちだ！",
+      "path": "public/sfx/school-clash-pair-assists/akari-ren-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "そうふうで追い打ちだ！"
+    },
+    "akari-soma-a.ogg": {
+      "speaker": "akari",
+      "text": "星の力を集める！",
+      "path": "public/sfx/school-clash-pair-assists/akari-soma-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "akari-soma-b.ogg": {
+      "speaker": "soma",
+      "text": "氷律の陣、確定！",
+      "path": "public/sfx/school-clash-pair-assists/akari-soma-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "ひょうりつの陣、確定！"
+    },
+    "akari-lyria-a.ogg": {
+      "speaker": "akari",
+      "text": "二つの星をつなぐよ！",
+      "path": "public/sfx/school-clash-pair-assists/akari-lyria-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "akari-lyria-b.ogg": {
+      "speaker": "lyria",
+      "text": "天極の星剣、交差！",
+      "path": "public/sfx/school-clash-pair-assists/akari-lyria-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "akari-aurene-a.ogg": {
+      "speaker": "akari",
+      "text": "星を輝かせるよ！",
+      "path": "public/sfx/school-clash-pair-assists/akari-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "akari-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "聖日の光を合わせます！",
+      "path": "public/sfx/school-clash-pair-assists/akari-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "hiyori-ren-a.ogg": {
+      "speaker": "hiyori",
+      "text": "花びらを風に乗せて！",
+      "path": "public/sfx/school-clash-pair-assists/hiyori-ren-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "hiyori-ren-b.ogg": {
+      "speaker": "ren",
+      "text": "蒼風よ、花を導け！",
+      "path": "public/sfx/school-clash-pair-assists/hiyori-ren-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "そうふうよ、花を導け！"
+    },
+    "hiyori-soma-a.ogg": {
+      "speaker": "hiyori",
+      "text": "氷の花を咲かせるね。",
+      "path": "public/sfx/school-clash-pair-assists/hiyori-soma-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "hiyori-soma-b.ogg": {
+      "speaker": "soma",
+      "text": "氷律、花を守れ！",
+      "path": "public/sfx/school-clash-pair-assists/hiyori-soma-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "ひょうりつ、花を守れ！"
+    },
+    "hiyori-lyria-a.ogg": {
+      "speaker": "hiyori",
+      "text": "花の輪で支えるよ！",
+      "path": "public/sfx/school-clash-pair-assists/hiyori-lyria-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "hiyori-lyria-b.ogg": {
+      "speaker": "lyria",
+      "text": "星紋の剣で切り開きます！",
+      "path": "public/sfx/school-clash-pair-assists/hiyori-lyria-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "せいもんの剣で切り開きます！"
+    },
+    "hiyori-aurene-a.ogg": {
+      "speaker": "hiyori",
+      "text": "やさしい花の光を！",
+      "path": "public/sfx/school-clash-pair-assists/hiyori-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "hiyori-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "祝福よ、花を照らして！",
+      "path": "public/sfx/school-clash-pair-assists/hiyori-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "ren-soma-a.ogg": {
+      "speaker": "ren",
+      "text": "風を巻き起こす！",
+      "path": "public/sfx/school-clash-pair-assists/ren-soma-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "ren-soma-b.ogg": {
+      "speaker": "soma",
+      "text": "氷律の刃、実行！",
+      "path": "public/sfx/school-clash-pair-assists/ren-soma-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "ひょうりつの刃、実行！"
+    },
+    "ren-lyria-a.ogg": {
+      "speaker": "ren",
+      "text": "蒼風でつなぐぞ！",
+      "path": "public/sfx/school-clash-pair-assists/ren-lyria-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "そうふうでつなぐぞ！"
+    },
+    "ren-lyria-b.ogg": {
+      "speaker": "lyria",
+      "text": "星剣の一閃です！",
+      "path": "public/sfx/school-clash-pair-assists/ren-lyria-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "ren-aurene-a.ogg": {
+      "speaker": "ren",
+      "text": "蒼風よ、道を開け！",
+      "path": "public/sfx/school-clash-pair-assists/ren-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "そうふうよ、道を開け！"
+    },
+    "ren-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "曙光の槍、放ちます！",
+      "path": "public/sfx/school-clash-pair-assists/ren-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "しょこうの槍、放ちます！"
+    },
+    "soma-lyria-a.ogg": {
+      "speaker": "soma",
+      "text": "氷律の陣、完成！",
+      "path": "public/sfx/school-clash-pair-assists/soma-lyria-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "ひょうりつの陣、完成！"
+    },
+    "soma-lyria-b.ogg": {
+      "speaker": "lyria",
+      "text": "グランドクロス、いきます！",
+      "path": "public/sfx/school-clash-pair-assists/soma-lyria-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "soma-aurene-a.ogg": {
+      "speaker": "soma",
+      "text": "氷の光路を確定！",
+      "path": "public/sfx/school-clash-pair-assists/soma-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "soma-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "聖日の光、重ねます！",
+      "path": "public/sfx/school-clash-pair-assists/soma-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08
+    },
+    "lyria-aurene-a.ogg": {
+      "speaker": "lyria",
+      "text": "星冠の誓いを！",
+      "path": "public/sfx/school-clash-pair-assists/lyria-aurene-a.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "せいかんの誓いを！"
+    },
+    "lyria-aurene-b.ogg": {
+      "speaker": "aurene",
+      "text": "曙光の祝福を合わせます！",
+      "path": "public/sfx/school-clash-pair-assists/lyria-aurene-b.ogg",
+      "phase": "combo",
+      "duration_scale": 1.08,
+      "reading": "しょこうの祝福を合わせます！"
     }
   },
   "reference_paths": {
@@ -647,93 +1216,285 @@
     ]
   },
   "expected": [
-    "aurene-assist.ogg",
-    "aurene-attack.ogg",
-    "aurene-defeat.ogg",
-    "aurene-hiyori-opening-1.ogg",
-    "aurene-hiyori-opening-2.ogg",
-    "aurene-jump.ogg",
-    "aurene-ready.ogg",
-    "aurene-super.ogg",
-    "aurene-win.ogg",
-    "hiyori-assist.ogg",
-    "hiyori-attack.ogg",
-    "hiyori-aurene-opening-1.ogg",
-    "hiyori-aurene-opening-2.ogg",
-    "ren-soma-opening-1.ogg",
-    "ren-soma-opening-2.ogg",
-    "soma-assist.ogg",
-    "soma-attack.ogg",
-    "soma-ready.ogg",
-    "soma-ren-opening-1.ogg",
-    "soma-ren-opening-2.ogg",
-    "soma-super.ogg"
+    "akari-aurene-a.ogg",
+    "akari-aurene-b.ogg",
+    "akari-hiyori-a.ogg",
+    "akari-hiyori-b.ogg",
+    "akari-lyria-a.ogg",
+    "akari-lyria-b.ogg",
+    "akari-ren-a.ogg",
+    "akari-ren-b.ogg",
+    "akari-soma-a.ogg",
+    "akari-soma-b.ogg",
+    "assassin-akari-a.ogg",
+    "assassin-akari-b.ogg",
+    "assassin-aurene-a.ogg",
+    "assassin-aurene-b.ogg",
+    "assassin-hiyori-a.ogg",
+    "assassin-hiyori-b.ogg",
+    "assassin-lyria-a.ogg",
+    "assassin-lyria-b.ogg",
+    "assassin-ren-a.ogg",
+    "assassin-ren-b.ogg",
+    "assassin-soma-a.ogg",
+    "assassin-soma-b.ogg",
+    "bard-akari-a.ogg",
+    "bard-akari-b.ogg",
+    "bard-aurene-a.ogg",
+    "bard-aurene-b.ogg",
+    "bard-hiyori-a.ogg",
+    "bard-hiyori-b.ogg",
+    "bard-lyria-a.ogg",
+    "bard-lyria-b.ogg",
+    "bard-ren-a.ogg",
+    "bard-ren-b.ogg",
+    "bard-soma-a.ogg",
+    "bard-soma-b.ogg",
+    "caretaker-akari-a.ogg",
+    "caretaker-akari-b.ogg",
+    "caretaker-aurene-a.ogg",
+    "caretaker-aurene-b.ogg",
+    "caretaker-hiyori-a.ogg",
+    "caretaker-hiyori-b.ogg",
+    "caretaker-lyria-a.ogg",
+    "caretaker-lyria-b.ogg",
+    "caretaker-ren-a.ogg",
+    "caretaker-ren-b.ogg",
+    "caretaker-soma-a.ogg",
+    "caretaker-soma-b.ogg",
+    "dodgeball-akari-a.ogg",
+    "dodgeball-akari-b.ogg",
+    "dodgeball-aurene-a.ogg",
+    "dodgeball-aurene-b.ogg",
+    "dodgeball-hiyori-a.ogg",
+    "dodgeball-hiyori-b.ogg",
+    "dodgeball-lyria-a.ogg",
+    "dodgeball-lyria-b.ogg",
+    "dodgeball-ren-a.ogg",
+    "dodgeball-ren-b.ogg",
+    "dodgeball-soma-a.ogg",
+    "dodgeball-soma-b.ogg",
+    "hiyori-aurene-a.ogg",
+    "hiyori-aurene-b.ogg",
+    "hiyori-lyria-a.ogg",
+    "hiyori-lyria-b.ogg",
+    "hiyori-ren-a.ogg",
+    "hiyori-ren-b.ogg",
+    "hiyori-soma-a.ogg",
+    "hiyori-soma-b.ogg",
+    "lyria-aurene-a.ogg",
+    "lyria-aurene-b.ogg",
+    "mage-akari-a.ogg",
+    "mage-akari-b.ogg",
+    "mage-aurene-a.ogg",
+    "mage-aurene-b.ogg",
+    "mage-hiyori-a.ogg",
+    "mage-hiyori-b.ogg",
+    "mage-lyria-a.ogg",
+    "mage-lyria-b.ogg",
+    "mage-ren-a.ogg",
+    "mage-ren-b.ogg",
+    "mage-soma-a.ogg",
+    "mage-soma-b.ogg",
+    "ren-aurene-a.ogg",
+    "ren-aurene-b.ogg",
+    "ren-lyria-a.ogg",
+    "ren-lyria-b.ogg",
+    "ren-soma-a.ogg",
+    "ren-soma-b.ogg",
+    "soma-aurene-a.ogg",
+    "soma-aurene-b.ogg",
+    "soma-lyria-a.ogg",
+    "soma-lyria-b.ogg",
+    "warrior-akari-a.ogg",
+    "warrior-akari-b.ogg",
+    "warrior-aurene-a.ogg",
+    "warrior-aurene-b.ogg",
+    "warrior-hiyori-a.ogg",
+    "warrior-hiyori-b.ogg",
+    "warrior-lyria-a.ogg",
+    "warrior-lyria-b.ogg",
+    "warrior-ren-a.ogg",
+    "warrior-ren-b.ogg",
+    "warrior-soma-a.ogg",
+    "warrior-soma-b.ogg"
   ],
-  "expected_count": 21,
+  "expected_count": 102,
   "duplicates": {},
-  "requested_count": 21,
+  "requested_count": 102,
   "shards": {
-    "hiyori-combat-01": {
-      "speaker": "hiyori",
-      "phase": "combat",
+    "warrior-combo-01": {
+      "speaker": "warrior",
+      "phase": "combo",
       "keys": [
-        "hiyori-assist.ogg",
-        "hiyori-attack.ogg"
+        "warrior-akari-a.ogg",
+        "warrior-aurene-a.ogg",
+        "warrior-hiyori-a.ogg",
+        "warrior-lyria-a.ogg",
+        "warrior-ren-a.ogg",
+        "warrior-soma-a.ogg"
       ]
     },
-    "hiyori-opening-01": {
-      "speaker": "hiyori",
-      "phase": "opening",
+    "assassin-combo-01": {
+      "speaker": "assassin",
+      "phase": "combo",
       "keys": [
-        "aurene-hiyori-opening-2.ogg",
-        "hiyori-aurene-opening-1.ogg"
+        "assassin-akari-a.ogg",
+        "assassin-aurene-a.ogg",
+        "assassin-hiyori-a.ogg",
+        "assassin-lyria-a.ogg",
+        "assassin-ren-a.ogg",
+        "assassin-soma-a.ogg"
       ]
     },
-    "ren-opening-01": {
+    "mage-combo-01": {
+      "speaker": "mage",
+      "phase": "combo",
+      "keys": [
+        "mage-akari-a.ogg",
+        "mage-aurene-a.ogg",
+        "mage-hiyori-a.ogg",
+        "mage-lyria-a.ogg",
+        "mage-ren-a.ogg",
+        "mage-soma-a.ogg"
+      ]
+    },
+    "dodgeball-combo-01": {
+      "speaker": "dodgeball",
+      "phase": "combo",
+      "keys": [
+        "dodgeball-akari-a.ogg",
+        "dodgeball-aurene-a.ogg",
+        "dodgeball-hiyori-a.ogg",
+        "dodgeball-lyria-a.ogg",
+        "dodgeball-ren-a.ogg",
+        "dodgeball-soma-a.ogg"
+      ]
+    },
+    "caretaker-combo-01": {
+      "speaker": "caretaker",
+      "phase": "combo",
+      "keys": [
+        "caretaker-akari-a.ogg",
+        "caretaker-aurene-a.ogg",
+        "caretaker-hiyori-a.ogg",
+        "caretaker-lyria-a.ogg",
+        "caretaker-ren-a.ogg",
+        "caretaker-soma-a.ogg"
+      ]
+    },
+    "bard-combo-01": {
+      "speaker": "bard",
+      "phase": "combo",
+      "keys": [
+        "bard-akari-a.ogg",
+        "bard-aurene-a.ogg",
+        "bard-hiyori-a.ogg",
+        "bard-lyria-a.ogg",
+        "bard-ren-a.ogg",
+        "bard-soma-a.ogg"
+      ]
+    },
+    "akari-combo-01": {
+      "speaker": "akari",
+      "phase": "combo",
+      "keys": [
+        "akari-aurene-a.ogg",
+        "akari-hiyori-a.ogg",
+        "akari-lyria-a.ogg",
+        "akari-ren-a.ogg",
+        "akari-soma-a.ogg",
+        "assassin-akari-b.ogg",
+        "bard-akari-b.ogg",
+        "caretaker-akari-b.ogg",
+        "dodgeball-akari-b.ogg",
+        "mage-akari-b.ogg",
+        "warrior-akari-b.ogg"
+      ]
+    },
+    "hiyori-combo-01": {
+      "speaker": "hiyori",
+      "phase": "combo",
+      "keys": [
+        "akari-hiyori-b.ogg",
+        "assassin-hiyori-b.ogg",
+        "bard-hiyori-b.ogg",
+        "caretaker-hiyori-b.ogg",
+        "dodgeball-hiyori-b.ogg",
+        "hiyori-aurene-a.ogg",
+        "hiyori-lyria-a.ogg",
+        "hiyori-ren-a.ogg",
+        "hiyori-soma-a.ogg",
+        "mage-hiyori-b.ogg",
+        "warrior-hiyori-b.ogg"
+      ]
+    },
+    "ren-combo-01": {
       "speaker": "ren",
-      "phase": "opening",
+      "phase": "combo",
       "keys": [
-        "ren-soma-opening-1.ogg",
-        "soma-ren-opening-2.ogg"
+        "akari-ren-b.ogg",
+        "assassin-ren-b.ogg",
+        "bard-ren-b.ogg",
+        "caretaker-ren-b.ogg",
+        "dodgeball-ren-b.ogg",
+        "hiyori-ren-b.ogg",
+        "mage-ren-b.ogg",
+        "ren-aurene-a.ogg",
+        "ren-lyria-a.ogg",
+        "ren-soma-a.ogg",
+        "warrior-ren-b.ogg"
       ]
     },
-    "soma-combat-01": {
+    "soma-combo-01": {
       "speaker": "soma",
-      "phase": "combat",
+      "phase": "combo",
       "keys": [
-        "soma-assist.ogg",
-        "soma-attack.ogg",
-        "soma-ready.ogg",
-        "soma-super.ogg"
+        "akari-soma-b.ogg",
+        "assassin-soma-b.ogg",
+        "bard-soma-b.ogg",
+        "caretaker-soma-b.ogg",
+        "dodgeball-soma-b.ogg",
+        "hiyori-soma-b.ogg",
+        "mage-soma-b.ogg",
+        "ren-soma-b.ogg",
+        "soma-aurene-a.ogg",
+        "soma-lyria-a.ogg",
+        "warrior-soma-b.ogg"
       ]
     },
-    "soma-opening-01": {
-      "speaker": "soma",
-      "phase": "opening",
+    "lyria-combo-01": {
+      "speaker": "lyria",
+      "phase": "combo",
       "keys": [
-        "ren-soma-opening-2.ogg",
-        "soma-ren-opening-1.ogg"
+        "akari-lyria-b.ogg",
+        "assassin-lyria-b.ogg",
+        "bard-lyria-b.ogg",
+        "caretaker-lyria-b.ogg",
+        "dodgeball-lyria-b.ogg",
+        "hiyori-lyria-b.ogg",
+        "lyria-aurene-a.ogg",
+        "mage-lyria-b.ogg",
+        "ren-lyria-b.ogg",
+        "soma-lyria-b.ogg",
+        "warrior-lyria-b.ogg"
       ]
     },
-    "aurene-combat-01": {
+    "aurene-combo-01": {
       "speaker": "aurene",
-      "phase": "combat",
+      "phase": "combo",
       "keys": [
-        "aurene-assist.ogg",
-        "aurene-attack.ogg",
-        "aurene-defeat.ogg",
-        "aurene-jump.ogg",
-        "aurene-ready.ogg",
-        "aurene-super.ogg",
-        "aurene-win.ogg"
-      ]
-    },
-    "aurene-opening-01": {
-      "speaker": "aurene",
-      "phase": "opening",
-      "keys": [
-        "aurene-hiyori-opening-1.ogg",
-        "hiyori-aurene-opening-2.ogg"
+        "akari-aurene-b.ogg",
+        "assassin-aurene-b.ogg",
+        "bard-aurene-b.ogg",
+        "caretaker-aurene-b.ogg",
+        "dodgeball-aurene-b.ogg",
+        "hiyori-aurene-b.ogg",
+        "lyria-aurene-b.ogg",
+        "mage-aurene-b.ogg",
+        "ren-aurene-b.ogg",
+        "soma-aurene-b.ogg",
+        "warrior-aurene-b.ogg"
       ]
     }
   }
