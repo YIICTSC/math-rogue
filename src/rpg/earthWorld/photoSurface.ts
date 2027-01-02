@@ -158,18 +158,20 @@ vec4 aerial(sampler2D tiles,vec4 anchor,vec4 basis){
 }
 vec3 earthMaterial(vec3 paint){
   float kind=surfaceInfo.x;
-  if(kind<.5||abs(kind-4.)<.5)return paint;
+  if(kind<.5)return paint;
   vec3 p=earthPosition;
   float dist=distance(cameraPosition,p);
   float fine=1.-smoothstep(10.,52.,dist);
-  if(kind<3.5){
+  if(kind<4.5){
     vec4 nearTile=aerial(closePhoto,closeOrigin,closeBasis);
     vec4 farTile=aerial(widePhoto,wideOrigin,wideBasis);
     float road=1.-step(.5,abs(kind-2.));
-    float roof=step(2.5,kind);
+    float roof=1.-step(.5,abs(kind-3.));
     vec3 tint=mix(paint,vec3(.102,.109,.117),.64*road);
-    vec3 c=mix(tint,farTile.rgb*.95,farTile.a*(.94-.60*road-.6*roof));
-    c=mix(c,nearTile.rgb*.93,nearTile.a*(.96-.57*road-.26*roof));
+    // When surveyed photography is available it must be continuous across
+    // raster road/park/marking boundaries, rather than exposing a voxel mask.
+    vec3 c=mix(tint,farTile.rgb*.95,farTile.a*(.98-.50*roof));
+    c=mix(c,nearTile.rgb*.95,nearTile.a*(.995-.22*roof));
     float detail=grain(floor(p.xz*71.))*.10+grain(floor(p.xz*19.))*.10;
     // Small aggregate is visible from walking height without blurring the surveyed aerial texture.
     float roofRib=1.-smoothstep(.02,.055,abs(fract(p.x*2.8)-.5));
@@ -196,7 +198,7 @@ vec3 earthMaterial(vec3 paint){
   float rim=min(inset.x,inset.y);
   float aa=clamp(fwidth(bay.x)+fwidth(bay.y),.002,.08);
   float windowMask=smoothstep(-aa,aa,rim);
-  vec3 wall=mix(paint,vec3(.54,.51,.46),.55);
+  vec3 wall=mix(paint,vec3(.54,.51,.46),.26);
   if(house)wall=mix(vec3(.58,.54,.48),vec3(.23,.29,.34),.28*grain(floor(p.xz/24.)));
   if(apartments)wall=mix(wall,vec3(.43,.25,.17),.7);
   if(traditional)wall*=vec3(.62,.45,.32);

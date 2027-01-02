@@ -1585,9 +1585,9 @@ export default function WorldScene3D(props: SceneProps) {
         (scene.fog as THREE.FogExp2).density=realm==='sky'?.021:.045;
         skyMaterial.uniforms.tone.value.set(color);
       }
-      sun.intensity = underground?.08:phase === 3 ? .35 : phase===2?1.6:2.1;
+      sun.intensity = underground?.08:phase === 3 ? .35 : phase===2?1.6:photo?2.3:2.1;
       sun.color.set(phase===3?"#a7bce8":phase===2?"#ffc58e":"#fff0cc");
-      hemisphere.intensity=underground?.18:phase===3?.55:1.65;
+      hemisphere.intensity=underground?.18:phase===3?.55:photo?1.0:1.65;
       camera.fov = cinematicFov??(trialCamera?65:72 / options.current.zoom);
       camera.updateProjectionMatrix();
       models.update(Math.min(.1,(time-last)/1000||.016),options.current.reducedMotion);animatedWater.update(options.current.reducedMotion?0:time/1000);

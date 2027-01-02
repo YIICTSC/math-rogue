@@ -28,6 +28,7 @@ class Surface {
   private positions: number[] = [];
   private colors: number[] = [];
   private indices: number[] = [];
+  private smoothIndices:number[]=[];
   private pigment = new THREE.Color();
   private shades = new Map<string, [number, number, number]>();
   get faces() { return this.indices.length / 6; }
@@ -43,6 +44,7 @@ class Surface {
       const [x,y,z]=corner;
       const slope=this.kind===PhotoFace.ground||this.kind===PhotoFace.road||this.kind===PhotoFace.marking
         ? this.slopes?.get(z*(EARTH_CHUNK+1)+x):undefined;
+      if(slope!==undefined)this.smoothIndices.push(this.positions.length/3);
       this.positions.push(x,slope??y,z);
       this.info?.push(this.kind,corner[1]-this.base);
       this.colors.push(...rgb);
@@ -98,6 +100,20 @@ class Surface {
     if(this.info)g.setAttribute('photoInfo',new THREE.Float32BufferAttribute(this.info,2));
     g.setIndex(this.indices);
     g.computeVertexNormals();
+    // Join the shading normals as well as positions. Without a shared
+    // differential the metre triangles still exhibit a blocky quilt.
+    if(this.slopes&&this.smoothIndices.length){
+      const normals=g.getAttribute('normal'),positions=g.getAttribute('position'),n=new THREE.Vector3();
+      for(const i of this.smoothIndices){
+        if(normals.getY(i)<=.1)continue;
+        const x=positions.getX(i),z=positions.getZ(i),id=z*(EARTH_CHUNK+1)+x,y=this.slopes.get(id);
+        if(y===undefined)continue;
+        const l=x>0?this.slopes.get(id-1):undefined,r=x<EARTH_CHUNK?this.slopes.get(id+1):undefined;
+        const f=z>0?this.slopes.get(id-(EARTH_CHUNK+1)):undefined,b=z<EARTH_CHUNK?this.slopes.get(id+EARTH_CHUNK+1):undefined;
+        n.set(((l??y)-(r??y))/(l!==undefined&&r!==undefined?2:1),1,((f??y)-(b??y))/(f!==undefined&&b!==undefined?2:1)).normalize();
+        normals.setXYZ(i,n.x,n.y,n.z);
+      }
+    }
     g.computeBoundingSphere();
     return g;
   }

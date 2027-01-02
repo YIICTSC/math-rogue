@@ -18,13 +18,12 @@ try{
  await server.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--mute-audio'],proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'127.0.0.1,localhost'}:undefined});
  const url='http://127.0.0.1:'+server.httpServer.address().port+entry;
- const mobile=process.env.EARTH_PHOTO_MOBILE==='1';
+ const mobile=process.env.EARTH_PHOTO_MOBILE==='1',fixtureMode=process.env.EARTH_PHOTO_FIXTURE==='1';
  const ctx=await browser.newContext(mobile?{...devices['iPhone 13'],deviceScaleFactor:1,defaultBrowserType:undefined}:{viewport:{width:1360,height:880}});
  const page=await ctx.newPage(),errors=[],glErrors=[],requests=new Set();
  page.on('pageerror',e=>errors.push(e.message));
  page.on('console',m=>{if(/THREE.WebGLProgram|GL_INVALID|Shader Error/.test(m.text()))glErrors.push(m.text());});
- page.on('response',r=>{if(r.ok()&&/cyberjapandata\.gsi\.go\.jp\/xyz\/seamlessphoto/.test(r.url()))requests.add('real GSI aerial imagery');if(r.ok()&&/cyberjapandata\.gsi\.go\.jp\/xyz\/.*_png/.test(r.url()))requests.add('real GSI elevation');if(r.ok()&&r.url().includes('/earth-world/kanto-v1/')&&r.url().endsWith('.gz'))requests.add('real packaged OSM');});
- const fixtureMode=process.env.EARTH_PHOTO_FIXTURE==='1';
+ page.on('response',r=>{if(r.ok()&&/cyberjapandata\.gsi\.go\.jp\/xyz\/seamlessphoto/.test(r.url()))requests.add(fixtureMode?'fixture aerial tile':'real GSI aerial imagery');if(r.ok()&&/cyberjapandata\.gsi\.go\.jp\/xyz\/.*_png/.test(r.url()))requests.add(fixtureMode?'fixture elevation tile':'real GSI elevation');if(r.ok()&&r.url().includes('/earth-world/kanto-v1/')&&r.url().endsWith('.gz'))requests.add('real packaged OSM');});
  const fixtureDem=await sharp({create:{width:256,height:256,channels:3,background:{r:0,g:15,b:60}}}).png().toBuffer();
  const fixturePhoto=await sharp({create:{width:256,height:256,channels:3,background:{r:115,g:131,b:91}}}).jpeg().toBuffer();
  const realTileCache=process.env.EARTH_PHOTO_TILE_CACHE;
@@ -64,7 +63,7 @@ try{
  const scene=page.getByTestId('rpg-world-3d');await scene.waitFor({timeout:90000});
  await page.waitForFunction(()=>{const d=document.querySelector('[data-testid="rpg-world-3d"]')?.dataset;return d?.artStyle==='earth-photoreal'&&Number(d.earthMeshes)>=16&&Number(d.earthExactBuildingCells)>30&&Number(d.earthPhotoTiles)>=8&&Number(d.earthFrames)>10;},{},{timeout:120000});
  const get=()=>scene.evaluate(e=>({style:e.dataset.artStyle,meshes:+e.dataset.earthMeshes,faces:+e.dataset.earthFaces,buildingCells:+e.dataset.earthExactBuildingCells,photoTiles:+e.dataset.earthPhotoTiles,frames:+e.dataset.earthFrames,renderStats:e.dataset.renderStats,position:document.documentElement.dataset.photoLocation}));
- const before=await get();console.log('LIVE SCENE',before,[...requests]);assert(requests.has('real GSI aerial imagery')&&requests.has('real GSI elevation')&&requests.has('real packaged OSM'));
+ const before=await get();console.log('LIVE SCENE',before,[...requests]);assert(requests.has(fixtureMode?'fixture aerial tile':'real GSI aerial imagery')&&requests.has(fixtureMode?'fixture elevation tile':'real GSI elevation')&&requests.has('real packaged OSM'));
  await page.screenshot({path:out+'/street.png',timeout:30000});
  // Actual game camera controls and walking, not an injected camera/model.
  if(!mobile){
