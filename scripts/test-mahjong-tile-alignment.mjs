@@ -84,10 +84,23 @@ try {
       assert.equal(await hand.locator('button[aria-pressed="true"]').count(),1);
       await hit(page.locator('.mj-header>button').first());
       await hit(modes.nth(2).locator('button').first());
+      // A tap resolves after the input event, not necessarily the React mode
+      // commit. Wait for the actual rogue view before replacing its fixture.
+      await page.locator('.mj-flower-row').waitFor();
       await page.evaluate(()=>{
         const r=mahjongTileProbe.rogue;
         mahjongTileProbe.setRogue({...r,flowers:Array.from({length:8},(_,i)=>({type:34+i,id:'flower-'+i})),
           hand:r.hand.map((t,i)=>i===0?{...t,foil:true}:t)});
+      });
+      // setRogue schedules a React render. evaluateAll itself is an immediate
+      // snapshot, so it can observe the previous empty flower row on mobile.
+      // Require the exact committed fixture, eight real DOM tiles and foil
+      // before measuring their images. Missing flowers still time out/fail.
+      await page.waitForFunction(()=>{
+        const rogue=window.mahjongTileProbe?.rogue;
+        return rogue?.flowers.length===8&&rogue.flowers.every((t,i)=>t.id===`flower-${i}`&&t.type===34+i)&&
+          document.querySelectorAll('.mj-flower-row .mj-tile-art').length===8&&
+          document.querySelectorAll('.mj-hand .mj-foil-star').length===1;
       });
       const flowers=await measure('.mj-flower-row .mj-tile-art',true);
       assert.equal(flowers.length,8);
