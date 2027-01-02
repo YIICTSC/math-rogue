@@ -14,7 +14,7 @@ on:
       - 'src/services/audioService.ts'
       - '.github/workflows/school-clash-proof.yml'
   push:
-    branches: [main, codex/school-clash-debug-20270101, codex/school-clash-model-polish]
+    branches: [main, codex/school-clash-debug-20270101, codex/school-clash-model-polish, codex/school-clash-district-world]
     paths:
       - 'src/mini-games/school-clash/**'
       - 'scripts/test-school-clash*.mjs'
