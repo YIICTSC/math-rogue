@@ -7,6 +7,8 @@ import { CreatureModels } from './lifestyle/creatureModels';
 import { GakuroidModels } from './codeLab/agentModel';
 import {EarthRelief} from './earthWorld/atlasRelief';
 import { PhotoSurface, photoSky } from './earthWorld/photoSurface';
+import { StreetDetailScene } from './earthWorld/StreetDetailScene';
+import { EarthStreetPanel } from './earthWorld/EarthStreetPanel';
 import { EarthChunkMeshes, photoGroundHeight } from './earthWorld/atlasMesh';
 import { EARTH_CHUNK, earthChunkAt } from './earthWorld/atlas';
 import { activeEarthChunks, earthEditedBlocks } from './earthWorld/atlasRuntime';
@@ -554,6 +556,8 @@ export default function WorldScene3D(props: SceneProps) {
     const p = props.world.players[props.selfId];
     camera.position.set(p?.position3D?.x??(p?.x || 0) + 0.5, (p?playerHeight(props.world,p):0)+EYE_HEIGHT, p?.position3D?.z??(p?.y || 0) + 0.5);
     const photo=props.world.earthProject?.appearance==='photoreal'?new PhotoSurface(props.world.earthProject):undefined;
+    const street=photo&&props.world.earthProject?new StreetDetailScene(props.world.earthProject,profile.low):undefined;
+    if(street)scene.add(street.group);
     const atlas = props.world.earthProject ? new EarthChunkMeshes(scene, profile.low,photo) : undefined;
     const relief = props.world.earthProject ? new EarthRelief(props.world.earthProject,profile.low,photo) : undefined;
     if(relief)scene.add(relief.group);
@@ -1571,6 +1575,7 @@ export default function WorldScene3D(props: SceneProps) {
       if(photo&&w.earthProject){
         const loaded=photo.update(avatar.root.position.x,avatar.root.position.z,!!activeEarthChunks(w)?.offline||!navigator.onLine,brightness);
         renderer.domElement.dataset.earthPhotoTiles=String(loaded);
+        if(street){const detail=street.update(w,avatar.root.position.x,avatar.root.position.z,camera,time);renderer.domElement.dataset.earthStreetDetails=String(detail.count);renderer.domElement.dataset.earthStreetMapped=String(detail.mapped);renderer.domElement.dataset.earthStreetNames=detail.names;}
         if(!underwater&&!underground){
           const fog=scene.fog as THREE.FogExp2;
           fog.color.set(phase===3?'#364964':phase===2?'#edbb98':'#c8dce5');
@@ -1652,7 +1657,7 @@ export default function WorldScene3D(props: SceneProps) {
       window.removeEventListener("blur",cancelLook);
       document.removeEventListener("visibilitychange",cancelLook);
       element.removeEventListener("voxel-command",command);voxelGroup.children.forEach(o=>{if(o instanceof THREE.InstancedMesh)o.dispose();});planned.dispose();plannedMaterial.dispose();voxelGeometry.dispose();construction.dispose();voxelMaterials.forEach(m=>{m.map?.dispose();m.dispose();});outlineMaterial.dispose();ghostMaterial.dispose();
-      atlas?.dispose();relief?.dispose();photo?.dispose();protagonist.dispose();
+      atlas?.dispose();relief?.dispose();photo?.dispose();street?.dispose();protagonist.dispose();
       remoteAvatars.forEach(entry=>entry.model.dispose());remoteActors.clear();remoteAvatars.clear();
       landscape.dispose();models.dispose();avatar.dispose();nature.dispose();
       batches.forEach((b) => b.dispose());
@@ -1692,6 +1697,7 @@ export default function WorldScene3D(props: SceneProps) {
   {props.world.earthProject?.appearance==='photoreal'&&<small className="earth-photo-credit">
     {L('フォトリアル','Photoreal','フォトリアル')} · © OpenStreetMap contributors · {L('地理院タイル（加工）','GSI Japan (adapted)','ちりいんタイル（かこう）')}
   </small>}
+  {props.world.earthProject?.appearance==='photoreal'&&me&&<EarthStreetPanel key={props.world.earthProject.id} project={props.world.earthProject} position={{x:me.position3D?.x??me.x+.5,z:me.position3D?.z??me.y+.5}} L={L} blocked={props.inputBlocked} offline={!!activeEarthChunks(props.world)?.offline||!navigator.onLine}/>}
   <div className={building?'rpg-world-controls':undefined}>
   {labPreview&&<div className="code-lab-camera-controls" aria-label={L('試運転のカメラ','Preview camera','ためす せかいの カメラ')}>
     <span aria-hidden="true">3P</span>

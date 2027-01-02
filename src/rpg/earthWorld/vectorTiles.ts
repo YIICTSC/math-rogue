@@ -2,6 +2,7 @@ import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {EARTH_VECTOR_VERSION,earthGeo,type EarthProject} from './atlas';
 import {pixelAt} from './providers/gsi.mjs';
+import {mappedVectorPoint,withStreetPoints,type StreetLocal} from './streetDetails';
 import {VectorIndex,type Bounds,type VectorShape} from './vectorAtlas';
 import {EARTH_VECTOR_ZOOM,MAX_EARTH_VECTOR_TILE,type DecodeBrotli,type VectorTilePosition} from './vectorArchive';
 
@@ -69,6 +70,11 @@ function mapProperties(layer:typeof selectedLayers[number], properties:TilePrope
 export function decodeEarthVectorTile(project:EarthProject,at:VectorTilePosition,raw:Uint8Array) {
   const tile=new VectorTile(new PbfReader(raw));
   const features = [];
+  const streetPoints:StreetLocal[]=[];
+  if(project.appearance==='photoreal')for(const [name,layer] of Object.entries(tile.layers)){
+    if(!/^(pois?|points_of_interest|sites|street_points|transportation_points|traffic_signs)$/.test(name))continue;
+    for(let i=0;i<layer.length&&streetPoints.length<12000;i++){const f=layer.feature(i);if(f.type!==1)continue;const geom=f.toGeoJSON(at.x,at.y,EARTH_VECTOR_ZOOM).geometry;if(geom.type!=='Point')continue;const p=mappedVectorPoint(project,geom.coordinates,f.properties,'vt:'+name+':'+(f.id??at.x+':'+at.y+':'+i));if(p)streetPoints.push(p);}
+  }
   // Large footprints are drawn first so mapped building parts can supply more precise heights.
   for (const name of selectedLayers) {
     const layer = tile.layers[name];
@@ -93,9 +99,11 @@ export function decodeEarthVectorTile(project:EarthProject,at:VectorTilePosition
       features.push({geometry,properties:{name:feature.properties.name,'name:ja':feature.properties['name:ja']??feature.properties.name_ja,'name:en':feature.properties['name:en']??feature.properties.name_en,...tags,'earth:vector-id':identity}});
     }
   }
-  return new VectorIndex(project,{type:'FeatureCollection',features});
+  const index=new VectorIndex(project,{type:'FeatureCollection',features});
+  pointIndex.set(index,streetPoints);return index;
 }
 
+const pointIndex=new WeakMap<VectorIndex,StreetLocal[]>();
 function joinTileFeatures(indices:VectorIndex[],bounds:Bounds) {
   const found:VectorShape[]=[];
   const polygons=new Map<string,Extract<VectorShape,{type:'area'}>[]>();
@@ -173,7 +181,8 @@ export class EarthVectorTiles {
     const tiles=await Promise.allSettled(earthVectorTiles(this.project,bounds).map(at=>this.tile(at)));
     const indices=tiles.flatMap(tile=>tile.status==='fulfilled'&&tile.value?[tile.value]:[]);
     const state=tiles.some(tile=>tile.status==='rejected')?'failed':indices.length?'ready':'unmapped';
-    return {state,features:joinTileFeatures(indices,bounds)} as const;
+    const [l,f,r,b]=bounds;
+    return {state,features:withStreetPoints(joinTileFeatures(indices,bounds),indices.flatMap(index=>(pointIndex.get(index)??[]).filter(p=>p.x>=l&&p.x<=r&&p.z>=f&&p.z<=b)))} as const;
   }
 
   async downloadArea(metres:number,signal:AbortSignal) {
