@@ -53,9 +53,10 @@ jobs:
           node scripts/test-music-creator-compose.mjs
           node scripts/test-music-creator-meter.mjs
           node scripts/test-studio-history.mjs
-      - name: Unit selection and mixing in Chromium
+      - name: Unit selection in Chromium
+        run: node scripts/test-unit-rotation-browser.mjs
+      - name: Music Creator regression checks in Chromium
         run: |
-          node scripts/test-unit-rotation-browser.mjs
           node scripts/test-music-creator-browser.mjs
           node scripts/test-music-creator-effects-browser.mjs
           node scripts/test-music-creator-quick-mixer-browser.mjs
