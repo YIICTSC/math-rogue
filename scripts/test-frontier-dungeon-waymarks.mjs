@@ -69,6 +69,9 @@ window.seed=lang=>{
    if(n===0){
     mark(c,'junction');mark(c,'relay');mark(c,'junction');
     reject(current,place(c,'junction'));reject(current,place(c,'bogus'));reject(current,{...place(c,'relay'),depth:2});
+    // Verify malformed commands cannot mutate a real saved exploration state.
+    reject(current,place(c+.5,'relay'));reject(current,place(NaN,'relay'));
+    reject(current,{...place(c,'relay'),operation:'rename'});reject(current,{...remove(c),depth:NaN});
     check(play(current,{...place(c,'relay'),revision:current.revision-1})===current,'stale');rejections++;
     reject(current,{type:'dungeon-supply',operation:'build',cell:c,depth:1});
     reject(current,{type:'place-dungeon-beacon',cell:c,depth:1});
