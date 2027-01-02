@@ -29,7 +29,7 @@ for(const move of ['light','heavy']){
 }
 // New cadence: actual clearing two encounters before first perk, then boss. Safe checkpoints and legacy path.
 const career=emptyCareer();
-function simulate(cadence){const s=createRogueStory(0,1,0,19,'cadence-'+cadence,career);if(!cadence)delete s.rogue.cadence;advanceStory(s);let routes=0,rewards=0,waves=0,lastChoiceTick=0;const transitions=[],checkpoints=[],combatIntervals=[];
+function simulate(cadence){const s=createRogueStory(0,1,0,19,'cadence-'+cadence,career);if(cadence)s.rogue.cadence='chapter';else delete s.rogue.cadence;advanceStory(s);let routes=0,rewards=0,waves=0,lastChoiceTick=0;const transitions=[],checkpoints=[],combatIntervals=[];
  for(let t=0;t<15000&&!['win','lose'].includes(s.phase);t++){
   if(s.phase==='route'){routes++;assert.ok(chooseRogueRoute(s,'street'));continue;}
   if(s.phase==='reward'){rewards++;combatIntervals.push(s.tick-lastChoiceTick);lastChoiceTick=s.tick;assert.ok(chooseRogueReward(s,s.rogue.offers[0]));continue;}

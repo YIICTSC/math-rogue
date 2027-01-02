@@ -42,17 +42,17 @@ export const PERMANENTS=[
 ] as const;
 export type Career={badges:number;rank:Partial<Record<Permanent,number>>;attempts:number;wins:number;best:number;settled:string[]};
 export type RouteRecord={stage:number;wave:number;route:RouteId};
-export type RogueState={seed:number;nonce:string;ranks:Partial<Record<PerkId,number>>;careerRank:Career['rank'];coins:number;earned:number;route:RouteId|null;path:RouteRecord[];offers:PerkId[];parries:number;perfectWindow:number;guardHeld:boolean;finished:false|true;cadence?:'chapter';};
+export type RogueState={seed:number;nonce:string;ranks:Partial<Record<PerkId,number>>;careerRank:Career['rank'];coins:number;earned:number;route:RouteId|null;path:RouteRecord[];offers:PerkId[];parries:number;perfectWindow:number;guardHeld:boolean;finished:false|true;cadence?:'chapter'|'expedition';};
 export const CAREER_KEY='school-clash-rogue-career:v1',CHECKPOINT_KEY='school-clash-rogue-run:v1';
 export const emptyCareer=():Career=>({badges:0,rank:{},attempts:0,wins:0,best:0,settled:[]});
 const int=(v:unknown,max=999999)=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;
 export function readCareer(raw:string|null):Career{try{const v=JSON.parse(raw||'null');if(!v||typeof v!=='object')return emptyCareer();const out=emptyCareer();out.badges=int(v.badges);out.attempts=int(v.attempts);out.wins=int(v.wins,out.attempts);out.best=int(v.best,1e9);for(const {id} of PERMANENTS)out.rank[id]=int(v.rank?.[id],id==='stock'?2:3);out.settled=Array.isArray(v.settled)?v.settled.filter((x:unknown)=>typeof x==='string'&&x.length<100).slice(-60):[];return out;}catch{return emptyCareer();}}
 export function buyPermanent(c:Career,id:Permanent):Career|null{const rank=c.rank[id]||0;if(!PERMANENTS.some(x=>x.id===id)||rank>=(id==='stock'?2:3)||c.badges<3+rank*3)return null;return {...c,badges:c.badges-3-rank*3,rank:{...c.rank,[id]:rank+1}};}
 export function settleCareer(c:Career,r:RogueState,won:boolean,score:number):Career{if(c.settled.includes(r.nonce))return c;return {...c,badges:c.badges+r.earned+(won?5:0),attempts:c.attempts+1,wins:c.wins+Number(won),best:Math.max(c.best,Math.floor(score)),settled:[...c.settled,r.nonce].slice(-60)};}
-export function newRogue(seed:number,nonce:string,c:Career):RogueState{return {seed:seed>>>0,nonce,ranks:{},careerRank:{...c.rank},coins:5+3*(c.rank.fortune||0),earned:0,route:null,path:[],offers:[],parries:0,perfectWindow:0,guardHeld:false,finished:false,cadence:'chapter'};}
+export function newRogue(seed:number,nonce:string,c:Career):RogueState{return {seed:seed>>>0,nonce,ranks:{},careerRank:{...c.rank},coins:5+3*(c.rank.fortune||0),earned:0,route:null,path:[],offers:[],parries:0,perfectWindow:0,guardHeld:false,finished:false,cadence:'expedition'};}
 const mix=(x:number)=>{x=Math.imul(x^(x>>>16),0x45d9f3b);x=Math.imul(x^(x>>>16),0x45d9f3b);return (x^(x>>>16))>>>0;};
 export function routeOptions(r:RogueState,stage:number,wave:number):RouteId[]{const n=mix(r.seed^(stage*1973+wave*719+111));const pool=ROUTES.filter(x=>x.id!=='street'&&(wave!==2||x.id!=='shortcut')&&x.cost<=r.coins).map(x=>x.id);const first=pool[n%pool.length];const pool2=pool.filter(x=>x!==first);return ['street',first,pool2[(n>>>9)%pool2.length]];}
-export function offerPerks(r:RogueState,stage:number,wave:number):PerkId[]{const pool=PERKS.filter(x=>(r.ranks[x.id]||0)<3).map(x=>x.id);const out:PerkId[]=[];for(let i=0;i<3;i++){let n=mix(r.seed^((stage*3+wave+1)*6517+i*737));out.push(pool.splice(n%pool.length,1)[0]);}return out;}
+export function offerPerks(r:RogueState,stage:number,wave:number):PerkId[]{const pool=PERKS.filter(x=>(r.ranks[x.id]||0)<3).map(x=>x.id);const out:PerkId[]=[];for(let i=0;i<3;i++){let n=mix(r.seed^((stage*(r.cadence==='expedition'?6:3)+wave+1)*6517+i*737));out.push(pool.splice(n%pool.length,1)[0]);}return out;}
 export const rank=(r:RogueState|undefined,id:PerkId)=>r?.ranks[id]||0;
 export const perm=(r:RogueState|undefined,id:Permanent)=>r?.careerRank[id]||0;
 export const maxHp=(r:RogueState|undefined)=>100+rank(r,'heart')*15+perm(r,'vitality')*10;
