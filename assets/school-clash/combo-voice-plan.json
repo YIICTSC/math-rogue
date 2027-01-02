@@ -1,0 +1,220 @@
+{
+  "model": "Aratako/Irodori-TTS-v5-Small-MF",
+  "revision": "ee0d11b343646317a147f5ffc7afc01452ed309b",
+  "reference_variants": [
+    "attack-1",
+    "attack-2",
+    "attack-3",
+    "attack-4",
+    "attack-5",
+    "block-1",
+    "power-1",
+    "power-3",
+    "finish-1"
+  ],
+  "model_revision": "c11b228953b63bd2d6eaaa214045988ed954c42e",
+  "checkpoint_sha256": "0672748d5bde94c2a177e94a8cc78a3bdb1cc29ec518f57bf48cbd295a308b8f",
+  "heroes": {
+    "warrior": "若いクールな男子高校生。芯のある中低音、鋭く短い、反骨心のある熱い演技。",
+    "assassin": "静かで中性的な若い声。冷静、鋭いテンポ。",
+    "mage": "理知的で明瞭な若い女性。研究者らしい落ち着き、攻撃時は自信を持って力強く。",
+    "dodgeball": "爽やかで熱い男子高校生。スポーツ選手らしい張りのある声、短く軽快。",
+    "caretaker": "優しく温かな若い女性。芯の強さ、自然な明るさ、興奮しても過度に甲高くしない。",
+    "bard": "明るく通る若い女性。放送部らしく歯切れがよく、軽快、はきはきした演技。"
+  },
+  "lines": {
+    "warrior-assassin-a.ogg": {
+      "speaker": "warrior",
+      "text": "一気に決めるぞ！"
+    },
+    "warrior-assassin-b.ogg": {
+      "speaker": "assassin",
+      "text": "影まで重ねよう。"
+    },
+    "warrior-mage-a.ogg": {
+      "speaker": "warrior",
+      "text": "この一撃を託す！"
+    },
+    "warrior-mage-b.ogg": {
+      "speaker": "mage",
+      "text": "光を収束、放て！"
+    },
+    "warrior-dodgeball-a.ogg": {
+      "speaker": "warrior",
+      "text": "上へつなぐぞ！"
+    },
+    "warrior-dodgeball-b.ogg": {
+      "speaker": "dodgeball",
+      "text": "任せろ、決める！"
+    },
+    "warrior-caretaker-a.ogg": {
+      "speaker": "warrior",
+      "text": "風に乗せてくれ！"
+    },
+    "warrior-caretaker-b.ogg": {
+      "speaker": "caretaker",
+      "text": "追い風、いきます！"
+    },
+    "warrior-bard-a.ogg": {
+      "speaker": "warrior",
+      "text": "この鼓動に合わせろ！"
+    },
+    "warrior-bard-b.ogg": {
+      "speaker": "bard",
+      "text": "最高の拍子で！",
+      "reading": "最高のひょうしで！"
+    },
+    "assassin-mage-a.ogg": {
+      "speaker": "assassin",
+      "text": "角度は任せた。"
+    },
+    "assassin-mage-b.ogg": {
+      "speaker": "mage",
+      "text": "屈折点、捕捉！",
+      "reading": "くっせつてん、ほそく！"
+    },
+    "assassin-dodgeball-a.ogg": {
+      "speaker": "assassin",
+      "text": "速さをつなごう。"
+    },
+    "assassin-dodgeball-b.ogg": {
+      "speaker": "dodgeball",
+      "text": "よし、ゴールまで！"
+    },
+    "assassin-caretaker-a.ogg": {
+      "speaker": "assassin",
+      "text": "影から行くよ。"
+    },
+    "assassin-caretaker-b.ogg": {
+      "speaker": "caretaker",
+      "text": "翠の道を開きます！",
+      "reading": "みどりの道を開きます！"
+    },
+    "assassin-bard-a.ogg": {
+      "speaker": "assassin",
+      "text": "拍の隙を狙う。",
+      "reading": "はくの隙を狙う。"
+    },
+    "assassin-bard-b.ogg": {
+      "speaker": "bard",
+      "text": "裏拍で、いくよ！",
+      "reading": "うらはくで、いくよ！"
+    },
+    "mage-dodgeball-a.ogg": {
+      "speaker": "mage",
+      "text": "光球、準備完了！",
+      "reading": "こうきゅう、準備完了！"
+    },
+    "mage-dodgeball-b.ogg": {
+      "speaker": "dodgeball",
+      "text": "フルパワーだ！"
+    },
+    "mage-caretaker-a.ogg": {
+      "speaker": "mage",
+      "text": "反応を開始します！"
+    },
+    "mage-caretaker-b.ogg": {
+      "speaker": "caretaker",
+      "text": "生命の光を合わせて！"
+    },
+    "mage-bard-a.ogg": {
+      "speaker": "mage",
+      "text": "共鳴周波数、合った！"
+    },
+    "mage-bard-b.ogg": {
+      "speaker": "bard",
+      "text": "響け、七色の音！",
+      "reading": "響け、なないろの音！"
+    },
+    "dodgeball-caretaker-a.ogg": {
+      "speaker": "dodgeball",
+      "text": "高く、もっと高く！"
+    },
+    "dodgeball-caretaker-b.ogg": {
+      "speaker": "caretaker",
+      "text": "翠風で支えます！",
+      "reading": "すいふうで支えます！"
+    },
+    "dodgeball-bard-a.ogg": {
+      "speaker": "dodgeball",
+      "text": "ラストパスだ！"
+    },
+    "dodgeball-bard-b.ogg": {
+      "speaker": "bard",
+      "text": "フィナーレ、行くよ！"
+    },
+    "caretaker-bard-a.ogg": {
+      "speaker": "caretaker",
+      "text": "花の光を、あなたに！"
+    },
+    "caretaker-bard-b.ogg": {
+      "speaker": "bard",
+      "text": "響き合わせよう！"
+    }
+  },
+  "expected": [
+    "assassin-bard-a.ogg",
+    "assassin-bard-b.ogg",
+    "assassin-caretaker-a.ogg",
+    "assassin-caretaker-b.ogg",
+    "assassin-dodgeball-a.ogg",
+    "assassin-dodgeball-b.ogg",
+    "assassin-mage-a.ogg",
+    "assassin-mage-b.ogg",
+    "caretaker-bard-a.ogg",
+    "caretaker-bard-b.ogg",
+    "dodgeball-bard-a.ogg",
+    "dodgeball-bard-b.ogg",
+    "dodgeball-caretaker-a.ogg",
+    "dodgeball-caretaker-b.ogg",
+    "mage-bard-a.ogg",
+    "mage-bard-b.ogg",
+    "mage-caretaker-a.ogg",
+    "mage-caretaker-b.ogg",
+    "mage-dodgeball-a.ogg",
+    "mage-dodgeball-b.ogg",
+    "warrior-assassin-a.ogg",
+    "warrior-assassin-b.ogg",
+    "warrior-bard-a.ogg",
+    "warrior-bard-b.ogg",
+    "warrior-caretaker-a.ogg",
+    "warrior-caretaker-b.ogg",
+    "warrior-dodgeball-a.ogg",
+    "warrior-dodgeball-b.ogg",
+    "warrior-mage-a.ogg",
+    "warrior-mage-b.ogg"
+  ],
+  "expected_count": 30,
+  "full_audio_order": [
+    "warrior-assassin-a.ogg",
+    "warrior-assassin-b.ogg",
+    "warrior-mage-a.ogg",
+    "warrior-mage-b.ogg",
+    "warrior-dodgeball-a.ogg",
+    "warrior-dodgeball-b.ogg",
+    "warrior-caretaker-a.ogg",
+    "warrior-caretaker-b.ogg",
+    "warrior-bard-a.ogg",
+    "warrior-bard-b.ogg",
+    "assassin-mage-a.ogg",
+    "assassin-mage-b.ogg",
+    "assassin-dodgeball-a.ogg",
+    "assassin-dodgeball-b.ogg",
+    "assassin-caretaker-a.ogg",
+    "assassin-caretaker-b.ogg",
+    "assassin-bard-a.ogg",
+    "assassin-bard-b.ogg",
+    "mage-dodgeball-a.ogg",
+    "mage-dodgeball-b.ogg",
+    "mage-caretaker-a.ogg",
+    "mage-caretaker-b.ogg",
+    "mage-bard-a.ogg",
+    "mage-bard-b.ogg",
+    "dodgeball-caretaker-a.ogg",
+    "dodgeball-caretaker-b.ogg",
+    "dodgeball-bard-a.ogg",
+    "dodgeball-bard-b.ogg",
+    "caretaker-bard-a.ogg",
+    "caretaker-bard-b.ogg"
+  ]
+}
