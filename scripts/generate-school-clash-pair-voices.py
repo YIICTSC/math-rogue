@@ -82,7 +82,9 @@ def measure_audio(path):
 
 def recognize(path,text):
     if asr_model is None: return {'transcript':None,'similarity':None}
-    seg,_=asr_model.transcribe(str(path),language='ja',beam_size=3,temperature=0,condition_on_previous_text=False,
+    pcm=subprocess.check_output(['ffmpeg','-v','error','-i',str(path),'-ac','1','-ar','16000','-f','f32le','-'])
+    samples=np.frombuffer(pcm,dtype='<f4').copy()
+    seg,_=asr_model.transcribe(samples,language='ja',beam_size=3,temperature=0,condition_on_previous_text=False,
         vad_filter=False,without_timestamps=False)
     rows=list(seg); transcript=''.join(s.text for s in rows).strip()
     want=reading(text); got=reading(transcript)
