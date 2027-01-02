@@ -1,0 +1,59 @@
+name: School Clash Irodori CPU voice generation
+on:
+  push:
+    branches: ['codex/school-clash-irodori-v5']
+    paths:
+      - '.github/workflows/school-clash-voice-gen.yml'
+      - 'scripts/generate-school-clash-voices-v5.py'
+      - 'assets/school-clash/voice-plan.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voices:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        pair: ['WARRIOR ASSASSIN','MAGE DODGEBALL','CARETAKER BARD']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/sfx/high-school-voices
+            assets/school-clash/voice-plan.json
+            scripts/generate-school-clash-voices-v5.py
+      - name: Install CPU runtime and verify pinned upstream
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user uv
+          export PATH="$HOME/.local/bin:$PATH"
+          revision=$(python3 -c 'import json; print(json.load(open("assets/school-clash/voice-plan.json"))["revision"])')
+          mkdir "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" init
+          git -C "$RUNNER_TEMP/irodori" remote add origin https://github.com/Aratako/Irodori-TTS.git
+          git -C "$RUNNER_TEMP/irodori" fetch --depth 1 origin "$revision"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach FETCH_HEAD
+          cd "$RUNNER_TEMP/irodori"
+          uv sync --extra cpu
+      - name: Synthesize original voiced lines on CPU
+        env:
+          PAIR: ${{ matrix.pair }}
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          cd "$RUNNER_TEMP/irodori"
+          PYTHONPATH="$PWD" uv run --no-sync python "$GITHUB_WORKSPACE/scripts/generate-school-clash-voices-v5.py" --repo "$GITHUB_WORKSPACE" --plan "$GITHUB_WORKSPACE/assets/school-clash/voice-plan.json" --output "$GITHUB_WORKSPACE/clash-voice-output" --heroes $PAIR
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: clash-voices-${{ strategy.job-index }}
+          path: clash-voice-output
+          if-no-files-found: ignore
