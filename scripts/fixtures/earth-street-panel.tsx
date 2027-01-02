@@ -1,0 +1,22 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import * as THREE from 'three';
+import {makeEarthProject} from '../../src/rpg/earthWorld/atlas';
+import {EarthChunks,attachEarthChunks} from '../../src/rpg/earthWorld/atlasRuntime';
+import {generateEarthChunk} from '../../src/rpg/earthWorld/atlasChunk';
+import {installEarthStreetRows} from '../../src/rpg/earthWorld/streetDetails';
+import {StreetDetailScene} from '../../src/rpg/earthWorld/StreetDetailScene';
+import {EarthStreetPanel} from '../../src/rpg/earthWorld/EarthStreetPanel';
+import type {World} from '../../src/rpg/engine';
+import '../../src/rpg/world3d.css';
+const project={...makeEarthProject('CI fixture',{lat:35.77734,lon:140.31468}),appearance:'photoreal' as const};
+const store=new EarthChunks(project);
+const world={earthProject:project} as World;
+attachEarthChunks(world,store);
+const chunk=await generateEarthChunk(project,0,0,{heights:new Int16Array(256).fill(42),sources:new Uint8Array(256).fill(2),failures:0},[],'ready',async()=>42);
+// Explicit synthetic fixture rows for UI lifecycle only. Geographic model tests use exact recorded source.
+installEarthStreetRows(chunk,project,[{x:4,z:4,id:'fixture-bus',kind:'bus',name:'Fixture bus stop',placement:'mapped-node'},{x:8,z:8,id:'fixture-guide',kind:'place',name:'Fixture named guide',placement:'guide-estimate'}]);store.put(chunk);
+const street=new StreetDetailScene(project,false),detail=street.update(world,.5,.5,new THREE.PerspectiveCamera(),1000);
+document.documentElement.dataset.sceneProof=JSON.stringify(detail);
+const L=(ja:string,en:string,hi:string)=>ja;
+createRoot(document.getElementById('root')!).render(<><EarthStreetPanel project={project} world={world} position={{x:.5,z:.5}} L={L} offline={new URLSearchParams(location.search).has('offline')}/></>);

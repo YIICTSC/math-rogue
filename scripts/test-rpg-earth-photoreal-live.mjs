@@ -6,13 +6,14 @@ import {createHash} from 'node:crypto';
 import {createServer} from 'vite';
 import {chromium,devices} from 'playwright';
 import sharp from 'sharp';
+import {replayEarthRange} from './fixtures/earth-stream-replay.mjs';
 const out=process.env.QA_OUTPUT??'tmp/earth-photo-live',entry='/__earth_photoreal_live';
 await mkdir(out,{recursive:true});
 let server,browser;
 try{
  server=await createServer({appType:'custom',cacheDir:out+'/vite',logLevel:'error',
   optimizeDeps:{noDiscovery:true,entries:[],include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','peerjs','three']},
-  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'live-photoreal-qa',configureServer(s){
+  server:{host:'127.0.0.1',port:0,hmr:false,watch:null,...(process.env.EARTH_QA_FS_ALLOW?{fs:{allow:[process.cwd(),process.env.EARTH_QA_FS_ALLOW]}}:{})},plugins:[{name:'live-photoreal-qa',configureServer(s){
    s.middlewares.use(entry,async(req,res)=>{res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml(req.originalUrl||req.url,'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/scripts/fixtures/earth-photoreal-live.tsx"></script>'));});
   }}]});
  await server.listen();
@@ -23,14 +24,14 @@ try{
  const page=await ctx.newPage(),errors=[],glErrors=[],requests=new Set();
  page.on('pageerror',e=>errors.push(e.message));
  page.on('console',m=>{if(/THREE.WebGLProgram|GL_INVALID|Shader Error/.test(m.text()))glErrors.push(m.text());});
- page.on('response',r=>{if(r.ok()&&/cyberjapandata\.gsi\.go\.jp\/xyz\/seamlessphoto/.test(r.url()))requests.add(fixtureMode?'fixture aerial tile':'real GSI aerial imagery');if(r.ok()&&/cyberjapandata\.gsi\.go\.jp\/xyz\/.*_png/.test(r.url()))requests.add(fixtureMode?'fixture elevation tile':'real GSI elevation');if(r.ok()&&r.url().includes('/earth-world/kanto-v1/')&&r.url().endsWith('.gz'))requests.add('real packaged OSM');});
+ page.on('response',r=>{if(r.ok()&&/cyberjapandata\.gsi\.go\.jp\/xyz\/seamlessphoto/.test(r.url()))requests.add(fixtureMode?'fixture aerial tile':'real GSI aerial imagery');if(r.ok()&&/cyberjapandata\.gsi\.go\.jp\/xyz\/.*_png/.test(r.url()))requests.add(fixtureMode?'fixture elevation tile':'real GSI elevation');if(r.status()===206&&r.url().includes('download.versatiles.org/osm-vector/'))requests.add('real streamed OSM');});
  const fixtureDem=await sharp({create:{width:256,height:256,channels:3,background:{r:0,g:15,b:60}}}).png().toBuffer();
  const fixturePhoto=await sharp({create:{width:256,height:256,channels:3,background:{r:115,g:131,b:91}}}).jpeg().toBuffer();
  const realTileCache=process.env.EARTH_PHOTO_TILE_CACHE;
  if(realTileCache)await mkdir(realTileCache,{recursive:true});
  const pending=new Map();
  await page.route('**/*',async r=>{
-  const u=r.request().url();if(/\.(ogg|mp3|wav|m4a)(\?|$)/i.test(u))return r.abort();
+  const u=r.request().url();if(fixtureMode&&u.includes('download.versatiles.org/osm-vector/'))return replayEarthRange(r);if(/\.(ogg|mp3|wav|m4a)(\?|$)/i.test(u))return r.abort();
   // Optional test transport only: replay the unmodified upstream tile bytes
   // in environments where browser network access fails but HTTPS CLI works.
   // No fabricated map, DEM or satellite images; source URL and SHA are recorded.
@@ -50,10 +51,11 @@ try{
   }
   return r.continue();
  });
+ const bundled=[],vectorRequests=[];page.on('request',r=>{if(/\/earth-world\/(?:kanto-v1|street-v1)\//.test(r.url()))bundled.push(r.url());if(r.url().includes('download.versatiles.org/osm-vector/'))vectorRequests.push(r.url());});
  await page.goto(url,{waitUntil:'domcontentloaded'});
  await page.getByRole('button',{name:'フォトリアル',exact:true}).click({timeout:60000});
  if(process.env.EARTH_PHOTO_DEMO)await page.getByRole('button',{name:process.env.EARTH_PHOTO_DEMO,exact:true}).click();
- await page.screenshot({path:out+'/menu.png'});
+ await page.screenshot({path:out+'/menu.png'});assert.deepEqual(vectorRequests,[],'No vector downloads before area generation');assert.deepEqual(bundled,[]);
  await page.getByRole('button',{name:'開始地点を生成',exact:true}).click();
  const begin=page.getByRole('button',{name:'ゲームを始める',exact:true}).or(page.getByRole('button',{name:'近くの安全な地点でゲームを始める',exact:true}));
  await begin.waitFor({timeout:120000}).catch(async e=>{console.log('FAILED TO PREPARE',await page.locator('body').innerText(),errors,[...requests]);await page.screenshot({path:out+'/prepare-failed.png'});throw e;});
@@ -63,7 +65,7 @@ try{
  const scene=page.getByTestId('rpg-world-3d');await scene.waitFor({timeout:90000});
  await page.waitForFunction(()=>{const d=document.querySelector('[data-testid="rpg-world-3d"]')?.dataset;return d?.artStyle==='earth-photoreal'&&Number(d.earthMeshes)>=16&&Number(d.earthExactBuildingCells)>30&&Number(d.earthPhotoTiles)>=8&&Number(d.earthFrames)>10;},{},{timeout:120000});
  const get=()=>scene.evaluate(e=>({style:e.dataset.artStyle,meshes:+e.dataset.earthMeshes,faces:+e.dataset.earthFaces,buildingCells:+e.dataset.earthExactBuildingCells,photoTiles:+e.dataset.earthPhotoTiles,frames:+e.dataset.earthFrames,renderStats:e.dataset.renderStats,position:document.documentElement.dataset.photoLocation}));
- const before=await get();console.log('LIVE SCENE',before,[...requests]);assert(requests.has(fixtureMode?'fixture aerial tile':'real GSI aerial imagery')&&requests.has(fixtureMode?'fixture elevation tile':'real GSI elevation')&&requests.has('real packaged OSM'));
+ const before=await get();console.log('LIVE SCENE',before,[...requests]);assert(requests.has(fixtureMode?'fixture aerial tile':'real GSI aerial imagery')&&requests.has(fixtureMode?'fixture elevation tile':'real GSI elevation')&&requests.has('real streamed OSM'));
  await page.screenshot({path:out+'/street.png',timeout:30000});
  // Actual game camera controls and walking, not an injected camera/model.
  if(!mobile){
@@ -77,7 +79,7 @@ try{
  await scene.waitFor({timeout:30000});
  await page.waitForFunction(()=>Number(document.querySelector('[data-testid="rpg-world-3d"]')?.dataset.earthExactBuildingCells)>30,{},{timeout:60000});
  if(mobile){await page.setViewportSize({width:844,height:390});await page.screenshot({path:out+'/landscape.png',timeout:30000});}
- assert.deepEqual(errors,[]);assert.deepEqual(glErrors,[]);
+ assert.deepEqual(errors,[]);assert.deepEqual(glErrors,[]);assert.deepEqual(bundled,[]);
  await writeFile(out+'/receipt.json',JSON.stringify({terrain,requests:[...requests],before,after,errors,glErrors},null,2));
- console.log('PASS actual Earth World menu, '+(fixtureMode?'deterministic tile fixture + real packaged OSM':'live terrain/imagery/OSM')+', photoreal triangles, walk and 2D/3D switch',mobile?'mobile':'desktop');
+ console.log('PASS actual Earth World menu, '+(fixtureMode?'deterministic tile fixture + real streamed OSM':'live terrain/imagery/OSM')+', photoreal triangles, walk and 2D/3D switch',mobile?'mobile':'desktop');
 }finally{await browser?.close();await server?.close();}

@@ -3,13 +3,22 @@ import {spawn} from 'node:child_process';
 import {WebSocket} from 'ws';
 import {createServer} from 'vite';
 
-const fixture= `import {deflateSync} from 'node:zlib';
+const fixture= `import {deflateSync} from 'node:zlib';import {readFile} from 'node:fs/promises';
 const atom=(type,data)=>{const head=Buffer.alloc(8);head.writeUInt32BE(data.length);head.write(type,4);return Buffer.concat([head,data,Buffer.alloc(4)]);};
 const header=Buffer.alloc(13);header.writeUInt32BE(256,0);header.writeUInt32BE(256,4);header[8]=8;header[9]=2;
 const pixels=Buffer.alloc((256*3+1)*256);for(let row=0;row<256;row++)for(let col=0;col<256;col++){pixels[row*769+col*3+2]=15;pixels[row*769+col*3+3]=60;}
 const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),atom('IHDR',header),atom('IDAT',deflateSync(pixels)),atom('IEND',Buffer.alloc(0))]);
 const network=globalThis.fetch;
-globalThis.fetch=(target,options)=>typeof target==='string'&&target.startsWith('https://cyberjapandata.gsi.go.jp/xyz/')?Promise.resolve(new Response(png)):network(target,options);`;
+const ranges=JSON.parse(await readFile('scripts/fixtures/earth-stream-ranges/receipt.json','utf8'));
+globalThis.fetch=async(target,options)=>{
+ if(typeof target==='string'&&target.startsWith('https://cyberjapandata.gsi.go.jp/xyz/'))return new Response(png);
+ if(target===ranges.url&&process.env.EARTH_ATLAS_SERVER_OUTSIDE_PACK!=='1'){
+  const range=options.headers.Range?.match(/^bytes=(\\d+)-(\\d+)$/),row=range&&ranges.list.find(x=>x.name===range[1]+'-'+range[2]);
+  if(!row)return new Response('',{status:404});
+  return new Response(await readFile('scripts/fixtures/earth-stream-ranges/'+row.name+'.bin'),{status:206,headers:{'Content-Range':row.content}});
+ }
+ return network(target,options);
+};`;
 const live=process.env.EARTH_ATLAS_SERVER_LIVE==='1';
 const outsidePack=process.env.EARTH_ATLAS_SERVER_OUTSIDE_PACK==='1';
 const port=process.env.EARTH_ATLAS_SERVER_TEST_PORT??'10141';
@@ -89,7 +98,7 @@ try{
   await eventually(()=>guest.world.hostId===guest.id);
   assert.equal(guest.world.voxels.edits[k],'wood');
   assert.deepEqual(clients.flatMap(client=>client.errors),[]);
-  console.log(JSON.stringify({clients:count,joinMs,terrain:live?'live raster':'synthetic raster',features:outsidePack?'live VersaTiles archive, including tracks':'real Tomisato pack',chunks:guest.chunks.size,transferredAuthority:true,remoteBuild:k}));
+  console.log(JSON.stringify({clients:count,joinMs,terrain:live?'live raster':'synthetic raster',features:outsidePack?'live VersaTiles archive, including tracks':'area-selected actual Tomisato range replay',chunks:guest.chunks.size,transferredAuthority:true,remoteBuild:k}));
 }finally{
   for(const client of clients)client.socket.close();
   node.kill();

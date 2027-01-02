@@ -19,7 +19,7 @@ try{
      s.middlewares.use('/__recorded_earth_pack',async(req,res)=>{
       const file=new URL(req.url,'http://127.0.0.1').pathname.slice(1);
       if(!['manifest.json','tomisato.geojson.gz'].includes(file)){res.statusCode=404;res.end();return;}
-      const bytes=await readFile(new URL('../public/earth-world/kanto-v1/'+file,import.meta.url));
+      const bytes=await readFile(new URL('../scripts/fixtures/earth-vector-legacy/'+file,import.meta.url));
       res.setHeader('Content-Type',file.endsWith('.json')?'application/json':'application/octet-stream');res.end(bytes);
      });
      s.middlewares.use(fixture,async(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml(fixture,

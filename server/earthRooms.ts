@@ -1,5 +1,3 @@
-import {readFile,stat} from 'node:fs/promises';
-import {resolve} from 'node:path';
 import {brotliDecompress} from 'node:zlib';
 import {promisify} from 'node:util';
 import type {World} from '../src/rpg/engine';
@@ -7,11 +5,10 @@ import {earthChunkAt,inEarthWorld,type EarthProject} from '../src/rpg/earthWorld
 import {attachEarthChunks} from '../src/rpg/earthWorld/atlasRuntime';
 import {EarthDataset,EarthStream} from '../src/rpg/earthWorld/atlasStream';
 import {EarthRasterSource} from '../src/rpg/earthWorld/rasterAtlas';
-import {EARTH_VECTOR_PATH,EarthVectorSource} from '../src/rpg/earthWorld/vectorAtlas';
+import {EarthVectorSource} from '../src/rpg/earthWorld/vectorAtlas';
 import {EarthVectorArchive,type DecodeBrotli} from '../src/rpg/earthWorld/vectorArchive';
 import {EarthVectorTiles} from '../src/rpg/earthWorld/vectorTiles';
 
-const root=resolve(process.env.EARTH_VECTOR_ROOT??'public');
 const rasterCache=new Map<string,Int32Array>();
 const inflate=promisify(brotliDecompress);
 const decode:DecodeBrotli=async (data,limit)=>new Uint8Array(await inflate(data,{maxOutputLength:limit}));
@@ -44,12 +41,7 @@ export function createServerEarth(world:World,project:EarthProject){
   const controller=new AbortController();
   const raster=new EarthRasterSource(controller.signal,false,cache);
   const tiles=new EarthVectorTiles(project,at=>{controller.signal.throwIfAborted();return archive.tile(at);},decode,cachedVectors);
-  const vectors=new EarthVectorSource(project,async(file,limit)=>{
-    if(!file.startsWith(EARTH_VECTOR_PATH+'/')||!/^[a-z0-9.-]+$/.test(file.split('/').at(-1)??''))throw new Error('Invalid server pack');
-    const path=resolve(root,file);
-    if((await stat(path)).size>limit)throw new Error('Server pack is too large');
-    return new Uint8Array(await readFile(path,{signal:controller.signal}));
-  },undefined,false,undefined,tiles);
+  const vectors=new EarthVectorSource(project,async()=>{throw new Error('Bundled Earth data disabled');},undefined,false,undefined,tiles,true);
   const dataset=new EarthDataset(project,raster,vectors,controller.signal);
   const stream=new EarthStream(project,dataset.load,()=>{},()=>dataset.bytes,452,3);
   attachEarthChunks(world,stream.chunks);

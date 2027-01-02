@@ -1,3 +1,4 @@
+import {routeEarthRanges} from './fixtures/earth-stream-replay.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {chromium} from 'playwright';
@@ -12,7 +13,7 @@ let server,browser;
 try {
   server=await createServer({publicDir:false,appType:'custom',cacheDir:'tmp/vite-earth-spawn',logLevel:'error',
     optimizeDeps:{noDiscovery:true,entries:[],include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','peerjs']},
-    server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
+    server:{host:'127.0.0.1',port:0,hmr:false,watch:null,...(process.env.EARTH_QA_FS_ALLOW?{fs:{allow:[process.cwd(),process.env.EARTH_QA_FS_ALLOW]}}:{})},
     plugins:[{name:'earth-spawn-test',configureServer(s){
       s.middlewares.use('/__earth_spawn',async(req,res)=>{
         res.setHeader('Content-Type','text/html');
@@ -34,26 +35,23 @@ try {
   await page.route('https://cyberjapandata.gsi.go.jp/xyz/**',route=>route.fulfill({
     contentType:'image/png',body:png,headers:{'access-control-allow-origin':'*'},
   }));
-  await page.route('**/earth-world/**',async route=>{
-    const file=new URL(route.request().url()).pathname.split('/').at(-1);
-    if(['manifest.json','tomisato.geojson.gz','narita.geojson.gz'].includes(file)){
-      const path='public/earth-world/kanto-v1/'+file;
-      const body=await readFile(path).catch(()=>readFile((process.env.RPG_PIN_REAL_PACK_DIR||'/tmp/pin-real')+'/'+(file==='manifest.json'?'manifest-git.json':file)));
-      return route.fulfill({body,contentType:file.endsWith('.gz')?'application/gzip':'application/json'});
-    }
-    return route.fulfill({status:404,body:''});
-  });
+  await routeEarthRanges(page);
   await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({contentType:'image/png',body:png}));
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/__earth_spawn?persist=1`,{waitUntil:'domcontentloaded'});
 
+  // At zoom 14 each pixel is several metres; zoom before exercising exact POI names.
+  for(let i=0;i<4;i++)await page.getByRole('button',{name:'拡大',exact:true}).click();
   const choose=async(target,expected,touch=false)=>{
     found=target;
     await page.getByLabel('緯度',{exact:true}).fill(String(target.lat));
     await page.getByLabel('経度',{exact:true}).fill(String(target.lon));
     await page.getByRole('button',{name:'地図に表示',exact:true}).click();
     const map=page.getByTestId('earth-atlas-map');
-    const box=await map.boundingBox(),position={x:Math.round(box.width/2),y:Math.round(box.height/2)};
+    await page.waitForFunction(()=>{const host=document.querySelector('[data-testid="earth-atlas-map"]'),pin=host?.querySelector('.earth-map-target');return host?.clientWidth>0&&pin&&Math.abs(parseFloat(pin.style.left)-host.clientWidth/2)<.01&&Math.abs(parseFloat(pin.style.top)-host.clientHeight/2)<.01;});
+    const box=await map.boundingBox(),marker=await map.locator('.earth-map-target').boundingBox(),position={x:Math.round(marker.x+marker.width/2-box.x),y:Math.round(marker.y+marker.height/2-box.y)};
     if(touch)await map.tap({position});else await map.click({position});
+    const actualLat=Number(await page.getByLabel('緯度',{exact:true}).inputValue()),actualLon=Number(await page.getByLabel('経度',{exact:true}).inputValue());
+    assert(Math.hypot(actualLat-target.lat,actualLon-target.lon)<.00004,'Tap must select the intended geographic point');
     await page.waitForFunction(name=>document.querySelector('.earth-atlas-pin-action output')?.textContent.includes(name),expected,{timeout:8500}).catch(async error=>{console.error(expected,await page.locator(".earth-atlas-pin-action output").textContent());throw error});
     assert.equal(await page.getByLabel('地名・施設名',{exact:true}).inputValue(),expected==='地名・施設名を確認できません'?'':expected);
     assert((await page.getByLabel('ワールド名',{exact:true}).inputValue()).includes(expected==='地名・施設名を確認できません'?'地球ワールド':expected));

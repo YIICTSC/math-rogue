@@ -1697,7 +1697,7 @@ export default function WorldScene3D(props: SceneProps) {
   {props.world.earthProject?.appearance==='photoreal'&&<small className="earth-photo-credit">
     {L('フォトリアル','Photoreal','フォトリアル')} · © OpenStreetMap contributors · {L('地理院タイル（加工）','GSI Japan (adapted)','ちりいんタイル（かこう）')}
   </small>}
-  {props.world.earthProject?.appearance==='photoreal'&&me&&<EarthStreetPanel key={props.world.earthProject.id} project={props.world.earthProject} position={{x:me.position3D?.x??me.x+.5,z:me.position3D?.z??me.y+.5}} L={L} blocked={props.inputBlocked} offline={!!activeEarthChunks(props.world)?.offline||!navigator.onLine}/>}
+  {props.world.earthProject?.appearance==='photoreal'&&me&&<EarthStreetPanel key={props.world.earthProject.id} project={props.world.earthProject} world={props.world} position={{x:me.position3D?.x??me.x+.5,z:me.position3D?.z??me.y+.5}} L={L} blocked={props.inputBlocked} offline={!!activeEarthChunks(props.world)?.offline||!navigator.onLine}/>}
   <div className={building?'rpg-world-controls':undefined}>
   {labPreview&&<div className="code-lab-camera-controls" aria-label={L('試運転のカメラ','Preview camera','ためす せかいの カメラ')}>
     <span aria-hidden="true">3P</span>

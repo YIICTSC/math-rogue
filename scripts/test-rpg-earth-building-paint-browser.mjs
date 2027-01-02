@@ -27,7 +27,7 @@ const Vite=await createServer({cacheDir:join(output,'vite'),appType:'custom',log
   server.middlewares.use('/__recorded_earth_pack',async(req,res)=>{
    const file=new URL(req.url,'http://localhost').pathname.slice(1);
    if(!['manifest.json','tomisato.geojson.gz'].includes(file)){res.statusCode=404;res.end();return;}
-   const path=process.env.EARTH_PACK?join(process.env.EARTH_PACK,file):new URL('../public/earth-world/kanto-v1/'+file,import.meta.url);
+   const path=process.env.EARTH_PACK?join(process.env.EARTH_PACK,file):new URL('../scripts/fixtures/earth-vector-legacy/'+file,import.meta.url);
    res.setHeader('Content-Type',file.endsWith('.json')?'application/json':'application/octet-stream');
    res.end(await readFile(path));
   });

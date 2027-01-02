@@ -42,7 +42,7 @@ assert(G.photoWallEdges(a).some(([p,q])=>Math.abs(p[0]-q[0])>1e-5&&Math.abs(p[1]
 const posStats=(c,step)=>{const m=M.surfaceMesh(w,c,step),g=m.dry.geometry(),p=g.getAttribute('position'),r=g.getAttribute('photoInfo');let diagonal=0,fractional=0;for(let i=0;i<p.count;i++)if(r.getX(i)>=10&&(Math.abs(p.getX(i)%1)>.001||Math.abs(p.getZ(i)%1)>.001))diagonal++;else if(r.getX(i)===1&&Math.abs(p.getY(i)%1)>.001)fractional++;g.dispose();return {diagonal,fractional,exact:m.exactBuildings,faces:m.dry.faces};};
 for(const step of [1,2,4]){const stats=posStats(store.get(0,0),step);assert(stats.diagonal>0&&stats.fractional>0&&stats.exact>0,JSON.stringify(stats));}
 w.voxels.edits['2,42,3']=null;w.voxels.revision++;assert.equal(M.surfaceMesh(w,store.get(0,0),1).exactBuildings,0);
-const realPack=new URL('../public/earth-world/kanto-v1/',import.meta.url),manifest=JSON.parse(await readFile(new URL('manifest.json',realPack),'utf8'));
+const realPack=new URL('../scripts/fixtures/earth-vector-legacy/',import.meta.url),manifest=JSON.parse(await readFile(new URL('manifest.json',realPack),'utf8'));
 for(const id of ['tomisato','narita']){
  const [lat,lon]=manifest.regions.find(r=>r.id===id).center;
  const p={...A.makeEarthProject(id,{lat,lon}),appearance:'photoreal',scale:'real'};

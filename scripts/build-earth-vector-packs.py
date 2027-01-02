@@ -1,6 +1,6 @@
-"""Prepare playable Earth World vector packs from an ODbL OpenStreetMap PBF.
+"""Prepare test-only legacy Earth World vector packs from an ODbL OpenStreetMap PBF.
 
-Usage: python scripts/build-earth-vector-packs.py kanto.osm.pbf public/earth-world/kanto-v1
+Usage: python scripts/build-earth-vector-packs.py kanto.osm.pbf scripts/fixtures/earth-vector-legacy
 Requires pyosmium and shapely. It reads the extract locally and makes no map API calls.
 """
 import argparse

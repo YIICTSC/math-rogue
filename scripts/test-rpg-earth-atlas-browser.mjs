@@ -48,7 +48,6 @@ try {
   page.on('response',response=>{
     if(response.ok()&&/cyberjapandata\.gsi\.go\.jp\/xyz\/.+_png/.test(response.url()))responseFamilies.add('live elevation');
     if(response.ok()&&response.url().includes('elevation-tiles-prod/terrarium/'))responseFamilies.add('live elevation');
-    if(response.ok()&&response.url().includes('/earth-world/kanto-v1/')&&response.url().endsWith('.gz'))responseFamilies.add('packaged OSM');
     if(response.status()===206&&response.url().includes('download.versatiles.org/osm-vector/'))responseFamilies.add('streamed OSM');
     if(response.ok()&&/msearch\.gsi\.go\.jp\/|geocode\.versatiles\.org\/api\//.test(response.url()))responseFamilies.add('live search');
   });
@@ -89,7 +88,7 @@ try {
     status=await page.locator('.earth-atlas-data[role="status"]').innerText();
     assert.match(status,/標高取得 ([\d,]+) \/ \1\s/);
     assert.match(status,/開始地点の地物を生成/);
-    assert.deepEqual([...responseFamilies].sort(),search?['live elevation','live search','streamed OSM']:['live elevation','packaged OSM']);
+    assert.deepEqual([...responseFamilies].sort(),search?['live elevation','live search','streamed OSM']:['live elevation','streamed OSM']);
     if(search){
       assert.match(status,/建物のマス [1-9][\d,]*/);
       assert.match(status,/道路・鉄道のマス [1-9][\d,]*/);

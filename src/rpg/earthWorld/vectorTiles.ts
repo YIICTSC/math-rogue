@@ -72,8 +72,22 @@ export function decodeEarthVectorTile(project:EarthProject,at:VectorTilePosition
   const features = [];
   const streetPoints:StreetLocal[]=[];
   if(project.appearance==='photoreal')for(const [name,layer] of Object.entries(tile.layers)){
-    if(!/^(pois?|points_of_interest|sites|street_points|transportation_points|traffic_signs)$/.test(name))continue;
+    if(!/^(pois?|points_of_interest|sites|street_points|transportation_points|traffic_signs|public_transport)$/.test(name))continue;
     for(let i=0;i<layer.length&&streetPoints.length<12000;i++){const f=layer.feature(i);if(f.type!==1)continue;const geom=f.toGeoJSON(at.x,at.y,EARTH_VECTOR_ZOOM).geometry;if(geom.type!=='Point')continue;const p=mappedVectorPoint(project,geom.coordinates,f.properties,'vt:'+name+':'+(f.id??at.x+':'+at.y+':'+i));if(p)streetPoints.push(p);}
+  }
+  // Shortbread separates street labels from geometry. Use named line midpoints
+  // only as modeled location guides, never as an observed traffic sign.
+  if(project.appearance==='photoreal'&&tile.layers.street_labels){
+    const layer=tile.layers.street_labels;
+    for(let i=0;i<layer.length&&streetPoints.length<12000;i++){
+      const f=layer.feature(i);if(f.type!==2||f.properties.tunnel)continue;
+      const g=f.toGeoJSON(at.x,at.y,EARTH_VECTOR_ZOOM).geometry;
+      const line=g.type==='LineString'?g.coordinates:g.type==='MultiLineString'?g.coordinates[0]:undefined;
+      if(!line||line.length<2)continue;
+      const middle=Math.floor((line.length-1)/2),a=line[middle],b=line[middle+1];
+      const p=mappedVectorPoint(project,[(a[0]+b[0])/2,(a[1]+b[1])/2],f.properties,'vt:street_labels:'+at.x+':'+at.y+':'+i);
+      if(p)streetPoints.push({...p,kind:'road',placement:'guide-estimate'});
+    }
   }
   // Large footprints are drawn first so mapped building parts can supply more precise heights.
   for (const name of selectedLayers) {

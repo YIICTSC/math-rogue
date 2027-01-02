@@ -122,7 +122,7 @@ try {
   assert.equal(receiver.size,0);
   streamer.stop();
 
-  const packDir=new URL('../public/earth-world/kanto-v1/',import.meta.url);
+  const packDir=new URL('../scripts/fixtures/earth-vector-legacy/',import.meta.url);
   const manifest=vectors.readVectorManifest(JSON.parse(await readFile(new URL('manifest.json',packDir),'utf8')));
   assert.deepEqual(manifest.regions.map(region=>region.id).sort(),['kujukuri','narita','tomisato','tsukuba','yokohama']);
   const tomisato=manifest.regions.find(region=>region.id==='tomisato');

@@ -1,3 +1,4 @@
+import {routeEarthRanges} from './fixtures/earth-stream-replay.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile,mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -15,7 +16,7 @@ const avatarId='/scripts/fixtures/earth-human-scale-avatar.ts';
 const html=(entry)=>'<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><div id="root"></div><script type="module" src="'+entry+'"></script>';
 const vite=await createServer({publicDir:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
  optimizeDeps:{noDiscovery:true,entries:[],include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','peerjs','three']},
- server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
+ server:{host:'127.0.0.1',port:0,hmr:false,watch:null,...(process.env.EARTH_QA_FS_ALLOW?{fs:{allow:[process.cwd(),process.env.EARTH_QA_FS_ALLOW]}}:{})},
  plugins:[{name:'earth-metric-fixture',configureServer(s){
   for(const [route,entry] of [['/__earth_metric_menu','/scripts/fixtures/earth-spawn.tsx'],['/__earth_metric_avatar',avatarId]])s.middlewares.use(route,async(req,res)=>{
    res.setHeader('Content-Type','text/html; charset=utf-8');res.end(await s.transformIndexHtml(route,html(entry)));
@@ -30,11 +31,7 @@ try{
   const page=await browser.newPage({viewport:real?{width:430,height:920}:{width:1200,height:900},isMobile:real,hasTouch:real});
   await page.route('https://cyberjapandata.gsi.go.jp/xyz/**',route=>route.fulfill({contentType:'image/png',body:png,headers:{'access-control-allow-origin':'*'}}));
   await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({contentType:'image/png',body:png}));
-  await page.route('**/earth-world/kanto-v1/**',async route=>{
-   const name=new URL(route.request().url()).pathname.split('/').at(-1);
-   if(!['manifest.json','tomisato.geojson.gz','narita.geojson.gz'].includes(name))return route.fulfill({status:404,body:''});
-   return route.fulfill({body:await readFile(join(process.env.EARTH_PACK??'public/earth-world/kanto-v1',name)),contentType:name.endsWith('.json')?'application/json':'application/gzip'});
-  });
+  await routeEarthRanges(page);
   await page.goto(base+'/__earth_metric_menu?persist=1');
   page.on('pageerror',error=>console.error('fixture',error));
   const scale=page.getByLabel('再現の縮尺',{exact:true});assert.equal(await scale.inputValue({timeout:15000}).catch(async e=>{console.error((await page.locator('body').innerText()).slice(0,1700));throw e;}),'standard');

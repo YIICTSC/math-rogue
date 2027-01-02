@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import type {World} from '../engine';
-import {earthXY,type EarthProject} from './atlas';
+import {type EarthProject} from './atlas';
 import {activeEarthChunks,earthColumn} from './atlasRuntime';
 import {MISSING_HEIGHT} from './rasterAtlas';
 import {photoGroundHeight} from './atlasMesh';
-import {earthStreetShapes,loadStreetCatalog,selectStreetDetails,type StreetLocal} from './streetDetails';
+import {earthStreetShapes,selectStreetDetails,type StreetLocal} from './streetDetails';
 type SignObject={root:THREE.Group;label?:THREE.Sprite};
 const material=(color:string)=>new THREE.MeshStandardMaterial({color,roughness:.7,metalness:.15});
 const poleMat=material('#a6adae'),caseMat=material('#3c4146'),benchMat=material('#956943'),whiteMat=material('#f5f0e8'),blueMat=material('#4079a0');
@@ -43,10 +43,9 @@ function remove(s:SignObject){
 /** A cosmetic, bounded nearby overlay. Actual map points remain attached to coordinates;
  * all plates/fixtures are modeled approximations, never exact signs/logos or live traffic phases. */
 export class StreetDetailScene {
- readonly group=new THREE.Group();private rows:StreetLocal[]=[];private objects=new Map<string,SignObject>();private disposed=false;private revision=-1;private last=-1000;private x=Infinity;private z=Infinity;
- constructor(private project:EarthProject,private low:boolean){
+ readonly group=new THREE.Group();private objects=new Map<string,SignObject>();private disposed=false;private revision=-1;private last=-1000;private x=Infinity;private z=Infinity;
+ constructor(_project:EarthProject,private low:boolean){
   this.group.name='OSM documentary street detail';
-  void loadStreetCatalog().then(c=>{if(this.disposed)return;this.rows=c.details.map(p=>({...p,...earthXY(project,p)}));this.last=-1000;});
  }
  update(w:World,x:number,z:number,camera:THREE.Camera,now:number){
   const chunks=activeEarthChunks(w);
@@ -54,10 +53,17 @@ export class StreetDetailScene {
   if(now-this.last>=450&&(this.revision!==(chunks?.revision??0)||Math.hypot(x-this.x,z-this.z)>5||now-this.last>2000)){
    this.last=now;this.x=x;this.z=z;this.revision=chunks?.revision??0;
    const radius=this.low?95:140;
-   const rows=this.rows.filter(p=>Math.hypot(p.x-x,p.z-z)<=radius);
+   const rows:StreetLocal[]=[];
    if(chunks)for(const c of chunks.values())if(Math.hypot(c.cx*16+8-x,c.cz*16+8-z)<radius+12)rows.push(...earthStreetShapes(c));
    // A mapped named POI has priority over an estimated duplicate nearby.
-   const ready=selectStreetDetails(rows.filter(p=>!!earthColumn(w,p.x,p.z)),x,z,radius,this.low?20:34);
+   const eligible=rows.filter(p=>{
+    const col=earthColumn(w,p.x,p.z);if(!col)return false;
+    const {chunk:c,index:i}=col;
+    return !(c.water[i]!==MISSING_HEIGHT&&c.deck[i]===MISSING_HEIGHT||c.track[i]&&p.kind!=='place'||c.building[i]&&p.kind!=='place');
+   });
+   const limit=this.low?20:34;
+   const mapped=selectStreetDetails(eligible.filter(p=>p.placement==='mapped-node'),x,z,radius,Math.floor(limit/2));
+   const ready=[...mapped,...selectStreetDetails(eligible.filter(p=>p.placement!=='mapped-node'&&!mapped.some(q=>q.id===p.id)),x,z,radius,limit-mapped.length)];
    const wanted=new Set<string>();
    for(const p of ready){
     const column=earthColumn(w,p.x,p.z);if(!column)continue;const {chunk:c,index:i}=column;

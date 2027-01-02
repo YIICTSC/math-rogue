@@ -164,7 +164,7 @@ export class EarthVectorSource {
   private packBytes = 0;
   constructor(private project: EarthProject,
     private fetchAsset: (path: string, limit: number) => Promise<Uint8Array<ArrayBuffer>>,
-    private cache?: PackCache, private offline = false, private imports?: VectorIndex, private tiles?: EarthVectorTiles) {}
+    private cache?: PackCache, private offline = false, private imports?: VectorIndex, private tiles?: EarthVectorTiles, private streamOnly = false) {}
 
   get bytes() {return this.packBytes+(this.tiles?.bytes??0);}
 
@@ -223,7 +223,7 @@ export class EarthVectorSource {
   }
 
   async cacheArea(metres:number,signal:AbortSignal) {
-    const manifest=await this.manifest().catch(()=>undefined);
+    const manifest=this.streamOnly?undefined:await this.manifest().catch(()=>undefined);
     const region=manifest&&closestVectorRegion(manifest,this.project);
     const distance=metres/2+32;
     if (region) {
@@ -233,7 +233,7 @@ export class EarthVectorSource {
       });
       if (await this.pack(region).then(()=>complete,()=>false)) return {pack:true,tiles:0};
     }
-    return {pack:false,tiles:this.project.vectorVersion?await this.tiles?.downloadArea(metres,signal)??0:0};
+    return {pack:false,tiles:(this.streamOnly||this.project.vectorVersion)?await this.tiles?.downloadArea(metres,signal)??0:0};
   }
 
   async chunk(cx: number, cz: number) {
@@ -248,7 +248,7 @@ export class EarthVectorSource {
     let failed = false;
     let region: Region|undefined;
     try {
-      region = closestVectorRegion(await this.manifest(),center);
+      region = this.streamOnly&&!this.offline?undefined:closestVectorRegion(await this.manifest(),center);
       if (region) {
         const index=await this.pack(region);
         const ordinary=index.query(bounds);
@@ -259,12 +259,12 @@ export class EarthVectorSource {
     } catch {
       failed=true;
     }
-    const initial=this.project.vectorVersion?await this.tiles?.chunk(bounds).catch(()=>({state:'failed' as const,features:[]})):undefined;
+    const initial=(this.streamOnly||this.project.vectorVersion)?await this.tiles?.chunk(bounds).catch(()=>({state:'failed' as const,features:[]})):undefined;
     const halo=initial?.state==='ready'?extend(initial.features):0;
     const extended=halo?await this.tiles?.chunk(scope(halo)).catch(()=>undefined):undefined;
     const streamed=extended?.state==='ready'?extended:initial;
     if (streamed?.state==='ready') return {state:'ready' as const,features:withStreetPoints([...streamed.features,...imports],streetPointsOf(streamed.features))};
-    if (failed||streamed?.state==='failed') return {state:'failed' as const,features:[...streamed?.features??[],...imports],region};
+    if (failed||streamed?.state==='failed') return {state:'failed' as const,features:withStreetPoints([...streamed?.features??[],...imports],streamed?streetPointsOf(streamed.features):[]),region};
     return {state:imports.length?'imported' as const:'unmapped' as const,features:imports};
   }
 }

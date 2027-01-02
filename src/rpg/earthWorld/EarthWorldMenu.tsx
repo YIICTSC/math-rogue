@@ -2,14 +2,13 @@ import type {LocalEarthDraft} from './localWorld';
 import React, {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import {ArrowLeft, Download, Globe2, MapPin, Camera, Boxes, Trash2} from 'lucide-react';
 import type {LanguageMode} from '../../types';
-import {assetUrl} from '../../utils/assetPaths';
 import {copy} from '../town/catalog';
 import {listEarthAtlasProjects, readWorldSave, type EarthAtlasSummary, type RpgWorldSave} from '../worldSave';
 import AtlasMap from './AtlasMap';
 import LocalWorldDeleteDialog from '../LocalWorldDeleteDialog';
 import {EARTH_QUALITIES, EARTH_SIZES, earthGeo, makeEarthProject, type EarthDraft, type EarthQuality, type EarthScale, type EarthSize, type GeoPoint} from './atlas';
 import {atlasRasterStats, clearAtlasCache, EARTH_CACHE_PRESETS, earthCacheBudget, setEarthCacheBudget} from './atlasCache';
-import {closestVectorRegion, EARTH_DEMOS, EARTH_VECTOR_LIMIT, EARTH_VECTOR_PATH, readVectorManifest, type VectorManifest} from './vectorAtlas';
+import {EARTH_DEMOS, EARTH_VECTOR_LIMIT} from './vectorAtlas';
 import {pendingEarthTravel} from './regionTravel';
 import type {ImportBuild} from './LargeBuildPicker';
 import {EARTH_ELEVATION_SOURCES, MISSING_HEIGHT} from './rasterAtlas';
@@ -61,7 +60,6 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const photoLabel=L('フォトリアル','Photoreal','フォトリアル');
   const [restartTarget,setRestartTarget]=useState<EarthAtlasSummary>();
   const [saveNotice,setSaveNotice]=useState('');
-  const [manifest,setManifest] = useState<VectorManifest>();
   const [pending,setPending] = useState<{draft:EarthDraft;nearby?:string}>();
   const [busy,setBusy] = useState(false);
   const [preparingOnline,setPreparingOnline] = useState(false);
@@ -91,13 +89,9 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
   const loadSaves = () => listEarthAtlasProjects().then(rows=>{if(alive.current)setSaved(rows);});
   useEffect(() => {
     alive.current=true;
-    const controller=new AbortController();
     void loadSaves().catch(()=>{if(alive.current)setSaveNotice(L('保存したワールドの一覧を読み込めませんでした。','Could not list saved worlds.','ほぞんしたワールドの いちらんを よみこめませんでした。'));});
     void loadStorage().catch(()=>{});
-    fetch(assetUrl(`${EARTH_VECTOR_PATH}/manifest.json`),{signal:controller.signal})
-      .then(response=>{if(!response.ok)throw new Error('Missing manifest');return response.json();})
-      .then(data=>{if(alive.current)setManifest(readVectorManifest(data));}).catch(()=>{});
-    return ()=>{alive.current=false;controller.abort();nameRequest.current?.abort();preview.current?.close();downloadController.current?.abort();};
+    return ()=>{alive.current=false;nameRequest.current?.abort();preview.current?.close();downloadController.current?.abort();};
   },[]);
   const select = (p:GeoPoint, label?:string, pan = true) => {
     setPoint(p);
@@ -128,7 +122,6 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
     setSummary(undefined);setPending(undefined);setMessage('');setPinError('');
   };
   const coordinates = () => lat.trim()&&lon.trim()?{lat:Number(lat),lon:Number(lon)}:undefined;
-  const region = manifest && closestVectorRegion(manifest,point);
   const qualityNames = [
     L('軽量','Light','けいりょう'),
     L('標準','Standard','ひょうじゅん'),
@@ -203,8 +196,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
       const {preloadBrowserEarth}=await import('./atlasBrowser');
       const result=await preloadBrowserEarth(project,metres,controller.signal,(done,total)=>{if(alive.current)setDownload({done,total});});
       if(!alive.current)return;
-      const features=result.vectors.pack?L('地域パックを保存','Regional pack cached','ちいきパックをほぞんしました'):
-        `${L('保存した地物タイル','Cached vector tiles','ほぞんしたちぶつタイル')} ${result.vectors.tiles}`;
+      const features=`${L('保存した地物タイル','Cached vector tiles','ほぞんしたちぶつタイル')} ${result.vectors.tiles}`;
       setMessage(`${L('保存した標高サンプル','Cached elevation samples','ほぞんしたひょうこうのサンプル')} ${result.known}/${result.total} · ${features} · ${storageText(result.bytes)}`);
       void loadStorage().catch(()=>{});
     }catch{if(alive.current)setMessage(controller.signal.aborted?L('取得を停止しました','Download stopped','とりこみをとめました'):L('地域データの取得に失敗しました','Could not download area data','ちいきのデータをよめませんでした'));}
@@ -357,7 +349,7 @@ export default function EarthWorldMenu({languageMode, onClose, onStart, onLaunch
         <div className="earth-atlas-data">
           <span>{size?`${(size/1000)**2} km²`:L('移動に合わせて生成','Generates as you travel','すすみながらつくります')} · {L('1ブロック ≈ 1 m','1 block ≈ 1 m','1ブロック ≈ 1 m')}</span>
           <span>{L('標高','Elevation','ひょうこう')} · {summary?.sources||'GSI DEM / Mapzen Terrain'}</span>
-          <span>{L('道路・建物','Roads and buildings','どうろ・たてもの')} · {region?`${storageText(region.bytes)} (OSM)`:L('周辺の地物を取得','Loads nearby map features','まわりのちぶつをよみこみます')}</span>
+          <span>{L('道路・建物','Roads and buildings','どうろ・たてもの')} · {L('エリア指定後に周辺の地物を取得 (OSM)','Loads nearby map features after area selection (OSM)','エリアを えらんでから ちぶつを よみこみます (OSM)')}</span>
           <span>{L('ストレージ','Storage','ストレージ')} · {storage?storageText(storage.bytes):'—'}{storage?.free!==undefined?` · ${L('空き','Free','あき')} ${storageText(storage.free)}`:''}</span>
         </div>
         {busy&&!pinPreparing&&!preparingOnline&&<p role="status">{lastProgress.done} / {lastProgress.total} · {L('開始地点を読み込み中','Preparing the starting area','はじめるばしょをよみこみちゅう')}</p>}

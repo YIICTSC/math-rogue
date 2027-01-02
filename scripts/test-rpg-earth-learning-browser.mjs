@@ -34,7 +34,7 @@ try{
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.route('https://cyberjapandata.gsi.go.jp/xyz/**',r=>r.fulfill({contentType:'image/png',body:png,headers:{'access-control-allow-origin':'*'}}));
   await page.route('https://tile.openstreetmap.org/**',r=>r.fulfill({contentType:'image/png',body:png}));
-  await page.route('**/earth-world/**',r=>r.fulfill({status:404,body:''}));
+  await page.route('https://download.versatiles.org/osm-vector/**',r=>r.fulfill({status:404,body:''}));
   await page.route('https://download.versatiles.org/**',r=>r.fulfill({status:404,body:''}));
   await page.addInitScript(()=>{
    localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');

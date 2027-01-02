@@ -32,7 +32,7 @@ try {
   await page.route('https://cyberjapandata.gsi.go.jp/xyz/**',route=>route.fulfill({
     contentType:'image/png',body:png,headers:{'access-control-allow-origin':'*'},
   }));
-  await page.route('**/earth-world/**',route=>route.fulfill({status:404,body:''}));
+  await page.route('https://download.versatiles.org/osm-vector/**',route=>route.fulfill({status:404,body:''}));
   await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({contentType:'image/png',body:png}));
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/__earth_spawn`,{waitUntil:'domcontentloaded'});
   await page.getByLabel('地名・施設名').fill('地点検索テスト');

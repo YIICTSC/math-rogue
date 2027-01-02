@@ -78,7 +78,7 @@ fixture.w.voxels.edits['1,45,1']=null;
 assert(!profile(M.surfaceMesh(fixture.w,c,4)).roof.has(17),'Removed roof is not re-created, even at a coarse LOD');
 console.log('PASS house/school/public/unknown/courtyard/chunk seam, near geometry unchanged, receiver sends no new geometry metadata');
 
-const pack=new URL('../public/earth-world/kanto-v1/',import.meta.url),manifest=JSON.parse(await readFile(new URL('manifest.json',pack),'utf8'));
+const pack=new URL('../scripts/fixtures/earth-vector-legacy/',import.meta.url),manifest=JSON.parse(await readFile(new URL('manifest.json',pack),'utf8'));
 for(const id of ['narita','tomisato']){
  const [lat,lon]=manifest.regions.find(row=>row.id===id).center;
  const p=A.makeEarthProject('built-in '+id,{lat,lon});

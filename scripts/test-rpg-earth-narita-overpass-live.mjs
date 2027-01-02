@@ -11,7 +11,7 @@ const modules=await build({stdin:{contents:imports+"\n export * as voxel from '.
 const m=await import('data:text/javascript;base64,'+Buffer.from(modules.outputFiles[0].text).toString('base64'));
 const junction=process.env.NARITA_AIRPORT_JUNCTION==='1';
 const p=m.atlas.makeEarthProject('東関東自動車道の立体交差',junction?{lat:35.77805,lon:140.34168}:{lat:35.7662303,lon:140.3275712},1000,'standard');
-const data=JSON.parse(gunzipSync(await readFile(process.env.NARITA_VECTOR_PACK||'public/earth-world/kanto-v1/narita.geojson.gz')));
+const data=JSON.parse(gunzipSync(await readFile(process.env.NARITA_VECTOR_PACK||'scripts/fixtures/earth-vector-legacy/narita.geojson.gz')));
 const index=new m.vectorAtlas.VectorIndex(p,data);
 const w=m.atlasWorld.createEarthWorld(p),store=new m.atlasRuntime.EarthChunks(p);
 m.atlasRuntime.attachEarthChunks(w,store);

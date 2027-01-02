@@ -1,8 +1,7 @@
-import { assetUrl } from '../../utils/assetPaths';
 import { makeEarthProject,type GeoPoint,type EarthProject } from './atlas';
-import { readAtlasRaster, readAtlasVectorTile, readVectorPack, usableEarthCacheBudget, writeAtlasRaster, writeAtlasVectorTile, writeVectorPack } from './atlasCache';
+import { readAtlasRaster, readAtlasVectorTile, readVectorPack, usableEarthCacheBudget, writeAtlasRaster, writeAtlasVectorTile } from './atlasCache';
 import { EarthDataset, EarthStream } from './atlasStream';
-import { EarthRasterSource, readBoundedBytes } from './rasterAtlas';
+import { EarthRasterSource } from './rasterAtlas';
 import { EarthVectorSource, VectorIndex } from './vectorAtlas';
 import { EarthVectorArchive, EARTH_VECTOR_ZOOM, MAX_EARTH_VECTOR_TILE } from './vectorArchive';
 import { earthVectorTiles,EarthVectorTiles } from './vectorTiles';
@@ -20,12 +19,8 @@ export async function openBrowserEarth(project: EarthProject, changed: () => voi
   const tiles=new EarthVectorTiles(project,at=>archive.tile(at),decodeBrowserBrotli,{
     read:readAtlasVectorTile,write:(key,data)=>writeAtlasVectorTile(key,data,tileCacheSize),
   },offline,()=>archive.bytes);
-  const vectors = new EarthVectorSource(project, async (path, max) => {
-    if (offline) throw new Error('Earth offline mode');
-    const response = await fetch(assetUrl(path), {signal: AbortSignal.any([stop.signal,AbortSignal.timeout(12000)])});
-    if (!response.ok || !response.body) throw new Error('Earth vector data is unavailable');
-    return readBoundedBytes(response.body, max);
-  }, {read: readVectorPack, write: writeVectorPack}, offline, options.features ? new VectorIndex(project, options.features) : undefined,tiles);
+  const vectors = new EarthVectorSource(project, async()=>{throw new Error('Bundled Earth data disabled');},
+    {read:readVectorPack,write:async()=>{}}, offline, options.features ? new VectorIndex(project, options.features) : undefined,tiles,true);
   const dataset = new EarthDataset(project, raster, vectors, stop.signal,options.localKhufu===true);
   const stream = new EarthStream(project, dataset.load, changed, () => dataset.bytes);
   stream.chunks.offline = offline;
@@ -45,12 +40,7 @@ export async function lookupEarthPinName(point:GeoPoint,language:string,offline:
     return cached?new Uint8Array(cached):offline?undefined:archive.tile(at);
   };
   const tiles=new EarthVectorTiles(project,read,decodeBrowserBrotli);
-  const vectors=new EarthVectorSource(project,async(path,max)=>{
-    if(offline)throw Error('Offline');
-    const response=await fetch(assetUrl(path),{signal:request});
-    if(!response.ok||!response.body)throw Error('Missing vector asset');
-    return readBoundedBytes(response.body,max);
-  },{read:readVectorPack,write:async()=>{}},offline,undefined,tiles);
+  const vectors=new EarthVectorSource(project,async()=>{throw Error('Bundled Earth data disabled');},{read:readVectorPack,write:async()=>{}},offline,undefined,tiles,true);
   const {nameAtPin,localityAtPin}=await import('./pinNames');
   const mapped=await vectors.chunk(0,0);
   const facility=nameAtPin(mapped.features,language);

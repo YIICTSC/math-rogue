@@ -7,6 +7,9 @@ on:
       - 'server/**'
       - 'public/earth-world/**'
       - 'scripts/*earth*'
+      - 'scripts/fixtures/earth-stream-*'
+      - 'scripts/fixtures/earth-stream-ranges/**'
+      - 'scripts/fixtures/earth-vector-legacy/**'
       - 'scripts/test-rpg-camera-*.mjs'
       - 'scripts/test-rpg-flight-controls.mjs'
       - 'scripts/test-rpg-creative-browser.mjs'
@@ -55,6 +58,7 @@ jobs:
       - run: node scripts/test-rpg-earth-building-lod.mjs
       - run: node scripts/test-rpg-earth-photoreal-geometry.mjs
       - run: node scripts/test-rpg-earth-street-model.mjs
+      - run: node scripts/test-rpg-earth-no-bundled-data.mjs public
       - run: node scripts/test-rpg-earth-building-paint.mjs
       - run: node scripts/test-rpg-earth-ground-paint.mjs
       - run: node scripts/test-rpg-earth-human-scale.mjs
@@ -122,6 +126,9 @@ jobs:
       - run: node scripts/test-rpg-earth-restart-browser.mjs
       - run: EARTH_PHOTO_FIXTURE=1 EARTH_PHOTO_DEMO=成田駅 node scripts/test-rpg-earth-photoreal-live.mjs
       - run: EARTH_PHOTO_FIXTURE=1 EARTH_PHOTO_DEMO=成田駅 node scripts/test-rpg-earth-street-live.mjs
+      - run: EARTH_PHOTO_FIXTURE=1 EARTH_PHOTO_DEMO=富里市役所 EARTH_PHOTO_MOBILE=1 QA_OUTPUT=tmp/earth-street-mobile node scripts/test-rpg-earth-street-live.mjs
+      - run: node scripts/test-rpg-earth-street-panel-browser.mjs
+      - run: node scripts/test-rpg-earth-pin-names-browser.mjs
       - run: node scripts/test-rpg-earth-browser.mjs
       - run: node scripts/test-rpg-local-saves-browser.mjs
       - run: node scripts/test-rpg-camera-browser.mjs
@@ -226,7 +233,8 @@ jobs:
       - name: Wide world server and package report
         run: |
           node scripts/test-rpg-earth-atlas-server.mjs
-          du -sh dist dist/earth-world
+          node scripts/test-rpg-earth-no-bundled-data.mjs dist
+          du -sh dist
 
 
   verify:
