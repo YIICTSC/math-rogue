@@ -1,3 +1,4 @@
+import {goMusicFixture,waitForMusicStudio,reloadMusicFixture,musicFixtureCache} from './fixtures/music-creator-readiness.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -5,7 +6,7 @@ import {createServer} from 'vite';
 
 let server,browser;
 try {
-  server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:'node_modules/.vite-music-arrangement',
+  server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:musicFixtureCache('music-arrangement'),
     optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
     server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'music-arrangement-test',configureServer(s){
       s.middlewares.use('/music-arrangement-test',async(req,res)=>{
@@ -30,8 +31,8 @@ try {
   });
   const pictures=process.env.MUSIC_ARRANGEMENT_SCREENSHOTS;
   if(pictures)await fs.mkdir(pictures,{recursive:true});
-  await page.goto(start);
-  const open=()=>button('学習ローグ ミュージッククリエイター').click();
+  await goMusicFixture(page,start);
+  const open=async()=>{await button('学習ローグ ミュージッククリエイター').click();await waitForMusicStudio(page);};
   await open();await tab('エディター').click();
   await button('ド 1:1').tap();await button('ミ 1:4').tap();await button('ソ 1:7').tap();
   await tab('曲の管理').click();await page.getByLabel('曲名',{exact:true}).fill('元の旋律');
@@ -76,7 +77,7 @@ try {
   if(pictures)await page.locator('.music-studio').screenshot({path:pictures+'/arrangement-tracks.png'});
   await tab('エディター').click();await button('ド 1:1').tap();
   await button('曲を保存').click();await page.getByText('この端末に保存しました。',{exact:true}).waitFor();
-  await page.reload();await open();await tab('曲の管理').click();
+  await reloadMusicFixture(page);await open();await tab('曲の管理').click();
   await page.getByLabel('保存した曲',{exact:true}).selectOption({label:'元の旋律（編曲）'});
   await page.getByRole('textbox',{name:'曲名',exact:true}).waitFor();
   assert.equal(await page.getByLabel('曲名',{exact:true}).inputValue(),'元の旋律（編曲）');

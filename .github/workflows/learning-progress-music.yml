@@ -18,6 +18,7 @@ on:
       - 'scripts/test-music-creator*.mjs'
       - 'scripts/test-studio-history*.mjs'
       - 'scripts/fixtures/music-*.tsx'
+      - 'scripts/fixtures/music-creator-readiness.mjs'
       - '.github/workflows/learning-progress-music.yml'
   workflow_dispatch:
 permissions:

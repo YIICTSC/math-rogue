@@ -1,9 +1,10 @@
+import {goMusicFixture,waitForMusicStudio,reloadMusicFixture,musicFixtureCache} from './fixtures/music-creator-readiness.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
-const server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:'node_modules/.vite-music-compose',
+const server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:musicFixtureCache('music-compose'),
  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'compose-fixture',configureServer(s){
     s.middlewares.use('/compose',async(_r,res)=>{res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/compose','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/scripts/fixtures/music-creator.tsx"></script>'));});
@@ -24,7 +25,7 @@ try {
     const db=await import('/src/music-creator/library.ts');
     return {draft:await db.loadDraft(),saved:await db.loadProjects()};
  });
- await page.goto(base);await page.locator('[data-mini-game-id="MUSIC_CREATOR"]').tap();
+ await goMusicFixture(page,base);await page.locator('[data-mini-game-id="MUSIC_CREATOR"]').tap();await waitForMusicStudio(page);
  await tab('エディター').tap();await button('ド 1:1').tap();
  await tab('曲の管理').tap();await page.getByLabel('曲名',{exact:true}).fill('残す旋律');
  await page.waitForFunction(async()=>{const db=await import('/src/music-creator/library.ts');return (await db.loadDraft())?.name==='残す旋律';});
@@ -59,7 +60,7 @@ try {
  await button('▶ 曲を再生').tap();await button('■ 停止').tap();
  if(pictures)await page.screenshot({path:join(pictures,'compose-tracks.png'),animations:'disabled'});
  await button('曲を保存').tap();await page.getByText('この端末に保存しました。',{exact:true}).waitFor();
- await page.reload();await page.locator('[data-mini-game-id="MUSIC_CREATOR"]').tap();
+ await reloadMusicFixture(page);await page.locator('[data-mini-game-id="MUSIC_CREATOR"]').tap();await waitForMusicStudio(page);
  await tab('曲の管理').tap();const list=page.getByLabel('保存した曲',{exact:true});
  await list.getByRole('option',{name:created.draft.name}).waitFor({state:'attached'});
  await list.selectOption({label:created.draft.name});

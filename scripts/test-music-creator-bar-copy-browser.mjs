@@ -1,10 +1,11 @@
+import {goMusicFixture,waitForMusicStudio,musicFixtureCache} from './fixtures/music-creator-readiness.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
 let server, browser;
 try {
-  server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:'node_modules/.vite-music-bar-copy',
+  server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:musicFixtureCache('music-bar-copy'),
     optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
     server:{host:'127.0.0.1',port:5322,hmr:false,watch:null},plugins:[{name:'music-creator-test',configureServer(s){
       s.middlewares.use('/music-creator-test',async(req,res)=>{
@@ -25,8 +26,8 @@ try {
   const button=name=>page.getByRole('button',{name,exact:true});
   const entry=button('学習ローグ ミュージッククリエイター');
   const panel=name=>page.locator('.ms-nav').getByRole('button',{name,exact:true});
-  const openStudio=async()=>{await entry.click(); await page.locator('.music-studio').waitFor();};
-  await page.goto(base,{waitUntil:'commit'});
+  const openStudio=async()=>{await entry.click(); await waitForMusicStudio(page);};
+  await goMusicFixture(page,base);
   await openStudio();
   const blockMenu=button('小節のコピー・貼り付け');
   const copy=async()=>{await blockMenu.click();await button('小節をコピー').click();};

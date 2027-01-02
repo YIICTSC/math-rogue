@@ -1,3 +1,4 @@
+import {goMusicFixture,waitForMusicStudio,musicFixtureCache} from './fixtures/music-creator-readiness.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -5,7 +6,7 @@ import {createServer} from 'vite';
 
 let server,browser;
 try {
-  server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:'node_modules/.vite-music-daw',
+  server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:musicFixtureCache('music-daw'),
     optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
     server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'music-daw-test',configureServer(s){
       s.middlewares.use('/music-daw-test',async(req,res)=>{
@@ -28,8 +29,8 @@ try {
       return node.apply(this,args);
     };
   });
-  await page.goto(start);
-  await button('学習ローグ ミュージッククリエイター').click();
+  await goMusicFixture(page,start);
+  await button('学習ローグ ミュージッククリエイター').click();await waitForMusicStudio(page);
   await tab('エディター').click();
   await button('ド 1:1').tap();
   await button('元に戻す').tap();

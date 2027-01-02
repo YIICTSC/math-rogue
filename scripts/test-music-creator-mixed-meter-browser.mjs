@@ -1,8 +1,9 @@
+import {goMusicFixture,waitForMusicStudio,musicFixtureCache} from './fixtures/music-creator-readiness.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:'node_modules/.vite-music-mixed-meter',
+const server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:musicFixtureCache('music-mixed-meter'),
   optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'music-mixed-meter',configureServer(s){
     s.middlewares.use('/mixed-meter',async(_req,res)=>{
@@ -44,9 +45,9 @@ try {
     await settings.locator('[data-apply-meter]').click();
   };
   const enter=async()=>{
-    await page.goto(base,{waitUntil:'commit'});
+    await goMusicFixture(page,base);
     await page.locator('[data-mini-game-id="MUSIC_CREATOR"]').click();
-    await studio.waitFor();
+    await waitForMusicStudio(page);
   };
   const cell=(name,bar,step)=>button(name+' '+bar+':'+step);
   await enter();

@@ -1,10 +1,11 @@
+import {goMusicFixture,waitForMusicStudio,reloadMusicFixture,musicFixtureCache} from './fixtures/music-creator-readiness.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
 let server, browser;
 try {
-  server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:'node_modules/.vite-music-editor-length',
+  server=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:musicFixtureCache('music-editor-length'),
     optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
     server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'music-creator-test',configureServer(s){
       s.middlewares.use('/music-creator-test',async(req,res)=>{
@@ -35,8 +36,8 @@ try {
   const button=name=>page.getByRole('button',{name,exact:true});
   const entry=button('学習ローグ ミュージッククリエイター');
   const panel=name=>page.locator('.ms-nav').getByRole('button',{name,exact:true});
-  const openStudio=async()=>{await entry.click(); await page.locator('.music-studio').waitFor();};
-  await page.goto(base,{waitUntil:'commit'});
+  const openStudio=async()=>{await entry.click(); await waitForMusicStudio(page);};
+  await goMusicFixture(page,base);
   await openStudio();
   const start=button('ド 1:1');
   const zoomIn=button('エディターを拡大'),zoomOut=button('エディターを縮小');
@@ -152,7 +153,7 @@ try {
   });
   assert(notes.some(n=>n.pitch===0&&n.step===0&&n.length===2.25));
   assert(notes.some(n=>n.pitch===8&&n.step===0&&n.length===.75));
-  await page.reload({waitUntil:'commit'});
+  await reloadMusicFixture(page);
   await openStudio();
   await panel('曲の管理').click();
   const saved=page.getByLabel('保存した曲',{exact:true});

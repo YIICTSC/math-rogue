@@ -1,10 +1,11 @@
+import {goMusicFixture,waitForMusicStudio,reloadMusicFixture,musicFixtureCache} from './fixtures/music-creator-readiness.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
 let vite,browser;
 try {
-  vite=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:'node_modules/.vite-music-creator-fx',
+  vite=await createServer({configFile:false,appType:'custom',logLevel:'error',cacheDir:musicFixtureCache('music-creator-fx'),
     optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
     server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'recording-effects-test',configureServer(s){
       s.middlewares.use('/music-effects-test',async(req,res)=>{
@@ -29,8 +30,8 @@ try {
   });
   const button=name=>page.getByRole('button',{name,exact:true});
   const tab=name=>page.locator('.ms-nav').getByRole('button',{name,exact:true});
-  const open=()=>button('学習ローグ ミュージッククリエイター').click();
-  await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/music-effects-test');
+  const open=async()=>{await button('学習ローグ ミュージッククリエイター').click();await waitForMusicStudio(page);};
+  await goMusicFixture(page,'http://127.0.0.1:'+vite.httpServer.address().port+'/music-effects-test');
   await open();
   await page.getByLabel('追加する楽器').selectOption('recording');
   await button('＋ トラックを追加').click();
@@ -136,7 +137,7 @@ try {
   assert.equal(sound.bad.delay,1);
   assert(Object.entries(sound.bad).every(([key,value])=>key==='delay' || value===0 || value===false));
   await button('閉じる').click();
-  await page.reload();
+  await reloadMusicFixture(page);
   await open();
   await tab('曲の管理').click();
   await page.getByLabel('保存した曲').selectOption({label:'新しい曲'});

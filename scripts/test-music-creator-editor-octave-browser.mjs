@@ -1,3 +1,4 @@
+import {goMusicFixture,waitForMusicStudio,reloadMusicFixture} from './fixtures/music-creator-readiness.mjs';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -44,7 +45,7 @@ try{
  const cdp=await context.newCDPSession(page);
  const screenshot=async name=>{const result=await cdp.send('Page.captureScreenshot',{format:'png',fromSurface:true});await writeFile(join(directory,name+'.png'),Buffer.from(result.data,'base64'));};
  const state=()=>page.evaluate(async()=>{const lib=await import('/src/music-creator/library.ts');return lib.loadDraft();});
- await page.goto(url);
+ await goMusicFixture(page,url);
  await page.locator('[data-mini-game-id=MUSIC_CREATOR]').waitFor();
  await page.evaluate(async()=>{
   const {makeProject}=await import('/src/music-creator/project.ts'),lib=await import('/src/music-creator/library.ts');
@@ -52,7 +53,7 @@ try{
   legacy.tracks[0].notes.push({step:0,pitch:0,length:1}); // pre-octave saved note
   await lib.saveDraft(legacy);
  });
- const enter=async()=>{await page.locator('[data-mini-game-id=MUSIC_CREATOR]').click();await tab('エディター').click();};
+ const enter=async()=>{await page.locator('[data-mini-game-id=MUSIC_CREATOR]').click();await waitForMusicStudio(page);await tab('エディター').click();};
  await enter();
  await layer(0);
  assert.equal(await key(1).getAttribute('aria-pressed'),'true');
@@ -128,7 +129,7 @@ try{
  assert.equal(matrix[0],true);
  assert.equal(matrix[1],false,'extreme sample rates never load the natural recording');
  assert.equal(matrix[2],undefined);assert(matrix[3].includes(24)&&matrix[3].includes(60)&&matrix[3].includes(96));
- await page.reload();await enter();
+ await reloadMusicFixture(page);await enter();
  await layer(0);
  assert.equal(await key(1).getAttribute('aria-pressed'),'true');
  await at(-3);assert.equal(await key(1,-3).getAttribute('aria-pressed'),'true');
