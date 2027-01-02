@@ -5,6 +5,7 @@ import {assetUrl} from '../../utils/assetPaths';
 import type {LanguageMode} from '../../types';
 import {ROSTER,createMatch,step,type Match,type Input,type Hero} from './engine';
 import Stage from './Stage';
+import {ClashVoicePlan,readyCue,voicePath,voiceSnapshot,type VoiceCue} from './voice';
 import './clash.css';
 
 const keys:Record<string,keyof Input>={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'guard',KeyS:'guard',KeyJ:'light',KeyK:'heavy',KeyL:'skill',KeyI:'assist',KeyU:'throw',Space:'dodge'};
@@ -24,21 +25,22 @@ export default function SchoolClash({onBack,languageMode='JAPANESE'}:{onBack:()=
  const bgm=useRef<ReturnType<typeof audioService.acquireBgmScene>|null>(null);
  useEffect(()=>{bgm.current=audioService.acquireBgmScene('menu',{theme:'high-school'},23);return()=>{bgm.current?.();bgm.current=null;}},[]);
  const resetInput=useCallback(()=>{input.current={};pointer.current.clear();},[]);
- useEffect(()=>{pausing.current=paused||help;resetInput();},[paused,help,resetInput]);
- useEffect(()=>{if(mode!=='match')return;let frame=0,last=performance.now(),ac=0,paint=0,event=0,phase:Match['phase']='ready';
+ useEffect(()=>{pausing.current=paused||help;if(pausing.current)audioService.stopSchoolClashVoice();resetInput();},[paused,help,resetInput]);
+ useEffect(()=>{if(mode!=='match')return;let frame=0,last=performance.now(),ac=0,paint=0,event=0,phase:Match['phase']='ready';const voices=new ClashVoicePlan();let voicedIntro=false;
+  const announce=(c:VoiceCue)=>{const path=voicePath(c);if(path)audioService.playSchoolClashVoice(path,c.priority);};
   const keyDown=(e:KeyboardEvent)=>{if(e.code==='Escape'&&!e.repeat){setPaused(x=>!x);e.preventDefault();e.stopImmediatePropagation();return;}const k=keys[e.code];if(!k)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat||heldActions.has(k))input.current[k]=true;};
   const keyUp=(e:KeyboardEvent)=>{const k=keys[e.code];if(k){e.preventDefault();e.stopImmediatePropagation();if(heldActions.has(k))input.current[k]=false;}};
   const visibility=()=>{resetInput();if(document.hidden)setPaused(true);};
   window.addEventListener('keydown',keyDown,true);window.addEventListener('keyup',keyUp,true);window.addEventListener('blur',resetInput);document.addEventListener('visibilitychange',visibility);
-  function loop(now:number){const dt=Math.min(100,now-last);last=now;if(!pausing.current&&readyRef.current){ac+=dt;const s=match.current;while(ac>=1000/60){const consume=s.freeze===0&&s.phase==='fight';step(s,input.current);if(consume)for(const k of Object.keys(input.current) as (keyof Input)[])if(!heldActions.has(k))input.current[k]=false;ac-=1000/60;}
+  function loop(now:number){const dt=Math.min(100,now-last);last=now;if(!pausing.current&&readyRef.current){ac+=dt;const s=match.current;if(!voicedIntro){voicedIntro=true;announce(readyCue(s));}while(ac>=1000/60){const consume=s.freeze===0&&s.phase==='fight';const before=voiceSnapshot(s);step(s,input.current);const cue=voices.observe(before,s)[0];if(cue)announce(cue);if(consume)for(const k of Object.keys(input.current) as (keyof Input)[])if(!heldActions.has(k))input.current[k]=false;ac-=1000/60;}
    if(s.event.id!==event){event=s.event.id;const kind=s.event.kind;audioService.playBattleSound(kind==='ko'?'win':kind==='jump'?'jump':kind==='block'||kind==='parry'?'block':kind==='skill'||kind==='assist'?'finisher_explosion':kind==='launch'||kind==='super'?'finisher_slash':kind==='round'?'select':'attack');}
    if(s.phase!==phase){phase=s.phase;if(phase==='result')audioService.playBattleSound(s.winner===0?'win':'lose');}
    if(now-paint>32){paint=now;setView(structuredClone(s));}
   }else ac=0;frame=requestAnimationFrame(loop);}
-  frame=requestAnimationFrame(loop);return()=>{cancelAnimationFrame(frame);window.removeEventListener('keydown',keyDown,true);window.removeEventListener('keyup',keyUp,true);window.removeEventListener('blur',resetInput);document.removeEventListener('visibilitychange',visibility);resetInput();};
+  frame=requestAnimationFrame(loop);return()=>{cancelAnimationFrame(frame);audioService.stopSchoolClashVoice();window.removeEventListener('keydown',keyDown,true);window.removeEventListener('keyup',keyUp,true);window.removeEventListener('blur',resetInput);document.removeEventListener('visibilitychange',visibility);resetInput();};
  },[mode,version,resetInput]);
- function start(training:boolean){audioService.playBattleSound('select');void audioService.preloadSfx(['attack-effects/impact','attack-effects/flash','attack-effects/graduation','status-effects/block','status-effects/weak','finisher-explosion','finisher-slash','jump']);match.current=createMatch(team,enemy,difficulty,training);setView(structuredClone(match.current));readyRef.current=false;setReady(false);setLoadError('');setPractice(training);setPaused(false);setHelp(false);resetInput();setVersion(v=>v+1);setMode('match');bgm.current?.update('battle',{theme:'high-school'});}
- function back(){resetInput();setMode('setup');setHelp(false);setPaused(false);bgm.current?.update('menu',{theme:'high-school'});}
+ function start(training:boolean){audioService.stopSchoolClashVoice();audioService.playBattleSound('select');void audioService.preloadSfx(['attack-effects/impact','attack-effects/flash','attack-effects/graduation','status-effects/block','status-effects/weak','finisher-explosion','finisher-slash','jump']);match.current=createMatch(team,enemy,difficulty,training);const preload = match.current.fighters.flatMap((f,i)=>[...(['ready','super','jump','win'] as const).map(action=>voicePath({hero:f.hero,side:i as 0|1,action,priority:1})),voicePath({hero:f.ally,side:i as 0|1,action:'assist',priority:1})]).filter((x):x is string=>!!x);audioService.preloadSchoolClashVoices(preload);setView(structuredClone(match.current));readyRef.current=false;setReady(false);setLoadError('');setPractice(training);setPaused(false);setHelp(false);resetInput();setVersion(v=>v+1);setMode('match');bgm.current?.update('battle',{theme:'high-school'});}
+ function back(){audioService.stopSchoolClashVoice();resetInput();setMode('setup');setHelp(false);setPaused(false);bgm.current?.update('menu',{theme:'high-school'});}
  function pick(idx:number){audioService.playBattleSound('select');if(slot<2){const copy=[...team] as [number,number];if(copy[1-slot]===idx)copy[1-slot]=copy[slot];copy[slot]=idx;setTeam(copy);}else{const copy=[...enemy] as [number,number],i=slot-2;if(copy[1-i]===idx)copy[1-i]=copy[i];copy[i]=idx;setEnemy(copy);}setSlot((slot+1)%4);}
  function touchDown(e:ReactPointerEvent<HTMLButtonElement>,k:keyof Input){e.preventDefault();if(pausing.current||!readyRef.current)return;e.currentTarget.setPointerCapture(e.pointerId);pointer.current.set(e.pointerId,k);input.current[k]=true;}
  function touchUp(e:ReactPointerEvent<HTMLButtonElement>){const k=pointer.current.get(e.pointerId);if(k&&heldActions.has(k))input.current[k]=false;pointer.current.delete(e.pointerId);}

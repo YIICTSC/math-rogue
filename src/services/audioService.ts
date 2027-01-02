@@ -3489,6 +3489,40 @@ class AudioService {
       }
   }
 
+  // School Clash owns a separate dry voice lane, independent of music and impact sounds.
+  private clashVoiceLane: {name:string; priority:number; timer:ReturnType<typeof setTimeout>} | null = null;
+  public stopSchoolClashVoice() {
+      const lane=this.clashVoiceLane;
+      if(!lane)return;
+      this.clashVoiceLane=null;
+      clearTimeout(lane.timer);
+      this.sfxPlaybackGenerations.set(lane.name,(this.sfxPlaybackGenerations.get(lane.name)??0)+1);
+      this.stopActiveSfx(lane.name);
+  }
+  public preloadSchoolClashVoices(paths:readonly string[]) {
+      if(!this.canPlayConversationVoice())return;
+      this.init();
+      for(const path of paths){
+          if(!/^(?:sfx\/school-clash-voices\/(?:warrior|assassin|mage|dodgeball|caretaker|bard)\/(?:ready|jump|super|assist|win)|sfx\/high-school-voices\/(?:WARRIOR|ASSASSIN|MAGE|DODGEBALL|CARETAKER|BARD)\/(?:attack|block|damage|defeat)-[1-5])\.ogg$/.test(path))continue;
+          const url=versionBgmPath(assetUrl(path));
+          void this.loadVoiceBuffer('high-school-voice-clash-'+path,[url]);
+      }
+  }
+  public playSchoolClashVoice(path:string,priority:number) {
+      if(!/^(?:sfx\/school-clash-voices\/(?:warrior|assassin|mage|dodgeball|caretaker|bard)\/(?:ready|jump|super|assist|win)|sfx\/high-school-voices\/(?:WARRIOR|ASSASSIN|MAGE|DODGEBALL|CARETAKER|BARD)\/(?:attack|block|damage|defeat)-[1-5])\.ogg$/.test(path)||!this.canPlayConversationVoice())return;
+      if(this.clashVoiceLane&&priority<=this.clashVoiceLane.priority)return;
+      this.stopSchoolClashVoice();
+      const name='high-school-voice-clash-'+path;
+      const generation=(this.sfxPlaybackGenerations.get(name)??0)+1;
+      this.sfxPlaybackGenerations.set(name,generation);
+      const max=path.includes('school-clash-voices')?4300:2800;
+      const lane={name,priority,timer:setTimeout(()=>{if(this.clashVoiceLane===lane)this.stopSchoolClashVoice();},max+450)};
+      this.clashVoiceLane=lane;
+      void this.playVoiceFile(name,[versionBgmPath(assetUrl(path))],max,false,generation,true,performance.now()+(priority>=3?1000:480)).then(()=>{
+          if(this.clashVoiceLane===lane)this.stopSchoolClashVoice();
+      }).catch(()=>{if(this.clashVoiceLane===lane)this.stopSchoolClashVoice();});
+  }
+
   /** Stop both playing and still-loading school hero lines when leaving a mini-game. */
   public stopSchoolHeroVoices() {
       const names = new Set([...this.sfxPlaybackGenerations.keys(), ...this.activeHtmlSfx.keys(), ...this.activeSfxSources.keys()]);

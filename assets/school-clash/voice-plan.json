@@ -1,0 +1,13 @@
+{
+ "model": "Aratako/Irodori-TTS-v5-Small-MF",
+ "revision": "ee0d11b343646317a147f5ffc7afc01452ed309b",
+ "reference_variants": ["attack-1","attack-2","attack-3","attack-4","attack-5","block-1","power-1","power-3","finish-1"],
+ "heroes": {
+   "WARRIOR": {"style":"若いクールな男子高校生。芯のある中低音、鋭く短い、反骨心のある熱い演技。", "lines":{"ready":"本気で来いよ！","jump":"はっ！","super":"あさやけのせんこう！","assist":"合わせろ、相棒！","win":"よし、勝負ありだ！"}},
+   "ASSASSIN": {"style":"静かで中性的な若い声。冷静、鋭いテンポ。余計に叫び続けず、技名は切れよく。", "lines":{"ready":"準備はできている。","jump":"ふっ！","super":"りゅうせいステップ！","assist":"今だ、頼む。","win":"任務、完了。"}},
+   "MAGE": {"style":"理知的で明瞭な若い女性。研究者らしい落ち着き、攻撃時は自信を持って力強く。", "lines":{"ready":"実験を始めましょう。","jump":"よっ！","super":"こうりんはんのう！","assist":"連携、開始！","win":"仮説どおりね！"}},
+   "DODGEBALL": {"style":"爽やかで熱い男子高校生。スポーツ選手らしい張りのある声、短く軽快。", "lines":{"ready":"全力で行くぞ！","jump":"せいっ！","super":"ひしょうのきせき！","assist":"ナイスパス、行け！","win":"よっしゃ、決まった！"}},
+   "CARETAKER": {"style":"優しく温かな若い女性。芯の強さ、自然な明るさ、興奮しても過度に甲高くしない。", "lines":{"ready":"一緒に頑張ろうね！","jump":"えいっ！","super":"すいふうのわ！","assist":"お願い、一緒に！","win":"みんな、よく頑張ったね！"}},
+   "BARD": {"style":"明るく通る若い女性。放送部らしく歯切れがよく、軽快、はきはきした演技。", "lines":{"ready":"さあ、オンエア！","jump":"ほいっ！","super":"きょうそうのなみ！","assist":"キュー、お願い！","win":"これにてフィナーレ！"}}
+ }
+}
