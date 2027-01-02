@@ -1,7 +1,8 @@
 import {useEffect,useRef,type MutableRefObject} from 'react';
 import * as T from 'three';
-import {MOVES,ROSTER,type Match,type Fighter} from './engine';
-import {FighterRig} from './FighterRig';
+import {MOVES,ROSTER,SPECIALS,type Match,type Fighter} from './engine';
+import {SpriteRig} from './SpriteRig';
+import {SuperEffects} from './SuperEffects';
 
 const mix=(a:number,b:number,x:number)=>a+(b-a)*x;
 function sign(label:string,subtitle:string,bg:string,fg:string){
@@ -10,13 +11,13 @@ function sign(label:string,subtitle:string,bg:string,fg:string){
  p.textAlign='center';p.fillStyle=fg;p.font='italic 900 105px system-ui';p.fillText(label,512,132);p.font='700 32px system-ui';p.fillText(subtitle,512,190);
  const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;return t;
 }
-export default function Stage({state,arena,onReady}:{state:MutableRefObject<Match>,arena:number,onReady:(ready:boolean,status?:'unsupported'|'lost'|'assets')=>void}){
+export default function Stage({state,arena,language=0,onReady}:{state:MutableRefObject<Match>,arena:number,language?:number,onReady:(ready:boolean,status?:'unsupported'|'lost'|'assets')=>void}){
  const host=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const el=host.current!;let renderer:T.WebGLRenderer;
   try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch{onReady(false,'unsupported');return}
   const small=el.clientWidth<=900;renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.2:1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.domElement.dataset.modelRevision=FighterRig.revision;renderer.domElement.dataset.fighterRoster=state.current.fighters.map(f=>f.hero+':'+f.ally).join(',');el.appendChild(renderer.domElement);
+  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.domElement.dataset.modelRevision=SpriteRig.revision;renderer.domElement.dataset.fighterRoster=state.current.fighters.map(f=>f.hero+':'+f.ally).join(',');el.appendChild(renderer.domElement);const superFx=new SuperEffects(el,language);
   const scene=new T.Scene(), night=arena===1, sky=night?0x283d67:0xf0bba0;scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,18,43);
   // Cel-rendered characters use a directional key, cool fill and back rim.
   // No real-time environment map or expensive full-screen post-processing.
@@ -78,11 +79,11 @@ export default function Stage({state,arena,onReady}:{state:MutableRefObject<Matc
   const logo=sign(night?'STARLIGHT COURT':'AFTER SCHOOL CLASH',night?'NIGHT LEAGUE  /  SCHOOL FESTIVAL':'BATTLE FESTIVAL  /  TEAM TOURNAMENT',night?'#25364f':'#984447',night?'#cbf2ff':'#fff1c8');
   const plaque=new T.Mesh(new T.PlaneGeometry(4.2,.93),new T.MeshBasicMaterial({map:logo,toneMapped:false}));plaque.position.set(0,night?2.26:2.91,night?-4.8:-4.87);scene.add(plaque);
   const players=state.current.fighters.map((f,i)=>{
-   const model=new FighterRig(f.hero);scene.add(model.root);
+   const model=new SpriteRig(f.hero);scene.add(model.root);
    const ring=new T.Mesh(new T.RingGeometry(.35,.41,48),new T.MeshBasicMaterial({color:i?0x54d8fa:0xffb24d,transparent:true,opacity:.96,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;scene.add(ring);
    const shadow=new T.Mesh(new T.CircleGeometry(.46,32),new T.MeshBasicMaterial({color:0x19162a,transparent:true,opacity:.23,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);return{model,ring,shadow};
   });
-  const support=state.current.fighters.map(f=>{const m=new FighterRig(f.ally,true);scene.add(m.root);m.root.visible=false;return m;});
+  const support=state.current.fighters.map(f=>{const m=new SpriteRig(f.ally,true);scene.add(m.root);m.root.visible=false;return m;});
   const hit=new T.Group(),sparks:Array<T.Mesh<T.BoxGeometry,T.MeshBasicMaterial>>=[];
   for(let i=0;i<18;i++){const s=new T.Mesh(new T.BoxGeometry(.06,.49,.045),new T.MeshBasicMaterial({color:i%3===0?0xffffff:0xffc557,transparent:true,depthWrite:false}));hit.add(s);sparks.push(s);}scene.add(hit);hit.visible=false;
   const shock=new T.Mesh(new T.RingGeometry(.35,.42,48),new T.MeshBasicMaterial({color:0xffef9a,transparent:true,side:T.DoubleSide,depthWrite:false}));scene.add(shock);shock.visible=false;
@@ -90,21 +91,20 @@ export default function Stage({state,arena,onReady}:{state:MutableRefObject<Matc
   const trail=new T.Mesh(new T.TorusGeometry(.62,.063,8,24,Math.PI*1.32),new T.MeshBasicMaterial({color:0xfad86e,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));scene.add(trail);trail.visible=false;
   const burst=new T.Mesh(new T.RingGeometry(.75,.82,48),new T.MeshBasicMaterial({color:0xffcd69,transparent:true,side:T.DoubleSide,depthWrite:false}));burst.rotation.x=-Math.PI/2;scene.add(burst);burst.visible=false;
   let last=performance.now(),frame=0,evId=-1,evAt=-1,shake=0,viewX=0,zoom=0,rot=0,lastEvent=state.current.event.kind;
-  const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};
+  const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h);superFx.resize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};
   const ro=new ResizeObserver(resize);ro.observe(el);resize();
-  const facing=(face:number)=>face*1.13;
   function animatePlayer(i:number,f:Fighter,dt:number,s:Match){
-   const p=players[i];p.model.root.position.set(f.x,f.y,f.z);p.model.root.rotation.set(0,facing(f.face),f.pose==='hurt'?f.face*.08:0);p.model.animate(f,dt,s.freeze>0);
+   const p=players[i];p.model.root.position.set(f.x,f.y,f.z);p.model.animate(f,s.ticks);
    p.ring.position.set(f.x,.027,f.z);p.ring.scale.setScalar(f.move==='dodge'?1.2:1);
    p.shadow.position.set(f.x,.024,f.z);p.shadow.scale.setScalar(Math.max(.6,1-f.y*.24));
    const ally=support[i], show=f.move==='assist'&&f.age>=7&&f.age<42;
-   ally.root.visible=show;if(show){const entry=T.MathUtils.smoothstep(f.age,7,16),exit=T.MathUtils.smoothstep(f.age,32,42);ally.root.position.set(f.x-f.face*(1.8-1.1*entry+1.2*exit),f.y,-.60);ally.root.rotation.y=facing(f.face);ally.animate({...f,move:'assist',age:Math.max(0,f.age-5)},dt,s.freeze>0);}
+   ally.root.visible=show;if(show){const entry=T.MathUtils.smoothstep(f.age,7,16),exit=T.MathUtils.smoothstep(f.age,32,42);ally.root.position.set(f.x-f.face*(1.8-1.1*entry+1.2*exit),f.y,-.60);ally.animate({...f,move:'assist',age:Math.max(0,f.age-5)},s.ticks);}
   }
   function loop(t:number){
    const dt=Math.min(.05,(t-last)/1000);last=t;const s=state.current;
-   players.forEach((_,i)=>animatePlayer(i,s.fighters[i],dt,s));
-   if(s.event.id!==evId){evId=s.event.id;lastEvent=s.event.kind;evAt=t;shake=lastEvent==='skill'||lastEvent==='ko'?.20:lastEvent==='assist'?.15:lastEvent==='hit'||lastEvent==='launch'?.10:.045;if(lastEvent==='skill'||lastEvent==='assist'||lastEvent==='throw')zoom=.62;if(lastEvent==='assist')rot=.36;}
-   const age=(t-evAt)/1000, visible=evAt>0&&age<.38&&lastEvent!=='jump'&&lastEvent!=='round';
+   players.forEach((_,i)=>animatePlayer(i,s.fighters[i],dt,s));renderer.domElement.dataset.spriteFrames=players.map(p=>p.model.currentFrame).join(',');
+   if(s.event.id!==evId){evId=s.event.id;lastEvent=s.event.kind;evAt=t;shake=lastEvent==='skill'||lastEvent==='ko'?.20:lastEvent==='assist'?.15:lastEvent==='hit'||lastEvent==='launch'?.10:.045;if(lastEvent==='skill'||lastEvent==='assist'||lastEvent==='throw')zoom=.62;if(lastEvent==='super')zoom=.42;if(lastEvent==='assist')rot=.36;}
+   const age=(t-evAt)/1000, visible=evAt>0&&age<.38&&lastEvent!=='jump'&&lastEvent!=='round'&&lastEvent!=='super';
    hit.visible=shock.visible=visible;barrier.visible=visible&&(lastEvent==='block'||lastEvent==='parry');
    burst.visible=visible&&(lastEvent==='skill'||lastEvent==='assist'||lastEvent==='ko');trail.visible=false;
    if(visible){
@@ -119,11 +119,11 @@ export default function Stage({state,arena,onReady}:{state:MutableRefObject<Matc
    shake*=.86;zoom*=.91;rot*=.90;const dist=Math.abs(s.fighters[0].x-s.fighters[1].x);viewX+=((s.fighters[0].x+s.fighters[1].x)/2-viewX)*.12;
    const portrait=camera.aspect<.86;const minZ=portrait?5.5:7.4;const z=Math.max(minZ,(dist+(portrait?1.43:1.90))/(2*Math.tan(camera.fov*Math.PI/360)*camera.aspect));
    camera.position.set(viewX+Math.sin(t/37)*shake+rot,2.12+Math.min(.65,dist*.085)+Math.cos(t/28)*shake,z-zoom);camera.lookAt(viewX,portrait?1.12:1.17,0);
-   renderer.render(scene,camera);frame=requestAnimationFrame(loop);
+   renderer.render(scene,camera);superFx.draw(s,(x,y,z)=>{const v=new T.Vector3(x,y,z).project(camera);return{x:(v.x+1)*el.clientWidth/2,y:(1-v.y)*el.clientHeight/2};});frame=requestAnimationFrame(loop);
   }
-  onReady(true);frame=requestAnimationFrame(loop);
+  let disposed=false;Promise.all([...players.map(p=>p.model.loaded),...support.map(p=>p.loaded)]).then(()=>{if(!disposed){onReady(true);frame=requestAnimationFrame(loop);}}).catch(()=>{if(!disposed)onReady(false,'assets');});
   const onLost=(e:Event)=>{e.preventDefault();onReady(false,'lost');};renderer.domElement.addEventListener('webglcontextlost',onLost);
-  return()=>{cancelAnimationFrame(frame);ro.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLost);players.forEach(x=>x.model.dispose());support.forEach(x=>x.dispose());scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});logo.dispose();renderer.dispose();renderer.domElement.remove();};
- },[arena,state,onReady]);
+  return()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLost);players.forEach(x=>x.model.dispose());support.forEach(x=>x.dispose());scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});logo.dispose();superFx.dispose();renderer.dispose();renderer.domElement.remove();};
+ },[arena,state,onReady,language]);
  return <div ref={host} className="clash-stage" aria-hidden="true"/>;
 }

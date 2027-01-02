@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';
+import sharp from 'sharp';
+const names=['warrior','assassin','mage','dodgeball','caretaker','bard'];
+for(const n of names){const img=sharp(`public/sprites/school-clash/${n}.webp`);const m=await img.metadata();assert.equal(m.width,1024);assert.equal(m.height,3072);assert.equal(m.hasAlpha,true);const {data,info}=await img.ensureAlpha().raw().toBuffer({resolveWithObject:true});let min=Infinity,max=0;for(let row=0;row<12;row++)for(let col=0;col<4;col++){let pixels=0,ground=0,bleed=0;for(let y=0;y<256;y++)for(let x=0;x<256;x++){const a=data[((row*256+y)*info.width+col*256+x)*4+3];if(a>64){pixels++;if(y>=237&&y<=250)ground++;if(x<2||x>253||y>252)bleed++;}}assert.ok(pixels>2500&&pixels<45000,`${n} ${row}:${col} area ${pixels}`);assert.ok(ground>8,`${n} ${row}:${col} foot baseline ${ground}`);assert.equal(bleed,0,`${n} ${row}:${col} border`);min=Math.min(min,pixels);max=Math.max(max,pixels);}console.log(n,48,'frames, alpha, baseline & separation pass',min,max);}
+console.log('All 288 frames have actual transparent artwork and aligned anchors.');
