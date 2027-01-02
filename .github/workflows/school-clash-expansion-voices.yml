@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        shard: [warrior-ending-01, bard-ending-01, akari-ending-01, hiyori-ending-01, ren-ending-01, soma-combat-01, soma-opening-01, lyria-opening-01, lyria-ending-01, aurene-combat-01, aurene-opening-01]
+        shard: [warrior-combo-01, bard-ending-01, soma-combo-01, lyria-opening-01, lyria-ending-01]
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
