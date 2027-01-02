@@ -9,6 +9,7 @@ export async function enterSchoolChapter(page,root){
      else await panel.waitFor({timeout:5000});
    }else{await root.getByRole('button',{name:/出発|Start!/}).click();return;}
  }
+ const overview=panel.locator('[data-district-overview]');if(await overview.isVisible())await overview.click();
  const stage=+await root.getAttribute('data-story-stage'),target=['road','arcade','academy'][stage];
  const selected=panel.locator('[data-rpg-area][data-selected=true]');let area=await selected.getAttribute('data-rpg-area');const paths=[[area]],known=new Set([area]);let route;
  while(paths.length){const p=paths.shift(),last=p.at(-1);if(last===target){route=p;break;}for(const link of links){const next=link[0]===last?link[1]:link[1]===last?link[0]:null;if(next&&!known.has(next)){known.add(next);paths.push([...p,next]);}}}

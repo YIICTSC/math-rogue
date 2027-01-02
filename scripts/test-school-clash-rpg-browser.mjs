@@ -37,7 +37,7 @@ try{for(const [width,height,mode,lang] of [[1200,720,'classic','JAPANESE'],[390,
  };
  await play();await play();await panel.locator('article').first().locator('button').last().click();assert.ok(await panel.locator('article').first().locator('button').last().isDisabled());
  await nav(3).click();const shop=panel.locator('article').last();await shop.locator('button').first().click();await nav(2).click();const equip=panel.locator('article').first();await equip.locator('button').last().click();
- await nav(0).click();await panel.locator('.school-rpg-actions button').filter({hasText:/進捗を保存|しんちょく ほぞん|Save progress/}).click();
+ await nav(0).click();if(await panel.locator('[data-district-overview]').isVisible())await panel.locator('[data-district-overview]').click();await panel.locator('.school-rpg-actions button').filter({hasText:/進捗を保存|しんちょく ほぞん|Save progress/}).click();
  const key=mode==='rogue'?'school-clash-rogue-run:v1':'school-clash-classic-run:v1',saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);assert.equal(saved.rpg.quests.posters.claimed,true);assert.ok(saved.rpg.xp>0);assert.equal(saved.rpg.gear.hands,'foam');
  await enterSchoolChapter(page,root);if(mode==='rogue')await root.locator('[data-rogue-route]').first().click();await page.waitForFunction(()=>document.querySelector('[data-story-phase=play]'));
  await page.screenshot({path:proof+'/'+width+'-main.png'});
