@@ -1,5 +1,5 @@
 import { carveBattlePassage } from './frontierWorld';
-import { itineraryPath } from './dungeonItinerary';
+import { itineraryPath,litLeg,litStep,stepLightCost } from './dungeonItinerary';
 import { applyDungeonSupply } from './dungeonSupply';
 import { applyDungeonSurvey, markDungeonSurveyWalk } from './dungeonSurvey';
 import { applyDungeonWaymark } from './dungeonWaymark';
@@ -8,7 +8,7 @@ import {trapCrossChoices,TRAP_CROSS_TIMBER} from './dungeonTrapCross';
 import { fallHazard, pushDestination, FALL_NAMES, heightAt } from './battleElevation';
 import { commandPartySupport, commandPartyReposition } from './partyTactics';
 import {applyWeaponInsight, masteryCheckBonus, guardFocusBonus, resolveCheckBonus, prepareCombat, weaponInsightPower, weaponInsightReady} from './combatDiscipline';
-import {beaconDiscount,placeBeacon} from './dungeonBeacon';
+import {placeBeacon} from './dungeonBeacon';
 import {departRevisit,followRevisit,planRevisit} from './dungeonRevisit';
 import {spendFormula} from './spellFormula';
 import {
@@ -385,10 +385,7 @@ function step(s: Adventure, d: Delve, direction: Extract<Action, { type: 'move' 
   markDungeonSurveyWalk(s,next);
   d.threat++;
   const effects = circuitEffects(s);
-  if (s.character.calling !== 'scout' || d.threat % 2 === 0) {
-    const oil = Math.max(0, 1 + ruinCondition(s.location, d.floor).light + (effects.light ?? 0) - beaconDiscount(s,next));
-    d.light = Math.max(0, d.light - oil);
-  }
+  d.light = Math.max(0,d.light-stepLightCost(s,next,d.threat));
   const exposure = fieldHazard(s, next, d.floor, floor);
   if (exposure) note(s, exposure, 'risk');
   if (d.threat % (missedMeals(s) >= 2 ? 2 : 3) === 0) advance(s, 1);
@@ -1363,14 +1360,28 @@ export function applyDelveAction(s: Adventure, action: Action, events?: BattleEv
   }
   if (action.type==='plan-dungeon-revisit') return planRevisit(s,action);
   if (action.type === 'auto-walk' || action.type === 'dungeon-itinerary') {
-    if(action.type==='dungeon-itinerary'&&action.revision!==s.revision)return false;
+    if(action.type==='dungeon-itinerary'&&(action.revision!==s.revision||(action.lightPolicy!==undefined&&action.lightPolicy!=='lit'&&action.lightPolicy!=='oil')))return false;
+    const policy=action.type==='dungeon-itinerary'?action.lightPolicy:undefined;
+    let oil=policy==='oil'?Math.min(1,s.goods.lantern):0;
     const path = action.type==='dungeon-itinerary'?itineraryPath(s,action.goal):plannedWalk(s, action.target);
-    if (!path.length) return false;
+    if (!path.length||(policy==='oil'&&!litLeg(s,path,'oil').used)) return false;
     let moved = false;
     for (const cell of path) {
       if(action.type==='dungeon-itinerary'&&terrainAt(s,cell,d.floor)!=='floor')break;
       const direction = [0, 1, 2, 3].find((dir) => neighbor(d.cell, dir) === cell);
       if (direction === undefined) break;
+      if(policy){
+        const previousDirection=d.direction;d.direction=direction;
+        const destination=delveDestination(s,currentFloor(s));d.direction=previousDirection;
+        if(destination!==cell)break;
+        const next=litStep(s,cell,d.threat+1,d.light,oil);
+        if(!next.allowed)break;
+        // Refill only when the real next step is legal and would extinguish the lamp.
+        if(next.refill){
+          if(!useSupply(s,'lantern'))break;
+          oil--;
+        }
+      }
       d.direction = direction;
       const previousHp = s.hp;
       if (!step(s, d, 'forward')) break;

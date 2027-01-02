@@ -329,7 +329,7 @@ export type Action =
   | import('./dungeonRecon').DungeonReconAction
   | import('./dungeonTrapCross').TrapCrossAction
   | { type: 'auto-walk'; target?: number }
-  | { type: 'dungeon-itinerary'; goal:number; revision:number }
+  | { type: 'dungeon-itinerary'; goal:number; revision:number; lightPolicy?:'lit'|'oil' }
   | { type: 'tactical-step'; cell: number }
   | { type: 'tactical-leap'; cell:number; revision:number }
   | { type: 'tactical-ignite'; cell:number; revision:number }
