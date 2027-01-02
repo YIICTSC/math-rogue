@@ -50,7 +50,7 @@ asr_model=None; kakasi=None
 if a.asr:
     from faster_whisper import WhisperModel
     from pykakasi import kakasi as make_kakasi
-    asr_model=WhisperModel("small",device="cpu",compute_type="int8",cpu_threads=4,num_workers=1)
+    asr_model=WhisperModel("medium",device="cpu",compute_type="int8",cpu_threads=4,num_workers=1)
     kakasi=make_kakasi()
 
 def reading(text):
@@ -110,11 +110,20 @@ with tempfile.TemporaryDirectory() as d:
         subprocess.run(['ffmpeg','-v','error','-y','-i',str(src),'-ac','1','-ar','24000',str(wav)],check=True)
         refs.append(str(wav));ref_hashes[str(src.relative_to(root))]=digest(src)
     for key,line in jobs:
-        text=line['text']; caption=heroes[a.speaker]+' '+'相棒と息を合わせる連携必殺技の戦闘中。迫力を持たせながらも短く、明瞭で自然な掛け合い。'+' 読む言葉は指定の台詞のみ。自然な標準語の発音。参照音声と同じキャラクター。余分な掛け声、笑い、音楽、効果音なし。最後まで明瞭に発音。'
-        tag='[clear, determined, dynamic battle call]'
+        text=line['text']; caption=heroes[a.speaker]+' '+'相棒と息を合わせる連携必殺技の戦闘中。迫力を持たせながらも専門用語は速度を少し落とし、子音をはっきりと。明瞭で自然な掛け合い。'+' 読む言葉は指定の台詞のみ。自然な標準語の発音。参照音声と同じキャラクター。余分な掛け声、笑い、音楽、効果音なし。最後まで明瞭に発音。'
+        tag='[clear articulated Japanese, careful technical diction, confident battle call]'
         candidates=[]
+        for prior_i, prior in enumerate(line.get('prior_candidates', [])):
+            tmp_prior=temp/f'prior-{prior_i}.ogg'
+            tmp_prior.write_bytes(base64.b64decode(prior['clip']))
+            metrics=measure_audio(tmp_prior);asr=recognize(tmp_prior,line['expected_reading'])
+            assert digest(tmp_prior)==prior['metadata']['sha256']
+            entry={'file':tmp_prior,'attempt':prior['metadata']['attempt'],'seed':prior['metadata']['seed'],'metrics':metrics,'asr':asr,'prior':prior['metadata']}
+            candidates.append(entry)
+            print('QA_CANDIDATE',key,'prior-'+str(prior_i),metrics,asr,flush=True)
         for attempt in range(8 if asr_model else 2):
-            seed=20270103+int(hashlib.sha256((key+'/'+str(attempt)).encode()).hexdigest()[:7],16)
+            if candidates and max(c['asr']['similarity'] for c in candidates)>=.99:break
+            seed=20270104+int(hashlib.sha256((key+'/'+str(attempt)).encode()).hexdigest()[:7],16)
             tmpwav=temp/'line.wav'; tmpogg=temp/f'candidate-{attempt}.ogg'
             try:
                 result=runtime.synthesize(SamplingRequest(text=tag+line.get('reading',text),style_caption=caption,ref_wavs=refs,
@@ -138,6 +147,9 @@ with tempfile.TemporaryDirectory() as d:
             'revision':revision,'model':plan['model'],'model_revision':plan['model_revision'],
             'checkpoint_sha256':checkpoint_sha,'device':'cpu','codec':'cpu','silentcipher':True,'steps':4,
             'refs':ref_hashes,'metrics':selected['metrics'],'asr':qa,'qa_status':status}
+        if 'prior' in selected:
+            entry={**selected['prior'],'asr':qa,'qa_status':status,'independent_asr_model':'medium','prior_medium_reverified':True}
+        else:entry['independent_asr_model']='medium'
         manifest[key]=entry
         print('PAIR_META '+key+' '+base64.b64encode(json.dumps(entry,ensure_ascii=False).encode()).decode(),flush=True)
         b64=base64.b64encode(dest.read_bytes()).decode()
