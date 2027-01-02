@@ -18,401 +18,2453 @@
     "aurene": "若い女性。温かみのある丸い中高音、穏やかで包み込む声。丁寧で優しい聖職者だが、戦う時には力強い意志がある。伸びやかで明瞭な声。"
   },
   "lines": {
-    "akari-ready.ogg": {
+    "akari-warrior-opening-1.ogg": {
       "speaker": "akari",
-      "text": "星の力、みんなとつなぐよ！",
-      "path": "public/sfx/school-clash-voices/akari/ready.ogg",
-      "tag": "[clear, confident, ready for battle]",
-      "phase": "combat"
+      "text": "赤いリボンが手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-warrior-opening-1.ogg",
+      "phase": "opening"
     },
-    "akari-jump.ogg": {
+    "akari-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "text": "赤いリボンを見つけよう。正面は任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-warrior-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-warrior-ending-1.ogg": {
       "speaker": "akari",
-      "text": "とどけ、星の光！",
-      "path": "public/sfx/school-clash-voices/akari/jump.ogg",
-      "tag": "[short, light, agile, exertion]",
-      "phase": "combat"
+      "text": "星灯りの門に帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-warrior-ending-1.ogg",
+      "phase": "ending"
     },
-    "akari-super.ogg": {
+    "akari-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "text": "星灯りの門でお祝い。二人で守ったな！",
+      "path": "public/sfx/school-clash-pair-stories/akari-warrior-ending-2.ogg",
+      "phase": "ending"
+    },
+    "warrior-akari-opening-1.ogg": {
+      "speaker": "warrior",
+      "text": "赤いリボンが手がかり！俺が道を開く！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "warrior-akari-opening-2.ogg": {
       "speaker": "akari",
-      "text": "星冠展開！スタークラウン・リンク！",
-      "path": "public/sfx/school-clash-voices/akari/super.ogg",
-      "tag": "[strong, bright, dramatic special attack]",
-      "reading": "せいかん展開！スタークラウン・リンク！",
-      "expected_reading": "せいかんてんかいすたーくらうんりんく",
-      "phase": "combat"
+      "text": "赤いリボンを見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-akari-opening-2.ogg",
+      "phase": "opening"
     },
-    "akari-assist.ogg": {
+    "warrior-akari-ending-1.ogg": {
+      "speaker": "warrior",
+      "text": "星灯りの門に帰れた！お前のおかげだ！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "warrior-akari-ending-2.ogg": {
       "speaker": "akari",
-      "text": "願いをつなぐよ！",
-      "path": "public/sfx/school-clash-voices/akari/assist.ogg",
-      "tag": "[urgent, clear, supportive]",
-      "phase": "combat"
+      "text": "星灯りの門でお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-akari-ending-2.ogg",
+      "phase": "ending"
     },
-    "akari-win.ogg": {
+    "akari-assassin-opening-1.ogg": {
       "speaker": "akari",
-      "text": "私たちの願い、届いたね！",
-      "path": "public/sfx/school-clash-voices/akari/win.ogg",
-      "tag": "[happy, relieved, triumphant]",
-      "phase": "combat"
+      "text": "星形の足跡が手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-assassin-opening-1.ogg",
+      "phase": "opening"
     },
-    "akari-attack.ogg": {
+    "akari-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "text": "星形の足跡を見つけよう。死角は僕に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/akari-assassin-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-assassin-ending-1.ogg": {
       "speaker": "akari",
-      "text": "せいっ！",
-      "path": "public/sfx/school-clash-voices/akari/attack.ogg",
-      "tag": "[very short, sharp attack exertion]",
-      "phase": "combat"
+      "text": "影絵の舞台に帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-assassin-ending-1.ogg",
+      "phase": "ending"
     },
-    "akari-block.ogg": {
+    "akari-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "text": "影絵の舞台でお祝い。二人なら見失わないね。",
+      "path": "public/sfx/school-clash-pair-stories/akari-assassin-ending-2.ogg",
+      "phase": "ending"
+    },
+    "assassin-akari-opening-1.ogg": {
+      "speaker": "assassin",
+      "text": "星形の足跡が手がかり！僕が先を読む。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "assassin-akari-opening-2.ogg": {
       "speaker": "akari",
-      "text": "ここは守るよ！",
-      "path": "public/sfx/school-clash-voices/akari/block.ogg",
-      "tag": "[clear, firm, defensive]",
-      "phase": "combat"
+      "text": "星形の足跡を見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/assassin-akari-opening-2.ogg",
+      "phase": "opening"
     },
-    "akari-damage.ogg": {
+    "assassin-akari-ending-1.ogg": {
+      "speaker": "assassin",
+      "text": "影絵の舞台に帰れた！君の一手が光ったよ。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "assassin-akari-ending-2.ogg": {
       "speaker": "akari",
-      "text": "まだ大丈夫！",
-      "path": "public/sfx/school-clash-voices/akari/damage.ogg",
-      "tag": "[short, surprised, hurt, determined]",
-      "phase": "combat"
+      "text": "影絵の舞台でお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/assassin-akari-ending-2.ogg",
+      "phase": "ending"
     },
-    "akari-defeat.ogg": {
+    "akari-mage-opening-1.ogg": {
       "speaker": "akari",
-      "text": "ごめん、あと一歩だった。",
-      "path": "public/sfx/school-clash-voices/akari/defeat.ogg",
-      "tag": "[sad, quiet, defeated but resolute]",
-      "phase": "combat"
+      "text": "光るチョークが手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-mage-opening-1.ogg",
+      "phase": "opening"
     },
-    "hiyori-ready.ogg": {
+    "akari-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "text": "光るチョークを見つけよう。分析は私に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/akari-mage-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-mage-ending-1.ogg": {
+      "speaker": "akari",
+      "text": "光の実験展示に帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-mage-ending-1.ogg",
+      "phase": "ending"
+    },
+    "akari-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "text": "光の実験展示でお祝い。実験は大成功ですね。",
+      "path": "public/sfx/school-clash-pair-stories/akari-mage-ending-2.ogg",
+      "phase": "ending"
+    },
+    "mage-akari-opening-1.ogg": {
+      "speaker": "mage",
+      "text": "光るチョークが手がかり！手順を組み立てます。",
+      "path": "public/sfx/school-clash-pair-stories/mage-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "mage-akari-opening-2.ogg": {
+      "speaker": "akari",
+      "text": "光るチョークを見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/mage-akari-opening-2.ogg",
+      "phase": "opening"
+    },
+    "mage-akari-ending-1.ogg": {
+      "speaker": "mage",
+      "text": "光の実験展示に帰れた！見事な反応でした。",
+      "path": "public/sfx/school-clash-pair-stories/mage-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "mage-akari-ending-2.ogg": {
+      "speaker": "akari",
+      "text": "光の実験展示でお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/mage-akari-ending-2.ogg",
+      "phase": "ending"
+    },
+    "akari-dodgeball-opening-1.ogg": {
+      "speaker": "akari",
+      "text": "赤いボールが手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-dodgeball-opening-1.ogg",
+      "phase": "opening"
+    },
+    "akari-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "赤いボールを見つけよう。ここは俺に任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-dodgeball-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-dodgeball-ending-1.ogg": {
+      "speaker": "akari",
+      "text": "星のシュート大会に帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-dodgeball-ending-1.ogg",
+      "phase": "ending"
+    },
+    "akari-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "星のシュート大会でお祝い。次も一緒にいこうぜ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-dodgeball-ending-2.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-akari-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "赤いボールが手がかり！全力で追いかける！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-akari-opening-2.ogg": {
+      "speaker": "akari",
+      "text": "赤いボールを見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-akari-opening-2.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-akari-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "星のシュート大会に帰れた！最高の勝負だった！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-akari-ending-2.ogg": {
+      "speaker": "akari",
+      "text": "星のシュート大会でお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-akari-ending-2.ogg",
+      "phase": "ending"
+    },
+    "akari-caretaker-opening-1.ogg": {
+      "speaker": "akari",
+      "text": "星の種が手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-caretaker-opening-1.ogg",
+      "phase": "opening"
+    },
+    "akari-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "text": "星の種を見つけよう。周りは見ているよ。",
+      "path": "public/sfx/school-clash-pair-stories/akari-caretaker-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-caretaker-ending-1.ogg": {
+      "speaker": "akari",
+      "text": "星花の庭に帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-caretaker-ending-1.ogg",
+      "phase": "ending"
+    },
+    "akari-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "text": "星花の庭でお祝い。優しい時間だね。",
+      "path": "public/sfx/school-clash-pair-stories/akari-caretaker-ending-2.ogg",
+      "phase": "ending"
+    },
+    "caretaker-akari-opening-1.ogg": {
+      "speaker": "caretaker",
+      "text": "星の種が手がかり！一緒に探そうね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "caretaker-akari-opening-2.ogg": {
+      "speaker": "akari",
+      "text": "星の種を見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-akari-opening-2.ogg",
+      "phase": "opening"
+    },
+    "caretaker-akari-ending-1.ogg": {
+      "speaker": "caretaker",
+      "text": "星花の庭に帰れた！無事でよかったね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "caretaker-akari-ending-2.ogg": {
+      "speaker": "akari",
+      "text": "星花の庭でお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-akari-ending-2.ogg",
+      "phase": "ending"
+    },
+    "akari-bard-opening-1.ogg": {
+      "speaker": "akari",
+      "text": "星模様の楽譜が手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-bard-opening-1.ogg",
+      "phase": "opening"
+    },
+    "akari-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "text": "星模様の楽譜を見つけよう。息を合わせよう！",
+      "path": "public/sfx/school-clash-pair-stories/akari-bard-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-bard-ending-1.ogg": {
+      "speaker": "akari",
+      "text": "星空の合唱に帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-bard-ending-1.ogg",
+      "phase": "ending"
+    },
+    "akari-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "text": "星空の合唱でお祝い。二人の番組は成功！",
+      "path": "public/sfx/school-clash-pair-stories/akari-bard-ending-2.ogg",
+      "phase": "ending"
+    },
+    "bard-akari-opening-1.ogg": {
+      "speaker": "bard",
+      "text": "星模様の楽譜が手がかり！物語の始まりだよ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "bard-akari-opening-2.ogg": {
+      "speaker": "akari",
+      "text": "星模様の楽譜を見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/bard-akari-opening-2.ogg",
+      "phase": "opening"
+    },
+    "bard-akari-ending-1.ogg": {
+      "speaker": "bard",
+      "text": "星空の合唱に帰れた！最高のフィナーレ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "bard-akari-ending-2.ogg": {
+      "speaker": "akari",
+      "text": "星空の合唱でお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/bard-akari-ending-2.ogg",
+      "phase": "ending"
+    },
+    "hiyori-warrior-opening-1.ogg": {
       "speaker": "hiyori",
-      "text": "みんなを守るため、頑張るね。",
-      "path": "public/sfx/school-clash-voices/hiyori/ready.ogg",
-      "tag": "[clear, confident, ready for battle]",
-      "phase": "combat"
+      "text": "折れた花飾りが手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-warrior-opening-1.ogg",
+      "phase": "opening"
     },
-    "hiyori-jump.ogg": {
+    "hiyori-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "text": "折れた花飾りを見つけよう。正面は任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-warrior-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-warrior-ending-1.ogg": {
       "speaker": "hiyori",
-      "text": "ふわっと！",
-      "path": "public/sfx/school-clash-voices/hiyori/jump.ogg",
-      "tag": "[short, light, agile, exertion]",
-      "phase": "combat"
+      "text": "花の門に帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-warrior-ending-1.ogg",
+      "phase": "ending"
     },
-    "hiyori-super.ogg": {
+    "hiyori-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "text": "花の門でお祝い。二人で守ったな！",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-warrior-ending-2.ogg",
+      "phase": "ending"
+    },
+    "warrior-hiyori-opening-1.ogg": {
+      "speaker": "warrior",
+      "text": "折れた花飾りが手がかり！俺が道を開く！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "warrior-hiyori-opening-2.ogg": {
       "speaker": "hiyori",
-      "text": "命花開花！ブルームガーデン！",
-      "path": "public/sfx/school-clash-voices/hiyori/super.ogg",
-      "tag": "[strong, bright, dramatic special attack]",
-      "reading": "いのちはな開花！ブルームガーデン！",
-      "expected_reading": "いのちはなかいかぶるーむがーでん",
-      "phase": "combat"
+      "text": "折れた花飾りを見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/warrior-hiyori-opening-2.ogg",
+      "phase": "opening"
     },
-    "hiyori-assist.ogg": {
+    "warrior-hiyori-ending-1.ogg": {
+      "speaker": "warrior",
+      "text": "花の門に帰れた！お前のおかげだ！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "warrior-hiyori-ending-2.ogg": {
       "speaker": "hiyori",
-      "text": "私が支えるからね。",
-      "path": "public/sfx/school-clash-voices/hiyori/assist.ogg",
-      "tag": "[urgent, clear, supportive]",
-      "phase": "combat"
+      "text": "花の門でお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/warrior-hiyori-ending-2.ogg",
+      "phase": "ending"
     },
-    "hiyori-win.ogg": {
+    "hiyori-assassin-opening-1.ogg": {
       "speaker": "hiyori",
-      "text": "笑顔が咲いて、よかった。",
-      "path": "public/sfx/school-clash-voices/hiyori/win.ogg",
-      "tag": "[happy, relieved, triumphant]",
-      "phase": "combat"
+      "text": "白い花びらが手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-assassin-opening-1.ogg",
+      "phase": "opening"
     },
-    "hiyori-attack.ogg": {
+    "hiyori-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "text": "白い花びらを見つけよう。死角は僕に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-assassin-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-assassin-ending-1.ogg": {
       "speaker": "hiyori",
-      "text": "えいっ！",
-      "path": "public/sfx/school-clash-voices/hiyori/attack.ogg",
-      "tag": "[very short, sharp attack exertion]",
-      "phase": "combat"
+      "text": "静かな花園に帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-assassin-ending-1.ogg",
+      "phase": "ending"
     },
-    "hiyori-block.ogg": {
+    "hiyori-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "text": "静かな花園でお祝い。二人なら見失わないね。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-assassin-ending-2.ogg",
+      "phase": "ending"
+    },
+    "assassin-hiyori-opening-1.ogg": {
+      "speaker": "assassin",
+      "text": "白い花びらが手がかり！僕が先を読む。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "assassin-hiyori-opening-2.ogg": {
       "speaker": "hiyori",
-      "text": "花よ、守って！",
-      "path": "public/sfx/school-clash-voices/hiyori/block.ogg",
-      "tag": "[clear, firm, defensive]",
-      "phase": "combat"
+      "text": "白い花びらを見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-hiyori-opening-2.ogg",
+      "phase": "opening"
     },
-    "hiyori-damage.ogg": {
+    "assassin-hiyori-ending-1.ogg": {
+      "speaker": "assassin",
+      "text": "静かな花園に帰れた！君の一手が光ったよ。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "assassin-hiyori-ending-2.ogg": {
       "speaker": "hiyori",
-      "text": "あっ、大丈夫。",
-      "path": "public/sfx/school-clash-voices/hiyori/damage.ogg",
-      "tag": "[short, surprised, hurt, determined]",
-      "phase": "combat"
+      "text": "静かな花園でお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-hiyori-ending-2.ogg",
+      "phase": "ending"
     },
-    "hiyori-defeat.ogg": {
+    "hiyori-mage-opening-1.ogg": {
       "speaker": "hiyori",
-      "text": "もう少し、支えたかった。",
-      "path": "public/sfx/school-clash-voices/hiyori/defeat.ogg",
-      "tag": "[sad, quiet, defeated but resolute]",
-      "phase": "combat"
+      "text": "花色の試験管が手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-mage-opening-1.ogg",
+      "phase": "opening"
     },
-    "ren-ready.ogg": {
+    "hiyori-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "text": "花色の試験管を見つけよう。分析は私に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-mage-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-mage-ending-1.ogg": {
+      "speaker": "hiyori",
+      "text": "花の研究展示に帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-mage-ending-1.ogg",
+      "phase": "ending"
+    },
+    "hiyori-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "text": "花の研究展示でお祝い。実験は大成功ですね。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-mage-ending-2.ogg",
+      "phase": "ending"
+    },
+    "mage-hiyori-opening-1.ogg": {
+      "speaker": "mage",
+      "text": "花色の試験管が手がかり！手順を組み立てます。",
+      "path": "public/sfx/school-clash-pair-stories/mage-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "mage-hiyori-opening-2.ogg": {
+      "speaker": "hiyori",
+      "text": "花色の試験管を見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/mage-hiyori-opening-2.ogg",
+      "phase": "opening"
+    },
+    "mage-hiyori-ending-1.ogg": {
+      "speaker": "mage",
+      "text": "花の研究展示に帰れた！見事な反応でした。",
+      "path": "public/sfx/school-clash-pair-stories/mage-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "mage-hiyori-ending-2.ogg": {
+      "speaker": "hiyori",
+      "text": "花の研究展示でお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/mage-hiyori-ending-2.ogg",
+      "phase": "ending"
+    },
+    "hiyori-dodgeball-opening-1.ogg": {
+      "speaker": "hiyori",
+      "text": "花の応援札が手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-dodgeball-opening-1.ogg",
+      "phase": "opening"
+    },
+    "hiyori-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "花の応援札を見つけよう。ここは俺に任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-dodgeball-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-dodgeball-ending-1.ogg": {
+      "speaker": "hiyori",
+      "text": "花の応援席に帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-dodgeball-ending-1.ogg",
+      "phase": "ending"
+    },
+    "hiyori-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "花の応援席でお祝い。次も一緒にいこうぜ！",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-dodgeball-ending-2.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-hiyori-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "花の応援札が手がかり！全力で追いかける！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-hiyori-opening-2.ogg": {
+      "speaker": "hiyori",
+      "text": "花の応援札を見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-hiyori-opening-2.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-hiyori-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "花の応援席に帰れた！最高の勝負だった！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-hiyori-ending-2.ogg": {
+      "speaker": "hiyori",
+      "text": "花の応援席でお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-hiyori-ending-2.ogg",
+      "phase": "ending"
+    },
+    "hiyori-caretaker-opening-1.ogg": {
+      "speaker": "hiyori",
+      "text": "押し花の栞が手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-caretaker-opening-1.ogg",
+      "phase": "opening"
+    },
+    "hiyori-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "text": "押し花の栞を見つけよう。周りは見ているよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-caretaker-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-caretaker-ending-1.ogg": {
+      "speaker": "hiyori",
+      "text": "ハーブの温室に帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-caretaker-ending-1.ogg",
+      "phase": "ending"
+    },
+    "hiyori-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "text": "ハーブの温室でお祝い。優しい時間だね。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-caretaker-ending-2.ogg",
+      "phase": "ending"
+    },
+    "caretaker-hiyori-opening-1.ogg": {
+      "speaker": "caretaker",
+      "text": "押し花の栞が手がかり！一緒に探そうね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "caretaker-hiyori-opening-2.ogg": {
+      "speaker": "hiyori",
+      "text": "押し花の栞を見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-hiyori-opening-2.ogg",
+      "phase": "opening"
+    },
+    "caretaker-hiyori-ending-1.ogg": {
+      "speaker": "caretaker",
+      "text": "ハーブの温室に帰れた！無事でよかったね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "caretaker-hiyori-ending-2.ogg": {
+      "speaker": "hiyori",
+      "text": "ハーブの温室でお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-hiyori-ending-2.ogg",
+      "phase": "ending"
+    },
+    "hiyori-bard-opening-1.ogg": {
+      "speaker": "hiyori",
+      "text": "花の便箋が手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-bard-opening-1.ogg",
+      "phase": "opening"
+    },
+    "hiyori-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "text": "花の便箋を見つけよう。息を合わせよう！",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-bard-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-bard-ending-1.ogg": {
+      "speaker": "hiyori",
+      "text": "花咲く音楽会に帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-bard-ending-1.ogg",
+      "phase": "ending"
+    },
+    "hiyori-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "text": "花咲く音楽会でお祝い。二人の番組は成功！",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-bard-ending-2.ogg",
+      "phase": "ending"
+    },
+    "bard-hiyori-opening-1.ogg": {
+      "speaker": "bard",
+      "text": "花の便箋が手がかり！物語の始まりだよ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "bard-hiyori-opening-2.ogg": {
+      "speaker": "hiyori",
+      "text": "花の便箋を見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/bard-hiyori-opening-2.ogg",
+      "phase": "opening"
+    },
+    "bard-hiyori-ending-1.ogg": {
+      "speaker": "bard",
+      "text": "花咲く音楽会に帰れた！最高のフィナーレ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "bard-hiyori-ending-2.ogg": {
+      "speaker": "hiyori",
+      "text": "花咲く音楽会でお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/bard-hiyori-ending-2.ogg",
+      "phase": "ending"
+    },
+    "ren-warrior-opening-1.ogg": {
       "speaker": "ren",
-      "text": "俺が先に道を開く。",
-      "path": "public/sfx/school-clash-voices/ren/ready.ogg",
-      "tag": "[clear, confident, ready for battle]",
-      "phase": "combat"
+      "text": "風で飛ぶ地図が手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-warrior-opening-1.ogg",
+      "phase": "opening"
     },
-    "ren-jump.ogg": {
+    "ren-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "text": "風で飛ぶ地図を見つけよう。正面は任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/ren-warrior-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-warrior-ending-1.ogg": {
       "speaker": "ren",
-      "text": "風に乗る！",
-      "path": "public/sfx/school-clash-voices/ren/jump.ogg",
-      "tag": "[short, light, agile, exertion]",
-      "phase": "combat"
+      "text": "風の旗に帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-warrior-ending-1.ogg",
+      "phase": "ending"
     },
-    "ren-super.ogg": {
+    "ren-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "text": "風の旗でお祝い。二人で守ったな！",
+      "path": "public/sfx/school-clash-pair-stories/ren-warrior-ending-2.ogg",
+      "phase": "ending"
+    },
+    "warrior-ren-opening-1.ogg": {
+      "speaker": "warrior",
+      "text": "風で飛ぶ地図が手がかり！俺が道を開く！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "warrior-ren-opening-2.ogg": {
       "speaker": "ren",
-      "text": "蒼風展開！ストームブレイド！",
-      "path": "public/sfx/school-clash-voices/ren/super.ogg",
-      "tag": "[strong, bright, dramatic special attack]",
-      "reading": "そうふう展開！ストームブレイド！",
-      "expected_reading": "そうふうてんかいすとーむぶれいど",
-      "phase": "combat"
+      "text": "風で飛ぶ地図を見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/warrior-ren-opening-2.ogg",
+      "phase": "opening"
     },
-    "ren-assist.ogg": {
+    "warrior-ren-ending-1.ogg": {
+      "speaker": "warrior",
+      "text": "風の旗に帰れた！お前のおかげだ！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "warrior-ren-ending-2.ogg": {
       "speaker": "ren",
-      "text": "背中は任せろ！",
-      "path": "public/sfx/school-clash-voices/ren/assist.ogg",
-      "tag": "[urgent, clear, supportive]",
-      "phase": "combat"
+      "text": "風の旗でお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/warrior-ren-ending-2.ogg",
+      "phase": "ending"
     },
-    "ren-win.ogg": {
+    "ren-assassin-opening-1.ogg": {
       "speaker": "ren",
-      "text": "よし、一緒に帰ろう。",
-      "path": "public/sfx/school-clash-voices/ren/win.ogg",
-      "tag": "[happy, relieved, triumphant]",
-      "phase": "combat"
+      "text": "風鈴の音が手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-assassin-opening-1.ogg",
+      "phase": "opening"
     },
-    "ren-attack.ogg": {
+    "ren-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "text": "風鈴の音を見つけよう。死角は僕に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/ren-assassin-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-assassin-ending-1.ogg": {
       "speaker": "ren",
-      "text": "せいっ！",
-      "path": "public/sfx/school-clash-voices/ren/attack.ogg",
-      "tag": "[very short, sharp attack exertion]",
-      "phase": "combat"
+      "text": "風鈴の小道に帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-assassin-ending-1.ogg",
+      "phase": "ending"
     },
-    "ren-block.ogg": {
+    "ren-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "text": "風鈴の小道でお祝い。二人なら見失わないね。",
+      "path": "public/sfx/school-clash-pair-stories/ren-assassin-ending-2.ogg",
+      "phase": "ending"
+    },
+    "assassin-ren-opening-1.ogg": {
+      "speaker": "assassin",
+      "text": "風鈴の音が手がかり！僕が先を読む。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "assassin-ren-opening-2.ogg": {
       "speaker": "ren",
-      "text": "通さない！",
-      "path": "public/sfx/school-clash-voices/ren/block.ogg",
-      "tag": "[clear, firm, defensive]",
-      "phase": "combat"
+      "text": "風鈴の音を見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-ren-opening-2.ogg",
+      "phase": "opening"
     },
-    "ren-damage.ogg": {
+    "assassin-ren-ending-1.ogg": {
+      "speaker": "assassin",
+      "text": "風鈴の小道に帰れた！君の一手が光ったよ。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "assassin-ren-ending-2.ogg": {
       "speaker": "ren",
-      "text": "くっ、まだだ！",
-      "path": "public/sfx/school-clash-voices/ren/damage.ogg",
-      "tag": "[short, surprised, hurt, determined]",
-      "phase": "combat"
+      "text": "風鈴の小道でお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-ren-ending-2.ogg",
+      "phase": "ending"
     },
-    "ren-defeat.ogg": {
+    "ren-mage-opening-1.ogg": {
       "speaker": "ren",
-      "text": "俺も、もっと強くなる。",
-      "path": "public/sfx/school-clash-voices/ren/defeat.ogg",
-      "tag": "[sad, quiet, defeated but resolute]",
-      "phase": "combat"
+      "text": "曲がった紙飛行機が手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-mage-opening-1.ogg",
+      "phase": "opening"
     },
-    "soma-ready.ogg": {
+    "ren-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "text": "曲がった紙飛行機を見つけよう。分析は私に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/ren-mage-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-mage-ending-1.ogg": {
+      "speaker": "ren",
+      "text": "風の実験展示に帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-mage-ending-1.ogg",
+      "phase": "ending"
+    },
+    "ren-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "text": "風の実験展示でお祝い。実験は大成功ですね。",
+      "path": "public/sfx/school-clash-pair-stories/ren-mage-ending-2.ogg",
+      "phase": "ending"
+    },
+    "mage-ren-opening-1.ogg": {
+      "speaker": "mage",
+      "text": "曲がった紙飛行機が手がかり！手順を組み立てます。",
+      "path": "public/sfx/school-clash-pair-stories/mage-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "mage-ren-opening-2.ogg": {
+      "speaker": "ren",
+      "text": "曲がった紙飛行機を見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/mage-ren-opening-2.ogg",
+      "phase": "opening"
+    },
+    "mage-ren-ending-1.ogg": {
+      "speaker": "mage",
+      "text": "風の実験展示に帰れた！見事な反応でした。",
+      "path": "public/sfx/school-clash-pair-stories/mage-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "mage-ren-ending-2.ogg": {
+      "speaker": "ren",
+      "text": "風の実験展示でお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/mage-ren-ending-2.ogg",
+      "phase": "ending"
+    },
+    "ren-dodgeball-opening-1.ogg": {
+      "speaker": "ren",
+      "text": "青いリストバンドが手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-dodgeball-opening-1.ogg",
+      "phase": "opening"
+    },
+    "ren-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "青いリストバンドを見つけよう。ここは俺に任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/ren-dodgeball-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-dodgeball-ending-1.ogg": {
+      "speaker": "ren",
+      "text": "風のリレーに帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-dodgeball-ending-1.ogg",
+      "phase": "ending"
+    },
+    "ren-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "風のリレーでお祝い。次も一緒にいこうぜ！",
+      "path": "public/sfx/school-clash-pair-stories/ren-dodgeball-ending-2.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-ren-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "青いリストバンドが手がかり！全力で追いかける！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-ren-opening-2.ogg": {
+      "speaker": "ren",
+      "text": "青いリストバンドを見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-ren-opening-2.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-ren-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "風のリレーに帰れた！最高の勝負だった！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-ren-ending-2.ogg": {
+      "speaker": "ren",
+      "text": "風のリレーでお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-ren-ending-2.ogg",
+      "phase": "ending"
+    },
+    "ren-caretaker-opening-1.ogg": {
+      "speaker": "ren",
+      "text": "飛んだ羽根が手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-caretaker-opening-1.ogg",
+      "phase": "opening"
+    },
+    "ren-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "text": "飛んだ羽根を見つけよう。周りは見ているよ。",
+      "path": "public/sfx/school-clash-pair-stories/ren-caretaker-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-caretaker-ending-1.ogg": {
+      "speaker": "ren",
+      "text": "鳥の観察会に帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-caretaker-ending-1.ogg",
+      "phase": "ending"
+    },
+    "ren-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "text": "鳥の観察会でお祝い。優しい時間だね。",
+      "path": "public/sfx/school-clash-pair-stories/ren-caretaker-ending-2.ogg",
+      "phase": "ending"
+    },
+    "caretaker-ren-opening-1.ogg": {
+      "speaker": "caretaker",
+      "text": "飛んだ羽根が手がかり！一緒に探そうね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "caretaker-ren-opening-2.ogg": {
+      "speaker": "ren",
+      "text": "飛んだ羽根を見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-ren-opening-2.ogg",
+      "phase": "opening"
+    },
+    "caretaker-ren-ending-1.ogg": {
+      "speaker": "caretaker",
+      "text": "鳥の観察会に帰れた！無事でよかったね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "caretaker-ren-ending-2.ogg": {
+      "speaker": "ren",
+      "text": "鳥の観察会でお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-ren-ending-2.ogg",
+      "phase": "ending"
+    },
+    "ren-bard-opening-1.ogg": {
+      "speaker": "ren",
+      "text": "風の音の録音が手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-bard-opening-1.ogg",
+      "phase": "opening"
+    },
+    "ren-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "text": "風の音の録音を見つけよう。息を合わせよう！",
+      "path": "public/sfx/school-clash-pair-stories/ren-bard-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-bard-ending-1.ogg": {
+      "speaker": "ren",
+      "text": "風の放送劇に帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-bard-ending-1.ogg",
+      "phase": "ending"
+    },
+    "ren-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "text": "風の放送劇でお祝い。二人の番組は成功！",
+      "path": "public/sfx/school-clash-pair-stories/ren-bard-ending-2.ogg",
+      "phase": "ending"
+    },
+    "bard-ren-opening-1.ogg": {
+      "speaker": "bard",
+      "text": "風の音の録音が手がかり！物語の始まりだよ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "bard-ren-opening-2.ogg": {
+      "speaker": "ren",
+      "text": "風の音の録音を見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/bard-ren-opening-2.ogg",
+      "phase": "opening"
+    },
+    "bard-ren-ending-1.ogg": {
+      "speaker": "bard",
+      "text": "風の放送劇に帰れた！最高のフィナーレ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "bard-ren-ending-2.ogg": {
+      "speaker": "ren",
+      "text": "風の放送劇でお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/bard-ren-ending-2.ogg",
+      "phase": "ending"
+    },
+    "soma-warrior-opening-1.ogg": {
       "speaker": "soma",
-      "text": "秩序をもって勝利へ導こう。",
-      "path": "public/sfx/school-clash-voices/soma/ready.ogg",
-      "tag": "[clear, confident, ready for battle]",
-      "phase": "combat"
+      "text": "時計の破片が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-warrior-opening-1.ogg",
+      "phase": "opening"
     },
-    "soma-jump.ogg": {
+    "soma-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "text": "時計の破片を見つけよう。正面は任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/soma-warrior-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-warrior-ending-1.ogg": {
       "speaker": "soma",
-      "text": "計画通り。",
-      "path": "public/sfx/school-clash-voices/soma/jump.ogg",
-      "tag": "[short, light, agile, exertion]",
-      "phase": "combat"
+      "text": "時計広場に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-warrior-ending-1.ogg",
+      "phase": "ending"
     },
-    "soma-super.ogg": {
+    "soma-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "text": "時計広場でお祝い。二人で守ったな！",
+      "path": "public/sfx/school-clash-pair-stories/soma-warrior-ending-2.ogg",
+      "phase": "ending"
+    },
+    "warrior-soma-opening-1.ogg": {
+      "speaker": "warrior",
+      "text": "時計の破片が手がかり！俺が道を開く！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "warrior-soma-opening-2.ogg": {
       "speaker": "soma",
-      "text": "氷律起動！フロスト・オーダー！",
-      "path": "public/sfx/school-clash-voices/soma/super.ogg",
-      "tag": "[strong, bright, dramatic special attack]",
-      "reading": "ひょうりつ起動！フロスト・オーダー！",
-      "expected_reading": "ひょうりつきどうふろすとおーだー",
-      "phase": "combat"
+      "text": "時計の破片を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/warrior-soma-opening-2.ogg",
+      "phase": "opening"
     },
-    "soma-assist.ogg": {
+    "warrior-soma-ending-1.ogg": {
+      "speaker": "warrior",
+      "text": "時計広場に帰れた！お前のおかげだ！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "warrior-soma-ending-2.ogg": {
       "speaker": "soma",
-      "text": "援護の手順は私に。",
-      "path": "public/sfx/school-clash-voices/soma/assist.ogg",
-      "tag": "[urgent, clear, supportive]",
-      "phase": "combat"
+      "text": "時計広場でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/warrior-soma-ending-2.ogg",
+      "phase": "ending"
     },
-    "soma-win.ogg": {
+    "soma-assassin-opening-1.ogg": {
       "speaker": "soma",
-      "text": "任務完了。見事な連携だ。",
-      "path": "public/sfx/school-clash-voices/soma/win.ogg",
-      "tag": "[happy, relieved, triumphant]",
-      "phase": "combat"
+      "text": "番号札が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-assassin-opening-1.ogg",
+      "phase": "opening"
     },
-    "soma-attack.ogg": {
+    "soma-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "text": "番号札を見つけよう。死角は僕に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/soma-assassin-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-assassin-ending-1.ogg": {
       "speaker": "soma",
-      "text": "はっ！",
-      "path": "public/sfx/school-clash-voices/soma/attack.ogg",
-      "tag": "[very short, sharp attack exertion]",
-      "phase": "combat"
+      "text": "謎解き回廊に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-assassin-ending-1.ogg",
+      "phase": "ending"
     },
-    "soma-block.ogg": {
+    "soma-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "text": "謎解き回廊でお祝い。二人なら見失わないね。",
+      "path": "public/sfx/school-clash-pair-stories/soma-assassin-ending-2.ogg",
+      "phase": "ending"
+    },
+    "assassin-soma-opening-1.ogg": {
+      "speaker": "assassin",
+      "text": "番号札が手がかり！僕が先を読む。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "assassin-soma-opening-2.ogg": {
       "speaker": "soma",
-      "text": "氷壁展開。",
-      "path": "public/sfx/school-clash-voices/soma/block.ogg",
-      "tag": "[clear, firm, defensive]",
-      "phase": "combat"
+      "text": "番号札を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-soma-opening-2.ogg",
+      "phase": "opening"
     },
-    "soma-damage.ogg": {
+    "assassin-soma-ending-1.ogg": {
+      "speaker": "assassin",
+      "text": "謎解き回廊に帰れた！君の一手が光ったよ。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "assassin-soma-ending-2.ogg": {
       "speaker": "soma",
-      "text": "計算外か。",
-      "path": "public/sfx/school-clash-voices/soma/damage.ogg",
-      "tag": "[short, surprised, hurt, determined]",
-      "phase": "combat"
+      "text": "謎解き回廊でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-soma-ending-2.ogg",
+      "phase": "ending"
     },
-    "soma-defeat.ogg": {
+    "soma-mage-opening-1.ogg": {
       "speaker": "soma",
-      "text": "敗因を分析しよう。",
-      "path": "public/sfx/school-clash-voices/soma/defeat.ogg",
-      "tag": "[sad, quiet, defeated but resolute]",
-      "phase": "combat"
+      "text": "氷の結晶が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-mage-opening-1.ogg",
+      "phase": "opening"
     },
-    "lyria-ready.ogg": {
+    "soma-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "text": "氷の結晶を見つけよう。分析は私に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/soma-mage-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-mage-ending-1.ogg": {
+      "speaker": "soma",
+      "text": "結晶実験室に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-mage-ending-1.ogg",
+      "phase": "ending"
+    },
+    "soma-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "text": "結晶実験室でお祝い。実験は大成功ですね。",
+      "path": "public/sfx/school-clash-pair-stories/soma-mage-ending-2.ogg",
+      "phase": "ending"
+    },
+    "mage-soma-opening-1.ogg": {
+      "speaker": "mage",
+      "text": "氷の結晶が手がかり！手順を組み立てます。",
+      "path": "public/sfx/school-clash-pair-stories/mage-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "mage-soma-opening-2.ogg": {
+      "speaker": "soma",
+      "text": "氷の結晶を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/mage-soma-opening-2.ogg",
+      "phase": "opening"
+    },
+    "mage-soma-ending-1.ogg": {
+      "speaker": "mage",
+      "text": "結晶実験室に帰れた！見事な反応でした。",
+      "path": "public/sfx/school-clash-pair-stories/mage-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "mage-soma-ending-2.ogg": {
+      "speaker": "soma",
+      "text": "結晶実験室でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/mage-soma-ending-2.ogg",
+      "phase": "ending"
+    },
+    "soma-dodgeball-opening-1.ogg": {
+      "speaker": "soma",
+      "text": "競技の記録表が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-dodgeball-opening-1.ogg",
+      "phase": "opening"
+    },
+    "soma-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "競技の記録表を見つけよう。ここは俺に任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/soma-dodgeball-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-dodgeball-ending-1.ogg": {
+      "speaker": "soma",
+      "text": "記録の競技会に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-dodgeball-ending-1.ogg",
+      "phase": "ending"
+    },
+    "soma-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "記録の競技会でお祝い。次も一緒にいこうぜ！",
+      "path": "public/sfx/school-clash-pair-stories/soma-dodgeball-ending-2.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-soma-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "競技の記録表が手がかり！全力で追いかける！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-soma-opening-2.ogg": {
+      "speaker": "soma",
+      "text": "競技の記録表を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-soma-opening-2.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-soma-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "記録の競技会に帰れた！最高の勝負だった！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-soma-ending-2.ogg": {
+      "speaker": "soma",
+      "text": "記録の競技会でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-soma-ending-2.ogg",
+      "phase": "ending"
+    },
+    "soma-caretaker-opening-1.ogg": {
+      "speaker": "soma",
+      "text": "霜のついた葉が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-caretaker-opening-1.ogg",
+      "phase": "opening"
+    },
+    "soma-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "text": "霜のついた葉を見つけよう。周りは見ているよ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-caretaker-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-caretaker-ending-1.ogg": {
+      "speaker": "soma",
+      "text": "冬芽の展示に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-caretaker-ending-1.ogg",
+      "phase": "ending"
+    },
+    "soma-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "text": "冬芽の展示でお祝い。優しい時間だね。",
+      "path": "public/sfx/school-clash-pair-stories/soma-caretaker-ending-2.ogg",
+      "phase": "ending"
+    },
+    "caretaker-soma-opening-1.ogg": {
+      "speaker": "caretaker",
+      "text": "霜のついた葉が手がかり！一緒に探そうね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "caretaker-soma-opening-2.ogg": {
+      "speaker": "soma",
+      "text": "霜のついた葉を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-soma-opening-2.ogg",
+      "phase": "opening"
+    },
+    "caretaker-soma-ending-1.ogg": {
+      "speaker": "caretaker",
+      "text": "冬芽の展示に帰れた！無事でよかったね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "caretaker-soma-ending-2.ogg": {
+      "speaker": "soma",
+      "text": "冬芽の展示でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-soma-ending-2.ogg",
+      "phase": "ending"
+    },
+    "soma-bard-opening-1.ogg": {
+      "speaker": "soma",
+      "text": "時間割の切れ端が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-bard-opening-1.ogg",
+      "phase": "opening"
+    },
+    "soma-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "text": "時間割の切れ端を見つけよう。息を合わせよう！",
+      "path": "public/sfx/school-clash-pair-stories/soma-bard-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-bard-ending-1.ogg": {
+      "speaker": "soma",
+      "text": "定刻の舞台に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-bard-ending-1.ogg",
+      "phase": "ending"
+    },
+    "soma-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "text": "定刻の舞台でお祝い。二人の番組は成功！",
+      "path": "public/sfx/school-clash-pair-stories/soma-bard-ending-2.ogg",
+      "phase": "ending"
+    },
+    "bard-soma-opening-1.ogg": {
+      "speaker": "bard",
+      "text": "時間割の切れ端が手がかり！物語の始まりだよ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "bard-soma-opening-2.ogg": {
+      "speaker": "soma",
+      "text": "時間割の切れ端を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/bard-soma-opening-2.ogg",
+      "phase": "opening"
+    },
+    "bard-soma-ending-1.ogg": {
+      "speaker": "bard",
+      "text": "定刻の舞台に帰れた！最高のフィナーレ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "bard-soma-ending-2.ogg": {
+      "speaker": "soma",
+      "text": "定刻の舞台でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/bard-soma-ending-2.ogg",
+      "phase": "ending"
+    },
+    "lyria-warrior-opening-1.ogg": {
       "speaker": "lyria",
-      "text": "星紋に誓い、道を切り開きます！",
-      "path": "public/sfx/school-clash-voices/lyria/ready.ogg",
-      "tag": "[clear, confident, ready for battle]",
-      "reading": "せいもんに誓い、道を切り開きます！",
-      "expected_reading": "せいもんにちかいみちをきりひらきます",
-      "phase": "combat"
+      "text": "星紋の徽章が手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-warrior-opening-1.ogg",
+      "phase": "opening"
     },
-    "lyria-jump.ogg": {
+    "lyria-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "text": "星紋の徽章を見つけよう。正面は任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-warrior-opening-2.ogg",
+      "phase": "opening"
+    },
+    "lyria-warrior-ending-1.ogg": {
       "speaker": "lyria",
-      "text": "はっ！",
-      "path": "public/sfx/school-clash-voices/lyria/jump.ogg",
-      "tag": "[short, light, agile, exertion]",
-      "phase": "combat"
+      "text": "星剣の演舞に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-warrior-ending-1.ogg",
+      "phase": "ending"
     },
-    "lyria-super.ogg": {
+    "lyria-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "text": "星剣の演舞でお祝い。二人で守ったな！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-warrior-ending-2.ogg",
+      "phase": "ending"
+    },
+    "warrior-lyria-opening-1.ogg": {
+      "speaker": "warrior",
+      "text": "星紋の徽章が手がかり！俺が道を開く！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-lyria-opening-1.ogg",
+      "phase": "opening"
+    },
+    "warrior-lyria-opening-2.ogg": {
       "speaker": "lyria",
-      "text": "天極グランドクロス！",
-      "path": "public/sfx/school-clash-voices/lyria/super.ogg",
-      "tag": "[strong, bright, dramatic special attack]",
-      "reading": "てんきょくグランドクロス！",
-      "expected_reading": "てんきょくぐらんどくろす",
-      "phase": "combat"
+      "text": "星紋の徽章を見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-lyria-opening-2.ogg",
+      "phase": "opening"
     },
-    "lyria-assist.ogg": {
+    "warrior-lyria-ending-1.ogg": {
+      "speaker": "warrior",
+      "text": "星剣の演舞に帰れた！お前のおかげだ！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-lyria-ending-1.ogg",
+      "phase": "ending"
+    },
+    "warrior-lyria-ending-2.ogg": {
       "speaker": "lyria",
-      "text": "私が道を守ります！",
-      "path": "public/sfx/school-clash-voices/lyria/assist.ogg",
-      "tag": "[urgent, clear, supportive]",
-      "phase": "combat"
+      "text": "星剣の演舞でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/warrior-lyria-ending-2.ogg",
+      "phase": "ending"
     },
-    "lyria-win.ogg": {
+    "lyria-assassin-opening-1.ogg": {
       "speaker": "lyria",
-      "text": "星冠の約束を守れました！",
-      "path": "public/sfx/school-clash-voices/lyria/win.ogg",
-      "tag": "[happy, relieved, triumphant]",
-      "phase": "combat"
+      "text": "銀の足跡が手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-assassin-opening-1.ogg",
+      "phase": "opening"
     },
-    "lyria-attack.ogg": {
+    "lyria-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "text": "銀の足跡を見つけよう。死角は僕に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-assassin-opening-2.ogg",
+      "phase": "opening"
+    },
+    "lyria-assassin-ending-1.ogg": {
       "speaker": "lyria",
-      "text": "せいっ！",
-      "path": "public/sfx/school-clash-voices/lyria/attack.ogg",
-      "tag": "[very short, sharp attack exertion]",
-      "phase": "combat"
+      "text": "星影の回廊に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-assassin-ending-1.ogg",
+      "phase": "ending"
     },
-    "lyria-block.ogg": {
+    "lyria-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "text": "星影の回廊でお祝い。二人なら見失わないね。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-assassin-ending-2.ogg",
+      "phase": "ending"
+    },
+    "assassin-lyria-opening-1.ogg": {
+      "speaker": "assassin",
+      "text": "銀の足跡が手がかり！僕が先を読む。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-lyria-opening-1.ogg",
+      "phase": "opening"
+    },
+    "assassin-lyria-opening-2.ogg": {
       "speaker": "lyria",
-      "text": "星よ、守って！",
-      "path": "public/sfx/school-clash-voices/lyria/block.ogg",
-      "tag": "[clear, firm, defensive]",
-      "phase": "combat"
+      "text": "銀の足跡を見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/assassin-lyria-opening-2.ogg",
+      "phase": "opening"
     },
-    "lyria-damage.ogg": {
+    "assassin-lyria-ending-1.ogg": {
+      "speaker": "assassin",
+      "text": "星影の回廊に帰れた！君の一手が光ったよ。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-lyria-ending-1.ogg",
+      "phase": "ending"
+    },
+    "assassin-lyria-ending-2.ogg": {
       "speaker": "lyria",
-      "text": "まだ、戦えます！",
-      "path": "public/sfx/school-clash-voices/lyria/damage.ogg",
-      "tag": "[short, surprised, hurt, determined]",
-      "phase": "combat"
+      "text": "星影の回廊でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-lyria-ending-2.ogg",
+      "phase": "ending"
     },
-    "lyria-defeat.ogg": {
+    "lyria-mage-opening-1.ogg": {
       "speaker": "lyria",
-      "text": "星の導き、まだ遠く。",
-      "path": "public/sfx/school-clash-voices/lyria/defeat.ogg",
-      "tag": "[sad, quiet, defeated but resolute]",
-      "phase": "combat"
+      "text": "古い星図が手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-mage-opening-1.ogg",
+      "phase": "opening"
     },
-    "aurene-ready.ogg": {
-      "speaker": "aurene",
-      "text": "曙光の祝福を力にしましょう。",
-      "path": "public/sfx/school-clash-voices/aurene/ready.ogg",
-      "tag": "[clear, confident, ready for battle]",
-      "reading": "しょこうの祝福を力にしましょう。",
-      "expected_reading": "しょこうのしゅくふくをちからにしましょう",
-      "phase": "combat"
+    "lyria-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "text": "古い星図を見つけよう。分析は私に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-mage-opening-2.ogg",
+      "phase": "opening"
     },
-    "aurene-jump.ogg": {
-      "speaker": "aurene",
-      "text": "光よ！",
-      "path": "public/sfx/school-clash-voices/aurene/jump.ogg",
-      "tag": "[short, light, agile, exertion]",
-      "phase": "combat"
+    "lyria-mage-ending-1.ogg": {
+      "speaker": "lyria",
+      "text": "星図の展示に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-mage-ending-1.ogg",
+      "phase": "ending"
     },
-    "aurene-super.ogg": {
-      "speaker": "aurene",
-      "text": "聖日の祝祭！曙光よ、照らして！",
-      "path": "public/sfx/school-clash-voices/aurene/super.ogg",
-      "tag": "[strong, bright, dramatic special attack]",
-      "reading": "せいじつの祝祭！しょこうよ、照らして！",
-      "expected_reading": "せいじつのしゅくさいしょこうよてらして",
-      "phase": "combat"
+    "lyria-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "text": "星図の展示でお祝い。実験は大成功ですね。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-mage-ending-2.ogg",
+      "phase": "ending"
     },
-    "aurene-assist.ogg": {
-      "speaker": "aurene",
-      "text": "光の加護を！",
-      "path": "public/sfx/school-clash-voices/aurene/assist.ogg",
-      "tag": "[urgent, clear, supportive]",
-      "phase": "combat"
+    "mage-lyria-opening-1.ogg": {
+      "speaker": "mage",
+      "text": "古い星図が手がかり！手順を組み立てます。",
+      "path": "public/sfx/school-clash-pair-stories/mage-lyria-opening-1.ogg",
+      "phase": "opening"
     },
-    "aurene-win.ogg": {
-      "speaker": "aurene",
-      "text": "あなたに祝福を。",
-      "path": "public/sfx/school-clash-voices/aurene/win.ogg",
-      "tag": "[happy, relieved, triumphant]",
-      "phase": "combat"
+    "mage-lyria-opening-2.ogg": {
+      "speaker": "lyria",
+      "text": "古い星図を見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/mage-lyria-opening-2.ogg",
+      "phase": "opening"
     },
-    "aurene-attack.ogg": {
-      "speaker": "aurene",
-      "text": "はっ！",
-      "path": "public/sfx/school-clash-voices/aurene/attack.ogg",
-      "tag": "[very short, sharp attack exertion]",
-      "phase": "combat"
+    "mage-lyria-ending-1.ogg": {
+      "speaker": "mage",
+      "text": "星図の展示に帰れた！見事な反応でした。",
+      "path": "public/sfx/school-clash-pair-stories/mage-lyria-ending-1.ogg",
+      "phase": "ending"
     },
-    "aurene-block.ogg": {
-      "speaker": "aurene",
-      "text": "聖光の守り！",
-      "path": "public/sfx/school-clash-voices/aurene/block.ogg",
-      "tag": "[clear, firm, defensive]",
-      "reading": "せいこうの守り！",
-      "expected_reading": "せいこうのまもり",
-      "phase": "combat"
+    "mage-lyria-ending-2.ogg": {
+      "speaker": "lyria",
+      "text": "星図の展示でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/mage-lyria-ending-2.ogg",
+      "phase": "ending"
     },
-    "aurene-damage.ogg": {
-      "speaker": "aurene",
-      "text": "あっ、まだです。",
-      "path": "public/sfx/school-clash-voices/aurene/damage.ogg",
-      "tag": "[short, surprised, hurt, determined]",
-      "phase": "combat"
+    "lyria-dodgeball-opening-1.ogg": {
+      "speaker": "lyria",
+      "text": "星形のメダルが手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-dodgeball-opening-1.ogg",
+      "phase": "opening"
     },
-    "aurene-defeat.ogg": {
+    "lyria-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "星形のメダルを見つけよう。ここは俺に任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-dodgeball-opening-2.ogg",
+      "phase": "opening"
+    },
+    "lyria-dodgeball-ending-1.ogg": {
+      "speaker": "lyria",
+      "text": "星紋の競技会に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-dodgeball-ending-1.ogg",
+      "phase": "ending"
+    },
+    "lyria-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "星紋の競技会でお祝い。次も一緒にいこうぜ！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-dodgeball-ending-2.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-lyria-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "星形のメダルが手がかり！全力で追いかける！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-lyria-opening-1.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-lyria-opening-2.ogg": {
+      "speaker": "lyria",
+      "text": "星形のメダルを見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-lyria-opening-2.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-lyria-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "星紋の競技会に帰れた！最高の勝負だった！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-lyria-ending-1.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-lyria-ending-2.ogg": {
+      "speaker": "lyria",
+      "text": "星紋の競技会でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-lyria-ending-2.ogg",
+      "phase": "ending"
+    },
+    "lyria-caretaker-opening-1.ogg": {
+      "speaker": "lyria",
+      "text": "紫の小花が手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-caretaker-opening-1.ogg",
+      "phase": "opening"
+    },
+    "lyria-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "text": "紫の小花を見つけよう。周りは見ているよ。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-caretaker-opening-2.ogg",
+      "phase": "opening"
+    },
+    "lyria-caretaker-ending-1.ogg": {
+      "speaker": "lyria",
+      "text": "星草の庭に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-caretaker-ending-1.ogg",
+      "phase": "ending"
+    },
+    "lyria-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "text": "星草の庭でお祝い。優しい時間だね。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-caretaker-ending-2.ogg",
+      "phase": "ending"
+    },
+    "caretaker-lyria-opening-1.ogg": {
+      "speaker": "caretaker",
+      "text": "紫の小花が手がかり！一緒に探そうね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-lyria-opening-1.ogg",
+      "phase": "opening"
+    },
+    "caretaker-lyria-opening-2.ogg": {
+      "speaker": "lyria",
+      "text": "紫の小花を見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-lyria-opening-2.ogg",
+      "phase": "opening"
+    },
+    "caretaker-lyria-ending-1.ogg": {
+      "speaker": "caretaker",
+      "text": "星草の庭に帰れた！無事でよかったね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-lyria-ending-1.ogg",
+      "phase": "ending"
+    },
+    "caretaker-lyria-ending-2.ogg": {
+      "speaker": "lyria",
+      "text": "星草の庭でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-lyria-ending-2.ogg",
+      "phase": "ending"
+    },
+    "lyria-bard-opening-1.ogg": {
+      "speaker": "lyria",
+      "text": "銀の鈴が手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-bard-opening-1.ogg",
+      "phase": "opening"
+    },
+    "lyria-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "text": "銀の鈴を見つけよう。息を合わせよう！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-bard-opening-2.ogg",
+      "phase": "opening"
+    },
+    "lyria-bard-ending-1.ogg": {
+      "speaker": "lyria",
+      "text": "星鈴の舞台に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-bard-ending-1.ogg",
+      "phase": "ending"
+    },
+    "lyria-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "text": "星鈴の舞台でお祝い。二人の番組は成功！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-bard-ending-2.ogg",
+      "phase": "ending"
+    },
+    "bard-lyria-opening-1.ogg": {
+      "speaker": "bard",
+      "text": "銀の鈴が手がかり！物語の始まりだよ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-lyria-opening-1.ogg",
+      "phase": "opening"
+    },
+    "bard-lyria-opening-2.ogg": {
+      "speaker": "lyria",
+      "text": "銀の鈴を見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/bard-lyria-opening-2.ogg",
+      "phase": "opening"
+    },
+    "bard-lyria-ending-1.ogg": {
+      "speaker": "bard",
+      "text": "星鈴の舞台に帰れた！最高のフィナーレ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-lyria-ending-1.ogg",
+      "phase": "ending"
+    },
+    "bard-lyria-ending-2.ogg": {
+      "speaker": "lyria",
+      "text": "星鈴の舞台でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/bard-lyria-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-warrior-opening-1.ogg": {
       "speaker": "aurene",
-      "text": "祈りは、途切れません。",
-      "path": "public/sfx/school-clash-voices/aurene/defeat.ogg",
-      "tag": "[sad, quiet, defeated but resolute]",
-      "phase": "combat"
+      "text": "金の飾り紐が手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-warrior-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-warrior-opening-2.ogg": {
+      "speaker": "warrior",
+      "text": "金の飾り紐を見つけよう。正面は任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/aurene-warrior-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-warrior-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "曙光の門に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-warrior-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-warrior-ending-2.ogg": {
+      "speaker": "warrior",
+      "text": "曙光の門でお祝い。二人で守ったな！",
+      "path": "public/sfx/school-clash-pair-stories/aurene-warrior-ending-2.ogg",
+      "phase": "ending"
+    },
+    "warrior-aurene-opening-1.ogg": {
+      "speaker": "warrior",
+      "text": "金の飾り紐が手がかり！俺が道を開く！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "warrior-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "金の飾り紐を見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/warrior-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "warrior-aurene-ending-1.ogg": {
+      "speaker": "warrior",
+      "text": "曙光の門に帰れた！お前のおかげだ！",
+      "path": "public/sfx/school-clash-pair-stories/warrior-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "warrior-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "曙光の門でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/warrior-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-assassin-opening-1.ogg": {
+      "speaker": "aurene",
+      "text": "小さな灯火が手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-assassin-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-assassin-opening-2.ogg": {
+      "speaker": "assassin",
+      "text": "小さな灯火を見つけよう。死角は僕に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-assassin-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-assassin-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "灯火の小道に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-assassin-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-assassin-ending-2.ogg": {
+      "speaker": "assassin",
+      "text": "灯火の小道でお祝い。二人なら見失わないね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-assassin-ending-2.ogg",
+      "phase": "ending"
+    },
+    "assassin-aurene-opening-1.ogg": {
+      "speaker": "assassin",
+      "text": "小さな灯火が手がかり！僕が先を読む。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "assassin-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "小さな灯火を見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "assassin-aurene-ending-1.ogg": {
+      "speaker": "assassin",
+      "text": "灯火の小道に帰れた！君の一手が光ったよ。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "assassin-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "灯火の小道でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/assassin-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-mage-opening-1.ogg": {
+      "speaker": "aurene",
+      "text": "黄色いガラスが手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-mage-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-mage-opening-2.ogg": {
+      "speaker": "mage",
+      "text": "黄色いガラスを見つけよう。分析は私に任せて。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-mage-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-mage-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "光の窓辺に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-mage-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-mage-ending-2.ogg": {
+      "speaker": "mage",
+      "text": "光の窓辺でお祝い。実験は大成功ですね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-mage-ending-2.ogg",
+      "phase": "ending"
+    },
+    "mage-aurene-opening-1.ogg": {
+      "speaker": "mage",
+      "text": "黄色いガラスが手がかり！手順を組み立てます。",
+      "path": "public/sfx/school-clash-pair-stories/mage-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "mage-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "黄色いガラスを見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/mage-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "mage-aurene-ending-1.ogg": {
+      "speaker": "mage",
+      "text": "光の窓辺に帰れた！見事な反応でした。",
+      "path": "public/sfx/school-clash-pair-stories/mage-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "mage-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "光の窓辺でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/mage-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-dodgeball-opening-1.ogg": {
+      "speaker": "aurene",
+      "text": "金色の笛が手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-dodgeball-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-dodgeball-opening-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "金色の笛を見つけよう。ここは俺に任せろ！",
+      "path": "public/sfx/school-clash-pair-stories/aurene-dodgeball-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-dodgeball-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "陽光の競技会に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-dodgeball-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-dodgeball-ending-2.ogg": {
+      "speaker": "dodgeball",
+      "text": "陽光の競技会でお祝い。次も一緒にいこうぜ！",
+      "path": "public/sfx/school-clash-pair-stories/aurene-dodgeball-ending-2.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-aurene-opening-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "金色の笛が手がかり！全力で追いかける！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "金色の笛を見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "dodgeball-aurene-ending-1.ogg": {
+      "speaker": "dodgeball",
+      "text": "陽光の競技会に帰れた！最高の勝負だった！",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "dodgeball-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "陽光の競技会でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/dodgeball-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-caretaker-opening-1.ogg": {
+      "speaker": "aurene",
+      "text": "朝露の草が手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-caretaker-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-caretaker-opening-2.ogg": {
+      "speaker": "caretaker",
+      "text": "朝露の草を見つけよう。周りは見ているよ。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-caretaker-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-caretaker-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "朝露の花壇に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-caretaker-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-caretaker-ending-2.ogg": {
+      "speaker": "caretaker",
+      "text": "朝露の花壇でお祝い。優しい時間だね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-caretaker-ending-2.ogg",
+      "phase": "ending"
+    },
+    "caretaker-aurene-opening-1.ogg": {
+      "speaker": "caretaker",
+      "text": "朝露の草が手がかり！一緒に探そうね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "caretaker-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "朝露の草を見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "caretaker-aurene-ending-1.ogg": {
+      "speaker": "caretaker",
+      "text": "朝露の花壇に帰れた！無事でよかったね。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "caretaker-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "朝露の花壇でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/caretaker-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-bard-opening-1.ogg": {
+      "speaker": "aurene",
+      "text": "祝祭の鐘が手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-bard-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-bard-opening-2.ogg": {
+      "speaker": "bard",
+      "text": "祝祭の鐘を見つけよう。息を合わせよう！",
+      "path": "public/sfx/school-clash-pair-stories/aurene-bard-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-bard-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "曙光の合唱に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-bard-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-bard-ending-2.ogg": {
+      "speaker": "bard",
+      "text": "曙光の合唱でお祝い。二人の番組は成功！",
+      "path": "public/sfx/school-clash-pair-stories/aurene-bard-ending-2.ogg",
+      "phase": "ending"
+    },
+    "bard-aurene-opening-1.ogg": {
+      "speaker": "bard",
+      "text": "祝祭の鐘が手がかり！物語の始まりだよ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "bard-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "祝祭の鐘を見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/bard-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "bard-aurene-ending-1.ogg": {
+      "speaker": "bard",
+      "text": "曙光の合唱に帰れた！最高のフィナーレ！",
+      "path": "public/sfx/school-clash-pair-stories/bard-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "bard-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "曙光の合唱でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/bard-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "akari-hiyori-opening-1.ogg": {
+      "speaker": "akari",
+      "text": "星と花の栞が手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "akari-hiyori-opening-2.ogg": {
+      "speaker": "hiyori",
+      "text": "星と花の栞を見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/akari-hiyori-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-hiyori-ending-1.ogg": {
+      "speaker": "akari",
+      "text": "星花のアーチに帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "akari-hiyori-ending-2.ogg": {
+      "speaker": "hiyori",
+      "text": "星花のアーチでお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/akari-hiyori-ending-2.ogg",
+      "phase": "ending"
+    },
+    "hiyori-akari-opening-1.ogg": {
+      "speaker": "hiyori",
+      "text": "星と花の栞が手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "hiyori-akari-opening-2.ogg": {
+      "speaker": "akari",
+      "text": "星と花の栞を見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-akari-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-akari-ending-1.ogg": {
+      "speaker": "hiyori",
+      "text": "星花のアーチに帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "hiyori-akari-ending-2.ogg": {
+      "speaker": "akari",
+      "text": "星花のアーチでお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-akari-ending-2.ogg",
+      "phase": "ending"
+    },
+    "akari-ren-opening-1.ogg": {
+      "speaker": "akari",
+      "text": "流れ星の札が手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "akari-ren-opening-2.ogg": {
+      "speaker": "ren",
+      "text": "流れ星の札を見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/akari-ren-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-ren-ending-1.ogg": {
+      "speaker": "akari",
+      "text": "星風の灯籠に帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "akari-ren-ending-2.ogg": {
+      "speaker": "ren",
+      "text": "星風の灯籠でお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/akari-ren-ending-2.ogg",
+      "phase": "ending"
+    },
+    "ren-akari-opening-1.ogg": {
+      "speaker": "ren",
+      "text": "流れ星の札が手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "ren-akari-opening-2.ogg": {
+      "speaker": "akari",
+      "text": "流れ星の札を見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/ren-akari-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-akari-ending-1.ogg": {
+      "speaker": "ren",
+      "text": "星風の灯籠に帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "ren-akari-ending-2.ogg": {
+      "speaker": "akari",
+      "text": "星風の灯籠でお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/ren-akari-ending-2.ogg",
+      "phase": "ending"
+    },
+    "akari-soma-opening-1.ogg": {
+      "speaker": "akari",
+      "text": "星の時計が手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "akari-soma-opening-2.ogg": {
+      "speaker": "soma",
+      "text": "星の時計を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/akari-soma-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-soma-ending-1.ogg": {
+      "speaker": "akari",
+      "text": "星時計の広場に帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "akari-soma-ending-2.ogg": {
+      "speaker": "soma",
+      "text": "星時計の広場でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/akari-soma-ending-2.ogg",
+      "phase": "ending"
+    },
+    "soma-akari-opening-1.ogg": {
+      "speaker": "soma",
+      "text": "星の時計が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "soma-akari-opening-2.ogg": {
+      "speaker": "akari",
+      "text": "星の時計を見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/soma-akari-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-akari-ending-1.ogg": {
+      "speaker": "soma",
+      "text": "星時計の広場に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "soma-akari-ending-2.ogg": {
+      "speaker": "akari",
+      "text": "星時計の広場でお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/soma-akari-ending-2.ogg",
+      "phase": "ending"
+    },
+    "akari-lyria-opening-1.ogg": {
+      "speaker": "akari",
+      "text": "二つの星紋が手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-lyria-opening-1.ogg",
+      "phase": "opening"
+    },
+    "akari-lyria-opening-2.ogg": {
+      "speaker": "lyria",
+      "text": "二つの星紋を見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/akari-lyria-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-lyria-ending-1.ogg": {
+      "speaker": "akari",
+      "text": "星冠の舞台に帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-lyria-ending-1.ogg",
+      "phase": "ending"
+    },
+    "akari-lyria-ending-2.ogg": {
+      "speaker": "lyria",
+      "text": "星冠の舞台でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/akari-lyria-ending-2.ogg",
+      "phase": "ending"
+    },
+    "lyria-akari-opening-1.ogg": {
+      "speaker": "lyria",
+      "text": "二つの星紋が手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "lyria-akari-opening-2.ogg": {
+      "speaker": "akari",
+      "text": "二つの星紋を見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-akari-opening-2.ogg",
+      "phase": "opening"
+    },
+    "lyria-akari-ending-1.ogg": {
+      "speaker": "lyria",
+      "text": "星冠の舞台に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "lyria-akari-ending-2.ogg": {
+      "speaker": "akari",
+      "text": "星冠の舞台でお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-akari-ending-2.ogg",
+      "phase": "ending"
+    },
+    "akari-aurene-opening-1.ogg": {
+      "speaker": "akari",
+      "text": "星と太陽の札が手がかり！星の光で導くよ！",
+      "path": "public/sfx/school-clash-pair-stories/akari-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "akari-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "星と太陽の札を見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/akari-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "akari-aurene-ending-1.ogg": {
+      "speaker": "akari",
+      "text": "星陽の祝祭に帰れた！願いが届いたね！",
+      "path": "public/sfx/school-clash-pair-stories/akari-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "akari-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "星陽の祝祭でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/akari-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-akari-opening-1.ogg": {
+      "speaker": "aurene",
+      "text": "星と太陽の札が手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-akari-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-akari-opening-2.ogg": {
+      "speaker": "akari",
+      "text": "星と太陽の札を見つけよう。願いをつなごう！",
+      "path": "public/sfx/school-clash-pair-stories/aurene-akari-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-akari-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "星陽の祝祭に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-akari-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-akari-ending-2.ogg": {
+      "speaker": "akari",
+      "text": "星陽の祝祭でお祝い。一緒に輝こう！",
+      "path": "public/sfx/school-clash-pair-stories/aurene-akari-ending-2.ogg",
+      "phase": "ending"
+    },
+    "hiyori-ren-opening-1.ogg": {
+      "speaker": "hiyori",
+      "text": "舞い散る花びらが手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "hiyori-ren-opening-2.ogg": {
+      "speaker": "ren",
+      "text": "舞い散る花びらを見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-ren-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-ren-ending-1.ogg": {
+      "speaker": "hiyori",
+      "text": "花風のアーチに帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "hiyori-ren-ending-2.ogg": {
+      "speaker": "ren",
+      "text": "花風のアーチでお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-ren-ending-2.ogg",
+      "phase": "ending"
+    },
+    "ren-hiyori-opening-1.ogg": {
+      "speaker": "ren",
+      "text": "舞い散る花びらが手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "ren-hiyori-opening-2.ogg": {
+      "speaker": "hiyori",
+      "text": "舞い散る花びらを見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/ren-hiyori-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-hiyori-ending-1.ogg": {
+      "speaker": "ren",
+      "text": "花風のアーチに帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "ren-hiyori-ending-2.ogg": {
+      "speaker": "hiyori",
+      "text": "花風のアーチでお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/ren-hiyori-ending-2.ogg",
+      "phase": "ending"
+    },
+    "hiyori-soma-opening-1.ogg": {
+      "speaker": "hiyori",
+      "text": "氷の花が手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "hiyori-soma-opening-2.ogg": {
+      "speaker": "soma",
+      "text": "氷の花を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-soma-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-soma-ending-1.ogg": {
+      "speaker": "hiyori",
+      "text": "氷花の展示に帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "hiyori-soma-ending-2.ogg": {
+      "speaker": "soma",
+      "text": "氷花の展示でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-soma-ending-2.ogg",
+      "phase": "ending"
+    },
+    "soma-hiyori-opening-1.ogg": {
+      "speaker": "soma",
+      "text": "氷の花が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "soma-hiyori-opening-2.ogg": {
+      "speaker": "hiyori",
+      "text": "氷の花を見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/soma-hiyori-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-hiyori-ending-1.ogg": {
+      "speaker": "soma",
+      "text": "氷花の展示に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "soma-hiyori-ending-2.ogg": {
+      "speaker": "hiyori",
+      "text": "氷花の展示でお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/soma-hiyori-ending-2.ogg",
+      "phase": "ending"
+    },
+    "hiyori-lyria-opening-1.ogg": {
+      "speaker": "hiyori",
+      "text": "花紋の小箱が手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-lyria-opening-1.ogg",
+      "phase": "opening"
+    },
+    "hiyori-lyria-opening-2.ogg": {
+      "speaker": "lyria",
+      "text": "花紋の小箱を見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-lyria-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-lyria-ending-1.ogg": {
+      "speaker": "hiyori",
+      "text": "花剣の演舞に帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-lyria-ending-1.ogg",
+      "phase": "ending"
+    },
+    "hiyori-lyria-ending-2.ogg": {
+      "speaker": "lyria",
+      "text": "花剣の演舞でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-lyria-ending-2.ogg",
+      "phase": "ending"
+    },
+    "lyria-hiyori-opening-1.ogg": {
+      "speaker": "lyria",
+      "text": "花紋の小箱が手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "lyria-hiyori-opening-2.ogg": {
+      "speaker": "hiyori",
+      "text": "花紋の小箱を見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-hiyori-opening-2.ogg",
+      "phase": "opening"
+    },
+    "lyria-hiyori-ending-1.ogg": {
+      "speaker": "lyria",
+      "text": "花剣の演舞に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "lyria-hiyori-ending-2.ogg": {
+      "speaker": "hiyori",
+      "text": "花剣の演舞でお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-hiyori-ending-2.ogg",
+      "phase": "ending"
+    },
+    "hiyori-aurene-opening-1.ogg": {
+      "speaker": "hiyori",
+      "text": "朝顔の花飾りが手がかり！大切に探していこう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "hiyori-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "朝顔の花飾りを見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "hiyori-aurene-ending-1.ogg": {
+      "speaker": "hiyori",
+      "text": "花と光の庭に帰れた！心が温かくなったよ。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "hiyori-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "花と光の庭でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/hiyori-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-hiyori-opening-1.ogg": {
+      "speaker": "aurene",
+      "text": "朝顔の花飾りが手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-hiyori-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-hiyori-opening-2.ogg": {
+      "speaker": "hiyori",
+      "text": "朝顔の花飾りを見つけよう。私も支えるからね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-hiyori-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-hiyori-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "花と光の庭に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-hiyori-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-hiyori-ending-2.ogg": {
+      "speaker": "hiyori",
+      "text": "花と光の庭でお祝い。笑顔が咲いたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-hiyori-ending-2.ogg",
+      "phase": "ending"
+    },
+    "ren-soma-opening-1.ogg": {
+      "speaker": "ren",
+      "text": "凍った風鈴が手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "ren-soma-opening-2.ogg": {
+      "speaker": "soma",
+      "text": "凍った風鈴を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/ren-soma-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-soma-ending-1.ogg": {
+      "speaker": "ren",
+      "text": "氷風の広場に帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "ren-soma-ending-2.ogg": {
+      "speaker": "soma",
+      "text": "氷風の広場でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/ren-soma-ending-2.ogg",
+      "phase": "ending"
+    },
+    "soma-ren-opening-1.ogg": {
+      "speaker": "soma",
+      "text": "凍った風鈴が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "soma-ren-opening-2.ogg": {
+      "speaker": "ren",
+      "text": "凍った風鈴を見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/soma-ren-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-ren-ending-1.ogg": {
+      "speaker": "soma",
+      "text": "氷風の広場に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "soma-ren-ending-2.ogg": {
+      "speaker": "ren",
+      "text": "氷風の広場でお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-ren-ending-2.ogg",
+      "phase": "ending"
+    },
+    "ren-lyria-opening-1.ogg": {
+      "speaker": "ren",
+      "text": "風に乗る星図が手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-lyria-opening-1.ogg",
+      "phase": "opening"
+    },
+    "ren-lyria-opening-2.ogg": {
+      "speaker": "lyria",
+      "text": "風に乗る星図を見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/ren-lyria-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-lyria-ending-1.ogg": {
+      "speaker": "ren",
+      "text": "星風の演舞に帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-lyria-ending-1.ogg",
+      "phase": "ending"
+    },
+    "ren-lyria-ending-2.ogg": {
+      "speaker": "lyria",
+      "text": "星風の演舞でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/ren-lyria-ending-2.ogg",
+      "phase": "ending"
+    },
+    "lyria-ren-opening-1.ogg": {
+      "speaker": "lyria",
+      "text": "風に乗る星図が手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "lyria-ren-opening-2.ogg": {
+      "speaker": "ren",
+      "text": "風に乗る星図を見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-ren-opening-2.ogg",
+      "phase": "opening"
+    },
+    "lyria-ren-ending-1.ogg": {
+      "speaker": "lyria",
+      "text": "星風の演舞に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "lyria-ren-ending-2.ogg": {
+      "speaker": "ren",
+      "text": "星風の演舞でお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-ren-ending-2.ogg",
+      "phase": "ending"
+    },
+    "ren-aurene-opening-1.ogg": {
+      "speaker": "ren",
+      "text": "陽だまりの旗が手がかり！俺が風を読んで進む。",
+      "path": "public/sfx/school-clash-pair-stories/ren-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "ren-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "陽だまりの旗を見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/ren-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "ren-aurene-ending-1.ogg": {
+      "speaker": "ren",
+      "text": "風と光の舞台に帰れた！お前がいて助かった。",
+      "path": "public/sfx/school-clash-pair-stories/ren-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "ren-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "風と光の舞台でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/ren-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-ren-opening-1.ogg": {
+      "speaker": "aurene",
+      "text": "陽だまりの旗が手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-ren-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-ren-opening-2.ogg": {
+      "speaker": "ren",
+      "text": "陽だまりの旗を見つけよう。背中は俺が守る。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-ren-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-ren-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "風と光の舞台に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-ren-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-ren-ending-2.ogg": {
+      "speaker": "ren",
+      "text": "風と光の舞台でお祝い。今日は並んで帰ろう。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-ren-ending-2.ogg",
+      "phase": "ending"
+    },
+    "soma-lyria-opening-1.ogg": {
+      "speaker": "soma",
+      "text": "凍った星紋が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-lyria-opening-1.ogg",
+      "phase": "opening"
+    },
+    "soma-lyria-opening-2.ogg": {
+      "speaker": "lyria",
+      "text": "凍った星紋を見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/soma-lyria-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-lyria-ending-1.ogg": {
+      "speaker": "soma",
+      "text": "氷星の展示に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-lyria-ending-1.ogg",
+      "phase": "ending"
+    },
+    "soma-lyria-ending-2.ogg": {
+      "speaker": "lyria",
+      "text": "氷星の展示でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/soma-lyria-ending-2.ogg",
+      "phase": "ending"
+    },
+    "lyria-soma-opening-1.ogg": {
+      "speaker": "lyria",
+      "text": "凍った星紋が手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "lyria-soma-opening-2.ogg": {
+      "speaker": "soma",
+      "text": "凍った星紋を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-soma-opening-2.ogg",
+      "phase": "opening"
+    },
+    "lyria-soma-ending-1.ogg": {
+      "speaker": "lyria",
+      "text": "氷星の展示に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "lyria-soma-ending-2.ogg": {
+      "speaker": "soma",
+      "text": "氷星の展示でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-soma-ending-2.ogg",
+      "phase": "ending"
+    },
+    "soma-aurene-opening-1.ogg": {
+      "speaker": "soma",
+      "text": "曙光の時計が手がかり！順序を確認しよう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "soma-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "曙光の時計を見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/soma-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "soma-aurene-ending-1.ogg": {
+      "speaker": "soma",
+      "text": "光時計の広場に帰れた！君との連携は確かだ。",
+      "path": "public/sfx/school-clash-pair-stories/soma-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "soma-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "光時計の広場でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/soma-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-soma-opening-1.ogg": {
+      "speaker": "aurene",
+      "text": "曙光の時計が手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-soma-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-soma-opening-2.ogg": {
+      "speaker": "soma",
+      "text": "曙光の時計を見つけよう。計画は私が整える。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-soma-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-soma-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "光時計の広場に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-soma-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-soma-ending-2.ogg": {
+      "speaker": "soma",
+      "text": "光時計の広場でお祝い。予定通り、見事だ。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-soma-ending-2.ogg",
+      "phase": "ending"
+    },
+    "lyria-aurene-opening-1.ogg": {
+      "speaker": "lyria",
+      "text": "星冠の小鈴が手がかり！星紋を頼りに進みます！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-aurene-opening-1.ogg",
+      "phase": "opening"
+    },
+    "lyria-aurene-opening-2.ogg": {
+      "speaker": "aurene",
+      "text": "星冠の小鈴を見つけよう。祈りを力に変えましょう。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-aurene-opening-2.ogg",
+      "phase": "opening"
+    },
+    "lyria-aurene-ending-1.ogg": {
+      "speaker": "lyria",
+      "text": "星と聖光の舞台に帰れた！あなたと勝ち取れました！",
+      "path": "public/sfx/school-clash-pair-stories/lyria-aurene-ending-1.ogg",
+      "phase": "ending"
+    },
+    "lyria-aurene-ending-2.ogg": {
+      "speaker": "aurene",
+      "text": "星と聖光の舞台でお祝い。二人に光がありますように。",
+      "path": "public/sfx/school-clash-pair-stories/lyria-aurene-ending-2.ogg",
+      "phase": "ending"
+    },
+    "aurene-lyria-opening-1.ogg": {
+      "speaker": "aurene",
+      "text": "星冠の小鈴が手がかり！曙光が道を照らします。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-lyria-opening-1.ogg",
+      "phase": "opening"
+    },
+    "aurene-lyria-opening-2.ogg": {
+      "speaker": "lyria",
+      "text": "星冠の小鈴を見つけよう。剣で道を守ります！",
+      "path": "public/sfx/school-clash-pair-stories/aurene-lyria-opening-2.ogg",
+      "phase": "opening"
+    },
+    "aurene-lyria-ending-1.ogg": {
+      "speaker": "aurene",
+      "text": "星と聖光の舞台に帰れた！祝福が届きましたね。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-lyria-ending-1.ogg",
+      "phase": "ending"
+    },
+    "aurene-lyria-ending-2.ogg": {
+      "speaker": "lyria",
+      "text": "星と聖光の舞台でお祝い。星に誓った約束です。",
+      "path": "public/sfx/school-clash-pair-stories/aurene-lyria-ending-2.ogg",
+      "phase": "ending"
     }
   },
   "reference_paths": {
@@ -874,153 +2926,969 @@
     ]
   },
   "expected": [
-    "akari-assist.ogg",
-    "akari-attack.ogg",
-    "akari-block.ogg",
-    "akari-damage.ogg",
-    "akari-defeat.ogg",
-    "akari-jump.ogg",
-    "akari-ready.ogg",
-    "akari-super.ogg",
-    "akari-win.ogg",
-    "aurene-assist.ogg",
-    "aurene-attack.ogg",
-    "aurene-block.ogg",
-    "aurene-damage.ogg",
-    "aurene-defeat.ogg",
-    "aurene-jump.ogg",
-    "aurene-ready.ogg",
-    "aurene-super.ogg",
-    "aurene-win.ogg",
-    "hiyori-assist.ogg",
-    "hiyori-attack.ogg",
-    "hiyori-block.ogg",
-    "hiyori-damage.ogg",
-    "hiyori-defeat.ogg",
-    "hiyori-jump.ogg",
-    "hiyori-ready.ogg",
-    "hiyori-super.ogg",
-    "hiyori-win.ogg",
-    "lyria-assist.ogg",
-    "lyria-attack.ogg",
-    "lyria-block.ogg",
-    "lyria-damage.ogg",
-    "lyria-defeat.ogg",
-    "lyria-jump.ogg",
-    "lyria-ready.ogg",
-    "lyria-super.ogg",
-    "lyria-win.ogg",
-    "ren-assist.ogg",
-    "ren-attack.ogg",
-    "ren-block.ogg",
-    "ren-damage.ogg",
-    "ren-defeat.ogg",
-    "ren-jump.ogg",
-    "ren-ready.ogg",
-    "ren-super.ogg",
-    "ren-win.ogg",
-    "soma-assist.ogg",
-    "soma-attack.ogg",
-    "soma-block.ogg",
-    "soma-damage.ogg",
-    "soma-defeat.ogg",
-    "soma-jump.ogg",
-    "soma-ready.ogg",
-    "soma-super.ogg",
-    "soma-win.ogg"
+    "akari-assassin-ending-1.ogg",
+    "akari-assassin-ending-2.ogg",
+    "akari-assassin-opening-1.ogg",
+    "akari-assassin-opening-2.ogg",
+    "akari-aurene-ending-1.ogg",
+    "akari-aurene-ending-2.ogg",
+    "akari-aurene-opening-1.ogg",
+    "akari-aurene-opening-2.ogg",
+    "akari-bard-ending-1.ogg",
+    "akari-bard-ending-2.ogg",
+    "akari-bard-opening-1.ogg",
+    "akari-bard-opening-2.ogg",
+    "akari-caretaker-ending-1.ogg",
+    "akari-caretaker-ending-2.ogg",
+    "akari-caretaker-opening-1.ogg",
+    "akari-caretaker-opening-2.ogg",
+    "akari-dodgeball-ending-1.ogg",
+    "akari-dodgeball-ending-2.ogg",
+    "akari-dodgeball-opening-1.ogg",
+    "akari-dodgeball-opening-2.ogg",
+    "akari-hiyori-ending-1.ogg",
+    "akari-hiyori-ending-2.ogg",
+    "akari-hiyori-opening-1.ogg",
+    "akari-hiyori-opening-2.ogg",
+    "akari-lyria-ending-1.ogg",
+    "akari-lyria-ending-2.ogg",
+    "akari-lyria-opening-1.ogg",
+    "akari-lyria-opening-2.ogg",
+    "akari-mage-ending-1.ogg",
+    "akari-mage-ending-2.ogg",
+    "akari-mage-opening-1.ogg",
+    "akari-mage-opening-2.ogg",
+    "akari-ren-ending-1.ogg",
+    "akari-ren-ending-2.ogg",
+    "akari-ren-opening-1.ogg",
+    "akari-ren-opening-2.ogg",
+    "akari-soma-ending-1.ogg",
+    "akari-soma-ending-2.ogg",
+    "akari-soma-opening-1.ogg",
+    "akari-soma-opening-2.ogg",
+    "akari-warrior-ending-1.ogg",
+    "akari-warrior-ending-2.ogg",
+    "akari-warrior-opening-1.ogg",
+    "akari-warrior-opening-2.ogg",
+    "assassin-akari-ending-1.ogg",
+    "assassin-akari-ending-2.ogg",
+    "assassin-akari-opening-1.ogg",
+    "assassin-akari-opening-2.ogg",
+    "assassin-aurene-ending-1.ogg",
+    "assassin-aurene-ending-2.ogg",
+    "assassin-aurene-opening-1.ogg",
+    "assassin-aurene-opening-2.ogg",
+    "assassin-hiyori-ending-1.ogg",
+    "assassin-hiyori-ending-2.ogg",
+    "assassin-hiyori-opening-1.ogg",
+    "assassin-hiyori-opening-2.ogg",
+    "assassin-lyria-ending-1.ogg",
+    "assassin-lyria-ending-2.ogg",
+    "assassin-lyria-opening-1.ogg",
+    "assassin-lyria-opening-2.ogg",
+    "assassin-ren-ending-1.ogg",
+    "assassin-ren-ending-2.ogg",
+    "assassin-ren-opening-1.ogg",
+    "assassin-ren-opening-2.ogg",
+    "assassin-soma-ending-1.ogg",
+    "assassin-soma-ending-2.ogg",
+    "assassin-soma-opening-1.ogg",
+    "assassin-soma-opening-2.ogg",
+    "aurene-akari-ending-1.ogg",
+    "aurene-akari-ending-2.ogg",
+    "aurene-akari-opening-1.ogg",
+    "aurene-akari-opening-2.ogg",
+    "aurene-assassin-ending-1.ogg",
+    "aurene-assassin-ending-2.ogg",
+    "aurene-assassin-opening-1.ogg",
+    "aurene-assassin-opening-2.ogg",
+    "aurene-bard-ending-1.ogg",
+    "aurene-bard-ending-2.ogg",
+    "aurene-bard-opening-1.ogg",
+    "aurene-bard-opening-2.ogg",
+    "aurene-caretaker-ending-1.ogg",
+    "aurene-caretaker-ending-2.ogg",
+    "aurene-caretaker-opening-1.ogg",
+    "aurene-caretaker-opening-2.ogg",
+    "aurene-dodgeball-ending-1.ogg",
+    "aurene-dodgeball-ending-2.ogg",
+    "aurene-dodgeball-opening-1.ogg",
+    "aurene-dodgeball-opening-2.ogg",
+    "aurene-hiyori-ending-1.ogg",
+    "aurene-hiyori-ending-2.ogg",
+    "aurene-hiyori-opening-1.ogg",
+    "aurene-hiyori-opening-2.ogg",
+    "aurene-lyria-ending-1.ogg",
+    "aurene-lyria-ending-2.ogg",
+    "aurene-lyria-opening-1.ogg",
+    "aurene-lyria-opening-2.ogg",
+    "aurene-mage-ending-1.ogg",
+    "aurene-mage-ending-2.ogg",
+    "aurene-mage-opening-1.ogg",
+    "aurene-mage-opening-2.ogg",
+    "aurene-ren-ending-1.ogg",
+    "aurene-ren-ending-2.ogg",
+    "aurene-ren-opening-1.ogg",
+    "aurene-ren-opening-2.ogg",
+    "aurene-soma-ending-1.ogg",
+    "aurene-soma-ending-2.ogg",
+    "aurene-soma-opening-1.ogg",
+    "aurene-soma-opening-2.ogg",
+    "aurene-warrior-ending-1.ogg",
+    "aurene-warrior-ending-2.ogg",
+    "aurene-warrior-opening-1.ogg",
+    "aurene-warrior-opening-2.ogg",
+    "bard-akari-ending-1.ogg",
+    "bard-akari-ending-2.ogg",
+    "bard-akari-opening-1.ogg",
+    "bard-akari-opening-2.ogg",
+    "bard-aurene-ending-1.ogg",
+    "bard-aurene-ending-2.ogg",
+    "bard-aurene-opening-1.ogg",
+    "bard-aurene-opening-2.ogg",
+    "bard-hiyori-ending-1.ogg",
+    "bard-hiyori-ending-2.ogg",
+    "bard-hiyori-opening-1.ogg",
+    "bard-hiyori-opening-2.ogg",
+    "bard-lyria-ending-1.ogg",
+    "bard-lyria-ending-2.ogg",
+    "bard-lyria-opening-1.ogg",
+    "bard-lyria-opening-2.ogg",
+    "bard-ren-ending-1.ogg",
+    "bard-ren-ending-2.ogg",
+    "bard-ren-opening-1.ogg",
+    "bard-ren-opening-2.ogg",
+    "bard-soma-ending-1.ogg",
+    "bard-soma-ending-2.ogg",
+    "bard-soma-opening-1.ogg",
+    "bard-soma-opening-2.ogg",
+    "caretaker-akari-ending-1.ogg",
+    "caretaker-akari-ending-2.ogg",
+    "caretaker-akari-opening-1.ogg",
+    "caretaker-akari-opening-2.ogg",
+    "caretaker-aurene-ending-1.ogg",
+    "caretaker-aurene-ending-2.ogg",
+    "caretaker-aurene-opening-1.ogg",
+    "caretaker-aurene-opening-2.ogg",
+    "caretaker-hiyori-ending-1.ogg",
+    "caretaker-hiyori-ending-2.ogg",
+    "caretaker-hiyori-opening-1.ogg",
+    "caretaker-hiyori-opening-2.ogg",
+    "caretaker-lyria-ending-1.ogg",
+    "caretaker-lyria-ending-2.ogg",
+    "caretaker-lyria-opening-1.ogg",
+    "caretaker-lyria-opening-2.ogg",
+    "caretaker-ren-ending-1.ogg",
+    "caretaker-ren-ending-2.ogg",
+    "caretaker-ren-opening-1.ogg",
+    "caretaker-ren-opening-2.ogg",
+    "caretaker-soma-ending-1.ogg",
+    "caretaker-soma-ending-2.ogg",
+    "caretaker-soma-opening-1.ogg",
+    "caretaker-soma-opening-2.ogg",
+    "dodgeball-akari-ending-1.ogg",
+    "dodgeball-akari-ending-2.ogg",
+    "dodgeball-akari-opening-1.ogg",
+    "dodgeball-akari-opening-2.ogg",
+    "dodgeball-aurene-ending-1.ogg",
+    "dodgeball-aurene-ending-2.ogg",
+    "dodgeball-aurene-opening-1.ogg",
+    "dodgeball-aurene-opening-2.ogg",
+    "dodgeball-hiyori-ending-1.ogg",
+    "dodgeball-hiyori-ending-2.ogg",
+    "dodgeball-hiyori-opening-1.ogg",
+    "dodgeball-hiyori-opening-2.ogg",
+    "dodgeball-lyria-ending-1.ogg",
+    "dodgeball-lyria-ending-2.ogg",
+    "dodgeball-lyria-opening-1.ogg",
+    "dodgeball-lyria-opening-2.ogg",
+    "dodgeball-ren-ending-1.ogg",
+    "dodgeball-ren-ending-2.ogg",
+    "dodgeball-ren-opening-1.ogg",
+    "dodgeball-ren-opening-2.ogg",
+    "dodgeball-soma-ending-1.ogg",
+    "dodgeball-soma-ending-2.ogg",
+    "dodgeball-soma-opening-1.ogg",
+    "dodgeball-soma-opening-2.ogg",
+    "hiyori-akari-ending-1.ogg",
+    "hiyori-akari-ending-2.ogg",
+    "hiyori-akari-opening-1.ogg",
+    "hiyori-akari-opening-2.ogg",
+    "hiyori-assassin-ending-1.ogg",
+    "hiyori-assassin-ending-2.ogg",
+    "hiyori-assassin-opening-1.ogg",
+    "hiyori-assassin-opening-2.ogg",
+    "hiyori-aurene-ending-1.ogg",
+    "hiyori-aurene-ending-2.ogg",
+    "hiyori-aurene-opening-1.ogg",
+    "hiyori-aurene-opening-2.ogg",
+    "hiyori-bard-ending-1.ogg",
+    "hiyori-bard-ending-2.ogg",
+    "hiyori-bard-opening-1.ogg",
+    "hiyori-bard-opening-2.ogg",
+    "hiyori-caretaker-ending-1.ogg",
+    "hiyori-caretaker-ending-2.ogg",
+    "hiyori-caretaker-opening-1.ogg",
+    "hiyori-caretaker-opening-2.ogg",
+    "hiyori-dodgeball-ending-1.ogg",
+    "hiyori-dodgeball-ending-2.ogg",
+    "hiyori-dodgeball-opening-1.ogg",
+    "hiyori-dodgeball-opening-2.ogg",
+    "hiyori-lyria-ending-1.ogg",
+    "hiyori-lyria-ending-2.ogg",
+    "hiyori-lyria-opening-1.ogg",
+    "hiyori-lyria-opening-2.ogg",
+    "hiyori-mage-ending-1.ogg",
+    "hiyori-mage-ending-2.ogg",
+    "hiyori-mage-opening-1.ogg",
+    "hiyori-mage-opening-2.ogg",
+    "hiyori-ren-ending-1.ogg",
+    "hiyori-ren-ending-2.ogg",
+    "hiyori-ren-opening-1.ogg",
+    "hiyori-ren-opening-2.ogg",
+    "hiyori-soma-ending-1.ogg",
+    "hiyori-soma-ending-2.ogg",
+    "hiyori-soma-opening-1.ogg",
+    "hiyori-soma-opening-2.ogg",
+    "hiyori-warrior-ending-1.ogg",
+    "hiyori-warrior-ending-2.ogg",
+    "hiyori-warrior-opening-1.ogg",
+    "hiyori-warrior-opening-2.ogg",
+    "lyria-akari-ending-1.ogg",
+    "lyria-akari-ending-2.ogg",
+    "lyria-akari-opening-1.ogg",
+    "lyria-akari-opening-2.ogg",
+    "lyria-assassin-ending-1.ogg",
+    "lyria-assassin-ending-2.ogg",
+    "lyria-assassin-opening-1.ogg",
+    "lyria-assassin-opening-2.ogg",
+    "lyria-aurene-ending-1.ogg",
+    "lyria-aurene-ending-2.ogg",
+    "lyria-aurene-opening-1.ogg",
+    "lyria-aurene-opening-2.ogg",
+    "lyria-bard-ending-1.ogg",
+    "lyria-bard-ending-2.ogg",
+    "lyria-bard-opening-1.ogg",
+    "lyria-bard-opening-2.ogg",
+    "lyria-caretaker-ending-1.ogg",
+    "lyria-caretaker-ending-2.ogg",
+    "lyria-caretaker-opening-1.ogg",
+    "lyria-caretaker-opening-2.ogg",
+    "lyria-dodgeball-ending-1.ogg",
+    "lyria-dodgeball-ending-2.ogg",
+    "lyria-dodgeball-opening-1.ogg",
+    "lyria-dodgeball-opening-2.ogg",
+    "lyria-hiyori-ending-1.ogg",
+    "lyria-hiyori-ending-2.ogg",
+    "lyria-hiyori-opening-1.ogg",
+    "lyria-hiyori-opening-2.ogg",
+    "lyria-mage-ending-1.ogg",
+    "lyria-mage-ending-2.ogg",
+    "lyria-mage-opening-1.ogg",
+    "lyria-mage-opening-2.ogg",
+    "lyria-ren-ending-1.ogg",
+    "lyria-ren-ending-2.ogg",
+    "lyria-ren-opening-1.ogg",
+    "lyria-ren-opening-2.ogg",
+    "lyria-soma-ending-1.ogg",
+    "lyria-soma-ending-2.ogg",
+    "lyria-soma-opening-1.ogg",
+    "lyria-soma-opening-2.ogg",
+    "lyria-warrior-ending-1.ogg",
+    "lyria-warrior-ending-2.ogg",
+    "lyria-warrior-opening-1.ogg",
+    "lyria-warrior-opening-2.ogg",
+    "mage-akari-ending-1.ogg",
+    "mage-akari-ending-2.ogg",
+    "mage-akari-opening-1.ogg",
+    "mage-akari-opening-2.ogg",
+    "mage-aurene-ending-1.ogg",
+    "mage-aurene-ending-2.ogg",
+    "mage-aurene-opening-1.ogg",
+    "mage-aurene-opening-2.ogg",
+    "mage-hiyori-ending-1.ogg",
+    "mage-hiyori-ending-2.ogg",
+    "mage-hiyori-opening-1.ogg",
+    "mage-hiyori-opening-2.ogg",
+    "mage-lyria-ending-1.ogg",
+    "mage-lyria-ending-2.ogg",
+    "mage-lyria-opening-1.ogg",
+    "mage-lyria-opening-2.ogg",
+    "mage-ren-ending-1.ogg",
+    "mage-ren-ending-2.ogg",
+    "mage-ren-opening-1.ogg",
+    "mage-ren-opening-2.ogg",
+    "mage-soma-ending-1.ogg",
+    "mage-soma-ending-2.ogg",
+    "mage-soma-opening-1.ogg",
+    "mage-soma-opening-2.ogg",
+    "ren-akari-ending-1.ogg",
+    "ren-akari-ending-2.ogg",
+    "ren-akari-opening-1.ogg",
+    "ren-akari-opening-2.ogg",
+    "ren-assassin-ending-1.ogg",
+    "ren-assassin-ending-2.ogg",
+    "ren-assassin-opening-1.ogg",
+    "ren-assassin-opening-2.ogg",
+    "ren-aurene-ending-1.ogg",
+    "ren-aurene-ending-2.ogg",
+    "ren-aurene-opening-1.ogg",
+    "ren-aurene-opening-2.ogg",
+    "ren-bard-ending-1.ogg",
+    "ren-bard-ending-2.ogg",
+    "ren-bard-opening-1.ogg",
+    "ren-bard-opening-2.ogg",
+    "ren-caretaker-ending-1.ogg",
+    "ren-caretaker-ending-2.ogg",
+    "ren-caretaker-opening-1.ogg",
+    "ren-caretaker-opening-2.ogg",
+    "ren-dodgeball-ending-1.ogg",
+    "ren-dodgeball-ending-2.ogg",
+    "ren-dodgeball-opening-1.ogg",
+    "ren-dodgeball-opening-2.ogg",
+    "ren-hiyori-ending-1.ogg",
+    "ren-hiyori-ending-2.ogg",
+    "ren-hiyori-opening-1.ogg",
+    "ren-hiyori-opening-2.ogg",
+    "ren-lyria-ending-1.ogg",
+    "ren-lyria-ending-2.ogg",
+    "ren-lyria-opening-1.ogg",
+    "ren-lyria-opening-2.ogg",
+    "ren-mage-ending-1.ogg",
+    "ren-mage-ending-2.ogg",
+    "ren-mage-opening-1.ogg",
+    "ren-mage-opening-2.ogg",
+    "ren-soma-ending-1.ogg",
+    "ren-soma-ending-2.ogg",
+    "ren-soma-opening-1.ogg",
+    "ren-soma-opening-2.ogg",
+    "ren-warrior-ending-1.ogg",
+    "ren-warrior-ending-2.ogg",
+    "ren-warrior-opening-1.ogg",
+    "ren-warrior-opening-2.ogg",
+    "soma-akari-ending-1.ogg",
+    "soma-akari-ending-2.ogg",
+    "soma-akari-opening-1.ogg",
+    "soma-akari-opening-2.ogg",
+    "soma-assassin-ending-1.ogg",
+    "soma-assassin-ending-2.ogg",
+    "soma-assassin-opening-1.ogg",
+    "soma-assassin-opening-2.ogg",
+    "soma-aurene-ending-1.ogg",
+    "soma-aurene-ending-2.ogg",
+    "soma-aurene-opening-1.ogg",
+    "soma-aurene-opening-2.ogg",
+    "soma-bard-ending-1.ogg",
+    "soma-bard-ending-2.ogg",
+    "soma-bard-opening-1.ogg",
+    "soma-bard-opening-2.ogg",
+    "soma-caretaker-ending-1.ogg",
+    "soma-caretaker-ending-2.ogg",
+    "soma-caretaker-opening-1.ogg",
+    "soma-caretaker-opening-2.ogg",
+    "soma-dodgeball-ending-1.ogg",
+    "soma-dodgeball-ending-2.ogg",
+    "soma-dodgeball-opening-1.ogg",
+    "soma-dodgeball-opening-2.ogg",
+    "soma-hiyori-ending-1.ogg",
+    "soma-hiyori-ending-2.ogg",
+    "soma-hiyori-opening-1.ogg",
+    "soma-hiyori-opening-2.ogg",
+    "soma-lyria-ending-1.ogg",
+    "soma-lyria-ending-2.ogg",
+    "soma-lyria-opening-1.ogg",
+    "soma-lyria-opening-2.ogg",
+    "soma-mage-ending-1.ogg",
+    "soma-mage-ending-2.ogg",
+    "soma-mage-opening-1.ogg",
+    "soma-mage-opening-2.ogg",
+    "soma-ren-ending-1.ogg",
+    "soma-ren-ending-2.ogg",
+    "soma-ren-opening-1.ogg",
+    "soma-ren-opening-2.ogg",
+    "soma-warrior-ending-1.ogg",
+    "soma-warrior-ending-2.ogg",
+    "soma-warrior-opening-1.ogg",
+    "soma-warrior-opening-2.ogg",
+    "warrior-akari-ending-1.ogg",
+    "warrior-akari-ending-2.ogg",
+    "warrior-akari-opening-1.ogg",
+    "warrior-akari-opening-2.ogg",
+    "warrior-aurene-ending-1.ogg",
+    "warrior-aurene-ending-2.ogg",
+    "warrior-aurene-opening-1.ogg",
+    "warrior-aurene-opening-2.ogg",
+    "warrior-hiyori-ending-1.ogg",
+    "warrior-hiyori-ending-2.ogg",
+    "warrior-hiyori-opening-1.ogg",
+    "warrior-hiyori-opening-2.ogg",
+    "warrior-lyria-ending-1.ogg",
+    "warrior-lyria-ending-2.ogg",
+    "warrior-lyria-opening-1.ogg",
+    "warrior-lyria-opening-2.ogg",
+    "warrior-ren-ending-1.ogg",
+    "warrior-ren-ending-2.ogg",
+    "warrior-ren-opening-1.ogg",
+    "warrior-ren-opening-2.ogg",
+    "warrior-soma-ending-1.ogg",
+    "warrior-soma-ending-2.ogg",
+    "warrior-soma-opening-1.ogg",
+    "warrior-soma-opening-2.ogg"
   ],
-  "expected_count": 54,
+  "expected_count": 408,
   "duplicates": {},
-  "requested_count": 54,
+  "requested_count": 408,
   "shards": {
-    "akari-combat-01": {
+    "warrior-opening-01": {
+      "speaker": "warrior",
+      "phase": "opening",
+      "keys": [
+        "akari-warrior-opening-2.ogg",
+        "aurene-warrior-opening-2.ogg",
+        "hiyori-warrior-opening-2.ogg",
+        "lyria-warrior-opening-2.ogg",
+        "ren-warrior-opening-2.ogg",
+        "soma-warrior-opening-2.ogg",
+        "warrior-akari-opening-1.ogg",
+        "warrior-aurene-opening-1.ogg",
+        "warrior-hiyori-opening-1.ogg",
+        "warrior-lyria-opening-1.ogg",
+        "warrior-ren-opening-1.ogg",
+        "warrior-soma-opening-1.ogg"
+      ]
+    },
+    "warrior-ending-01": {
+      "speaker": "warrior",
+      "phase": "ending",
+      "keys": [
+        "akari-warrior-ending-2.ogg",
+        "aurene-warrior-ending-2.ogg",
+        "hiyori-warrior-ending-2.ogg",
+        "lyria-warrior-ending-2.ogg",
+        "ren-warrior-ending-2.ogg",
+        "soma-warrior-ending-2.ogg",
+        "warrior-akari-ending-1.ogg",
+        "warrior-aurene-ending-1.ogg",
+        "warrior-hiyori-ending-1.ogg",
+        "warrior-lyria-ending-1.ogg",
+        "warrior-ren-ending-1.ogg",
+        "warrior-soma-ending-1.ogg"
+      ]
+    },
+    "assassin-opening-01": {
+      "speaker": "assassin",
+      "phase": "opening",
+      "keys": [
+        "akari-assassin-opening-2.ogg",
+        "assassin-akari-opening-1.ogg",
+        "assassin-aurene-opening-1.ogg",
+        "assassin-hiyori-opening-1.ogg",
+        "assassin-lyria-opening-1.ogg",
+        "assassin-ren-opening-1.ogg",
+        "assassin-soma-opening-1.ogg",
+        "aurene-assassin-opening-2.ogg",
+        "hiyori-assassin-opening-2.ogg",
+        "lyria-assassin-opening-2.ogg",
+        "ren-assassin-opening-2.ogg",
+        "soma-assassin-opening-2.ogg"
+      ]
+    },
+    "assassin-ending-01": {
+      "speaker": "assassin",
+      "phase": "ending",
+      "keys": [
+        "akari-assassin-ending-2.ogg",
+        "assassin-akari-ending-1.ogg",
+        "assassin-aurene-ending-1.ogg",
+        "assassin-hiyori-ending-1.ogg",
+        "assassin-lyria-ending-1.ogg",
+        "assassin-ren-ending-1.ogg",
+        "assassin-soma-ending-1.ogg",
+        "aurene-assassin-ending-2.ogg",
+        "hiyori-assassin-ending-2.ogg",
+        "lyria-assassin-ending-2.ogg",
+        "ren-assassin-ending-2.ogg",
+        "soma-assassin-ending-2.ogg"
+      ]
+    },
+    "mage-opening-01": {
+      "speaker": "mage",
+      "phase": "opening",
+      "keys": [
+        "akari-mage-opening-2.ogg",
+        "aurene-mage-opening-2.ogg",
+        "hiyori-mage-opening-2.ogg",
+        "lyria-mage-opening-2.ogg",
+        "mage-akari-opening-1.ogg",
+        "mage-aurene-opening-1.ogg",
+        "mage-hiyori-opening-1.ogg",
+        "mage-lyria-opening-1.ogg",
+        "mage-ren-opening-1.ogg",
+        "mage-soma-opening-1.ogg",
+        "ren-mage-opening-2.ogg",
+        "soma-mage-opening-2.ogg"
+      ]
+    },
+    "mage-ending-01": {
+      "speaker": "mage",
+      "phase": "ending",
+      "keys": [
+        "akari-mage-ending-2.ogg",
+        "aurene-mage-ending-2.ogg",
+        "hiyori-mage-ending-2.ogg",
+        "lyria-mage-ending-2.ogg",
+        "mage-akari-ending-1.ogg",
+        "mage-aurene-ending-1.ogg",
+        "mage-hiyori-ending-1.ogg",
+        "mage-lyria-ending-1.ogg",
+        "mage-ren-ending-1.ogg",
+        "mage-soma-ending-1.ogg",
+        "ren-mage-ending-2.ogg",
+        "soma-mage-ending-2.ogg"
+      ]
+    },
+    "dodgeball-opening-01": {
+      "speaker": "dodgeball",
+      "phase": "opening",
+      "keys": [
+        "akari-dodgeball-opening-2.ogg",
+        "aurene-dodgeball-opening-2.ogg",
+        "dodgeball-akari-opening-1.ogg",
+        "dodgeball-aurene-opening-1.ogg",
+        "dodgeball-hiyori-opening-1.ogg",
+        "dodgeball-lyria-opening-1.ogg",
+        "dodgeball-ren-opening-1.ogg",
+        "dodgeball-soma-opening-1.ogg",
+        "hiyori-dodgeball-opening-2.ogg",
+        "lyria-dodgeball-opening-2.ogg",
+        "ren-dodgeball-opening-2.ogg",
+        "soma-dodgeball-opening-2.ogg"
+      ]
+    },
+    "dodgeball-ending-01": {
+      "speaker": "dodgeball",
+      "phase": "ending",
+      "keys": [
+        "akari-dodgeball-ending-2.ogg",
+        "aurene-dodgeball-ending-2.ogg",
+        "dodgeball-akari-ending-1.ogg",
+        "dodgeball-aurene-ending-1.ogg",
+        "dodgeball-hiyori-ending-1.ogg",
+        "dodgeball-lyria-ending-1.ogg",
+        "dodgeball-ren-ending-1.ogg",
+        "dodgeball-soma-ending-1.ogg",
+        "hiyori-dodgeball-ending-2.ogg",
+        "lyria-dodgeball-ending-2.ogg",
+        "ren-dodgeball-ending-2.ogg",
+        "soma-dodgeball-ending-2.ogg"
+      ]
+    },
+    "caretaker-opening-01": {
+      "speaker": "caretaker",
+      "phase": "opening",
+      "keys": [
+        "akari-caretaker-opening-2.ogg",
+        "aurene-caretaker-opening-2.ogg",
+        "caretaker-akari-opening-1.ogg",
+        "caretaker-aurene-opening-1.ogg",
+        "caretaker-hiyori-opening-1.ogg",
+        "caretaker-lyria-opening-1.ogg",
+        "caretaker-ren-opening-1.ogg",
+        "caretaker-soma-opening-1.ogg",
+        "hiyori-caretaker-opening-2.ogg",
+        "lyria-caretaker-opening-2.ogg",
+        "ren-caretaker-opening-2.ogg",
+        "soma-caretaker-opening-2.ogg"
+      ]
+    },
+    "caretaker-ending-01": {
+      "speaker": "caretaker",
+      "phase": "ending",
+      "keys": [
+        "akari-caretaker-ending-2.ogg",
+        "aurene-caretaker-ending-2.ogg",
+        "caretaker-akari-ending-1.ogg",
+        "caretaker-aurene-ending-1.ogg",
+        "caretaker-hiyori-ending-1.ogg",
+        "caretaker-lyria-ending-1.ogg",
+        "caretaker-ren-ending-1.ogg",
+        "caretaker-soma-ending-1.ogg",
+        "hiyori-caretaker-ending-2.ogg",
+        "lyria-caretaker-ending-2.ogg",
+        "ren-caretaker-ending-2.ogg",
+        "soma-caretaker-ending-2.ogg"
+      ]
+    },
+    "bard-opening-01": {
+      "speaker": "bard",
+      "phase": "opening",
+      "keys": [
+        "akari-bard-opening-2.ogg",
+        "aurene-bard-opening-2.ogg",
+        "bard-akari-opening-1.ogg",
+        "bard-aurene-opening-1.ogg",
+        "bard-hiyori-opening-1.ogg",
+        "bard-lyria-opening-1.ogg",
+        "bard-ren-opening-1.ogg",
+        "bard-soma-opening-1.ogg",
+        "hiyori-bard-opening-2.ogg",
+        "lyria-bard-opening-2.ogg",
+        "ren-bard-opening-2.ogg",
+        "soma-bard-opening-2.ogg"
+      ]
+    },
+    "bard-ending-01": {
+      "speaker": "bard",
+      "phase": "ending",
+      "keys": [
+        "akari-bard-ending-2.ogg",
+        "aurene-bard-ending-2.ogg",
+        "bard-akari-ending-1.ogg",
+        "bard-aurene-ending-1.ogg",
+        "bard-hiyori-ending-1.ogg",
+        "bard-lyria-ending-1.ogg",
+        "bard-ren-ending-1.ogg",
+        "bard-soma-ending-1.ogg",
+        "hiyori-bard-ending-2.ogg",
+        "lyria-bard-ending-2.ogg",
+        "ren-bard-ending-2.ogg",
+        "soma-bard-ending-2.ogg"
+      ]
+    },
+    "akari-opening-01": {
       "speaker": "akari",
-      "phase": "combat",
+      "phase": "opening",
       "keys": [
-        "akari-assist.ogg",
-        "akari-attack.ogg",
-        "akari-block.ogg",
-        "akari-damage.ogg",
-        "akari-defeat.ogg",
-        "akari-jump.ogg",
-        "akari-ready.ogg",
-        "akari-super.ogg",
-        "akari-win.ogg"
+        "akari-assassin-opening-1.ogg",
+        "akari-aurene-opening-1.ogg",
+        "akari-bard-opening-1.ogg",
+        "akari-caretaker-opening-1.ogg",
+        "akari-dodgeball-opening-1.ogg",
+        "akari-hiyori-opening-1.ogg",
+        "akari-lyria-opening-1.ogg",
+        "akari-mage-opening-1.ogg",
+        "akari-ren-opening-1.ogg",
+        "akari-soma-opening-1.ogg",
+        "akari-warrior-opening-1.ogg",
+        "assassin-akari-opening-2.ogg",
+        "aurene-akari-opening-2.ogg",
+        "bard-akari-opening-2.ogg",
+        "caretaker-akari-opening-2.ogg",
+        "dodgeball-akari-opening-2.ogg",
+        "hiyori-akari-opening-2.ogg",
+        "lyria-akari-opening-2.ogg",
+        "mage-akari-opening-2.ogg",
+        "ren-akari-opening-2.ogg",
+        "soma-akari-opening-2.ogg",
+        "warrior-akari-opening-2.ogg"
       ]
     },
-    "hiyori-combat-01": {
+    "akari-ending-01": {
+      "speaker": "akari",
+      "phase": "ending",
+      "keys": [
+        "akari-assassin-ending-1.ogg",
+        "akari-aurene-ending-1.ogg",
+        "akari-bard-ending-1.ogg",
+        "akari-caretaker-ending-1.ogg",
+        "akari-dodgeball-ending-1.ogg",
+        "akari-hiyori-ending-1.ogg",
+        "akari-lyria-ending-1.ogg",
+        "akari-mage-ending-1.ogg",
+        "akari-ren-ending-1.ogg",
+        "akari-soma-ending-1.ogg",
+        "akari-warrior-ending-1.ogg",
+        "assassin-akari-ending-2.ogg",
+        "aurene-akari-ending-2.ogg",
+        "bard-akari-ending-2.ogg",
+        "caretaker-akari-ending-2.ogg",
+        "dodgeball-akari-ending-2.ogg",
+        "hiyori-akari-ending-2.ogg",
+        "lyria-akari-ending-2.ogg",
+        "mage-akari-ending-2.ogg",
+        "ren-akari-ending-2.ogg",
+        "soma-akari-ending-2.ogg",
+        "warrior-akari-ending-2.ogg"
+      ]
+    },
+    "hiyori-opening-01": {
       "speaker": "hiyori",
-      "phase": "combat",
+      "phase": "opening",
       "keys": [
-        "hiyori-assist.ogg",
-        "hiyori-attack.ogg",
-        "hiyori-block.ogg",
-        "hiyori-damage.ogg",
-        "hiyori-defeat.ogg",
-        "hiyori-jump.ogg",
-        "hiyori-ready.ogg",
-        "hiyori-super.ogg",
-        "hiyori-win.ogg"
+        "akari-hiyori-opening-2.ogg",
+        "assassin-hiyori-opening-2.ogg",
+        "aurene-hiyori-opening-2.ogg",
+        "bard-hiyori-opening-2.ogg",
+        "caretaker-hiyori-opening-2.ogg",
+        "dodgeball-hiyori-opening-2.ogg",
+        "hiyori-akari-opening-1.ogg",
+        "hiyori-assassin-opening-1.ogg",
+        "hiyori-aurene-opening-1.ogg",
+        "hiyori-bard-opening-1.ogg",
+        "hiyori-caretaker-opening-1.ogg",
+        "hiyori-dodgeball-opening-1.ogg",
+        "hiyori-lyria-opening-1.ogg",
+        "hiyori-mage-opening-1.ogg",
+        "hiyori-ren-opening-1.ogg",
+        "hiyori-soma-opening-1.ogg",
+        "hiyori-warrior-opening-1.ogg",
+        "lyria-hiyori-opening-2.ogg",
+        "mage-hiyori-opening-2.ogg",
+        "ren-hiyori-opening-2.ogg",
+        "soma-hiyori-opening-2.ogg",
+        "warrior-hiyori-opening-2.ogg"
       ]
     },
-    "ren-combat-01": {
+    "hiyori-ending-01": {
+      "speaker": "hiyori",
+      "phase": "ending",
+      "keys": [
+        "akari-hiyori-ending-2.ogg",
+        "assassin-hiyori-ending-2.ogg",
+        "aurene-hiyori-ending-2.ogg",
+        "bard-hiyori-ending-2.ogg",
+        "caretaker-hiyori-ending-2.ogg",
+        "dodgeball-hiyori-ending-2.ogg",
+        "hiyori-akari-ending-1.ogg",
+        "hiyori-assassin-ending-1.ogg",
+        "hiyori-aurene-ending-1.ogg",
+        "hiyori-bard-ending-1.ogg",
+        "hiyori-caretaker-ending-1.ogg",
+        "hiyori-dodgeball-ending-1.ogg",
+        "hiyori-lyria-ending-1.ogg",
+        "hiyori-mage-ending-1.ogg",
+        "hiyori-ren-ending-1.ogg",
+        "hiyori-soma-ending-1.ogg",
+        "hiyori-warrior-ending-1.ogg",
+        "lyria-hiyori-ending-2.ogg",
+        "mage-hiyori-ending-2.ogg",
+        "ren-hiyori-ending-2.ogg",
+        "soma-hiyori-ending-2.ogg",
+        "warrior-hiyori-ending-2.ogg"
+      ]
+    },
+    "ren-opening-01": {
       "speaker": "ren",
-      "phase": "combat",
+      "phase": "opening",
       "keys": [
-        "ren-assist.ogg",
-        "ren-attack.ogg",
-        "ren-block.ogg",
-        "ren-damage.ogg",
-        "ren-defeat.ogg",
-        "ren-jump.ogg",
-        "ren-ready.ogg",
-        "ren-super.ogg",
-        "ren-win.ogg"
+        "akari-ren-opening-2.ogg",
+        "assassin-ren-opening-2.ogg",
+        "aurene-ren-opening-2.ogg",
+        "bard-ren-opening-2.ogg",
+        "caretaker-ren-opening-2.ogg",
+        "dodgeball-ren-opening-2.ogg",
+        "hiyori-ren-opening-2.ogg",
+        "lyria-ren-opening-2.ogg",
+        "mage-ren-opening-2.ogg",
+        "ren-akari-opening-1.ogg",
+        "ren-assassin-opening-1.ogg",
+        "ren-aurene-opening-1.ogg",
+        "ren-bard-opening-1.ogg",
+        "ren-caretaker-opening-1.ogg",
+        "ren-dodgeball-opening-1.ogg",
+        "ren-hiyori-opening-1.ogg",
+        "ren-lyria-opening-1.ogg",
+        "ren-mage-opening-1.ogg",
+        "ren-soma-opening-1.ogg",
+        "ren-warrior-opening-1.ogg",
+        "soma-ren-opening-2.ogg",
+        "warrior-ren-opening-2.ogg"
       ]
     },
-    "soma-combat-01": {
+    "ren-ending-01": {
+      "speaker": "ren",
+      "phase": "ending",
+      "keys": [
+        "akari-ren-ending-2.ogg",
+        "assassin-ren-ending-2.ogg",
+        "aurene-ren-ending-2.ogg",
+        "bard-ren-ending-2.ogg",
+        "caretaker-ren-ending-2.ogg",
+        "dodgeball-ren-ending-2.ogg",
+        "hiyori-ren-ending-2.ogg",
+        "lyria-ren-ending-2.ogg",
+        "mage-ren-ending-2.ogg",
+        "ren-akari-ending-1.ogg",
+        "ren-assassin-ending-1.ogg",
+        "ren-aurene-ending-1.ogg",
+        "ren-bard-ending-1.ogg",
+        "ren-caretaker-ending-1.ogg",
+        "ren-dodgeball-ending-1.ogg",
+        "ren-hiyori-ending-1.ogg",
+        "ren-lyria-ending-1.ogg",
+        "ren-mage-ending-1.ogg",
+        "ren-soma-ending-1.ogg",
+        "ren-warrior-ending-1.ogg",
+        "soma-ren-ending-2.ogg",
+        "warrior-ren-ending-2.ogg"
+      ]
+    },
+    "soma-opening-01": {
       "speaker": "soma",
-      "phase": "combat",
+      "phase": "opening",
       "keys": [
-        "soma-assist.ogg",
-        "soma-attack.ogg",
-        "soma-block.ogg",
-        "soma-damage.ogg",
-        "soma-defeat.ogg",
-        "soma-jump.ogg",
-        "soma-ready.ogg",
-        "soma-super.ogg",
-        "soma-win.ogg"
+        "akari-soma-opening-2.ogg",
+        "assassin-soma-opening-2.ogg",
+        "aurene-soma-opening-2.ogg",
+        "bard-soma-opening-2.ogg",
+        "caretaker-soma-opening-2.ogg",
+        "dodgeball-soma-opening-2.ogg",
+        "hiyori-soma-opening-2.ogg",
+        "lyria-soma-opening-2.ogg",
+        "mage-soma-opening-2.ogg",
+        "ren-soma-opening-2.ogg",
+        "soma-akari-opening-1.ogg",
+        "soma-assassin-opening-1.ogg",
+        "soma-aurene-opening-1.ogg",
+        "soma-bard-opening-1.ogg",
+        "soma-caretaker-opening-1.ogg",
+        "soma-dodgeball-opening-1.ogg",
+        "soma-hiyori-opening-1.ogg",
+        "soma-lyria-opening-1.ogg",
+        "soma-mage-opening-1.ogg",
+        "soma-ren-opening-1.ogg",
+        "soma-warrior-opening-1.ogg",
+        "warrior-soma-opening-2.ogg"
       ]
     },
-    "lyria-combat-01": {
+    "soma-ending-01": {
+      "speaker": "soma",
+      "phase": "ending",
+      "keys": [
+        "akari-soma-ending-2.ogg",
+        "assassin-soma-ending-2.ogg",
+        "aurene-soma-ending-2.ogg",
+        "bard-soma-ending-2.ogg",
+        "caretaker-soma-ending-2.ogg",
+        "dodgeball-soma-ending-2.ogg",
+        "hiyori-soma-ending-2.ogg",
+        "lyria-soma-ending-2.ogg",
+        "mage-soma-ending-2.ogg",
+        "ren-soma-ending-2.ogg",
+        "soma-akari-ending-1.ogg",
+        "soma-assassin-ending-1.ogg",
+        "soma-aurene-ending-1.ogg",
+        "soma-bard-ending-1.ogg",
+        "soma-caretaker-ending-1.ogg",
+        "soma-dodgeball-ending-1.ogg",
+        "soma-hiyori-ending-1.ogg",
+        "soma-lyria-ending-1.ogg",
+        "soma-mage-ending-1.ogg",
+        "soma-ren-ending-1.ogg",
+        "soma-warrior-ending-1.ogg",
+        "warrior-soma-ending-2.ogg"
+      ]
+    },
+    "lyria-opening-01": {
       "speaker": "lyria",
-      "phase": "combat",
+      "phase": "opening",
       "keys": [
-        "lyria-assist.ogg",
-        "lyria-attack.ogg",
-        "lyria-block.ogg",
-        "lyria-damage.ogg",
-        "lyria-defeat.ogg",
-        "lyria-jump.ogg",
-        "lyria-ready.ogg",
-        "lyria-super.ogg",
-        "lyria-win.ogg"
+        "akari-lyria-opening-2.ogg",
+        "assassin-lyria-opening-2.ogg",
+        "aurene-lyria-opening-2.ogg",
+        "bard-lyria-opening-2.ogg",
+        "caretaker-lyria-opening-2.ogg",
+        "dodgeball-lyria-opening-2.ogg",
+        "hiyori-lyria-opening-2.ogg",
+        "lyria-akari-opening-1.ogg",
+        "lyria-assassin-opening-1.ogg",
+        "lyria-aurene-opening-1.ogg",
+        "lyria-bard-opening-1.ogg",
+        "lyria-caretaker-opening-1.ogg",
+        "lyria-dodgeball-opening-1.ogg",
+        "lyria-hiyori-opening-1.ogg",
+        "lyria-mage-opening-1.ogg",
+        "lyria-ren-opening-1.ogg",
+        "lyria-soma-opening-1.ogg",
+        "lyria-warrior-opening-1.ogg",
+        "mage-lyria-opening-2.ogg",
+        "ren-lyria-opening-2.ogg",
+        "soma-lyria-opening-2.ogg",
+        "warrior-lyria-opening-2.ogg"
       ]
     },
-    "aurene-combat-01": {
-      "speaker": "aurene",
-      "phase": "combat",
+    "lyria-ending-01": {
+      "speaker": "lyria",
+      "phase": "ending",
       "keys": [
-        "aurene-assist.ogg",
-        "aurene-attack.ogg",
-        "aurene-block.ogg",
-        "aurene-damage.ogg",
-        "aurene-defeat.ogg",
-        "aurene-jump.ogg",
-        "aurene-ready.ogg",
-        "aurene-super.ogg",
-        "aurene-win.ogg"
+        "akari-lyria-ending-2.ogg",
+        "assassin-lyria-ending-2.ogg",
+        "aurene-lyria-ending-2.ogg",
+        "bard-lyria-ending-2.ogg",
+        "caretaker-lyria-ending-2.ogg",
+        "dodgeball-lyria-ending-2.ogg",
+        "hiyori-lyria-ending-2.ogg",
+        "lyria-akari-ending-1.ogg",
+        "lyria-assassin-ending-1.ogg",
+        "lyria-aurene-ending-1.ogg",
+        "lyria-bard-ending-1.ogg",
+        "lyria-caretaker-ending-1.ogg",
+        "lyria-dodgeball-ending-1.ogg",
+        "lyria-hiyori-ending-1.ogg",
+        "lyria-mage-ending-1.ogg",
+        "lyria-ren-ending-1.ogg",
+        "lyria-soma-ending-1.ogg",
+        "lyria-warrior-ending-1.ogg",
+        "mage-lyria-ending-2.ogg",
+        "ren-lyria-ending-2.ogg",
+        "soma-lyria-ending-2.ogg",
+        "warrior-lyria-ending-2.ogg"
+      ]
+    },
+    "aurene-opening-01": {
+      "speaker": "aurene",
+      "phase": "opening",
+      "keys": [
+        "akari-aurene-opening-2.ogg",
+        "assassin-aurene-opening-2.ogg",
+        "aurene-akari-opening-1.ogg",
+        "aurene-assassin-opening-1.ogg",
+        "aurene-bard-opening-1.ogg",
+        "aurene-caretaker-opening-1.ogg",
+        "aurene-dodgeball-opening-1.ogg",
+        "aurene-hiyori-opening-1.ogg",
+        "aurene-lyria-opening-1.ogg",
+        "aurene-mage-opening-1.ogg",
+        "aurene-ren-opening-1.ogg",
+        "aurene-soma-opening-1.ogg",
+        "aurene-warrior-opening-1.ogg",
+        "bard-aurene-opening-2.ogg",
+        "caretaker-aurene-opening-2.ogg",
+        "dodgeball-aurene-opening-2.ogg",
+        "hiyori-aurene-opening-2.ogg",
+        "lyria-aurene-opening-2.ogg",
+        "mage-aurene-opening-2.ogg",
+        "ren-aurene-opening-2.ogg",
+        "soma-aurene-opening-2.ogg",
+        "warrior-aurene-opening-2.ogg"
+      ]
+    },
+    "aurene-ending-01": {
+      "speaker": "aurene",
+      "phase": "ending",
+      "keys": [
+        "akari-aurene-ending-2.ogg",
+        "assassin-aurene-ending-2.ogg",
+        "aurene-akari-ending-1.ogg",
+        "aurene-assassin-ending-1.ogg",
+        "aurene-bard-ending-1.ogg",
+        "aurene-caretaker-ending-1.ogg",
+        "aurene-dodgeball-ending-1.ogg",
+        "aurene-hiyori-ending-1.ogg",
+        "aurene-lyria-ending-1.ogg",
+        "aurene-mage-ending-1.ogg",
+        "aurene-ren-ending-1.ogg",
+        "aurene-soma-ending-1.ogg",
+        "aurene-warrior-ending-1.ogg",
+        "bard-aurene-ending-2.ogg",
+        "caretaker-aurene-ending-2.ogg",
+        "dodgeball-aurene-ending-2.ogg",
+        "hiyori-aurene-ending-2.ogg",
+        "lyria-aurene-ending-2.ogg",
+        "mage-aurene-ending-2.ogg",
+        "ren-aurene-ending-2.ogg",
+        "soma-aurene-ending-2.ogg",
+        "warrior-aurene-ending-2.ogg"
       ]
     }
   }
