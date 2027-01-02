@@ -3,6 +3,7 @@ import { MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
 import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
+import {checkedPhotoBuildings,type PhotoBuilding} from './photoGeometry';
 import {rememberEarthTrafficRoads} from './earthRoadTrafficSource';
 import {GroundPaint,mappedGroundPaint,mappedGroundColor} from './groundPaint';
 import {earthExpresswayCanopy} from './expresswayCanopy';
@@ -43,6 +44,7 @@ export type EarthChunk = {
   walls: Uint8Array;
   paint?: Uint32Array;
   groundPaint?: Uint8Array;
+  photoBuildings?: PhotoBuilding[];
   status: VectorState;
   failures: number;
 };
@@ -591,6 +593,41 @@ export async function generateEarthChunk(
       chunk.paint[i*2+1]=paint[1];
     }
     chunk.walls[i] = (edge ? EarthWalls.edge : 0) | (entry ? EarthWalls.entry : 0);
+  }
+  if(project.appearance==='photoreal'){
+    const outlines:PhotoBuilding[]=[];
+    let points=0;
+    for(const shape of structures.keys()){
+      // Complex surveyed roofs, special heritage and bridge canopies keep
+      // their existing geometry instead of replacing valid collision facts.
+      if(shape.tags['plateau:building']!==undefined||shape.tags['plateau:roof']||heritage.has(shape)||canopyFootprints.get(shape)||
+         String(shape.tags['earth:vector-id']??'').startsWith('building_parts:'))continue;
+      const cells:number[]=[];let incompatible=false;
+      putArea(shape,left,front,EARTH_CHUNK,i=>{
+        const j=(Math.floor(i/EARTH_CHUNK)+1)*halo+(i%EARTH_CHUNK)+1;
+        if(footprints[j]!==shape||!chunk.building[i]||chunk.heights[i]===MISSING_HEIGHT||
+           chunk.deck[i]!==MISSING_HEIGHT||chunk.water[i]!==MISSING_HEIGHT)incompatible=true;
+        else cells.push(i);
+      });
+      if(incompatible||!cells.length||outlines.length>=32)continue;
+      const i=cells[0],base=chunk.base[i],style=chunk.building[i],metric=metricEnvelopes.get(shape);
+      const total=metric?.total??buildingHeight(shape.tags,style);
+      const requested=metric?.pitch??metres(shape.tags['roof:height']);
+      const rawShape=metric?.shape??(normalized(shape.tags['roof:shape'])||([1,6,7].includes(style)?'gabled':'flat'));
+      const roofShape=(['gabled','hipped','pyramidal','skillion'].includes(rawShape)&&project.quality!=='light'
+        ?rawShape:'flat') as PhotoBuilding['shape'];
+      const pitch=roofShape==='flat'?0:Math.min(total-2,12,Math.max(1,Number.isFinite(requested)&&requested>0?requested:Math.min(4,total/3)));
+      const rings=shape.rings.map(ring=>{
+        const pts=ring.map(({x,z})=>[Math.round((x-left)*100)/100,Math.round((z-front)*100)/100] as [number,number]);
+        if(pts.length>1&&pts[0][0]===pts.at(-1)![0]&&pts[0][1]===pts.at(-1)![1])pts.pop();
+        return pts;
+      });
+      const count=rings.reduce((n,r)=>n+r.length,0);
+      if(points+count>768||rings.some(r=>r.length<3||r.length>192||r.some(p=>p.some(n=>Math.abs(n)>512))))continue;
+      const outline={rings,cells,base,total,pitch,shape:roofShape,style};
+      if(checkedPhotoBuildings([...outlines,outline],chunk)){outlines.push(outline);points+=count;}
+    }
+    chunk.photoBuildings=checkedPhotoBuildings(outlines,chunk);
   }
   rememberEarthTrafficRoads(chunk,shapes,roadWidth);
   return chunk;

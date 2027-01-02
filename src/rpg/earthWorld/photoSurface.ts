@@ -108,7 +108,7 @@ class PhotoLayer {
 
 // Values are attached per quad. Ground imagery must never cover doors,
 // excavations, rail heads, edited blocks, interiors or bridge undersides.
-export const PhotoFace={plain:0,ground:1,road:2,roof:3,wall:10} as const;
+export const PhotoFace={plain:0,ground:1,road:2,roof:3,marking:4,wall:10} as const;
 export class PhotoSurface {
   private near=new PhotoLayer(18);
   private far=new PhotoLayer(15);
@@ -158,7 +158,7 @@ vec4 aerial(sampler2D tiles,vec4 anchor,vec4 basis){
 }
 vec3 earthMaterial(vec3 paint){
   float kind=surfaceInfo.x;
-  if(kind<.5)return paint;
+  if(kind<.5||abs(kind-4.)<.5)return paint;
   vec3 p=earthPosition;
   float dist=distance(cameraPosition,p);
   float fine=1.-smoothstep(10.,52.,dist);
@@ -167,31 +167,43 @@ vec3 earthMaterial(vec3 paint){
     vec4 farTile=aerial(widePhoto,wideOrigin,wideBasis);
     float road=1.-step(.5,abs(kind-2.));
     float roof=step(2.5,kind);
-    vec3 tint=mix(paint,vec3(.12,.13,.14),.45*road);
-    vec3 c=mix(tint,farTile.rgb*.95,farTile.a*(.94-.48*road-.6*roof));
-    c=mix(c,nearTile.rgb*.93,nearTile.a*(.96-.45*road-.26*roof));
-    float detail=grain(floor(p.xz*67.))*.18+grain(floor(p.xz*21.))*.10;
-    return c*(1.+fine*(detail-.14));
+    vec3 tint=mix(paint,vec3(.102,.109,.117),.64*road);
+    vec3 c=mix(tint,farTile.rgb*.95,farTile.a*(.94-.60*road-.6*roof));
+    c=mix(c,nearTile.rgb*.93,nearTile.a*(.96-.57*road-.26*roof));
+    float detail=grain(floor(p.xz*71.))*.10+grain(floor(p.xz*19.))*.10;
+    // Small aggregate is visible from walking height without blurring the surveyed aerial texture.
+    float roofRib=1.-smoothstep(.02,.055,abs(fract(p.x*2.8)-.5));
+    return c*(1.+fine*(detail-.10-roof*roofRib*.08));
   }
   // Facade bays in metres, with deep reveals, sills and sky reflections.
   vec3 n=normalize(cross(dFdx(p),dFdy(p)));
-  float along=abs(n.x)>.5?p.z:p.x;
+  vec2 tangent=normalize(vec2(-n.z,n.x));
+  float along=dot(p.xz,tangent);
   float up=surfaceInfo.y;
-  vec2 bay=vec2(along/2.,up/storeyHeight);
-  vec2 uv=fract(bay);
-  float seed=grain(floor(bay));
   float style=kind-10.;
+  bool house=style<1.5;
+  bool civic=abs(style-2.)<.5;
+  bool apartments=abs(style-3.)<.5;
   bool industrial=abs(style-4.)<.5;
   bool glass=abs(style-5.)<.5;
-  vec2 margin=glass?vec2(.024,.052):industrial?vec2(.14,.35):vec2(.108,.19);
+  bool traditional=style>5.5;
+  float spacing=industrial?3.8:glass?1.7:house?2.5:civic?2.8:2.2;
+  vec2 bay=vec2(along/spacing,up/storeyHeight);
+  vec2 uv=fract(bay);
+  float seed=grain(floor(bay));
+  vec2 margin=glass?vec2(.055,.09):industrial?vec2(.17,.35):house?vec2(.22,.27):traditional?vec2(.18,.33):civic?vec2(.15,.22):vec2(.13,.23);
   vec2 inset=min(uv,1.-uv)-margin;
   float rim=min(inset.x,inset.y);
   float aa=clamp(fwidth(bay.x)+fwidth(bay.y),.002,.08);
   float windowMask=smoothstep(-aa,aa,rim);
   vec3 wall=mix(paint,vec3(.54,.51,.46),.55);
-  if(style<1.5)wall=mix(vec3(.58,.54,.48),vec3(.23,.29,.34),.28*grain(floor(p.xz/24.)));
-  if(abs(style-3.)<.5)wall=mix(wall,vec3(.43,.25,.17),.7);
-  if(style>5.5)wall*=vec3(.62,.45,.32);
+  if(house)wall=mix(vec3(.58,.54,.48),vec3(.23,.29,.34),.28*grain(floor(p.xz/24.)));
+  if(apartments)wall=mix(wall,vec3(.43,.25,.17),.7);
+  if(traditional)wall*=vec3(.62,.45,.32);
+  // Painted siding, brick courses, or metallic panels instead of one repeated facade.
+  float seam=1.-smoothstep(.006,.025,abs(fract(up*5.)-.5));
+  float vertical=1.-smoothstep(.01,.028,abs(fract(along*3.+floor(up*5.)*.5)-.5));
+  wall*=1.-fine*(house||traditional?seam*.12:apartments?(seam+vertical)*.055:industrial?vertical*.08:seam*.035);
   wall*=.95+.08*grain(floor(vec2(along*2.,up*3.)));
   wall*=mix(.6,1.,smoothstep(.0,.065,uv.y));
   wall*=mix(.36,1.,smoothstep(.0,1.1,up));

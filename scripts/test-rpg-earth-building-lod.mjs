@@ -67,7 +67,8 @@ for(const step of [1,2,4]){
  assert(kinds.includes(1)&&kinds.includes(3)&&kinds.some(kind=>kind>=10),'Photo ground, roofs, and facades survive LOD changes');
  geometry.dispose();
 }
-assert.deepEqual(new Wire.EarthChunkWriter().build(photo.store,{x:0,z:0}),beforePacket,'Photoreal materials are visual only');
+const photoPacket=new Wire.EarthChunkWriter().build(photo.store,{x:0,z:0});
+assert.deepEqual({...photoPacket,chunks:photoPacket.chunks.map(({photoBuildings,...row})=>row)},beforePacket,'Photoreal geometry does not change collision bytes');
 console.log('PASS photoreal mesh attributes at three detail levels, terrain packets unchanged');
 const shared=new R.EarthChunks(project);
 assert(Wire.applyEarthChunks(shared,{x:0,z:0},beforePacket));

@@ -1,5 +1,6 @@
 import { EARTH_CHUNK, earthChunkAt, earthChunkInWorld, earthChunkKey, type EarthPoint, type EarthProject } from './atlas';
 import { type EarthChunk, type VectorState } from './atlasChunk';
+import {checkedPhotoBuildings,type PhotoBuilding} from './photoGeometry';
 import {MISSING_HEIGHT} from './rasterAtlas';
 import {maxGroundPaint} from './groundPaint';
 import type { EarthChunks } from './atlasRuntime';
@@ -10,7 +11,7 @@ const cells = EARTH_CHUNK ** 2;
 const paintMaskBytes=Math.ceil(cells/8), paintBytes=paintMaskBytes+cells*6;
 const bytesPerChunk = cells * (signed.length * 2 + unsigned.length);
 const statuses = new Set<VectorState>(['ready','imported','failed','unmapped']);
-export type EarthChunkWire = {cx: number; cz: number; status: VectorState; fails: number; data: string; paint?: string; groundPaint?: string; roadBelow?: string};
+export type EarthChunkWire = {cx: number; cz: number; status: VectorState; fails: number; data: string; paint?: string; groundPaint?: string; roadBelow?: string; photoBuildings?: PhotoBuilding[]};
 export type EarthChunkPacket = {type: 'earth-atlas-chunks'; id: string; chunks: EarthChunkWire[]};
 const packed = new WeakMap<EarthChunk, EarthChunkWire>();
 
@@ -47,6 +48,7 @@ function encode(chunk: EarthChunk) {
     chunk.roadBelow.forEach((y,i)=>view.setInt16(i*2,y,true));
     cached.roadBelow=btoa(String.fromCharCode(...lower));
   }
+  if(chunk.photoBuildings)cached.photoBuildings=chunk.photoBuildings;
   packed.set(chunk, cached);
   return cached;
 }
@@ -95,6 +97,7 @@ function decode(project: EarthProject, row: EarthChunkWire, around: {cx: number;
       if(lower.some(y=>y!==MISSING_HEIGHT))chunk.roadBelow=lower;
     }
   }catch{ /* Optional layer; legacy or malformed packets still load. */ }
+  if(project.appearance==='photoreal')chunk.photoBuildings=checkedPhotoBuildings(row.photoBuildings,chunk);
   return chunk;
 }
 

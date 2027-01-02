@@ -7,7 +7,7 @@ import { CreatureModels } from './lifestyle/creatureModels';
 import { GakuroidModels } from './codeLab/agentModel';
 import {EarthRelief} from './earthWorld/atlasRelief';
 import { PhotoSurface, photoSky } from './earthWorld/photoSurface';
-import { EarthChunkMeshes } from './earthWorld/atlasMesh';
+import { EarthChunkMeshes, photoGroundHeight } from './earthWorld/atlasMesh';
 import { EARTH_CHUNK, earthChunkAt } from './earthWorld/atlas';
 import { activeEarthChunks, earthEditedBlocks } from './earthWorld/atlasRuntime';
 import { labGameMarkers } from './codeLab/agentSprite';
@@ -919,7 +919,7 @@ export default function WorldScene3D(props: SceneProps) {
         if (peer.id === self.id || peer.spectator || peer.life?.indoors || roadCarHidesRider(w, peer.id)) continue;
         present.add(peer.id);
         const x = peer.position3D?.x ?? peer.x + .5, z = peer.position3D?.z ?? peer.y + .5;
-        const y = playerHeight(w, peer);
+        const y = peer.creativeFlight||peer.position3D?.vy?playerHeight(w,peer):photoGroundHeight(w,x,z,playerHeight(w,peer));
         let entry = remoteAvatars.get(peer.id);
         if (!entry) {
           const model = new ProtagonistModel();
@@ -1293,6 +1293,7 @@ export default function WorldScene3D(props: SceneProps) {
           atlas.update(w,sceneFocus.x,sceneFocus.z);
           renderer.domElement.dataset.earthMeshes=String(atlas.stats.meshes);
           renderer.domElement.dataset.earthFaces=String(atlas.stats.faces);
+          renderer.domElement.dataset.earthExactBuildingCells=String(atlas.stats.exactBuildings);
         }
         if(w.city?.works||staffActors.size)updateStaff(w,focusPoint.x,focusPoint.z);
         machineryEffects.update(w,focusPoint,dt,options.current.reducedMotion);
@@ -1401,7 +1402,9 @@ export default function WorldScene3D(props: SceneProps) {
         const smooth = options.current.reducedMotion ? 1 : 1 - Math.exp(-dt * 12);
 
         const third=thirdRef.current&&latest.current.presentation!=='conversation';
-        const focus=new THREE.Vector3(roadRider?.x??a.position3D?.x??a.x+.5,(roadRider?.y??playerHeight(w,a))+EYE_HEIGHT+(third?.45:0),roadRider?.z??a.position3D?.z??a.y+.5);
+        const feetX=a.position3D?.x??a.x+.5,feetZ=a.position3D?.z??a.y+.5;
+        const visualFeet=a.creativeFlight||a.position3D?.vy?playerHeight(w,a):photoGroundHeight(w,feetX,feetZ,playerHeight(w,a));
+        const focus=new THREE.Vector3(roadRider?.x??feetX,(roadRider?.y??visualFeet)+EYE_HEIGHT+(third?.45:0),roadRider?.z??feetZ);
         yaw += shortestTurn(yaw, compassAngle(latest.current.facing)) * smooth;
         viewPitch+=(buildRef.current.pitch-viewPitch)*smooth;
         const direction=new THREE.Vector3(Math.sin(yaw)*Math.cos(viewPitch),Math.sin(viewPitch),-Math.cos(yaw)*Math.cos(viewPitch));
@@ -1463,7 +1466,7 @@ export default function WorldScene3D(props: SceneProps) {
           :moving?avatar.root.rotation.y:Math.atan2(direction.x,direction.z);
         avatar.root.rotation.y+=shortestTurn(avatar.root.rotation.y,facing)*(relocate?1:smooth);
         const standing=roadCarParkedStand(w,a.id,selfPoint);
-        const feet=new THREE.Vector3(standing?.x??focus.x,standing?.y??playerHeight(w,a),standing?.z??focus.z);
+        const feet=new THREE.Vector3(standing?.x??focus.x,standing?.y??visualFeet,standing?.z??focus.z);
         if(relocate||standing)avatar.root.position.copy(feet);
         else avatar.root.position.lerp(feet,smooth);
         actorReady=true;
