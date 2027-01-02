@@ -1,3 +1,4 @@
+import {streetPointsOf,withStreetPoints} from './streetDetails';
 import {earthJunctionHalo} from './expresswayGrades';
 import {earthBridgeProfileHalo} from './roadBridgeApproach';
 import { EARTH_CHUNK, earthGeo, earthXY, type EarthPoint, type EarthProject, type GeoPoint } from './atlas';
@@ -262,7 +263,7 @@ export class EarthVectorSource {
     const halo=initial?.state==='ready'?extend(initial.features):0;
     const extended=halo?await this.tiles?.chunk(scope(halo)).catch(()=>undefined):undefined;
     const streamed=extended?.state==='ready'?extended:initial;
-    if (streamed?.state==='ready') return {state:'ready' as const,features:[...streamed.features,...imports]};
+    if (streamed?.state==='ready') return {state:'ready' as const,features:withStreetPoints([...streamed.features,...imports],streetPointsOf(streamed.features))};
     if (failed||streamed?.state==='failed') return {state:'failed' as const,features:[...streamed?.features??[],...imports],region};
     return {state:imports.length?'imported' as const:'unmapped' as const,features:imports};
   }

@@ -4,6 +4,7 @@ import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
 import {checkedPhotoBuildings,type PhotoBuilding} from './photoGeometry';
+import {rememberEarthStreetShapes} from './streetDetails';
 import {rememberEarthTrafficRoads} from './earthRoadTrafficSource';
 import {GroundPaint,mappedGroundPaint,mappedGroundColor} from './groundPaint';
 import {earthExpresswayCanopy} from './expresswayCanopy';
@@ -630,6 +631,7 @@ export async function generateEarthChunk(
     chunk.photoBuildings=checkedPhotoBuildings(outlines,chunk);
   }
   rememberEarthTrafficRoads(chunk,shapes,roadWidth);
+  rememberEarthStreetShapes(chunk,shapes,project);
   return chunk;
 }
 
