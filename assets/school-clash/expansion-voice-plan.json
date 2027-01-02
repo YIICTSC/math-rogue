@@ -18,50 +18,11 @@
     "aurene": "若い女性。温かみのある丸い中高音、穏やかで包み込む声。丁寧で優しい聖職者だが、戦う時には力強い意志がある。伸びやかで明瞭な声。"
   },
   "lines": {
-    "lyria-bard-ending-2.ogg": {
-      "speaker": "bard",
-      "text": "星の鈴の舞台でお祝い。二人の番組は成功！",
-      "path": "public/sfx/school-clash-pair-stories/lyria-bard-ending-2.ogg",
-      "duration_scale": 1.08,
-      "phase": "ending"
-    },
-    "aurene-bard-ending-2.ogg": {
-      "speaker": "bard",
-      "text": "夜明けの合唱でお祝い。二人の番組は成功！",
-      "path": "public/sfx/school-clash-pair-stories/aurene-bard-ending-2.ogg",
-      "duration_scale": 1.08,
-      "phase": "ending"
-    },
-    "lyria-hiyori-ending-1.ogg": {
-      "speaker": "lyria",
-      "text": "花と剣の演舞に帰れた！あなたと勝ち取れました！",
-      "path": "public/sfx/school-clash-pair-stories/lyria-hiyori-ending-1.ogg",
-      "duration_scale": 1.08,
-      "phase": "ending"
-    },
-    "aurene-lyria-opening-2.ogg": {
-      "speaker": "lyria",
-      "text": "星の小鈴を見つけよう。剣で道を守ります！",
-      "path": "public/sfx/school-clash-pair-stories/aurene-lyria-opening-2.ogg",
-      "duration_scale": 1.08,
-      "phase": "opening"
-    },
-    "warrior-lyria-a.ogg": {
-      "speaker": "warrior",
-      "text": "剣に続くぞ！",
-      "path": "public/sfx/school-clash-pair-assists/warrior-lyria-a.ogg",
-      "reading": "つるぎに、続くぞ！",
-      "expected_reading": "つるぎにつづくぞ",
-      "duration_scale": 1.16,
-      "phase": "combo"
-    },
     "akari-soma-b.ogg": {
       "speaker": "soma",
-      "text": "氷の陣、確定！",
+      "text": "氷の力を解放！",
       "path": "public/sfx/school-clash-pair-assists/akari-soma-b.ogg",
-      "reading": "こおりのじん、確定！",
-      "expected_reading": "こおりのじんかくてい",
-      "duration_scale": 1.12,
+      "duration_scale": 1.08,
       "phase": "combo"
     }
   },
@@ -524,51 +485,17 @@
     ]
   },
   "expected": [
-    "akari-soma-b.ogg",
-    "aurene-bard-ending-2.ogg",
-    "aurene-lyria-opening-2.ogg",
-    "lyria-bard-ending-2.ogg",
-    "lyria-hiyori-ending-1.ogg",
-    "warrior-lyria-a.ogg"
+    "akari-soma-b.ogg"
   ],
-  "expected_count": 6,
+  "expected_count": 1,
   "duplicates": {},
-  "requested_count": 6,
+  "requested_count": 1,
   "shards": {
-    "warrior-combo-01": {
-      "speaker": "warrior",
-      "phase": "combo",
-      "keys": [
-        "warrior-lyria-a.ogg"
-      ]
-    },
-    "bard-ending-01": {
-      "speaker": "bard",
-      "phase": "ending",
-      "keys": [
-        "aurene-bard-ending-2.ogg",
-        "lyria-bard-ending-2.ogg"
-      ]
-    },
     "soma-combo-01": {
       "speaker": "soma",
       "phase": "combo",
       "keys": [
         "akari-soma-b.ogg"
-      ]
-    },
-    "lyria-opening-01": {
-      "speaker": "lyria",
-      "phase": "opening",
-      "keys": [
-        "aurene-lyria-opening-2.ogg"
-      ]
-    },
-    "lyria-ending-01": {
-      "speaker": "lyria",
-      "phase": "ending",
-      "keys": [
-        "lyria-hiyori-ending-1.ogg"
       ]
     }
   }
